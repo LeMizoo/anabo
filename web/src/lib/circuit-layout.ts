@@ -52,3 +52,28 @@ export function navigableTitle(module: PageModule): { id: string; label: string 
   if (!('title' in module) || typeof module.title !== 'string' || !module.title) return null
   return { id: module.settings.anchorId, label: module.title }
 }
+
+/**
+ * Parcours reconstitué à partir des titres des jours (« Jour 2 : Antananarivo – Ankarafantsika »),
+ * pour les circuits sans étapes configurées : chaque lieu une fois, dans l'ordre, retour final conservé.
+ */
+export function stopsFromDays(days: TextMediaBlock[]): string[] {
+  const places: string[] = []
+  for (const day of days) {
+    const label = day.title?.match(DAY_TITLE)?.[3] || ''
+    for (const part of label.split(/\s+[–—-]\s+/)) {
+      const place = part.trim()
+      if (place) places.push(place)
+    }
+  }
+  const seen = new Set<string>()
+  const stops = places.filter((place) => {
+    const key = place.toLocaleLowerCase()
+    if (seen.has(key)) return false
+    seen.add(key)
+    return true
+  })
+  const last = places[places.length - 1]
+  if (last && stops.length > 1 && stops[stops.length - 1] !== last && last.toLocaleLowerCase() === stops[0].toLocaleLowerCase()) stops.push(last)
+  return stops
+}

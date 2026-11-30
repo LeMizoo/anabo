@@ -15,7 +15,7 @@ import { RouteTimeline } from '@/components/circuit/RouteTimeline'
 import { CircuitSectionNav } from '@/components/circuit/CircuitSectionNav'
 import { DayTimeline } from '@/components/circuit/DayTimeline'
 import { CircuitQuoteBar } from '@/components/circuit/CircuitQuoteBar'
-import { navigableTitle, splitCircuitModules } from '@/lib/circuit-layout'
+import { navigableTitle, splitCircuitModules, stopsFromDays } from '@/lib/circuit-layout'
 import { getPublicCircuitDurations } from '@/lib/circuit-duration-actions'
 import { circuitDurationRange } from '@/lib/duration-range'
 
@@ -171,8 +171,9 @@ export default async function PageBySlug({ params }: Props) {
   // Pages circuit : mise en page dédiée (repères, parcours, puces de navigation, frise jour par jour).
   if (page.pageType === 'circuit' && heroModule) {
     const tc = await getTranslations('circuitPage')
-    const stops = (itineraryStops ?? []).map((stop) => stop.replace(/, Madagascar$/, ''))
     const { before, intro, days, after } = splitCircuitModules(remainingModules ?? [])
+    const configuredStops = (itineraryStops ?? []).map((stop) => stop.replace(/, Madagascar$/, ''))
+    const stops = configuredStops.length > 1 ? configuredStops : stopsFromDays(days)
     let duration: { minDays: number; maxDays: number } | null = null
     try {
       const range = circuitDurationRange(await getPublicCircuitDurations([slug]), [slug], null)
