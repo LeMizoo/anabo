@@ -99,14 +99,18 @@ export function DayTimeline({ id, days, intro, locale, labels }: Props) {
                       )}
                     </div>
                     {imageUrl && (
-                      <div className="relative min-h-[14rem] overflow-hidden lg:min-h-full">
-                        <Image
-                          src={imageUrl}
-                          alt={day.image?.alt || heading}
-                          fill
-                          sizes="(min-width: 1024px) 22rem, 100vw"
-                          className="object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-105"
-                        />
+                      <div className="flex items-center justify-center bg-cream/60 p-3 lg:p-4">
+                        {/* Proportions d'origine : la photo n'est jamais recadrée */}
+                        <div className="w-full overflow-hidden rounded-2xl">
+                          <Image
+                            src={imageUrl}
+                            alt={day.image?.alt || heading}
+                            width={day.image?.asset?.metadata?.dimensions?.width || 1200}
+                            height={day.image?.asset?.metadata?.dimensions?.height || 800}
+                            sizes="(min-width: 1024px) 22rem, 100vw"
+                            className="h-auto max-h-[26rem] w-full object-contain transition-transform duration-[1200ms] ease-out group-hover:scale-[1.03]"
+                          />
+                        </div>
                       </div>
                     )}
                   </div>
