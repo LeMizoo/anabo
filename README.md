@@ -121,6 +121,12 @@ Le Studio se publie avec `npm run deploy:studio`. Les modifications de contenu S
 - Balises canoniques par page, HTTPS forcé (HSTS), métadonnées rendues côté serveur.
 - Après un déploiement important : renvoyer le sitemap dans Google Search Console et demander l’indexation des pages modifiées.
 
+## Charte graphique
+
+- **Polices** : Outfit pour tout le site, Fraunces italique pour la fin des titres (`AccentTitle`, automatique : dernière proposition ou dernier mot). Les polices choisies dans Sanity sont ramenées à la charte (`tailwind.config.ts`).
+- **Couleurs** : encre `#13302A` (`ink`), accent terre rouge `#D2540F` (`accent`), fond crème `#FAF7F2` / `#F6F1E9` (`cream`).
+- **Composants** : hero en deux volets (`SplitHero`), boutons `btn-accent`, `btn-ink`, `btn-outline`, surtitres `eyebrow` (`web/src/app/globals.css`).
+
 ## Conventions de contenu
 
 - **Voix** : c’est toujours Vonjy qui parle (« je », « mon équipe et moi »), jamais « Vonjy et son équipe ».
