@@ -9,6 +9,7 @@ import { PageRenderer } from '@/components/pages/PageRenderer'
 import { getTourRouteStops } from '@/lib/tour-routes'
 import { titleCase, titleSizeClass } from '@/lib/typography'
 import { MapPinned } from 'lucide-react'
+import { AccentTitle } from '@/components/ui/AccentTitle'
 
 type Props = {
   params: Promise<{
@@ -159,13 +160,13 @@ export default async function PageBySlug({ params }: Props) {
         <section className="container-custom py-10 md:py-14">
           <div className="mx-auto max-w-5xl rounded-2xl border border-slate-200 bg-slate-50 p-6 md:p-8">
             {!heroModule && (
-              <h1 className={`font-caflisch font-normal text-[#06245F] ${titleSizeClass('lg')}`}>
-                {titleCase(page.title, locale)}
+              <h1 className={`font-caflisch font-normal text-[#13302A] ${titleSizeClass('lg')}`}>
+                <AccentTitle text={titleCase(page.title, locale)} />
               </h1>
             )}
             <p className="mt-3 text-sm leading-6 text-slate-600">{t('suggestedRoute')}</p>
             <div className="mt-6 flex items-start gap-3">
-              <MapPinned className="mt-1 h-5 w-5 shrink-0 text-[#E0A01C]" aria-hidden="true" />
+              <MapPinned className="mt-1 h-5 w-5 shrink-0 text-[#D2540F]" aria-hidden="true" />
               <ol className="flex flex-wrap gap-2" aria-label={t('itinerary')}>
                 {itineraryStops.map((stop, index) => (
                   <li

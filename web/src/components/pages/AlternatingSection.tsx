@@ -10,6 +10,7 @@ import type { Locale } from '@/lib/i18n'
 import type { AlternatingBlock } from '@/lib/types'
 import { ImageFrame, imageContentStyle } from './ImageFrame'
 import { ImagePlaceholder } from './ImagePlaceholder'
+import { AccentTitle } from '@/components/ui/AccentTitle'
 
 // Tailles des images flottantes
 const SIZE_CLASSES = {
@@ -43,7 +44,7 @@ export function AlternatingSection({
 }: Props) {
   const bgClass =
     block.backgroundColor === 'cream'
-      ? 'bg-[#FDF8F5] dark:bg-gray-800'
+      ? 'bg-[#F6F1E9] dark:bg-gray-800'
       : 'bg-white dark:bg-gray-900'
 
   const imageFirst = block.imagePosition === 'left'
@@ -76,7 +77,7 @@ export function AlternatingSection({
           >
             {block.subtitle && (
               <span
-                className={`${subtitleFont} ${subtitleSizeClass(block.subtitleSize)} block text-[#E0A01C] dark:text-[#E0A01C]`}
+                className={`${subtitleFont} ${subtitleSizeClass(block.subtitleSize)} block text-[#D2540F] dark:text-[#D2540F]`}
                 style={{ color: brandTextColor(block.subtitleColor) }}
               >
                 {block.subtitle && block.subtitle}
@@ -84,10 +85,10 @@ export function AlternatingSection({
             )}
 
             <h2
-              className={`${titleFont} ${titleWeight} ${titleSizeClass(block.titleSize)} text-[#06245F] dark:text-white`}
+              className={`${titleFont} ${titleWeight} ${titleSizeClass(block.titleSize)} text-[#13302A] dark:text-white`}
               style={{ color: brandTextColor(block.titleColor) }}
             >
-              {block.title && titleCase(block.title, locale)}
+              <AccentTitle text={block.title && titleCase(block.title, locale)} />
             </h2>
 
             {block.content && (

@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import Image from 'next/image'
-import { Menu, X } from 'lucide-react'
+import { ArrowUpRight, Menu, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { useTranslations } from 'next-intl'
@@ -86,8 +86,8 @@ export function Header({ settings }: { settings?: SiteSettings | null }) {
             className={cn(
               'flex items-center gap-1.5 rounded-full px-1.5 py-1 text-xs font-semibold transition-all duration-200 sm:px-2.5',
               active
-                ? 'bg-primary-600 text-white shadow-sm ring-2 ring-primary-600/20 dark:bg-primary-500'
-                : 'text-gray-600 hover:-translate-y-0.5 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-300 dark:hover:bg-gray-800 dark:hover:text-white',
+                ? 'bg-ink text-white shadow-sm dark:bg-primary-500'
+                : 'text-ink/70 hover:bg-ink/5 hover:text-ink dark:text-gray-300 dark:hover:bg-gray-800 dark:hover:text-white',
             )}
           >
             <span
@@ -104,7 +104,7 @@ export function Header({ settings }: { settings?: SiteSettings | null }) {
 
   return (
     <header
-      className={`${header?.sticky === false ? 'relative' : 'sticky top-0'} z-50 border-b border-gray-100 bg-white/90 backdrop-blur-md dark:border-gray-800 dark:bg-gray-900/90`}
+      className={`${header?.sticky === false ? 'relative' : 'sticky top-0'} z-50 border-b border-ink/5 bg-cream-light/90 shadow-[0_8px_30px_-18px_rgba(19,48,42,0.35)] backdrop-blur-md dark:border-gray-800 dark:bg-gray-900/90`}
     >
       <div className="container-custom">
         <div className="flex min-h-16 items-center justify-between gap-3 py-2 sm:min-h-20">
@@ -143,17 +143,17 @@ export function Header({ settings }: { settings?: SiteSettings | null }) {
                     href={href}
                     aria-current={active ? 'page' : undefined}
                     className={cn(
-                      'group relative rounded-lg px-3 py-2 text-sm font-medium transition-colors',
+                      'group relative rounded-lg px-3 py-2 text-[0.95rem] font-normal tracking-wide transition-colors',
                       active
-                        ? 'text-primary-600 dark:text-primary-400'
-                        : 'text-gray-700 hover:text-primary-600 dark:text-gray-300 dark:hover:text-primary-400',
+                        ? 'text-accent dark:text-primary-400'
+                        : 'text-ink/80 hover:text-accent dark:text-gray-300 dark:hover:text-primary-400',
                     )}
                   >
                     {t(item.key)}
                     <span
                       aria-hidden="true"
                       className={cn(
-                        'absolute inset-x-3 -bottom-0.5 h-0.5 origin-left rounded-full bg-[#E0A01C] transition-transform duration-300',
+                        'absolute inset-x-3 -bottom-0.5 h-0.5 origin-left rounded-full bg-[#D2540F] transition-transform duration-300',
                         active ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100',
                       )}
                     />
@@ -164,6 +164,10 @@ export function Header({ settings }: { settings?: SiteSettings | null }) {
           )}
 
           <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+            <Link href={getHref('/contact')} className="btn-ink hidden !px-5 !py-2.5 xl:inline-flex">
+              {t('quote')}
+              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
             {showThemeToggle && (
               <div className="hidden lg:block">
                 <ThemeToggle />
@@ -201,14 +205,18 @@ export function Header({ settings }: { settings?: SiteSettings | null }) {
                       className={cn(
                         'rounded-xl px-4 py-3 text-base font-medium transition-colors',
                         active
-                          ? 'bg-primary-50 text-primary-700 dark:bg-gray-800 dark:text-primary-400'
-                          : 'text-gray-700 hover:bg-gray-50 active:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800',
+                          ? 'bg-accent/10 text-accent dark:bg-gray-800 dark:text-primary-400'
+                          : 'text-ink hover:bg-ink/5 active:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800',
                       )}
                     >
                       {t(item.key)}
                     </Link>
                   )
                 })}
+                <Link href={getHref('/contact')} onClick={() => setMobileOpen(false)} className="btn-accent mt-2 w-full">
+                  {t('quote')}
+                  <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
               </nav>
             )}
             {showThemeToggle && (

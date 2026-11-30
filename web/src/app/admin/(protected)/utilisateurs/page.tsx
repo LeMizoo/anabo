@@ -17,7 +17,7 @@ const ROLE_STYLES: Record<AdminRoleName, string> = {
   CHAUFFEUR: 'bg-amber-100 text-amber-800',
 }
 
-const inputClass = 'w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500'
+const inputClass = 'w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent'
 
 export default async function AdminUsersPage({ searchParams }: Props) {
   const me = await getCurrentAdmin()
@@ -75,7 +75,7 @@ export default async function AdminUsersPage({ searchParams }: Props) {
             </select>
           </label>
           <div className="sm:col-span-2">
-            <button className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700">Enregistrer</button>
+            <button className="rounded-lg bg-ink px-4 py-2 text-sm font-semibold text-white hover:bg-ink-soft">Enregistrer</button>
           </div>
         </form>
       </details>

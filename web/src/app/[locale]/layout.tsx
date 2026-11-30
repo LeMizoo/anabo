@@ -91,7 +91,7 @@ export default async function LocaleLayout({ children, params }: Props) {
           {/* 👇 Le ThemeProvider englobe tout le contenu pour gérer le mode sombre 👇 */}
           <ThemeProvider attribute="class" defaultTheme="light" enableSystem>
             {/* On ajoute les classes de fond et de texte de base + transition */}
-            <div className="flex min-h-screen flex-col bg-white text-gray-900 transition-colors duration-300 dark:bg-gray-900 dark:text-gray-100">
+            <div data-site="public" className="flex min-h-screen flex-col bg-cream-light text-ink transition-colors duration-300 dark:bg-gray-900 dark:text-gray-100">
               <Header settings={settings} />
               <main className="flex-1">{children}</main>
               <Footer settings={settings} />

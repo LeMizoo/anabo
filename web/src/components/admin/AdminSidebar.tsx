@@ -41,7 +41,7 @@ export function AdminSidebar({ userRole, alerts }: { userRole: string; alerts: A
           href={item.href}
           onClick={closeMenu}
           className={`flex items-center gap-3 rounded-lg px-4 py-3 transition-colors ${
-            isActive ? 'bg-blue-600 text-white' : 'text-gray-400 hover:bg-gray-800 hover:text-white'
+            isActive ? 'bg-accent text-white' : 'text-white/65 hover:bg-white/10 hover:text-white'
           }`}
         >
           <Icon className="h-5 w-5" />
@@ -75,73 +75,73 @@ export function AdminSidebar({ userRole, alerts }: { userRole: string; alerts: A
 
       {/* Sidebar */}
       <aside
-        className={`print:hidden w-64 bg-gray-900 text-white min-h-screen flex flex-col fixed inset-y-0 left-0 z-50 transition-transform duration-300 md:static md:translate-x-0 shrink-0 ${
+        className={`print:hidden w-64 bg-ink text-white min-h-screen flex flex-col fixed inset-y-0 left-0 z-50 transition-transform duration-300 md:static md:translate-x-0 shrink-0 ${
           isOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
-        <div className="p-6 border-b border-gray-800 flex items-center justify-between">
+        <div className="p-6 border-b border-white/10 flex items-center justify-between">
           <div>
             <div className="flex items-center gap-2">
               <h2 className="text-2xl font-bold tracking-tight text-white">ANABO</h2>
               {alerts && <AlertBell initial={alerts} />}
             </div>
-            <p className="text-xs text-gray-400 mt-1 uppercase tracking-widest">{isDriver ? 'Espace chauffeur' : 'Administration'}</p>
+            <p className="text-xs text-white/60 mt-1 uppercase tracking-widest">{isDriver ? 'Espace chauffeur' : 'Administration'}</p>
           </div>
-          <button onClick={closeMenu} className="md:hidden text-gray-400 hover:text-white">
+          <button onClick={closeMenu} className="md:hidden text-white/60 hover:text-white">
             <X className="w-6 h-6" />
           </button>
         </div>
 
         <nav className="mt-6 flex-1 space-y-5 overflow-y-auto px-4">
           <section className="space-y-1">
-            <p className="mb-2 px-4 text-xs font-semibold uppercase tracking-wider text-gray-500">Espace de travail</p>
+            <p className="mb-2 px-4 text-xs font-semibold uppercase tracking-wider text-white/50">Espace de travail</p>
             {renderItems(primaryItems)}
           </section>
 
-          {adminItems.length > 0 && <section className="space-y-1 border-t border-gray-800 pt-4">
-            <p className="mb-2 px-4 text-xs font-semibold uppercase tracking-wider text-gray-500">Administration</p>
+          {adminItems.length > 0 && <section className="space-y-1 border-t border-white/10 pt-4">
+            <p className="mb-2 px-4 text-xs font-semibold uppercase tracking-wider text-white/50">Administration</p>
             {renderItems(adminItems)}
           </section>}
 
-          <section className="space-y-1 border-t border-gray-800 pt-4">
-            <p className="mb-2 px-4 text-xs font-semibold uppercase tracking-wider text-gray-500">Compte</p>
+          <section className="space-y-1 border-t border-white/10 pt-4">
+            <p className="mb-2 px-4 text-xs font-semibold uppercase tracking-wider text-white/50">Compte</p>
             {renderItems(accountItems)}
           </section>
 
           {!isDriver && <>
-          <div className="border-t border-gray-800 pt-4 pb-2">
-            <p className="px-4 text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Outils externes</p>
+          <div className="border-t border-white/10 pt-4 pb-2">
+            <p className="px-4 text-xs font-semibold text-white/50 uppercase tracking-wider mb-2">Outils externes</p>
           </div>
 
-          <a href="https://manager.simafri.com/clientarea.php" target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 px-4 py-3 text-gray-400 hover:bg-gray-800 hover:text-white transition-colors rounded-lg group">
-            <Server className="w-5 h-5 text-gray-500 group-hover:text-white" />
+          <a href="https://manager.simafri.com/clientarea.php" target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 px-4 py-3 text-white/60 hover:bg-white/10 hover:text-white transition-colors rounded-lg group">
+            <Server className="w-5 h-5 text-white/50 group-hover:text-white" />
             <span className="font-medium flex-1">cPanel (Simafri)</span>
             <ExternalLink className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
           </a>
 
-          <a href="https://amaretto.hostns.io:2096/" target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 px-4 py-3 text-gray-400 hover:bg-gray-800 hover:text-white transition-colors rounded-lg group">
-            <Mail className="w-5 h-5 text-gray-500 group-hover:text-white" />
+          <a href="https://amaretto.hostns.io:2096/" target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 px-4 py-3 text-white/60 hover:bg-white/10 hover:text-white transition-colors rounded-lg group">
+            <Mail className="w-5 h-5 text-white/50 group-hover:text-white" />
             <span className="font-medium flex-1">Webmail (anabo.mg)</span>
             <ExternalLink className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
           </a>
 
-          <a href="https://anabo-roadtrip.sanity.studio" target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 px-4 py-3 text-gray-400 hover:bg-gray-800 hover:text-white transition-colors rounded-lg group">
-            <Database className="w-5 h-5 text-gray-500 group-hover:text-white" />
+          <a href="https://anabo-roadtrip.sanity.studio" target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 px-4 py-3 text-white/60 hover:bg-white/10 hover:text-white transition-colors rounded-lg group">
+            <Database className="w-5 h-5 text-white/50 group-hover:text-white" />
             <span className="font-medium flex-1">Sanity Studio</span>
             <ExternalLink className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
           </a>
           </>}
         </nav>
 
-        <div className="p-4 border-t border-gray-800 space-y-2 mt-auto">
-          <Link href="/fr" onClick={closeMenu} className="flex items-center gap-3 px-4 py-3 text-gray-400 hover:text-white transition-colors rounded-lg hover:bg-gray-800">
+        <div className="p-4 border-t border-white/10 space-y-2 mt-auto">
+          <Link href="/fr" onClick={closeMenu} className="flex items-center gap-3 px-4 py-3 text-white/60 hover:text-white transition-colors rounded-lg hover:bg-white/10">
             <Home className="w-5 h-5" />
             <span className="font-medium">Retour au site</span>
           </Link>
           
           <button 
             onClick={() => signOut({ callbackUrl: '/admin/login' })}
-            className="w-full flex items-center gap-3 px-4 py-3 text-red-400 hover:text-red-300 transition-colors rounded-lg hover:bg-gray-800"
+            className="w-full flex items-center gap-3 px-4 py-3 text-red-400 hover:text-red-300 transition-colors rounded-lg hover:bg-white/10"
           >
             <LogOut className="w-5 h-5" />
             <span className="font-medium">Déconnexion</span>

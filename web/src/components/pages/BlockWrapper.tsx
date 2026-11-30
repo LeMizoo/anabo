@@ -8,15 +8,15 @@ type Props = {
 }
 
 const BG_CLASSES = {
-  white: 'bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100',
-  cream: 'bg-[#FDF8F5] dark:bg-gray-800 text-gray-900 dark:text-gray-100',
-  navy: 'bg-[#06245F] text-white',
+  white: 'bg-cream-light dark:bg-gray-900 text-ink dark:text-gray-100',
+  cream: 'bg-cream dark:bg-gray-800 text-ink dark:text-gray-100',
+  navy: 'bg-[#13302A] text-white',
 }
 
 const SPACING_CLASSES = {
-  sm: 'py-3 md:py-4',
-  md: 'py-6 md:py-8',
-  lg: 'py-10 md:py-12',
+  sm: 'py-5 md:py-7',
+  md: 'py-9 md:py-14',
+  lg: 'py-12 md:py-20',
 }
 
 export function BlockWrapper({ settings, children, className = '' }: Props) {

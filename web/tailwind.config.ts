@@ -26,6 +26,10 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
+        // Charte : encre vert profond, accent terre rouge, fond crème.
+        ink: { DEFAULT: '#13302A', soft: '#1E4A3F', deep: '#0B1F1A' },
+        accent: { DEFAULT: '#D2540F', hover: '#B4460B', light: '#F79A5C' },
+        cream: { DEFAULT: '#F6F1E9', light: '#FAF7F2' },
         primary: {
           50: '#fef7ee',
           100: '#fdecd7',
@@ -33,8 +37,8 @@ const config: Config = {
           300: '#f6b77b',
           400: '#f18f46',
           500: '#ed7222',
-          600: '#de5818',
-          700: '#b84216',
+          600: '#d2540f',
+          700: '#b4460b',
           800: '#933519',
           900: '#762e18',
           950: '#40150a',
@@ -53,20 +57,23 @@ const config: Config = {
           950: '#082f49',
         },
       },
+      // Une seule famille pour tout le site (Outfit) : les polices choisies dans Sanity
+      // (scripts, Playfair…) sont ramenées à la charte. L'accent italique des titres utilise Fraunces.
       fontFamily: {
-        sans: ['var(--font-inter)', 'system-ui', 'sans-serif'],
-        'dm-sans': ['var(--font-dm-sans)', 'system-ui', 'sans-serif'],
-        display: ['var(--font-poppins)', 'system-ui', 'sans-serif'],
-        poppins: ['var(--font-poppins)', 'system-ui', 'sans-serif'],
-        serif: ['var(--font-playfair)', 'Georgia', 'serif'],
-        'playfair-sc': ['var(--font-playfair-sc)', 'Georgia', 'serif'],
-        script: ['var(--font-perfect-script)', 'cursive'],
-        caflisch: ['var(--font-caflisch)', 'cursive'],
-        'perfect-sans': ['var(--font-perfect-sans)', 'sans-serif'],
-        euphoria: ['var(--font-euphoria)', 'cursive'],
-        haigrast: ['var(--font-haigrast)', 'cursive'],
-        'script-alt': ['var(--font-script-alt)', 'cursive'],
-        'script-in': ['var(--font-script-in)', 'cursive'],
+        sans: ['var(--font-outfit)', 'system-ui', 'sans-serif'],
+        'dm-sans': ['var(--font-outfit)', 'system-ui', 'sans-serif'],
+        display: ['var(--font-outfit)', 'system-ui', 'sans-serif'],
+        poppins: ['var(--font-outfit)', 'system-ui', 'sans-serif'],
+        serif: ['var(--font-outfit)', 'system-ui', 'sans-serif'],
+        'playfair-sc': ['var(--font-outfit)', 'system-ui', 'sans-serif'],
+        script: ['var(--font-outfit)', 'system-ui', 'sans-serif'],
+        caflisch: ['var(--font-outfit)', 'system-ui', 'sans-serif'],
+        'perfect-sans': ['var(--font-outfit)', 'system-ui', 'sans-serif'],
+        euphoria: ['var(--font-outfit)', 'system-ui', 'sans-serif'],
+        haigrast: ['var(--font-outfit)', 'system-ui', 'sans-serif'],
+        'script-alt': ['var(--font-outfit)', 'system-ui', 'sans-serif'],
+        'script-in': ['var(--font-outfit)', 'system-ui', 'sans-serif'],
+        accent: ['var(--font-fraunces)', 'Georgia', 'serif'],
       },
       container: {
         center: true,

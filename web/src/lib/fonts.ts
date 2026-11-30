@@ -1,5 +1,22 @@
 import localFont from 'next/font/local'
 
+// Police principale du site (titres et texte) : géométrique, légère, très lisible.
+export const outfit = localFont({
+  src: '../../public/fonts/outfit-latin-wght-normal.woff2',
+  weight: '100 900',
+  variable: '--font-outfit',
+  display: 'swap',
+})
+
+// Accent des titres : serif italique (mot ou fin de titre mis en valeur).
+export const fraunces = localFont({
+  src: '../../public/fonts/fraunces-latin-500-italic.woff2',
+  weight: '500',
+  style: 'italic',
+  variable: '--font-fraunces',
+  display: 'swap',
+})
+
 export const dmSans = localFont({
   src: '../../public/fonts/dm-sans-latin.woff2',
   weight: '100 1000',
@@ -170,6 +187,8 @@ export const scriptIn = localFont({
 })
 /** Variables CSS de toutes les polices, à appliquer sur la balise <html>. */
 export const fontVariables = [
+  outfit,
+  fraunces,
   inter,
   dmSans,
   poppins,

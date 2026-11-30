@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useLocale } from 'next-intl'
 import { brandTextColor, titleCase, titleSizeClass } from '@/lib/typography'
 import type { BrandTextColor } from '@/lib/types'
+import { AccentTitle } from '@/components/ui/AccentTitle'
 
 const JOTFORM_WIDGET_ID =
   '01a1ca2cc4b070008c5f6a0c0746e3ba68b6'
@@ -112,12 +113,12 @@ export function JotformWidget({
     <section className="bg-white">
       <div className="container-custom mx-auto max-w-6xl px-4">
         <h2
-          className={`mb-12 text-center text-[#06245F] ${
+          className={`mb-12 text-center text-[#13302A] ${
             titleFont || 'font-caflisch'
           } ${titleWeight || 'font-normal'} ${titleSizeClass(titleSize)}`}
           style={{ color: brandTextColor(titleColor) }}
         >
-          {titleCase(title || t.title, locale)}
+          <AccentTitle text={titleCase(title || t.title, locale)} />
         </h2>
 
         <div

@@ -6,6 +6,7 @@ import { getImageUrl } from '@/lib/sanity'
 import { brandTextColor, titleCase, titleSizeClass, headingFont } from '@/lib/typography'
 import { localizeInternalPath } from '@/lib/localized-path'
 import { ImageFrame, imageContentStyle } from './ImageFrame'
+import { AccentTitle } from '@/components/ui/AccentTitle'
 
 type Props = {
   block: CardsBlock
@@ -22,14 +23,14 @@ const columnClasses = {
 
 const cardStyleClasses = {
   simple: '',
-  bordered: 'border border-gray-200 dark:border-gray-700',
-  shadow: 'shadow-md',
+  bordered: 'border border-ink/10 dark:border-gray-700',
+  shadow: 'shadow-[0_1px_2px_rgba(19,48,42,0.06)] ring-1 ring-ink/5',
 }
 
 const backgroundClasses = {
   white: 'bg-white dark:bg-gray-900',
-  cream: 'bg-[#FDF8F5] dark:bg-gray-800',
-  navy: 'bg-[#06245F] text-white',
+  cream: 'bg-[#F6F1E9] dark:bg-gray-800',
+  navy: 'bg-[#13302A] text-white',
 }
 
 const alignmentClasses = {
@@ -69,7 +70,7 @@ export function CardsSection({
           }`}
           style={{ color: brandTextColor(block.titleColor) }}
         >
-          {titleCase(block.title, locale)}
+          <AccentTitle text={titleCase(block.title, locale)} />
         </h2>
       )}
       {block.description && (
@@ -90,7 +91,7 @@ export function CardsSection({
             return (
               <article
                 key={card._key || index}
-                className={`group flex min-w-0 flex-col overflow-hidden rounded-xl transition-all duration-300 hover:-translate-y-1 hover:shadow-xl ${cardStyle} ${background}`}
+                className={`group flex min-w-0 flex-col overflow-hidden rounded-[1.75rem] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_24px_50px_-28px_rgba(19,48,42,0.45)] ${cardStyle} ${background}`}
               >
                 {card.image && (
                   <div
@@ -138,11 +139,7 @@ export function CardsSection({
                   {card.cta?.label && card.cta.link && (
                     <Link
                       href={localizeInternalPath(card.cta.link, locale)}
-                      className={`mt-5 inline-flex rounded-lg px-5 py-2.5 font-semibold text-white transition hover:-translate-y-0.5 hover:shadow-lg hover:brightness-110 active:translate-y-0 ${
-                        block.backgroundColor === 'navy'
-                          ? 'bg-[#E0A01C]'
-                          : 'bg-[#06245F]'
-                      }`}
+                      className={`mt-6 self-start !px-5 !py-2.5 ${block.backgroundColor === 'navy' ? 'btn-accent' : 'btn-ink'}`}
                     >
                       {card.cta.label}
                     </Link>

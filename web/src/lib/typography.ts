@@ -34,6 +34,12 @@ const SUBTITLE_SIZE_CLASSES: Record<string, string> = {
   '2xl': 'text-[clamp(1.5rem,4vw,2.25rem)]',
 }
 
+/** Taille des titres de hero : grande, mais bornée pour les titres longs. */
+export function heroTitleSize(size?: string) {
+  if (size === 'sm' || size === 'md' || size === 'h3') return 'text-[clamp(2rem,4vw,3.25rem)]'
+  return 'text-[clamp(2.25rem,4.6vw,4.4rem)]'
+}
+
 export function titleSizeClass(size?: string) {
   return TITLE_SIZE_CLASSES[size || 'md'] || TITLE_SIZE_CLASSES.md
 }

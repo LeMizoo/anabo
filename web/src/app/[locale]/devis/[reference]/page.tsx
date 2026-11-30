@@ -95,7 +95,7 @@ export default async function DevisPage({ params, searchParams }: Props) {
 
   // Bloc « acompte » : montant, moyen de paiement, référence à indiquer.
   const depositBlock = payment.depositPercent > 0 && (
-    <div className="space-y-1 rounded-lg border border-blue-200 bg-blue-50 p-4 text-sm text-blue-950">
+    <div className="space-y-1 rounded-2xl border border-accent/20 bg-accent/5 p-4 text-sm text-ink">
       <p className="font-semibold">{t('depositTitle')}</p>
       <p>{t('depositRequired', { percent: payment.depositPercent })}</p>
       {deposit !== null && (
@@ -105,7 +105,7 @@ export default async function DevisPage({ params, searchParams }: Props) {
       {payment.accountHolder && <p>{t('depositHolder', { holder: payment.accountHolder })}</p>}
       <p>{t('depositRef', { reference: quote.reference })}</p>
       {payment.instructions && <p>{payment.instructions}</p>}
-      <p className="pt-1 text-xs text-blue-800">{t('depositFinal')}</p>
+      <p className="pt-1 text-xs text-ink/70">{t('depositFinal')}</p>
     </div>
   )
 

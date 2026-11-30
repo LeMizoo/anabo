@@ -63,8 +63,8 @@ export function QuoteReviewDialog({
         className="max-h-[90dvh] w-full overflow-y-auto rounded-t-2xl bg-white p-6 text-slate-800 shadow-2xl sm:max-w-lg sm:rounded-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <h2 id="quote-review-title" className="flex items-center gap-2 font-sans text-xl font-semibold text-[#06245F]">
-          <ShieldCheck className="h-6 w-6 text-[#E0A01C]" aria-hidden="true" />
+        <h2 id="quote-review-title" className="flex items-center gap-2 font-sans text-xl font-semibold text-[#13302A]">
+          <ShieldCheck className="h-6 w-6 text-[#D2540F]" aria-hidden="true" />
           {t('reviewTitle')}
         </h2>
 
@@ -75,7 +75,7 @@ export function QuoteReviewDialog({
                 <span className="text-slate-600">
                   {estimate?.days ? `${t('total')} (${t('days', { days: estimate.days })})` : t('totalProgram', { days: estimate?.referenceDays ?? 0 })}
                 </span>
-                <strong className="text-lg text-[#06245F]">{total}</strong>
+                <strong className="text-lg text-[#13302A]">{total}</strong>
               </p>
               {range && estimate?.rangeDays && (
                 <p className="text-xs text-slate-600">{t('rangeNote', { range, min: estimate.rangeDays.min, max: estimate.rangeDays.max })}</p>
@@ -83,7 +83,7 @@ export function QuoteReviewDialog({
               {percent > 0 && deposit && (
                 <p className="flex flex-wrap justify-between gap-2">
                   <span className="text-slate-600">{t('deposit', { percent })}</span>
-                  <strong className="text-lg text-[#E0A01C]">{deposit}</strong>
+                  <strong className="text-lg text-[#D2540F]">{deposit}</strong>
                 </p>
               )}
               <p className="text-xs text-slate-500">{t('includes')}</p>
@@ -126,7 +126,7 @@ export function QuoteReviewDialog({
             type="button"
             onClick={onConfirmAction}
             disabled={sending}
-            className="inline-flex items-center justify-center gap-2 rounded-full bg-[#06245F] px-6 py-3 font-semibold text-white shadow-md transition hover:-translate-y-0.5 hover:bg-[#0b347d] disabled:opacity-60"
+            className="inline-flex items-center justify-center gap-2 rounded-full bg-[#13302A] px-6 py-3 font-semibold text-white shadow-md transition hover:-translate-y-0.5 hover:bg-[#1E4A3F] disabled:opacity-60"
           >
             {sending && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
             {t('send')}

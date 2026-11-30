@@ -211,7 +211,7 @@ export default async function AdminDemandesPage({ searchParams }: Props) {
             aria-current={tab.active ? 'page' : undefined}
             className={`inline-flex items-center gap-1 rounded-full border px-3 py-1.5 text-sm font-medium transition ${
               tab.active
-                ? 'border-blue-900 bg-blue-900 text-white'
+                ? 'border-ink bg-ink text-white'
                 : tab.archive
                   ? 'border-dashed border-gray-400 bg-gray-50 text-gray-700 hover:bg-gray-100'
                   : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50'
@@ -473,7 +473,7 @@ export default async function AdminDemandesPage({ searchParams }: Props) {
                   href={buildUrl({ page: String(p) })}
                   aria-current={p === currentPage ? 'page' : undefined}
                   className={`inline-flex h-9 min-w-9 items-center justify-center rounded-lg border px-2 text-sm font-medium ${
-                    p === currentPage ? 'border-blue-900 bg-blue-900 text-white' : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50'
+                    p === currentPage ? 'border-ink bg-ink text-white' : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50'
                   }`}
                 >
                   {p}

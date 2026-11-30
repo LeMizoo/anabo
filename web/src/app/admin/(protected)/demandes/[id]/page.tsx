@@ -322,7 +322,7 @@ export default async function AdminDemandeDetailPage({ params }: Props) {
       )}
 
       {/* Résumé du voyage : séjour, montants et paiements en un coup d'œil (évite les erreurs). */}
-      <section className="rounded-xl border-2 border-blue-900/20 bg-white p-5 shadow-sm" aria-labelledby="trip-summary-title">
+      <section className="rounded-xl border-2 border-ink/20 bg-white p-5 shadow-sm" aria-labelledby="trip-summary-title">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <h2 id="trip-summary-title" className="text-lg font-semibold text-gray-900">Résumé du voyage</h2>
           <span className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${quoteStatusColor(quote.status)}`}>
@@ -558,7 +558,7 @@ export default async function AdminDemandeDetailPage({ params }: Props) {
                   name="roadCondition"
                   required
                   defaultValue={quote.roadCondition || ''}
-                  className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                  className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
                 >
                   <option value="" disabled>
                     Sélectionner l&apos;état des routes
@@ -617,7 +617,7 @@ export default async function AdminDemandeDetailPage({ params }: Props) {
                   required
                   defaultValue={quote.selectedDurationDays ?? ''}
                   placeholder="Ex. : 9"
-                  className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                  className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
                 />
                 <p className="mt-1 text-xs text-gray-500">
                   Cette durée reste libre : vous pouvez choisir une valeur
@@ -629,7 +629,7 @@ export default async function AdminDemandeDetailPage({ params }: Props) {
                 <FormSubmitButton
                   label="Enregistrer la préparation du voyage"
                   pendingLabel="Enregistrement..."
-                  className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="inline-flex items-center gap-2 rounded-lg bg-ink px-4 py-2 text-sm font-medium text-white transition hover:bg-ink-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
                 />
               </div>
             </form>
@@ -883,7 +883,7 @@ export default async function AdminDemandeDetailPage({ params }: Props) {
                 defaultValue={quote.quoteDetails || ''}
                 rows={8}
                 maxLength={20000}
-                className="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm transition focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                className="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm transition focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
                 placeholder="Contenu du devis envoyé au client..."
               />
             </div>
@@ -901,7 +901,7 @@ export default async function AdminDemandeDetailPage({ params }: Props) {
                 defaultValue={quote.adminNotes || ''}
                 rows={4}
                 maxLength={20000}
-                className="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm transition focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+                className="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm transition focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
                 placeholder="Notes internes (non visibles par le client)..."
               />
             </div>
@@ -910,7 +910,7 @@ export default async function AdminDemandeDetailPage({ params }: Props) {
               <FormSubmitButton
                 label="Enregistrer le devis et les notes"
                 pendingLabel="Enregistrement..."
-                className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+                className="inline-flex items-center gap-2 rounded-lg bg-ink px-4 py-2 text-sm font-medium text-white transition hover:bg-ink-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
               />
             </div>
           </form>
@@ -985,7 +985,7 @@ export default async function AdminDemandeDetailPage({ params }: Props) {
                   Total : <strong>{quote.quoteTotalAmount !== null ? formatAmount(quote.quoteTotalAmount, quote.quoteCurrency) : 'non saisi'}</strong>
                   {quote.quoteTotalAmount !== null && !hasSplit && <span className="text-amber-700"> · non ventilé</span>}
                 </p>
-                <FormSubmitButton label="Enregistrer" pendingLabel="…" className="rounded-lg bg-blue-900 px-3 py-1.5 text-sm font-semibold text-white disabled:opacity-60" />
+                <FormSubmitButton label="Enregistrer" pendingLabel="…" className="rounded-lg bg-ink px-3 py-1.5 text-sm font-semibold text-white disabled:opacity-60" />
               </div>
             </form>
             <p className="mt-3 text-gray-800">
@@ -1136,7 +1136,7 @@ export default async function AdminDemandeDetailPage({ params }: Props) {
                   </option>
                 ))}
               </select>
-              <FormSubmitButton label="Enregistrer" pendingLabel="…" className="w-full rounded-lg bg-blue-900 px-3 py-1.5 text-sm font-semibold text-white disabled:opacity-60" />
+              <FormSubmitButton label="Enregistrer" pendingLabel="…" className="w-full rounded-lg bg-ink px-3 py-1.5 text-sm font-semibold text-white disabled:opacity-60" />
             </form>
           </section>
 

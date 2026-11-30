@@ -71,14 +71,14 @@ export function PageRenderer({ modules, circuits = [], globalHeadingFont, global
       {navigableModules.length >= 3 && (
         <nav className="container-custom mx-auto max-w-6xl px-4 py-4" aria-label={sectionNavLabel}>
           <details className="group rounded-xl border border-slate-200 bg-white shadow-sm">
-            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 font-semibold text-[#06245F] marker:hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E0A01C]">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 font-semibold text-[#13302A] marker:hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D2540F]">
               {sectionNavLabel}
-              <span aria-hidden="true" className="text-[#E0A01C] transition-transform group-open:rotate-180">⌄</span>
+              <span aria-hidden="true" className="text-[#D2540F] transition-transform group-open:rotate-180">⌄</span>
             </summary>
             <div className="grid max-h-64 gap-1 overflow-y-auto border-t border-slate-100 p-3 sm:grid-cols-2 lg:grid-cols-3">
               {navigableModules.map((module, index) => {
                 const anchor = module.settings?.anchorId || makeSectionId(module.title, index)
-                return <a key={anchor} href={`#${anchor}`} className="rounded-lg px-3 py-2 text-sm text-slate-700 transition hover:bg-amber-50 hover:text-[#06245F] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E0A01C]">{module.title}</a>
+                return <a key={anchor} href={`#${anchor}`} className="rounded-lg px-3 py-2 text-sm text-slate-700 transition hover:bg-amber-50 hover:text-[#13302A] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D2540F]">{module.title}</a>
               })}
             </div>
           </details>

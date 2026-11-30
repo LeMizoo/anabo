@@ -54,7 +54,7 @@ export function QuoteForm({ quoteId, initialDetails }: { quoteId: string, initia
           maxLength={20000}
           disabled={isPending}
           aria-describedby="quote-details-count"
-          className="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm outline-none transition focus:border-[#E0A01C] focus:ring-2 focus:ring-[#E0A01C]/30 disabled:bg-gray-50 font-mono"
+          className="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm outline-none transition focus:border-[#D2540F] focus:ring-2 focus:ring-[#D2540F]/30 disabled:bg-gray-50 font-mono"
           placeholder="Ex: Prix total : 1500€&#10;Inclus : Véhicule, chauffeur, essence, hébergement..."
         />
         <p id="quote-details-count" className="mt-1 text-right text-xs text-gray-500">
@@ -64,7 +64,7 @@ export function QuoteForm({ quoteId, initialDetails }: { quoteId: string, initia
       <button 
         type="submit" 
         disabled={isPending}
-        className="rounded-lg bg-[#E0A01C] px-6 py-3 font-semibold text-white transition hover:opacity-90 active:scale-95 disabled:opacity-50 flex items-center gap-2"
+        className="rounded-lg bg-[#D2540F] px-6 py-3 font-semibold text-white transition hover:opacity-90 active:scale-95 disabled:opacity-50 flex items-center gap-2"
       >
         {isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
         Enregistrer le devis

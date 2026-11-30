@@ -5,26 +5,26 @@
 @layer base {
   /* Couleurs de marque : lisibles en mode clair comme en mode sombre. */
   :root {
-    --brand-navy: #06245f;
-    --brand-gold: #e0a01c;
+    --brand-navy: #13302A;
+    --brand-gold: #D2540F;
     --brand-charcoal: #374151;
     --brand-white: #ffffff;
   }
 
   .dark {
-    --brand-navy: #dce6f7;
+    --brand-navy: #E3EEE9;
     --brand-charcoal: #e5e7eb;
   }
 
   /* Zones claires sans variante sombre (cartes blanches, formulaire crème…) :
      elles restent claires en mode sombre, donc gardent les couleurs d'origine. */
-  .dark :is(.bg-white, .bg-\[\#F8F6F1\], .bg-\[\#FDF8F5\], .bg-slate-50, .bg-gray-50, .bg-amber-50, .bg-stone-50):not([class*='dark:bg-']) {
-    --brand-navy: #06245f;
+  .dark :is(.bg-white, .bg-\[\#F6F1E9\], .bg-\[\#FAF7F2\], .bg-cream, .bg-cream-light, .bg-slate-50, .bg-gray-50, .bg-amber-50, .bg-stone-50):not([class*='dark:bg-']) {
+    --brand-navy: #13302A;
     --brand-charcoal: #374151;
   }
 
   /* Bleu marine écrit en dur dans les composants : suit la même règle. */
-  .dark .text-\[\#06245F\] {
+  .dark .text-\[\#13302A\] {
     color: var(--brand-navy);
   }
 
@@ -38,16 +38,37 @@
   }
 
   body {
-    @apply bg-white text-gray-900 antialiased;
+    @apply bg-cream-light text-ink antialiased;
     overflow-wrap: break-word;
     text-rendering: optimizeLegibility;
   }
 
   /* Titres : police moderne par défaut, lignes équilibrées, pas de débordement. */
   h1, h2, h3, h4, h5, h6 {
-    @apply font-serif font-normal tracking-tight;
+    @apply font-sans font-normal;
+    letter-spacing: -0.025em;
+    line-height: 1.1;
     text-wrap: balance;
     overflow-wrap: anywhere;
+  }
+
+  /* Site public : les grands titres restent légers, quel que soit le poids choisi dans Sanity. */
+  [data-site] :is(h1, h2)[class] {
+    font-weight: 400;
+  }
+
+  /* Titres réglés en « or » dans Sanity : encre, la fin du titre portant l'accent. */
+  [data-site] :is(h1, h2)[style*='--brand-gold'] {
+    color: var(--brand-navy) !important;
+  }
+
+  /* Sur fond encre, l'encre des titres devient blanche. */
+  [data-site] .bg-\[\#13302A\] {
+    --brand-navy: #ffffff;
+  }
+
+  [data-site] h3[class]:is(.font-bold, .font-extrabold, .font-black) {
+    font-weight: 500;
   }
 
   p, li {
@@ -69,12 +90,12 @@
   }
 
   :focus-visible {
-    outline: 2px solid #e0a01c;
+    outline: 2px solid #D2540F;
     outline-offset: 2px;
   }
 
   ::selection {
-    background: rgb(224 160 28 / 0.25);
+    background: rgb(210 84 15 / 0.2);
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -88,6 +109,50 @@
 }
 
 @layer components {
+  /* Charte « road trip » : titres légers, fin de titre en serif italique terre rouge. */
+  .title-accent {
+    @apply font-accent italic text-accent;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+  }
+
+  .title-accent-light .title-accent,
+  .title-accent.title-accent-light {
+    color: #f79a5c;
+  }
+
+  .hero-split .title-accent {
+    color: #f79a5c;
+  }
+
+  @media (min-width: 1024px) {
+    .hero-split .title-accent {
+      color: #d2540f;
+    }
+  }
+
+  .eyebrow {
+    @apply text-[0.7rem] font-semibold uppercase tracking-[0.28em] text-accent sm:text-xs;
+  }
+
+  .btn-accent {
+    @apply inline-flex items-center justify-center gap-2.5 rounded-full bg-accent px-7 py-3.5 text-sm font-semibold text-white shadow-[0_12px_30px_-10px_rgba(210,84,15,0.7)] transition hover:-translate-y-0.5 hover:bg-accent-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2;
+  }
+
+  .btn-ink {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-ink px-6 py-3 text-sm font-semibold tracking-wide text-white transition hover:bg-ink-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2;
+  }
+
+  .btn-outline {
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-ink/25 px-7 py-3.5 text-sm font-semibold text-ink transition hover:border-ink hover:bg-ink hover:text-white;
+  }
+
+  /* Lignes de relief discrètes (fond du hero) */
+  .contour-lines {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='640' viewBox='0 0 640 640' fill='none' stroke='%23D2540F' stroke-opacity='.13'%3E%3Cpath d='M-20 90c120-60 220 40 340 0s200-70 340-10'/%3E%3Cpath d='M-20 170c130-50 210 50 350 5s190-60 330 0'/%3E%3Cpath d='M-20 250c110-40 230 45 350 0s210-50 330 10'/%3E%3Cpath d='M-20 330c140-60 220 40 340 0s200-60 340 0'/%3E%3Cpath d='M-20 410c120-50 220 50 350 5s190-60 330 0'/%3E%3Cpath d='M-20 490c110-40 230 45 350 0s210-50 330 10'/%3E%3Cpath d='M-20 570c140-60 220 40 340 0s200-60 340 0'/%3E%3C/svg%3E");
+    background-size: 640px 640px;
+  }
+
   .container-custom {
     @apply container mx-auto px-4 sm:px-6 lg:px-8;
   }

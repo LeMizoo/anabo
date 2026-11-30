@@ -11,6 +11,7 @@ import type { HomePage, HeroBlock, Circuit } from '@/lib/types'
 import { titleCase, titleSizeClass } from '@/lib/typography'
 import { SITE_NAME, SITE_URL } from '@/lib/site'
 import { pageAlternates } from '@/lib/seo'
+import { AccentTitle } from '@/components/ui/AccentTitle'
 
 type Props = {
   params: Promise<{ locale: string }>
@@ -110,7 +111,7 @@ export default async function HomePage({ params }: Props) {
     return (
       <section className="container-custom py-20">
         <h1 className={`font-bold ${titleSizeClass('xl')}`}>
-          {titleCase(t('fallbackTitle'), locale)}
+          <AccentTitle text={titleCase(t('fallbackTitle'), locale)} />
         </h1>
         <p className="mt-4 text-gray-600">
           {t('fallbackDescription')}

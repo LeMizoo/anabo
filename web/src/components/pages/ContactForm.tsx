@@ -13,6 +13,7 @@ import { QuoteEstimatePanel, type QuoteEstimate } from './QuoteEstimatePanel'
 import { QuoteReviewDialog } from './QuoteReviewDialog'
 import { QuoteReceivedAt } from './QuoteReceivedAt'
 import { NOSY_BE_DEFAULT_OPTION, type NosyBeOption } from '@/lib/nosy-be-option'
+import { AccentTitle } from '@/components/ui/AccentTitle'
 
 type Circuit = {
   slug: string
@@ -46,9 +47,9 @@ type Props = {
 }
 
 const inputClass =
-  'w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-800 transition focus:border-[#06245F] focus:outline-none focus:ring-2 focus:ring-[#06245F]/15'
+  'w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-800 transition focus:border-[#13302A] focus:outline-none focus:ring-2 focus:ring-[#13302A]/15'
 
-const labelClass = 'mb-1.5 block text-sm font-medium text-[#06245F]'
+const labelClass = 'mb-1.5 block text-sm font-medium text-[#13302A]'
 
 function detectSeasonFromDate(dateStr: string): TravelSeason | null {
   const match = dateStr.match(/^\d{4}-(\d{2})-\d{2}$/)
@@ -403,13 +404,13 @@ export function ContactForm({
   // Dans la fenêtre (mode « both »), le titre indique le formulaire ouvert.
   const formHeading = isChoice ? t(isQuote ? 'quoteTitle' : 'contactTitle') : block.title
   const formContent = (
-    <div className="rounded-3xl bg-[#F8F6F1] p-6 shadow-sm md:p-10">
+    <div className="rounded-3xl bg-[#F6F1E9] p-6 shadow-sm md:p-10">
       {formHeading && (
         <h2
           className={`mb-3 pr-10 text-center ${titleSizeClass(isChoice ? 'h3' : block.titleSize)} ${headingFont(block.titleFont, formHeading)} ${block.titleWeight || 'font-normal'}`}
           style={{ color: brandTextColor(block.titleColor) }}
         >
-          {titleCase(formHeading, locale)}
+          <AccentTitle text={titleCase(formHeading, locale)} />
         </h2>
       )}
 
@@ -424,7 +425,7 @@ export function ContactForm({
           <CheckCircle2 className="mx-auto mb-3 h-10 w-10 text-green-600" />
           <h3 className="text-lg font-semibold">{t('successTitle')}</h3>
           <p className="mt-1 text-sm">{t('successBody')}</p>
-          <p className="mt-3 inline-block rounded-lg bg-white px-4 py-2 font-mono text-sm font-semibold text-[#06245F] shadow-xs">
+          <p className="mt-3 inline-block rounded-lg bg-white px-4 py-2 font-mono text-sm font-semibold text-[#13302A] shadow-xs">
             {t('referenceLabel')} : {reference}
           </p>
           <div>
@@ -542,7 +543,7 @@ export function ContactForm({
 
           {isQuote && circuitOptions.length > 1 && (
             <div className="rounded-2xl border border-gray-200 bg-white/70 p-4">
-              <p className="mb-2.5 text-sm font-medium text-[#06245F]">
+              <p className="mb-2.5 text-sm font-medium text-[#13302A]">
                 {t('extraCircuits')}
               </p>
               <div className="grid gap-2 sm:grid-cols-2">
@@ -552,7 +553,7 @@ export function ContactForm({
                   return (
                     <label
                       key={c.slug}
-                      className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm text-gray-700 transition hover:border-[#06245F]/40"
+                      className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm text-gray-700 transition hover:border-[#13302A]/40"
                     >
                       <input
                         type="checkbox"
@@ -560,7 +561,7 @@ export function ContactForm({
                         value={c.slug}
                         checked={checked}
                         onChange={() => toggleExtraCircuit(c.slug)}
-                        className="h-4 w-4 rounded border-gray-300 text-[#06245F] focus:ring-[#06245F]"
+                        className="h-4 w-4 rounded border-gray-300 text-[#13302A] focus:ring-[#13302A]"
                       />
                       <span className="truncate">{c.title}</span>
                     </label>
@@ -571,8 +572,8 @@ export function ContactForm({
           )}
 
           {isQuote && selectedCircuitSlugs.length > 0 && (
-            <div className="rounded-2xl border border-[#06245F]/15 bg-white/80 p-4 text-sm text-gray-700">
-              <p className="font-semibold text-[#06245F]">{durationEstimateTitle}</p>
+            <div className="rounded-2xl border border-[#13302A]/15 bg-white/80 p-4 text-sm text-gray-700">
+              <p className="font-semibold text-[#13302A]">{durationEstimateTitle}</p>
 
               {!startDate ? (
                 <p className="mt-1 text-xs text-gray-500">
@@ -618,7 +619,7 @@ export function ContactForm({
                       </>
                     )}
                   </p>
-                  <p className="text-sm font-semibold text-[#06245F]">
+                  <p className="text-sm font-semibold text-[#13302A]">
                     {combinedRange.minDays === combinedRange.maxDays
                       ? `${combinedRange.minDays} ${locale === 'en' ? 'days' : locale === 'it' ? 'giorni' : 'jours'}`
                       : `${combinedRange.minDays} – ${combinedRange.maxDays} ${locale === 'en' ? 'days' : locale === 'it' ? 'giorni' : 'jours'}`}
@@ -777,7 +778,7 @@ export function ContactForm({
           <button
             type="submit"
             disabled={sending}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#06245F] px-8 py-3.5 font-semibold text-white shadow-md transition hover:-translate-y-0.5 hover:bg-[#0b347d] disabled:opacity-60 sm:w-auto"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#13302A] px-8 py-3.5 font-semibold text-white shadow-md transition hover:-translate-y-0.5 hover:bg-[#1E4A3F] disabled:opacity-60 sm:w-auto"
           >
             {sending && <Loader2 className="h-4 w-4 animate-spin" />}
             {sending
@@ -802,13 +803,13 @@ export function ContactForm({
   if (isChoice) {
     return (
       <section className="container-custom mx-auto max-w-3xl px-4">
-        <div className="rounded-3xl bg-[#F8F6F1] p-6 text-center shadow-sm md:p-10">
+        <div className="rounded-3xl bg-[#F6F1E9] p-6 text-center shadow-sm md:p-10">
           {block.title && (
             <h2
               className={`mb-3 ${titleSizeClass(block.titleSize)} ${headingFont(block.titleFont, block.title)} ${block.titleWeight || 'font-normal'}`}
               style={{ color: brandTextColor(block.titleColor) }}
             >
-              {titleCase(block.title, locale)}
+              <AccentTitle text={titleCase(block.title, locale)} />
             </h2>
           )}
           {block.description && <p className="mx-auto mb-8 max-w-2xl text-gray-600">{block.description}</p>}
@@ -818,7 +819,7 @@ export function ContactForm({
               aria-haspopup="dialog"
               aria-expanded={activeForm === 'contact'}
               onClick={(e) => openForm('contact', e.currentTarget)}
-              className="inline-flex items-center justify-center gap-2 rounded-full border-2 border-[#06245F] bg-white px-7 py-3 font-semibold text-[#06245F] transition hover:-translate-y-0.5 hover:bg-[#06245F]/5"
+              className="inline-flex items-center justify-center gap-2 rounded-full border-2 border-[#13302A] bg-white px-7 py-3 font-semibold text-[#13302A] transition hover:-translate-y-0.5 hover:bg-[#13302A]/5"
             >
               <Mail className="h-5 w-5" aria-hidden="true" />
               {t('openContact')}
@@ -828,7 +829,7 @@ export function ContactForm({
               aria-haspopup="dialog"
               aria-expanded={activeForm === 'quote'}
               onClick={(e) => openForm('quote', e.currentTarget)}
-              className="inline-flex items-center justify-center gap-2 rounded-full bg-[#06245F] px-7 py-3 font-semibold text-white shadow-md transition hover:-translate-y-0.5 hover:bg-[#0b347d]"
+              className="inline-flex items-center justify-center gap-2 rounded-full bg-[#13302A] px-7 py-3 font-semibold text-white shadow-md transition hover:-translate-y-0.5 hover:bg-[#1E4A3F]"
             >
               <FileText className="h-5 w-5" aria-hidden="true" />
               {t('openQuote')}

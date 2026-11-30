@@ -98,7 +98,7 @@ export function ChangePasswordForm() {
       <button
         type="submit"
         disabled={isPending}
-        className="rounded-lg bg-blue-600 px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:opacity-50 flex items-center gap-2"
+        className="rounded-lg bg-ink px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-ink-soft disabled:opacity-50 flex items-center gap-2"
       >
         {isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <KeyRound className="w-4 h-4" />}
         Mettre à jour le mot de passe

@@ -177,7 +177,7 @@ export function generateStaticParams() {
 }
 
 const card = 'rounded-2xl border border-slate-200 bg-white p-6'
-const h2 = 'text-2xl font-semibold text-[#06245F]'
+const h2 = 'text-2xl font-semibold text-[#13302A]'
 
 export default async function CancellationPage({ params }: Props) {
   const { locale } = await params
@@ -186,7 +186,7 @@ export default async function CancellationPage({ params }: Props) {
   const payment = await getPaymentSettings()
 
   const email = (
-    <a className="font-semibold text-blue-800 underline" href={`mailto:contact@anabo.mg?subject=${encodeURIComponent(c.mailSubject)}`}>
+    <a className="font-semibold text-accent underline" href={`mailto:contact@anabo.mg?subject=${encodeURIComponent(c.mailSubject)}`}>
       contact@anabo.mg
     </a>
   )
@@ -195,7 +195,7 @@ export default async function CancellationPage({ params }: Props) {
     <div className="mx-auto max-w-4xl space-y-8 px-4 py-16 text-slate-800">
       <header>
         <p className="text-sm font-semibold uppercase tracking-wide text-amber-700">ANABO Roadtrip Madagascar</p>
-        <h1 className="mt-2 text-4xl font-bold text-[#06245F]">{c.title}</h1>
+        <h1 className="mt-2 text-4xl font-bold text-[#13302A]">{c.title}</h1>
         <p className="mt-4 text-lg text-slate-600 dark:text-slate-300">{c.intro}</p>
       </header>
 

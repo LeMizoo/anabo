@@ -10,7 +10,7 @@ export const dynamic = 'force-dynamic'
 type Props = { searchParams: Promise<{ ok?: string; erreur?: string }> }
 
 const input =
-  'mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-100 disabled:bg-gray-100 disabled:text-gray-500'
+  'mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-accent focus:outline-none focus:ring-2 focus:ring-blue-100 disabled:bg-gray-100 disabled:text-gray-500'
 
 export default async function PaymentSettingsPage({ searchParams }: Props) {
   const session = await auth()
@@ -69,7 +69,7 @@ export default async function PaymentSettingsPage({ searchParams }: Props) {
           </label>
         </div>
         {isSuperAdmin && (
-          <FormSubmitButton label="Enregistrer" pendingLabel="Enregistrement…" className="rounded-lg bg-blue-900 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800 disabled:opacity-60" />
+          <FormSubmitButton label="Enregistrer" pendingLabel="Enregistrement…" className="rounded-lg bg-ink px-4 py-2 text-sm font-semibold text-white hover:bg-ink-soft disabled:opacity-60" />
         )}
       </form>
 

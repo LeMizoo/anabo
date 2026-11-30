@@ -5,20 +5,20 @@ const borders: Record<NonNullable<ImagePresentation['border']>, string> = {
   none: 'none',
   light: '1px solid #e5e7eb',
   dark: '1px solid #1f2937',
-  accent: '2px solid #e0a01c',
+  accent: '2px solid #D2540F',
 }
 
 const radii: Record<NonNullable<ImagePresentation['radius']>, string> = {
   none: '0',
-  sm: '0.375rem',
-  md: '0.75rem',
-  lg: '1rem',
+  sm: '0.75rem',
+  md: '1.5rem',
+  lg: '2rem',
   full: '9999px',
 }
 
 const shadows: Record<NonNullable<ImagePresentation['shadow']>, string> = {
   none: 'none',
-  sm: '0 1px 3px rgb(0 0 0 / 0.12)',
+  sm: '0 1px 2px rgb(19 48 42 / 0.06)',
   md: '0 4px 12px rgb(0 0 0 / 0.16)',
   lg: '0 12px 28px rgb(0 0 0 / 0.22)',
 }

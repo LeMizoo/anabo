@@ -13,6 +13,7 @@ import { PageRenderer } from '@/components/pages/PageRenderer'
 import { ImagePlaceholder } from '@/components/pages/ImagePlaceholder'
 import { titleCase, titleSizeClass } from '@/lib/typography'
 import { pageAlternates } from '@/lib/seo'
+import { AccentTitle } from '@/components/ui/AccentTitle'
 
 type Props = {
   params: Promise<{ locale: string }>
@@ -149,12 +150,12 @@ export default async function TourIdeasPage({ params }: Props) {
                   ) : (
                     <ImagePlaceholder locale={locale} />
                   )}
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#04183E]/80 via-transparent to-black/10" />
-                  <span className="absolute left-4 top-4 rounded-full bg-white/95 px-3 py-1.5 text-xs font-semibold tracking-wide text-[#06245F] shadow-sm">
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#0B1F1A]/80 via-transparent to-black/10" />
+                  <span className="absolute left-4 top-4 rounded-full bg-white/95 px-3 py-1.5 text-xs font-semibold tracking-wide text-[#13302A] shadow-sm">
                     {tour.pageType === 'custom-trip' ? t('createTrip') : t('details')}
                   </span>
                   {tour.cardTagline && (
-                    <span className="absolute right-4 top-4 max-w-[60%] rounded-full bg-[#F4C566] px-3 py-1.5 text-right text-xs font-bold tracking-wide text-[#06245F] shadow-sm">
+                    <span className="absolute right-4 top-4 max-w-[60%] rounded-full bg-[#F79A5C] px-3 py-1.5 text-right text-xs font-bold tracking-wide text-[#13302A] shadow-sm">
                       {tour.cardTagline}
                     </span>
                   )}
@@ -166,7 +167,7 @@ export default async function TourIdeasPage({ params }: Props) {
                   {(tour.cardSummary || tour.excerpt) && (
                     <p className="line-clamp-4 text-sm leading-6 text-slate-600 dark:text-slate-300">{tour.cardSummary || tour.excerpt}</p>
                   )}
-                  <span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[#06245F]">
+                  <span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[#13302A]">
                     {tour.pageType === 'custom-trip' ? t('createTrip') : t('details')}
                     <ArrowUpRight size={16} aria-hidden="true" className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                   </span>
@@ -176,7 +177,7 @@ export default async function TourIdeasPage({ params }: Props) {
               <div className="border-t border-slate-100 bg-slate-50/80 p-4">
                 <div className="mb-2 flex items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-2 text-xs font-semibold tracking-wider text-slate-600">
-                    <MapPinned size={15} aria-hidden="true" className="text-[#E0A01C]" />
+                    <MapPinned size={15} aria-hidden="true" className="text-[#D2540F]" />
                     {t('itinerary')}
                   </span>
                   {routeUrls && (
@@ -184,7 +185,7 @@ export default async function TourIdeasPage({ params }: Props) {
                       href={routeUrls.directionsUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#06245F] hover:text-[#E0A01C]"
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#13302A] hover:text-[#D2540F]"
                     >
                       {t('viewRoute')}
                       <ArrowUpRight size={13} aria-hidden="true" />
@@ -202,12 +203,12 @@ export default async function TourIdeasPage({ params }: Props) {
                     />
                   </div>
                 ) : (
-                  <div className="flex flex-col items-center gap-3 rounded-xl border border-slate-200 bg-[#F8F6F1] px-4 py-5 text-center">
-                    <MapPinned className="h-5 w-5 text-[#E0A01C]" aria-hidden="true" />
+                  <div className="flex flex-col items-center gap-3 rounded-xl border border-slate-200 bg-[#F6F1E9] px-4 py-5 text-center">
+                    <MapPinned className="h-5 w-5 text-[#D2540F]" aria-hidden="true" />
                     <p className="text-sm text-slate-700">{t('routeNotConfigured')}</p>
                     <Link
                       href={`/${locale}/contact`}
-                      className="rounded-full bg-[#06245F] px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-[#0b347d]"
+                      className="rounded-full bg-[#13302A] px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-[#1E4A3F]"
                     >
                       {t('routeRequest')}
                     </Link>
@@ -223,17 +224,17 @@ export default async function TourIdeasPage({ params }: Props) {
       <section className="container-custom mx-auto mt-14 max-w-4xl">
         <div className="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-slate-50 p-6 sm:flex-row sm:items-center sm:justify-between md:p-8">
           <div className="flex items-start gap-3">
-            <HelpCircle className="mt-1 h-6 w-6 shrink-0 text-[#E0A01C]" aria-hidden="true" />
+            <HelpCircle className="mt-1 h-6 w-6 shrink-0 text-[#D2540F]" aria-hidden="true" />
             <div>
-              <h2 className={`font-caflisch font-normal text-[#06245F] ${titleSizeClass('lg')}`}>
-                {titleCase(t('faqCtaTitle'), locale)}
+              <h2 className={`font-caflisch font-normal text-[#13302A] ${titleSizeClass('lg')}`}>
+                <AccentTitle text={titleCase(t('faqCtaTitle'), locale)} />
               </h2>
               <p className="mt-2 leading-7 text-slate-600">{t('faqCtaText')}</p>
             </div>
           </div>
           <Link
             href={`/${locale}/faq`}
-            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-[#06245F] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#0b3a8c]"
+            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-[#13302A] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#1E4A3F]"
           >
             {t('faqCtaLink')}
             <ArrowUpRight className="h-4 w-4" aria-hidden="true" />

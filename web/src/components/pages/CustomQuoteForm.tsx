@@ -14,6 +14,7 @@ import { QuoteReviewDialog } from './QuoteReviewDialog'
 import { QuoteReceivedAt } from './QuoteReceivedAt'
 import { ExtraDaysSuggestion } from './ExtraDaysSuggestion'
 import { NOSY_BE_DEFAULT_OPTION, type NosyBeOption } from '@/lib/nosy-be-option'
+import { AccentTitle } from '@/components/ui/AccentTitle'
 
 type Props = { block: CustomQuoteBlock; locale: Locale; circuits?: Circuit[] }
 
@@ -235,8 +236,8 @@ export function CustomQuoteForm({ block, locale, circuits = [] }: Props) {
             key={opt.value}
             className={`group relative flex cursor-pointer flex-col overflow-hidden rounded-2xl border bg-white transition ${
               active
-                ? 'border-[#06245F] ring-2 ring-[#06245F]/25'
-                : 'border-gray-200 hover:border-[#06245F]/40'
+                ? 'border-[#13302A] ring-2 ring-[#13302A]/25'
+                : 'border-gray-200 hover:border-[#13302A]/40'
             }`}
           >
             <input
@@ -255,7 +256,7 @@ export function CustomQuoteForm({ block, locale, circuits = [] }: Props) {
                   className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
                 />
                 {active && (
-                  <span className="absolute top-2.5 right-2.5 flex h-6 w-6 items-center justify-center rounded-full bg-[#06245F] text-white shadow">
+                  <span className="absolute top-2.5 right-2.5 flex h-6 w-6 items-center justify-center rounded-full bg-[#13302A] text-white shadow">
                     <Check className="h-3.5 w-3.5" />
                   </span>
                 )}
@@ -263,9 +264,9 @@ export function CustomQuoteForm({ block, locale, circuits = [] }: Props) {
             )}
             <div className="flex flex-1 flex-col justify-between p-3.5">
               <div className="flex items-start justify-between gap-2">
-                <span className="text-sm font-semibold text-[#06245F]">{opt.title}</span>
+                <span className="text-sm font-semibold text-[#13302A]">{opt.title}</span>
                 {!imgUrl && active && (
-                  <Check className="h-4 w-4 shrink-0 text-[#06245F]" />
+                  <Check className="h-4 w-4 shrink-0 text-[#13302A]" />
                 )}
               </div>
               {opt.description && (
@@ -295,8 +296,8 @@ export function CustomQuoteForm({ block, locale, circuits = [] }: Props) {
     if (!title) return null
     return (
       <fieldset className="space-y-4">
-        <legend className="flex items-center gap-3 text-lg font-semibold text-[#06245F]">
-          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#E0A01C] text-xs font-bold text-white">
+        <legend className="flex items-center gap-3 text-lg font-semibold text-[#13302A]">
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#D2540F] text-xs font-bold text-white">
             {num}
           </span>
           <span>{title}</span>
@@ -307,17 +308,17 @@ export function CustomQuoteForm({ block, locale, circuits = [] }: Props) {
   }
 
   const inputCls =
-    'w-full rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm text-gray-800 focus:border-[#06245F] focus:outline-none'
+    'w-full rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm text-gray-800 focus:border-[#13302A] focus:outline-none'
 
   return (
     <section className="container-custom mx-auto max-w-5xl px-4">
-      <div className="rounded-3xl bg-[#F8F6F1] p-6 shadow-sm md:p-10">
+      <div className="rounded-3xl bg-[#F6F1E9] p-6 shadow-sm md:p-10">
         {block.title && (
           <h2
             className={`mb-3 text-center ${titleSizeClass(block.titleSize || 'h2')} ${headingFont(block.titleFont, block.title)} ${block.titleWeight || 'font-normal'}`}
             style={{ color: brandTextColor(block.titleColor) }}
           >
-            {titleCase(block.title, locale)}
+            <AccentTitle text={titleCase(block.title, locale)} />
           </h2>
         )}
         {block.description && (
@@ -337,7 +338,7 @@ export function CustomQuoteForm({ block, locale, circuits = [] }: Props) {
             <button
               type="button"
               onClick={() => setReference('')}
-              className="mt-6 rounded-full bg-[#06245F] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#0b347d]"
+              className="mt-6 rounded-full bg-[#13302A] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#1E4A3F]"
             >
               {labels.another}
             </button>
@@ -365,7 +366,7 @@ export function CustomQuoteForm({ block, locale, circuits = [] }: Props) {
                       return (
                         <label
                           key={c.slug}
-                          className={`flex cursor-pointer items-start gap-3 rounded-xl border bg-white p-3 text-sm transition ${active ? 'border-[#06245F] ring-2 ring-[#06245F]/20' : 'border-gray-200 hover:border-[#06245F]/40'}`}
+                          className={`flex cursor-pointer items-start gap-3 rounded-xl border bg-white p-3 text-sm transition ${active ? 'border-[#13302A] ring-2 ring-[#13302A]/20' : 'border-gray-200 hover:border-[#13302A]/40'}`}
                         >
                           <input
                             type="checkbox"
@@ -373,7 +374,7 @@ export function CustomQuoteForm({ block, locale, circuits = [] }: Props) {
                             value={c.slug}
                             checked={active}
                             onChange={() => toggle(selectedCircuits, setSelectedCircuits, c.slug)}
-                            className="mt-0.5 h-4 w-4 accent-[#06245F]"
+                            className="mt-0.5 h-4 w-4 accent-[#13302A]"
                           />
                           <span>
                             <span className="block font-medium text-gray-900">{c.title}</span>
@@ -388,7 +389,7 @@ export function CustomQuoteForm({ block, locale, circuits = [] }: Props) {
                     })}
                   </div>
                   {durationRange && (
-                    <p className="text-sm font-semibold text-[#06245F]" data-testid="combine-total-days">
+                    <p className="text-sm font-semibold text-[#13302A]" data-testid="combine-total-days">
                       {durationRange.minDays === durationRange.maxDays
                         ? te('days', { days: durationRange.minDays })
                         : `${durationRange.minDays} – ${durationRange.maxDays} ${locale === 'en' ? 'days' : locale === 'it' ? 'giorni' : 'jours'}`}
@@ -405,8 +406,8 @@ export function CustomQuoteForm({ block, locale, circuits = [] }: Props) {
               )}
 
             <fieldset className="space-y-4">
-              <legend className="flex items-center gap-3 text-lg font-semibold text-[#06245F]">
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#E0A01C] text-xs font-bold text-white">
+              <legend className="flex items-center gap-3 text-lg font-semibold text-[#13302A]">
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#D2540F] text-xs font-bold text-white">
                   {stepNo.message}
                 </span>
                 <span>{labels.message}</span>
@@ -513,7 +514,7 @@ export function CustomQuoteForm({ block, locale, circuits = [] }: Props) {
             <button
               type="submit"
               disabled={sending}
-              className="inline-flex items-center justify-center gap-2 rounded-full bg-[#06245F] px-8 py-3.5 text-sm font-semibold text-white shadow transition hover:bg-[#0b347d] disabled:opacity-50"
+              className="inline-flex items-center justify-center gap-2 rounded-full bg-[#13302A] px-8 py-3.5 text-sm font-semibold text-white shadow transition hover:bg-[#1E4A3F] disabled:opacity-50"
             >
               {sending && <Loader2 className="h-4 w-4 animate-spin" />}
               {sending ? t('sending') : block.submitLabel || t('submitQuote')}

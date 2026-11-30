@@ -394,7 +394,7 @@ function depositHtml(lang: 'fr' | 'en' | 'it', reference: string, deposit?: Depo
   const intl = lang === 'en' ? 'en-GB' : lang === 'it' ? 'it-IT' : 'fr-FR'
   const amountText = amount ? formatAmount(amount, deposit.currency, intl) : null
   return `
-      <div style="margin: 20px 0; padding: 14px 16px; border-radius: 8px; background: #eff6ff; color: #0c2d6b; font-size: 14px; line-height: 1.6;">
+      <div style="margin: 20px 0; padding: 14px 16px; border-radius: 8px; background: #eff6ff; color: #1E4A3F; font-size: 14px; line-height: 1.6;">
         <p style="margin: 0 0 6px;">${t.required(s.depositPercent, amountText)}</p>
         <p style="margin: 0 0 6px;">${t.how(escapeHtml(s.method), escapeHtml(s.phoneNumber), s.accountHolder ? escapeHtml(s.accountHolder) : null)}</p>
         <p style="margin: 0;">${t.ref(escapeHtml(reference))}${s.instructions ? `<br/>${escapeHtml(s.instructions)}` : ''}</p>
@@ -425,7 +425,7 @@ export async function sendQuoteStatusEmail(
       <p>${t.hello} ${escapeHtml(firstName)},</p>
       <p>${t.quoteIntro}</p>
       <p style="margin: 30px 0;">
-        <a href="${quoteUrl}" style="background-color: #E0A01C; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: bold; display: inline-block;">
+        <a href="${quoteUrl}" style="background-color: #D2540F; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: bold; display: inline-block;">
           ${t.quoteButton}
         </a>
       </p>
@@ -471,7 +471,7 @@ export async function sendNewUserEmail(
     </ul>
     <p>Pour des raisons de sécurité, nous vous recommandons de changer ce mot de passe dès votre première connexion.</p>
     <p style="margin: 30px 0;">
-      <a href="${SITE_URL}/admin/login" style="background-color: #06245F; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: bold; display: inline-block;">
+      <a href="${SITE_URL}/admin/login" style="background-color: #13302A; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: bold; display: inline-block;">
         Se connecter à l'administration
       </a>
     </p>

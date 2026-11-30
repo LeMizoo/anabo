@@ -22,7 +22,7 @@ export function ThemeToggle() {
       <button
         onClick={() => setTheme('light')}
         className={`rounded-full p-1.5 transition-colors ${
-          theme === 'light' ? 'bg-gray-100 text-[#06245F]' : 'text-gray-500 hover:text-gray-900 dark:text-gray-400'
+          theme === 'light' ? 'bg-gray-100 text-[#13302A]' : 'text-gray-500 hover:text-gray-900 dark:text-gray-400'
         }`}
         title="Mode clair"
       >
@@ -40,7 +40,7 @@ export function ThemeToggle() {
       <button
         onClick={() => setTheme('system')}
         className={`rounded-full p-1.5 transition-colors ${
-          theme === 'system' ? 'bg-gray-100 text-[#06245F] dark:bg-gray-700 dark:text-white' : 'text-gray-500 hover:text-gray-900 dark:text-gray-400'
+          theme === 'system' ? 'bg-gray-100 text-[#13302A] dark:bg-gray-700 dark:text-white' : 'text-gray-500 hover:text-gray-900 dark:text-gray-400'
         }`}
         title="Système"
       >

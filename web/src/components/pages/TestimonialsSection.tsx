@@ -10,6 +10,7 @@ import { brandTextColor, titleCase, titleSizeClass, headingFont } from '@/lib/ty
 import type { Locale } from '@/lib/i18n'
 import type { SanityImage } from '@/lib/types'
 import { ImagePlaceholder } from './ImagePlaceholder'
+import { AccentTitle } from '@/components/ui/AccentTitle'
 
 type Testimonial = {
   _id: string
@@ -72,7 +73,7 @@ export function TestimonialsSection({ block, locale }: Props) {
             />
           </div>
         ) : (
-          <div className="w-12 h-12 rounded-full bg-[#06245F] text-white flex items-center justify-center font-bold">
+          <div className="w-12 h-12 rounded-full bg-[#13302A] text-white flex items-center justify-center font-bold">
             {t.authorName.charAt(0)}
           </div>
         )}
@@ -113,10 +114,10 @@ export function TestimonialsSection({ block, locale }: Props) {
       <section className="bg-gray-50">
         <div className="container-custom">
           <h2
-            className={`text-center text-[#06245F] mb-8 ${headingFont(block.titleFont, block.title)} ${block.titleWeight || 'font-normal'} ${titleSizeClass(block.titleSize)}`}
+            className={`text-center text-[#13302A] mb-8 ${headingFont(block.titleFont, block.title)} ${block.titleWeight || 'font-normal'} ${titleSizeClass(block.titleSize)}`}
             style={{ color: brandTextColor(block.titleColor) }}
           >
-            {titleCase(block.title || translate('title'), locale)}
+            <AccentTitle text={titleCase(block.title || translate('title'), locale)} />
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {testimonials.map((t) => (
@@ -138,10 +139,10 @@ export function TestimonialsSection({ block, locale }: Props) {
     <section className="bg-gray-50 overflow-hidden">
       <div className="container-custom">
         <h2
-          className={`text-center text-[#06245F] mb-8 ${headingFont(block.titleFont, block.title)} ${block.titleWeight || 'font-normal'} ${titleSizeClass(block.titleSize)}`}
+          className={`text-center text-[#13302A] mb-8 ${headingFont(block.titleFont, block.title)} ${block.titleWeight || 'font-normal'} ${titleSizeClass(block.titleSize)}`}
           style={{ color: brandTextColor(block.titleColor) }}
         >
-          {titleCase(block.title || translate('title'), locale)}
+          <AccentTitle text={titleCase(block.title || translate('title'), locale)} />
         </h2>
 
         <div className="relative max-w-4xl mx-auto">
@@ -172,14 +173,14 @@ export function TestimonialsSection({ block, locale }: Props) {
             <>
               <button
                 onClick={prev}
-                className="absolute top-1/2 left-1 md:-left-12 -translate-y-1/2 bg-white p-3 rounded-full shadow-md text-gray-600 hover:text-[#06245F] transition-colors"
+                className="absolute top-1/2 left-1 md:-left-12 -translate-y-1/2 bg-white p-3 rounded-full shadow-md text-gray-600 hover:text-[#13302A] transition-colors"
                 aria-label={translate('previous')}
               >
                 <ChevronLeft className="w-6 h-6" />
               </button>
               <button
                 onClick={next}
-                className="absolute top-1/2 right-1 md:-right-12 -translate-y-1/2 bg-white p-3 rounded-full shadow-md text-gray-600 hover:text-[#06245F] transition-colors"
+                className="absolute top-1/2 right-1 md:-right-12 -translate-y-1/2 bg-white p-3 rounded-full shadow-md text-gray-600 hover:text-[#13302A] transition-colors"
                 aria-label={translate('next')}
               >
                 <ChevronRight className="w-6 h-6" />
@@ -196,7 +197,7 @@ export function TestimonialsSection({ block, locale }: Props) {
                 key={i}
                 onClick={() => setCurrentIndex(i)}
                 className={`w-2.5 h-2.5 rounded-full transition-colors ${
-                  i === currentIndex ? 'bg-[#06245F]' : 'bg-gray-300 hover:bg-gray-400'
+                  i === currentIndex ? 'bg-[#13302A]' : 'bg-gray-300 hover:bg-gray-400'
                 }`}
                 aria-label={translate('goToTestimonial', { number: i + 1 })}
               />

@@ -24,7 +24,7 @@ type DriverFormValues = {
 }
 
 const input =
-  'mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-100'
+  'mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-accent focus:outline-none focus:ring-2 focus:ring-blue-100'
 
 function DriverFields({ values = {} }: { values?: DriverFormValues }) {
   return (
@@ -130,7 +130,7 @@ export default async function DriversPage({ searchParams }: Props) {
         <summary className="cursor-pointer text-lg font-semibold text-gray-900">+ Ajouter un chauffeur</summary>
         <form action={saveDriver} className="mt-4 space-y-4">
           <DriverFields values={{ isTemporary: temporaire === '1' }} />
-          <FormSubmitButton label="Ajouter le chauffeur" pendingLabel="Ajout…" className="rounded-lg bg-blue-900 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800 disabled:opacity-60" />
+          <FormSubmitButton label="Ajouter le chauffeur" pendingLabel="Ajout…" className="rounded-lg bg-ink px-4 py-2 text-sm font-semibold text-white hover:bg-ink-soft disabled:opacity-60" />
         </form>
       </details>
 
@@ -216,7 +216,7 @@ export default async function DriversPage({ searchParams }: Props) {
                   <summary className="cursor-pointer text-sm font-medium text-blue-700">Modifier</summary>
                   <form action={saveDriver} className="mt-3 space-y-3">
                     <DriverFields values={driver} />
-                    <FormSubmitButton label="Enregistrer" pendingLabel="Enregistrement…" className="rounded-lg bg-blue-900 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800 disabled:opacity-60" />
+                    <FormSubmitButton label="Enregistrer" pendingLabel="Enregistrement…" className="rounded-lg bg-ink px-4 py-2 text-sm font-semibold text-white hover:bg-ink-soft disabled:opacity-60" />
                   </form>
                 </details>
               </li>

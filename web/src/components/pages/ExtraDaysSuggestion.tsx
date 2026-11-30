@@ -62,9 +62,9 @@ export function ExtraDaysSuggestion({ locale, days, programme, startDate, season
   const adjustedLabel = new Date(`${adjusted}T00:00:00Z`).toLocaleDateString(intlLocale, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
 
   return (
-    <div className="space-y-3 rounded-2xl border border-[#E0A01C]/40 bg-amber-50/60 p-4" data-testid="extra-days">
-      <p className="flex items-start gap-2 text-sm font-semibold text-[#06245F]">
-        <CalendarClock className="mt-0.5 h-4 w-4 shrink-0 text-[#E0A01C]" aria-hidden="true" />
+    <div className="space-y-3 rounded-2xl border border-[#D2540F]/40 bg-amber-50/60 p-4" data-testid="extra-days">
+      <p className="flex items-start gap-2 text-sm font-semibold text-[#13302A]">
+        <CalendarClock className="mt-0.5 h-4 w-4 shrink-0 text-[#D2540F]" aria-hidden="true" />
         {t('extraTitle', { free })}
       </p>
       <p className="text-xs leading-5 text-slate-700">{t('extraIntro', { days, min: programme.min, max: programme.max, free })}</p>
@@ -79,7 +79,7 @@ export function ExtraDaysSuggestion({ locale, days, programme, startDate, season
                 type="button"
                 onClick={() => onAddCircuitAction(c.slug)}
                 data-slug={c.slug}
-                className="flex items-center justify-between gap-2 rounded-xl border border-gray-200 bg-white px-3 py-2 text-left text-sm text-gray-800 transition hover:border-[#06245F]/50"
+                className="flex items-center justify-between gap-2 rounded-xl border border-gray-200 bg-white px-3 py-2 text-left text-sm text-gray-800 transition hover:border-[#13302A]/50"
               >
                 <span>
                   <span className="block font-medium">{c.title}</span>
@@ -87,7 +87,7 @@ export function ExtraDaysSuggestion({ locale, days, programme, startDate, season
                     {c.range!.minDays === c.range!.maxDays ? t('days', { days: c.range!.minDays }) : `${c.range!.minDays}–${c.range!.maxDays} j`}
                   </span>
                 </span>
-                <Plus className="h-4 w-4 shrink-0 text-[#06245F]" aria-hidden="true" />
+                <Plus className="h-4 w-4 shrink-0 text-[#13302A]" aria-hidden="true" />
               </button>
             ))}
           </div>
@@ -101,7 +101,7 @@ export function ExtraDaysSuggestion({ locale, days, programme, startDate, season
           type="button"
           onClick={() => onSetEndDateAction(adjusted)}
           data-testid="extra-adjust"
-          className="rounded-full bg-[#06245F] px-4 py-2 text-xs font-semibold text-white hover:bg-[#0b3a8c]"
+          className="rounded-full bg-[#13302A] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1E4A3F]"
         >
           {t('extraAdjust', { date: adjustedLabel, days: programme.min })}
         </button>

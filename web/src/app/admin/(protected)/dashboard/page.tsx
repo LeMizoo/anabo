@@ -98,7 +98,7 @@ export default async function AdminDashboardPage() {
           <Link href="/admin/planning" className="flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2.5 font-medium text-gray-700 shadow-sm hover:bg-gray-50">
             <CalendarDays className="w-4 h-4" /> Planning
           </Link>
-          <Link href="/admin/demandes" className="flex items-center gap-2 rounded-lg bg-blue-600 px-5 py-2.5 font-medium text-white shadow-sm transition-colors hover:bg-blue-700">
+          <Link href="/admin/demandes" className="flex items-center gap-2 rounded-lg bg-ink px-5 py-2.5 font-medium text-white shadow-sm transition-colors hover:bg-ink-soft">
             Voir toutes les demandes <ArrowRight className="w-4 h-4" />
           </Link>
         </div>

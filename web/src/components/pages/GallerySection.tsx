@@ -5,6 +5,7 @@ import type { Locale } from '@/lib/i18n'
 import type { GalleryBlock } from '@/lib/types'
 import { ImageFrame, imageContentStyle } from './ImageFrame'
 import { ImagePlaceholder } from './ImagePlaceholder'
+import { AccentTitle } from '@/components/ui/AccentTitle'
 
 type Props = {
   block: GalleryBlock
@@ -19,10 +20,10 @@ export function GallerySection({ block, locale }: Props) {
       <div className="mx-auto max-w-6xl">
         {block.title && (
           <h2
-            className={`mb-6 text-center text-[#06245F] ${headingFont(block.titleFont, block.title)} ${block.titleWeight || 'font-normal'} ${titleSizeClass(block.titleSize)}`}
+            className={`mb-6 text-center text-[#13302A] ${headingFont(block.titleFont, block.title)} ${block.titleWeight || 'font-normal'} ${titleSizeClass(block.titleSize)}`}
             style={{ color: brandTextColor(block.titleColor) }}
           >
-            {titleCase(block.title, locale)}
+            <AccentTitle text={titleCase(block.title, locale)} />
           </h2>
         )}
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">

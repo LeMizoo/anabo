@@ -3,6 +3,7 @@
 import { motion } from 'framer-motion'
 import type { Locale } from '@/lib/i18n'
 import { brandTextColor, titleCase, titleSizeClass, headingFont } from '@/lib/typography'
+import { AccentTitle } from '@/components/ui/AccentTitle'
 
 type Props = {
   block: {
@@ -28,14 +29,14 @@ export function Features({ block, locale, globalHeadingFont, globalHeadingWeight
   const titleWeight = block.titleWeight || globalHeadingWeight || 'font-normal'
 
   return (
-    <section className="overflow-hidden bg-[#FDF8F5] dark:bg-gray-800">
+    <section className="overflow-hidden bg-[#F6F1E9] dark:bg-gray-800">
       <div className="container-custom mx-auto max-w-6xl px-4">
         {block.title && (
           <h2
-            className={`text-center text-[#06245F] dark:text-white ${titleFont} ${titleWeight} ${titleSizeClass(block.titleSize)}`}
+            className={`text-center text-[#13302A] dark:text-white ${titleFont} ${titleWeight} ${titleSizeClass(block.titleSize)}`}
             style={{ color: brandTextColor(block.titleColor) }}
           >
-            {titleCase(block.title, locale)}
+            <AccentTitle text={titleCase(block.title, locale)} />
           </h2>
         )}
         {block.content && (
@@ -51,12 +52,12 @@ export function Features({ block, locale, globalHeadingFont, globalHeadingWeight
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.5, delay: Math.min(i, 6) * 0.08 }}
-              className="group rounded-xl bg-white p-6 shadow-sm ring-1 ring-black/5 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:ring-[#E0A01C]/40 dark:bg-gray-900"
+              className="group rounded-xl bg-white p-6 shadow-sm ring-1 ring-black/5 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:ring-[#D2540F]/40 dark:bg-gray-900"
             >
-              <span className="mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-[#E0A01C] text-sm font-semibold text-white transition-transform duration-300 group-hover:scale-110">
+              <span className="mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-[#D2540F] text-sm font-semibold text-white transition-transform duration-300 group-hover:scale-110">
                 {i + 1}
               </span>
-              <h3 className={`text-[clamp(1rem,2vw,1.25rem)] text-[#06245F] dark:text-white ${titleFont} ${titleWeight}`}>
+              <h3 className={`text-[clamp(1rem,2vw,1.25rem)] text-[#13302A] dark:text-white ${titleFont} ${titleWeight}`}>
                 {titleCase(f.title, locale)}
               </h3>
               <p className="mt-2 text-sm leading-6 text-gray-600 dark:text-gray-400">

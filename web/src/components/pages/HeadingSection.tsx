@@ -1,6 +1,7 @@
 import { brandTextColor, subtitleSizeClass, titleCase, titleSizeClass, headingFont } from '@/lib/typography'
 import type { HeadingBlock } from '@/lib/types'
 import type { Locale } from '@/lib/i18n'
+import { AccentTitle } from '@/components/ui/AccentTitle'
 
 type Props = {
   block: HeadingBlock
@@ -26,7 +27,7 @@ export function HeadingSection({ block, locale }: Props) {
             className={`${headingFont(block.titleFont, block.title)} ${block.titleWeight || 'font-normal'} ${titleSizeClass(block.titleSize)}`}
             style={{ color: brandTextColor(block.titleColor) }}
           >
-            {titleCase(block.title, locale)}
+            <AccentTitle text={titleCase(block.title, locale)} />
           </h2>
         )}
         {block.subtitle && (

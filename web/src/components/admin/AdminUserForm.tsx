@@ -98,7 +98,7 @@ export function AdminUserForm({ drivers = [] }: { drivers?: { id: string; name: 
           autoComplete="name"
           maxLength={150}
           disabled={isPending}
-          className="w-full rounded-lg border border-gray-300 px-4 py-2 text-sm focus:ring-blue-500 focus:border-blue-500 outline-none"
+          className="w-full rounded-lg border border-gray-300 px-4 py-2 text-sm focus:ring-accent focus:border-accent outline-none"
         />
       </div>
 
@@ -115,7 +115,7 @@ export function AdminUserForm({ drivers = [] }: { drivers?: { id: string; name: 
           autoComplete="email"
           maxLength={191}
           disabled={isPending}
-          className="w-full rounded-lg border border-gray-300 px-4 py-2 text-sm focus:ring-blue-500 focus:border-blue-500 outline-none"
+          className="w-full rounded-lg border border-gray-300 px-4 py-2 text-sm focus:ring-accent focus:border-accent outline-none"
         />
       </div>
 
@@ -128,7 +128,7 @@ export function AdminUserForm({ drivers = [] }: { drivers?: { id: string; name: 
           value={role}
           onChange={e => setRole(e.target.value)}
           disabled={isPending}
-          className="w-full rounded-lg border border-gray-300 px-4 py-2 text-sm focus:ring-blue-500 focus:border-blue-500 outline-none"
+          className="w-full rounded-lg border border-gray-300 px-4 py-2 text-sm focus:ring-accent focus:border-accent outline-none"
         >
           <option value="ADMIN">Administrateur (gère les demandes)</option>
           <option value="SUPER_ADMIN">Super Administrateur (accès total)</option>
@@ -146,7 +146,7 @@ export function AdminUserForm({ drivers = [] }: { drivers?: { id: string; name: 
             value={driverId}
             onChange={e => setDriverId(e.target.value)}
             disabled={isPending}
-            className="w-full rounded-lg border border-gray-300 px-4 py-2 text-sm focus:ring-blue-500 focus:border-blue-500 outline-none"
+            className="w-full rounded-lg border border-gray-300 px-4 py-2 text-sm focus:ring-accent focus:border-accent outline-none"
           >
             <option value="">— Aucune (à relier plus tard) —</option>
             {drivers.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
@@ -158,7 +158,7 @@ export function AdminUserForm({ drivers = [] }: { drivers?: { id: string; name: 
       <button
         type="submit"
         disabled={isPending}
-        className="w-full bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium flex items-center justify-center gap-2 disabled:opacity-50 transition-colors"
+        className="w-full bg-ink hover:bg-ink-soft text-white px-4 py-2 rounded-lg font-medium flex items-center justify-center gap-2 disabled:opacity-50 transition-colors"
       >
         {isPending ? (
           <Loader2 className="w-4 h-4 animate-spin" />

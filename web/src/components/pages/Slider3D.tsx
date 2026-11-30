@@ -10,6 +10,7 @@ import type { Locale } from '@/lib/i18n'
 import type { BrandTextColor, ImagePresentation } from '@/lib/types'
 import { imageContentStyle, imageFrameStyle } from './ImageFrame'
 import { ImagePlaceholder } from './ImagePlaceholder'
+import { AccentTitle } from '@/components/ui/AccentTitle'
 
 type Slide = {
   title?: string
@@ -68,7 +69,7 @@ export function Slider3D({ block, locale }: Props) {
             className={`mb-8 text-center ${headingFont(block.titleFont, block.title)} ${block.titleWeight || 'font-normal'} ${titleSizeClass(block.titleSize)}`}
             style={{ color: brandTextColor(block.titleColor) }}
           >
-            {titleCase(block.title, locale)}
+            <AccentTitle text={titleCase(block.title, locale)} />
           </h2>
         )}
 

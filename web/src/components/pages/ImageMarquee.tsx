@@ -5,6 +5,7 @@ import { brandTextColor, titleCase, titleSizeClass, headingFont } from '@/lib/ty
 import type { Locale } from '@/lib/i18n'
 import type { ImageMarqueeBlock } from '@/lib/types'
 import { ImageFrame, imageContentStyle } from './ImageFrame'
+import { AccentTitle } from '@/components/ui/AccentTitle'
 
 type Props = {
   block: ImageMarqueeBlock
@@ -30,10 +31,10 @@ export function ImageMarquee({ block, locale }: Props) {
     <section className="overflow-hidden">
       {block.title && (
         <h2
-          className={`container-custom mb-6 text-center text-[#06245F] ${headingFont(block.titleFont, block.title)} ${block.titleWeight || 'font-normal'} ${titleSizeClass(block.titleSize)}`}
+          className={`container-custom mb-6 text-center text-[#13302A] ${headingFont(block.titleFont, block.title)} ${block.titleWeight || 'font-normal'} ${titleSizeClass(block.titleSize)}`}
           style={{ color: brandTextColor(block.titleColor) }}
         >
-          {titleCase(block.title, locale)}
+          <AccentTitle text={titleCase(block.title, locale)} />
         </h2>
       )}
       <div

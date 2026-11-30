@@ -16,10 +16,10 @@ import { DEFAULT_EMPTY_RETURN_RULES, splitList } from '@/lib/trip-pricing'
 export const dynamic = 'force-dynamic'
 
 const input =
-  'mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-100'
+  'mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-accent focus:outline-none focus:ring-2 focus:ring-blue-100'
 
 const button =
-  'rounded-lg bg-blue-900 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800'
+  'rounded-lg bg-ink px-4 py-2 text-sm font-semibold text-white hover:bg-ink-soft'
 
 const seasons = [
   { value: 'DRY', label: 'Saison sèche' },
@@ -183,7 +183,7 @@ export default async function PricingPage({ searchParams }: Props) {
               aria-current={tab === t.key ? 'page' : undefined}
               title={t.label}
               className={`flex min-h-11 min-w-0 flex-col items-center justify-center gap-0.5 rounded-lg px-1.5 py-1.5 text-center text-xs font-semibold leading-tight transition sm:flex-row sm:gap-2 sm:px-4 sm:py-2 sm:text-sm ${
-                tab === t.key ? 'bg-blue-900 text-white shadow-sm' : 'text-gray-700 hover:bg-white'
+                tab === t.key ? 'bg-ink text-white shadow-sm' : 'text-gray-700 hover:bg-white'
               }`}
             >
               <span className="truncate lg:hidden">{t.short}</span>
@@ -492,7 +492,7 @@ export default async function PricingPage({ searchParams }: Props) {
                     href={`/admin/prix?onglet=durees&circuit=${encodeURIComponent(c.slug)}`}
                     aria-current={c.slug === selectedCircuit ? 'true' : undefined}
                     className={`inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 text-sm transition ${
-                      c.slug === selectedCircuit ? 'border-blue-900 bg-blue-50 font-semibold text-blue-900' : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50'
+                      c.slug === selectedCircuit ? 'border-ink bg-blue-50 font-semibold text-blue-900' : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50'
                     }`}
                   >
                     {c.title || c.slug}

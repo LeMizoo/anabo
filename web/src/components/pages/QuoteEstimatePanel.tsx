@@ -281,21 +281,21 @@ export function QuoteEstimatePanel({
   const depositText = estimate ? formatRange(estimate.depositMin, estimate.depositMax, estimate.currency, locale) : null
 
   return (
-    <div className="space-y-4 rounded-2xl border border-[#06245F]/15 bg-[#F8F6F1] p-5">
-      <div className="flex items-center gap-2 text-[#06245F]">
-        <Car className="h-5 w-5 text-[#E0A01C]" aria-hidden="true" />
+    <div className="space-y-4 rounded-2xl border border-[#13302A]/15 bg-[#F6F1E9] p-5">
+      <div className="flex items-center gap-2 text-[#13302A]">
+        <Car className="h-5 w-5 text-[#D2540F]" aria-hidden="true" />
         <h3 className="font-sans text-base font-semibold">{t('title')}</h3>
       </div>
 
       <div className="space-y-2 rounded-xl bg-white/80 p-3 text-xs leading-5 text-slate-600">
         {depositInfo.percent > 0 && (
           <p className="flex items-start gap-2">
-            <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#06245F]" aria-hidden="true" />
+            <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#13302A]" aria-hidden="true" />
             <span>{t('depositNotice', { percent: depositInfo.percent })}</span>
           </p>
         )}
         <p className="flex items-start gap-2" data-testid="fuel-notice">
-          <Fuel className="mt-0.5 h-4 w-4 shrink-0 text-[#E0A01C]" aria-hidden="true" />
+          <Fuel className="mt-0.5 h-4 w-4 shrink-0 text-[#D2540F]" aria-hidden="true" />
           <span>{t('fuelNotice')}</span>
         </p>
       </div>
@@ -303,7 +303,7 @@ export function QuoteEstimatePanel({
       <div className="grid gap-4 sm:grid-cols-2">
         {onVehicleChangeAction && (
           <div>
-            <label htmlFor="quote-vehicle-select" className="mb-1.5 block text-sm font-medium text-[#06245F]">
+            <label htmlFor="quote-vehicle-select" className="mb-1.5 block text-sm font-medium text-[#13302A]">
               {t('vehicle')}
             </label>
             <select
@@ -314,7 +314,7 @@ export function QuoteEstimatePanel({
                 const found = vehicles.find((v) => v.code === code)
                 onVehicleChangeAction(code, found?.name || '')
               }}
-              className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm text-gray-800 focus:border-[#06245F] focus:outline-none"
+              className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm text-gray-800 focus:border-[#13302A] focus:outline-none"
             >
               <option value="">{t('vehiclePlaceholder')}</option>
               {vehicles.map((v) => (
@@ -331,7 +331,7 @@ export function QuoteEstimatePanel({
 
         {onVehicleCountChangeAction && (
           <div>
-            <label htmlFor="quote-vehicle-count" className="mb-1.5 block text-sm font-medium text-[#06245F]">
+            <label htmlFor="quote-vehicle-count" className="mb-1.5 block text-sm font-medium text-[#13302A]">
               {t('vehicleCount')}
             </label>
             <input
@@ -344,15 +344,15 @@ export function QuoteEstimatePanel({
                 const n = parseInt(e.target.value, 10)
                 onVehicleCountChangeAction(Number.isFinite(n) && n >= 1 ? Math.min(99, n) : 1)
               }}
-              className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm text-gray-800 focus:border-[#06245F] focus:outline-none"
+              className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm text-gray-800 focus:border-[#13302A] focus:outline-none"
             />
           </div>
         )}
       </div>
 
       {north && onNosyBeOptionChangeAction && (
-        <fieldset className="rounded-xl border border-[#06245F]/10 bg-white p-4" data-testid="nosy-be-option">
-          <legend className="px-1 text-sm font-semibold text-[#06245F]">{t('nosyBeTitle')}</legend>
+        <fieldset className="rounded-xl border border-[#13302A]/10 bg-white p-4" data-testid="nosy-be-option">
+          <legend className="px-1 text-sm font-semibold text-[#13302A]">{t('nosyBeTitle')}</legend>
           <div className="mt-2 space-y-3">
             {(['diego', 'ferry'] as const).map((option) => (
               <label key={option} className="flex cursor-pointer items-start gap-3 text-sm">
@@ -362,7 +362,7 @@ export function QuoteEstimatePanel({
                   value={option}
                   checked={nosyBeOption === option}
                   onChange={() => onNosyBeOptionChangeAction(option)}
-                  className="mt-1 h-4 w-4 text-[#06245F]"
+                  className="mt-1 h-4 w-4 text-[#13302A]"
                 />
                 <span>
                   <span className="block font-medium text-gray-900">{t(option === 'ferry' ? 'nosyBeFerry' : 'nosyBeStandard')}</span>
@@ -382,7 +382,7 @@ export function QuoteEstimatePanel({
       )}
       {status === 'loading' && (
         <p className="inline-flex items-center gap-2 text-sm text-slate-600">
-          <Loader2 className="h-4 w-4 animate-spin text-[#06245F]" aria-hidden="true" />
+          <Loader2 className="h-4 w-4 animate-spin text-[#13302A]" aria-hidden="true" />
           {t('calculating')}
         </p>
       )}
@@ -394,14 +394,14 @@ export function QuoteEstimatePanel({
       )}
 
       {status === 'ready' && estimate && totalText && (
-        <div className="space-y-2 rounded-xl border border-[#06245F]/10 bg-white p-4">
+        <div className="space-y-2 rounded-xl border border-[#13302A]/10 bg-white p-4">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <span className="text-sm text-slate-600">
               {estimate.days
                 ? `${t('total')} (${t('days', { days: estimate.days })})`
                 : t('totalProgram', { days: estimate.referenceDays ?? 0 })}
             </span>
-            <strong className="text-lg font-bold text-[#06245F]" data-testid="estimate-total">{totalText}</strong>
+            <strong className="text-lg font-bold text-[#13302A]" data-testid="estimate-total">{totalText}</strong>
           </div>
           {rangeText && estimate.rangeDays && (
             <p className="text-xs text-slate-600" data-testid="estimate-range">
@@ -417,7 +417,7 @@ export function QuoteEstimatePanel({
           {estimate.depositPercent > 0 && depositText && (
             <div className="flex flex-wrap items-baseline justify-between gap-2 border-t border-slate-100 pt-2">
               <span className="text-sm text-slate-600">{t('deposit', { percent: estimate.depositPercent })}</span>
-              <strong className="text-base font-semibold text-[#E0A01C]">{depositText}</strong>
+              <strong className="text-base font-semibold text-[#D2540F]">{depositText}</strong>
             </div>
           )}
 

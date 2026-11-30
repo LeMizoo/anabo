@@ -1,8 +1,10 @@
 import Link from 'next/link'
+import { ArrowUpRight } from 'lucide-react'
 import type { CtaBlock } from '@/lib/types'
 import type { Locale } from '@/lib/i18n'
 import { brandTextColor, titleCase, titleSizeClass, headingFont } from '@/lib/typography'
 import { localizeInternalPath } from '@/lib/localized-path'
+import { AccentTitle } from '@/components/ui/AccentTitle'
 
 type Props = {
   block: CtaBlock
@@ -15,20 +17,20 @@ export function CtaSection({ block, locale }: Props) {
   return (
     <section className="container-custom">
       <div
-        className={`rounded-2xl px-6 py-12 text-center md:px-12 ${
+        className={`relative overflow-hidden rounded-[2rem] px-6 py-14 text-center md:px-12 md:py-16 ${
           secondary
-            ? 'border border-[#06245F] bg-white'
-            : 'bg-[#06245F]'
+            ? 'border border-[#13302A] bg-white'
+            : 'bg-[#13302A]'
         }`}
       >
         {block.title && (
           <h2
             className={`${titleSizeClass(block.titleSize)} ${headingFont(block.titleFont, block.title)} ${block.titleWeight || 'font-normal'} ${
-              secondary ? 'text-[#06245F]' : 'text-white'
+              secondary ? 'text-[#13302A]' : 'text-white'
             }`}
             style={{ color: brandTextColor(block.titleColor) }}
           >
-            {titleCase(block.title, locale)}
+            <AccentTitle text={titleCase(block.title, locale)} light={!secondary} />
           </h2>
         )}
 
@@ -45,13 +47,10 @@ export function CtaSection({ block, locale }: Props) {
         {block.buttonLabel && block.buttonLink && (
           <Link
             href={localizeInternalPath(block.buttonLink, locale)}
-            className={`mt-7 inline-flex rounded-lg px-6 py-3 font-semibold transition hover:-translate-y-0.5 hover:shadow-lg active:translate-y-0 ${
-              secondary
-                ? 'bg-[#06245F] text-white hover:bg-[#0b347d]'
-                : 'bg-[#E0A01C] text-white hover:bg-[#c9870a]'
-            }`}
+            className={`mt-8 ${secondary ? 'btn-ink' : 'btn-accent'}`}
           >
             {block.buttonLabel}
+            <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         )}
       </div>

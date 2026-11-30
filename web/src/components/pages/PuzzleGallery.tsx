@@ -9,6 +9,7 @@ import type { Locale } from '@/lib/i18n'
 import type { PuzzleGalleryBlock, PuzzleItem } from '@/lib/types'
 import { ImageFrame, imageContentStyle } from './ImageFrame'
 import { ImagePlaceholder } from './ImagePlaceholder'
+import { AccentTitle } from '@/components/ui/AccentTitle'
 
 type Props = {
   block: PuzzleGalleryBlock
@@ -40,7 +41,7 @@ const overlayClasses: Record<NonNullable<PuzzleItem['overlay']>, string> = {
   none: '',
   dark: 'bg-black/30',
   light: 'bg-white/30',
-  accent: 'bg-[#e0a01c]/30',
+  accent: 'bg-[#D2540F]/30',
 }
 
 export function PuzzleGallery({ block, locale }: Props) {
@@ -77,10 +78,10 @@ export function PuzzleGallery({ block, locale }: Props) {
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className={`text-center text-[#06245F] mb-6 ${headingFont(block.titleFont, block.title)} ${block.titleWeight || 'font-normal'} ${titleSizeClass(block.titleSize)}`}
+            className={`text-center text-[#13302A] mb-6 ${headingFont(block.titleFont, block.title)} ${block.titleWeight || 'font-normal'} ${titleSizeClass(block.titleSize)}`}
             style={{ color: brandTextColor(block.titleColor) }}
           >
-            {titleCase(block.title, locale)}
+            <AccentTitle text={titleCase(block.title, locale)} />
           </motion.h2>
         )}
 
@@ -109,7 +110,7 @@ export function PuzzleGallery({ block, locale }: Props) {
                   y: item.overlap?.startsWith('top') ? -16 : item.overlap?.startsWith('bottom') ? 16 : 0,
                   zIndex: item.overlap && item.overlap !== 'none' ? 1 : undefined,
                 }}
-                className={`relative group overflow-visible rounded-xl transition duration-300 hover:z-10 hover:scale-[1.03] hover:shadow-2xl hover:ring-4 hover:ring-[#06245F] focus-within:z-10 ${getItemClasses(
+                className={`relative group overflow-visible rounded-xl transition duration-300 hover:z-10 hover:scale-[1.03] hover:shadow-2xl hover:ring-4 hover:ring-[#13302A] focus-within:z-10 ${getItemClasses(
                   block.layout === 'manual'
                     ? item.size || 'small'
                     : automaticSizes[index % automaticSizes.length] || 'small',
@@ -121,7 +122,7 @@ export function PuzzleGallery({ block, locale }: Props) {
                       className="h-full w-full"
                       presentation={item.image.presentation}
                       // Bordure bleu marine et fond clair : l'image entière reste visible.
-                      style={{ border: '2px solid #06245F', backgroundColor: '#F8F6F1' }}
+                      style={{ border: '2px solid #13302A', backgroundColor: '#F6F1E9' }}
                     >
                       <Image
                         src={imageUrl}
@@ -170,7 +171,7 @@ export function PuzzleGallery({ block, locale }: Props) {
                   Math.min(count + visibleCountIncrement, items.length),
                 )
               }
-              className="rounded-full bg-[#06245F] px-6 py-3 font-semibold text-white shadow-md transition hover:-translate-y-0.5 hover:bg-[#0a347f] hover:shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-[#06245F] focus-visible:ring-offset-2"
+              className="rounded-full bg-[#13302A] px-6 py-3 font-semibold text-white shadow-md transition hover:-translate-y-0.5 hover:bg-[#1E4A3F] hover:shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-[#13302A] focus-visible:ring-offset-2"
             >
               {showMoreLabel}
             </button>

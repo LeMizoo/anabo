@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { getTranslations } from 'next-intl/server'
 import { pageAlternates } from '@/lib/seo'
 import { titleCase, titleSizeClass } from '@/lib/typography'
+import { AccentTitle } from '@/components/ui/AccentTitle'
 
 type Props = {
   params: Promise<{ locale: string }>
@@ -22,8 +23,8 @@ export default async function PolitiqueCookies({ params }: Props) {
 
   return (
     <div className="container-custom max-w-4xl mx-auto py-20 px-4">
-      <h1 className={`font-bold text-[#06245F] mb-8 ${titleSizeClass('lg')}`}>
-        {titleCase(t('title'), locale)}
+      <h1 className={`font-bold text-[#13302A] mb-8 ${titleSizeClass('lg')}`}>
+        <AccentTitle text={titleCase(t('title'), locale)} />
       </h1>
       
       <div className="prose prose-gray max-w-none">

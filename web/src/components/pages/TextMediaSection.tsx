@@ -12,6 +12,7 @@ import type { TextMediaBlock } from '@/lib/types'
 import { Children, isValidElement, type ReactNode } from 'react'
 import { ImageFrame, imageContentStyle } from './ImageFrame'
 import { ImagePlaceholder } from './ImagePlaceholder'
+import { AccentTitle } from '@/components/ui/AccentTitle'
 
 type Props = {
   block: TextMediaBlock
@@ -71,7 +72,7 @@ function getPortableTextComponents(
         const fontClass = headingFont(globalHeadingFont, text)
 
         return (
-          <h3 className={`text-[clamp(1.25rem,3vw,1.875rem)] font-bold text-[#06245F] mt-8 mb-4 ${fontClass}`}>
+          <h3 className={`text-[clamp(1.25rem,3vw,1.875rem)] font-bold text-[#13302A] mt-8 mb-4 ${fontClass}`}>
             {children}
           </h3>
         )
@@ -81,13 +82,13 @@ function getPortableTextComponents(
         const fontClass = headingFont(globalHeadingFont, text)
 
         return (
-          <h4 className={`text-[clamp(1.125rem,2.5vw,1.5rem)] font-bold text-[#06245F] mt-6 mb-3 ${fontClass}`}>
+          <h4 className={`text-[clamp(1.125rem,2.5vw,1.5rem)] font-bold text-[#13302A] mt-6 mb-3 ${fontClass}`}>
             {children}
           </h4>
         )
       },
       blockquote: ({ children }: { children?: ReactNode }) => (
-        <blockquote className="border-l-4 border-[#E0A01C] pl-4 italic text-gray-600 my-6 dark:text-gray-300">
+        <blockquote className="border-l-4 border-[#D2540F] pl-4 italic text-gray-600 my-6 dark:text-gray-300">
           {children}
         </blockquote>
       ),
@@ -103,7 +104,7 @@ function getPortableTextComponents(
             href={href}
             target={value?.blank ? '_blank' : undefined}
             rel={value?.blank ? 'noopener noreferrer' : undefined}
-            className="text-[#06245F] underline hover:text-[#E0A01C] transition-colors"
+            className="text-[#13302A] underline hover:text-[#D2540F] transition-colors"
           >
             {children}
           </a>
@@ -164,10 +165,10 @@ export function TextMediaSection({ block, locale, globalHeadingFont }: Props) {
           >
             {block.title && (
               <h2
-                className={`${titleSizeClass(block.titleSize)} ${block.titleWeight || 'font-normal'} text-[#06245F] ${titleFontClass}`}
+                className={`${titleSizeClass(block.titleSize)} ${block.titleWeight || 'font-normal'} text-[#13302A] ${titleFontClass}`}
                 style={{ color: brandTextColor(block.titleColor) }}
               >
-                {titleCase(block.title, locale)}
+                <AccentTitle text={titleCase(block.title, locale)} />
               </h2>
             )}
             {block.content && block.content.length > 0 && (
@@ -178,7 +179,7 @@ export function TextMediaSection({ block, locale, globalHeadingFont }: Props) {
             {block.cta?.label && block.cta.link && (
               <Link
                 href={localizeInternalPath(block.cta.link, locale)}
-                className="mt-6 inline-flex rounded-lg bg-[#E0A01C] px-6 py-3 font-semibold text-white transition hover:-translate-y-0.5 hover:bg-[#c9870a] hover:shadow-lg active:translate-y-0"
+                className="btn-accent mt-7"
               >
                 {block.cta.label}
               </Link>
@@ -230,10 +231,10 @@ export function TextMediaSection({ block, locale, globalHeadingFont }: Props) {
         >
           {block.title && (
             <h2
-              className={`${titleSizeClass(block.titleSize)} ${block.titleWeight || 'font-normal'} text-[#06245F] ${titleFontClass}`}
+              className={`${titleSizeClass(block.titleSize)} ${block.titleWeight || 'font-normal'} text-[#13302A] ${titleFontClass}`}
               style={{ color: brandTextColor(block.titleColor) }}
             >
-              {titleCase(block.title, locale)}
+              <AccentTitle text={titleCase(block.title, locale)} />
             </h2>
           )}
           {block.content && block.content.length > 0 && (
@@ -244,7 +245,7 @@ export function TextMediaSection({ block, locale, globalHeadingFont }: Props) {
           {block.cta?.label && block.cta.link && (
             <Link
               href={localizeInternalPath(block.cta.link, locale)}
-              className="mt-6 inline-flex rounded-lg bg-[#E0A01C] px-6 py-3 font-semibold text-white transition hover:-translate-y-0.5 hover:bg-[#c9870a] hover:shadow-lg active:translate-y-0"
+              className="btn-accent mt-7"
             >
               {block.cta.label}
             </Link>

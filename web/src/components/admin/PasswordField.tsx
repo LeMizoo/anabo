@@ -57,7 +57,7 @@ export function PasswordField({
           disabled={disabled}
           readOnly={readOnly}
           minLength={minLength}
-          className={`w-full rounded-lg border border-gray-300 py-2.5 pr-12 text-sm text-gray-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 disabled:cursor-not-allowed disabled:bg-gray-100 ${
+          className={`w-full rounded-lg border border-gray-300 py-2.5 pr-12 text-sm text-gray-900 outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/20 disabled:cursor-not-allowed disabled:bg-gray-100 ${
             leadingIcon ? 'pl-10' : 'pl-3'
           }`}
         />
@@ -68,7 +68,7 @@ export function PasswordField({
           aria-label={`${visible ? 'Masquer' : 'Afficher'} ${label.toLowerCase()}`}
           aria-controls={id}
           aria-pressed={visible}
-          className="absolute inset-y-0 right-0 inline-flex w-11 items-center justify-center rounded-r-lg text-gray-500 transition hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500 disabled:cursor-not-allowed"
+          className="absolute inset-y-0 right-0 inline-flex w-11 items-center justify-center rounded-r-lg text-gray-500 transition hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent disabled:cursor-not-allowed"
         >
           {visible ? <EyeOff aria-hidden="true" className="h-4 w-4" /> : <Eye aria-hidden="true" className="h-4 w-4" />}
         </button>

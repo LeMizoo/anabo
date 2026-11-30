@@ -90,7 +90,7 @@ export default async function AccountingPage({ searchParams }: Props) {
             </select>
             <button className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50">Afficher</button>
           </form>
-          <a href={`/admin/comptabilite/export?annee=${year}`} className="inline-flex items-center gap-1.5 rounded-lg bg-blue-900 px-3 py-1.5 text-sm font-semibold text-white hover:bg-blue-800">
+          <a href={`/admin/comptabilite/export?annee=${year}`} className="inline-flex items-center gap-1.5 rounded-lg bg-ink px-3 py-1.5 text-sm font-semibold text-white hover:bg-ink-soft">
             <Download className="h-4 w-4" aria-hidden="true" /> Export CSV
           </a>
         </div>

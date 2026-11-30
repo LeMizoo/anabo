@@ -17,7 +17,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const alerts = isStaff(user.role) ? await getAdminAlerts() : null
 
   return (
-    <div className="flex min-h-screen bg-gray-50">
+    <div className="flex min-h-screen bg-cream-light">
       <AdminSidebar userRole={userRole} alerts={alerts} />
       {/* pt-20 sur mobile pour laisser passer le bouton menu. Pas d’overflow ici : c’est la fenêtre qui défile, ce qui permet aux barres « sticky » de rester visibles. */}
       <main className="min-w-0 flex-1 w-full p-4 pt-20 md:pt-8 md:p-8">
