@@ -220,5 +220,26 @@
     "extraNone": "Nessun altro tour rientra in {free} giorno/i: puoi modificare la data di ritorno o tenere liberi questi giorni.",
     "extraAdjust": "Anticipa il ritorno al {date} ({days} giorni)",
     "extraKeep": "oppure mantieni le date: i giorni in più restano liberi, veicolo e autista inclusi."
+  },
+  "circuitPage": {
+    "duration": "Durata",
+    "durationRange": "Da {min} a {max} giorni",
+    "durationDays": "{days} giorni",
+    "programme": "Programma",
+    "programmeValue": "{count} giorni nel dettaglio",
+    "stops": "Tappe",
+    "stopsValue": "{count} tappe",
+    "route": "Partenza e arrivo",
+    "formula": "Formula",
+    "formulaValue": "Viaggio privato con autista-guida",
+    "routeEyebrow": "Il percorso",
+    "routeTitle": "Tappa dopo tappa",
+    "onThisPage": "In questa pagina",
+    "programmeChip": "Giorno per giorno",
+    "dayLabel": "Giorno",
+    "dayEyebrow": "Programma",
+    "dayTitle": "Il viaggio, giorno per giorno",
+    "quoteCta": "Chiedi un preventivo",
+    "quoteHint": "Prezzo stimato appena scegli il circuito"
   }
 }

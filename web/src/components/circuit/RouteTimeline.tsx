@@ -1,0 +1,42 @@
+import { getTranslations } from 'next-intl/server'
+import { AccentTitle } from '@/components/ui/AccentTitle'
+
+/** Parcours du circuit : étapes numérotées reliées par une ligne (défilement horizontal sur mobile). */
+export async function RouteTimeline({ stops, id }: { stops: string[]; id?: string }) {
+  const [t, tour] = await Promise.all([getTranslations('circuitPage'), getTranslations('tourIdeas')])
+  if (stops.length < 2) return null
+
+  return (
+    <section id={id} className="scroll-mt-40 py-14 md:py-20">
+      <div className="container-custom">
+        <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+          <div>
+            <p className="eyebrow">{t('routeEyebrow')}</p>
+            <h2 className="mt-3 text-[clamp(1.9rem,4vw,3rem)] font-light">
+              <AccentTitle text={t('routeTitle')} />
+            </h2>
+          </div>
+          <p className="max-w-sm text-sm leading-6 text-ink/60 md:text-right">{tour('suggestedRoute')}</p>
+        </div>
+
+        <ol className="route-scroll mt-10 flex snap-x gap-0 overflow-x-auto pb-4" aria-label={tour('itinerary')}>
+          {stops.map((stop, index) => (
+            <li
+              key={`${stop}-${index}`}
+              className="reveal-up group relative min-w-[9.5rem] flex-1 snap-start pr-6"
+              style={{ animationDelay: `${Math.min(index, 10) * 70}ms` }}
+            >
+              {index < stops.length - 1 && (
+                <span aria-hidden="true" className="absolute left-9 right-0 top-[1.05rem] h-px bg-gradient-to-r from-accent/60 to-ink/15" />
+              )}
+              <span className="relative z-10 inline-flex h-9 w-9 items-center justify-center rounded-full border border-accent/40 bg-cream-light text-xs font-semibold text-accent transition group-hover:scale-110 group-hover:bg-accent group-hover:text-white">
+                {String(index + 1).padStart(2, '0')}
+              </span>
+              <p className="mt-4 text-base leading-snug text-ink">{stop}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  )
+}

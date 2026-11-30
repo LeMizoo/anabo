@@ -36,7 +36,7 @@ function getTextContent(node: ReactNode): string {
     .join('')
 }
 
-function getPortableTextComponents(
+export function getPortableTextComponents(
   locale: Locale,
   globalHeadingFont?: string,
 ): PortableTextComponents {

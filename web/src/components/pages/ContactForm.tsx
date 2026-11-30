@@ -190,6 +190,17 @@ export function ContactForm({
     }
   }, [initialCircuitSlug, selectedCircuit])
 
+  // Arrivée depuis une page circuit (« ?circuit=slug ») : circuit présélectionné, formulaire de devis ouvert.
+  useEffect(() => {
+    const slug = new URLSearchParams(window.location.search).get('circuit')
+    if (!slug) return
+    const match = circuits.find((item) => item.slug === slug)
+    if (!match) return
+    setSelectedCircuit(match.slug)
+    if (isChoice) setActiveForm('quote')
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [circuits])
+
   useEffect(() => {
     if (!modalOpen) return
     const previousOverflow = document.body.style.overflow

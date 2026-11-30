@@ -10,6 +10,14 @@ import { getTourRouteStops } from '@/lib/tour-routes'
 import { titleCase, titleSizeClass } from '@/lib/typography'
 import { MapPinned } from 'lucide-react'
 import { AccentTitle } from '@/components/ui/AccentTitle'
+import { CircuitFacts } from '@/components/circuit/CircuitFacts'
+import { RouteTimeline } from '@/components/circuit/RouteTimeline'
+import { CircuitSectionNav } from '@/components/circuit/CircuitSectionNav'
+import { DayTimeline } from '@/components/circuit/DayTimeline'
+import { CircuitQuoteBar } from '@/components/circuit/CircuitQuoteBar'
+import { navigableTitle, splitCircuitModules } from '@/lib/circuit-layout'
+import { getPublicCircuitDurations } from '@/lib/circuit-duration-actions'
+import { circuitDurationRange } from '@/lib/duration-range'
 
 type Props = {
   params: Promise<{
@@ -151,6 +159,71 @@ export default async function PageBySlug({ params }: Props) {
       },
     }))
 
+  const faqScript = faqEntities.length > 0 && (
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{
+        __html: JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqEntities }).replace(/</g, '\\u003c'),
+      }}
+    />
+  )
+
+  // Pages circuit : mise en page dédiée (repères, parcours, puces de navigation, frise jour par jour).
+  if (page.pageType === 'circuit' && heroModule) {
+    const tc = await getTranslations('circuitPage')
+    const stops = (itineraryStops ?? []).map((stop) => stop.replace(/, Madagascar$/, ''))
+    const { before, intro, days, after } = splitCircuitModules(remainingModules ?? [])
+    let duration: { minDays: number; maxDays: number } | null = null
+    try {
+      const range = circuitDurationRange(await getPublicCircuitDurations([slug]), [slug], null)
+      if (range && range.missing.length === 0) duration = { minDays: range.minDays, maxDays: range.maxDays }
+    } catch {
+      duration = null
+    }
+    const routeId = 'parcours'
+    const programmeId = 'programme'
+    const navItems = [
+      ...before.map(navigableTitle),
+      stops.length > 1 ? { id: routeId, label: tc('routeEyebrow') } : null,
+      days.length > 0 ? { id: programmeId, label: tc('programmeChip') } : null,
+      ...after.map(navigableTitle),
+    ].filter((item): item is { id: string; label: string } => item !== null)
+    const durationLabel = duration
+      ? duration.minDays === duration.maxDays
+        ? tc('durationDays', { days: duration.minDays })
+        : tc('durationRange', { min: duration.minDays, max: duration.maxDays })
+      : undefined
+
+    return (
+      <>
+        <PageRenderer modules={[heroModule]} circuits={circuits} locale={locale} />
+        <CircuitFacts duration={duration} dayCount={days.length} stops={stops} />
+        <div className="h-8 md:h-12" />
+        <CircuitSectionNav items={navItems} label={tc('onThisPage')} />
+        <PageRenderer modules={before} circuits={circuits} locale={locale} />
+        <RouteTimeline stops={stops} id={routeId} />
+        {days.length > 0 && (
+          <DayTimeline
+            id={programmeId}
+            days={days}
+            intro={intro}
+            locale={locale}
+            labels={{ day: tc('dayLabel'), eyebrow: tc('dayEyebrow'), title: tc('dayTitle') }}
+          />
+        )}
+        <PageRenderer modules={after} circuits={circuits} locale={locale} />
+        <CircuitQuoteBar
+          href={`/${locale}/contact?circuit=${encodeURIComponent(slug)}`}
+          title={titleCase(page.title, locale)}
+          detail={durationLabel}
+          cta={tc('quoteCta')}
+          hint={tc('quoteHint')}
+        />
+        {faqScript}
+      </>
+    )
+  }
+
   return (
     <>
       {heroModule && (
@@ -182,14 +255,7 @@ export default async function PageBySlug({ params }: Props) {
         </section>
       )}
       <PageRenderer modules={remainingModules} circuits={circuits} locale={locale} sectionLinks={slug !== 'home'} />
-      {faqEntities.length > 0 && (
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqEntities }).replace(/</g, '\\u003c'),
-          }}
-        />
-      )}
+      {faqScript}
     </>
   )
 }

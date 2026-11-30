@@ -220,5 +220,26 @@
     "extraNone": "Aucun autre circuit ne tient dans {free} jour(s) : vous pouvez ajuster votre date de retour ou garder ces jours libres.",
     "extraAdjust": "Ramener mon retour au {date} ({days} jours)",
     "extraKeep": "ou garder vos dates : les jours en plus restent libres, véhicule et chauffeur compris."
+  },
+  "circuitPage": {
+    "duration": "Durée",
+    "durationRange": "{min} à {max} jours",
+    "durationDays": "{days} jours",
+    "programme": "Programme",
+    "programmeValue": "{count} jours détaillés",
+    "stops": "Étapes",
+    "stopsValue": "{count} étapes",
+    "route": "Départ et arrivée",
+    "formula": "Formule",
+    "formulaValue": "Voyage privé avec chauffeur-guide",
+    "routeEyebrow": "Le parcours",
+    "routeTitle": "Étape par étape",
+    "onThisPage": "Sur cette page",
+    "programmeChip": "Jour par jour",
+    "dayLabel": "Jour",
+    "dayEyebrow": "Programme",
+    "dayTitle": "Le voyage, jour par jour",
+    "quoteCta": "Demander un devis",
+    "quoteHint": "Montant estimé dès le choix du circuit"
   }
 }

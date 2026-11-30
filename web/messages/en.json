@@ -220,5 +220,26 @@
     "extraNone": "No other tour fits into {free} day(s): you can adjust your return date or keep these days free.",
     "extraAdjust": "Move my return to {date} ({days} days)",
     "extraKeep": "or keep your dates: the extra days stay free, vehicle and driver included."
+  },
+  "circuitPage": {
+    "duration": "Duration",
+    "durationRange": "{min} to {max} days",
+    "durationDays": "{days} days",
+    "programme": "Programme",
+    "programmeValue": "{count} days in detail",
+    "stops": "Stops",
+    "stopsValue": "{count} stops",
+    "route": "Start and finish",
+    "formula": "Format",
+    "formulaValue": "Private trip with a driver-guide",
+    "routeEyebrow": "The route",
+    "routeTitle": "Stop by stop",
+    "onThisPage": "On this page",
+    "programmeChip": "Day by day",
+    "dayLabel": "Day",
+    "dayEyebrow": "Programme",
+    "dayTitle": "The journey, day by day",
+    "quoteCta": "Get a quote",
+    "quoteHint": "Estimated price as soon as you pick the circuit"
   }
 }

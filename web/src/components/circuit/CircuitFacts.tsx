@@ -1,0 +1,48 @@
+import { CalendarDays, MapPinned, Route, UserRound } from 'lucide-react'
+import { getTranslations } from 'next-intl/server'
+
+type Props = {
+  duration: { minDays: number; maxDays: number } | null
+  dayCount: number
+  stops: string[]
+}
+
+/** Bandeau des repères du circuit, posé à cheval sur le bas du hero. */
+export async function CircuitFacts({ duration, dayCount, stops }: Props) {
+  const t = await getTranslations('circuitPage')
+  const facts = [
+    duration
+      ? {
+          icon: CalendarDays,
+          label: t('duration'),
+          value: duration.minDays === duration.maxDays ? t('durationDays', { days: duration.minDays }) : t('durationRange', { min: duration.minDays, max: duration.maxDays }),
+        }
+      : dayCount > 0
+        ? { icon: CalendarDays, label: t('programme'), value: t('programmeValue', { count: dayCount }) }
+        : null,
+    stops.length > 1 ? { icon: Route, label: t('stops'), value: t('stopsValue', { count: stops.length }) } : null,
+    stops.length > 1 ? { icon: MapPinned, label: t('route'), value: `${stops[0]} → ${stops[stops.length - 1]}`, wide: true } : null,
+    { icon: UserRound, label: t('formula'), value: t('formulaValue'), wide: true },
+  ].filter((fact): fact is NonNullable<typeof fact> => fact !== null)
+
+  return (
+    <div className="container-custom relative z-20 -mt-10 md:-mt-12">
+      <dl className={`reveal-up grid grid-cols-2 gap-px overflow-hidden rounded-[1.75rem] bg-ink/10 shadow-[0_24px_60px_-30px_rgba(19,48,42,0.45)] ring-1 ring-ink/5 ${facts.length >= 4 ? 'lg:grid-cols-4' : 'lg:grid-cols-3'}`}>
+        {facts.map((fact) => (
+          <div
+            key={fact.label}
+            className={`flex min-w-0 items-start gap-3 bg-white p-5 md:p-6 ${fact.wide ? 'col-span-2 lg:col-span-1' : ''}`}
+          >
+            <span className="mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent/10 text-accent">
+              <fact.icon className="h-4 w-4" aria-hidden="true" />
+            </span>
+            <div className="min-w-0">
+              <dt className="text-[0.68rem] font-semibold uppercase tracking-[0.22em] text-ink/50">{fact.label}</dt>
+              <dd className="mt-1 text-[0.95rem] leading-snug text-ink md:text-base">{fact.value}</dd>
+            </div>
+          </div>
+        ))}
+      </dl>
+    </div>
+  )
+}
