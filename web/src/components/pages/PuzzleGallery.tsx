@@ -10,6 +10,8 @@ import type { PuzzleGalleryBlock, PuzzleItem } from '@/lib/types'
 import { ImageFrame, imageContentStyle } from './ImageFrame'
 import { ImagePlaceholder } from './ImagePlaceholder'
 import { AccentTitle } from '@/components/ui/AccentTitle'
+import { Lightbox, type LightboxItem } from '@/components/ui/Lightbox'
+import { Expand } from 'lucide-react'
 
 type Props = {
   block: PuzzleGalleryBlock
@@ -46,6 +48,7 @@ const overlayClasses: Record<NonNullable<PuzzleItem['overlay']>, string> = {
 
 export function PuzzleGallery({ block, locale }: Props) {
   const [visibleCount, setVisibleCount] = useState(initialVisibleCount)
+  const [openIndex, setOpenIndex] = useState<number | null>(null)
   const items: PuzzleItem[] = block.items?.length
     ? block.items
     : automaticSizes.slice(0, 6).map((size, index) => ({
@@ -53,6 +56,12 @@ export function PuzzleGallery({ block, locale }: Props) {
         size,
       }))
   const visibleItems = items.slice(0, visibleCount)
+  // Diaporama : toutes les photos de la galerie, même celles pas encore affichées.
+  const slides: (LightboxItem & { key: string })[] = items.flatMap((item) => {
+    const src = item.image ? getImageUrl(item.image, 1800, 85) : null
+    return src ? [{ key: item._key, src, alt: item.image?.alt || item.caption || '', caption: item.caption }] : []
+  })
+  const openLabel = { fr: 'Agrandir la photo', en: 'Enlarge photo', it: 'Ingrandisci la foto' }[locale]
   const showMoreLabel = {
     fr: 'Afficher plus de photos',
     en: 'Show more photos',
@@ -149,6 +158,19 @@ export function PuzzleGallery({ block, locale }: Props) {
                     className={`pointer-events-none absolute inset-0 rounded-xl ${overlayClasses[item.overlay]}`}
                   />
                 )}
+                {/* Ouvre le diaporama sur cette photo (clic ou toucher) */}
+                {item.image && slides.some((slide) => slide.key === item._key) && (
+                  <button
+                    type="button"
+                    onClick={() => setOpenIndex(slides.findIndex((slide) => slide.key === item._key))}
+                    aria-label={`${openLabel}${item.caption ? ` : ${item.caption}` : ''}`}
+                    className="absolute inset-0 z-[2] cursor-zoom-in rounded-xl focus:outline-none focus-visible:ring-4 focus-visible:ring-accent"
+                  >
+                    <span aria-hidden="true" className="absolute right-2 top-2 inline-flex h-8 w-8 items-center justify-center rounded-full bg-white/85 text-ink opacity-0 shadow transition group-hover:opacity-100 md:h-9 md:w-9">
+                      <Expand className="h-4 w-4" />
+                    </span>
+                  </button>
+                )}
                 {/* Légende : toujours visible sur mobile (pas de survol), au survol sur ordinateur. */}
                 <div className="pointer-events-none absolute inset-0 flex items-end rounded-xl bg-gradient-to-t from-black/65 via-black/10 to-transparent p-3 transition-opacity duration-300 md:bg-black/40 md:bg-none md:p-4 md:opacity-0 md:group-hover:opacity-100">
                   {item.caption && (
@@ -178,6 +200,9 @@ export function PuzzleGallery({ block, locale }: Props) {
           </div>
         )}
       </div>
+      {openIndex !== null && slides.length > 0 && (
+        <Lightbox items={slides} index={openIndex} onIndexAction={setOpenIndex} onCloseAction={() => setOpenIndex(null)} locale={locale} />
+      )}
     </section>
   )
 }

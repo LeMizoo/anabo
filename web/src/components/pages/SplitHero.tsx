@@ -31,25 +31,37 @@ export function SplitHero({ media, eyebrow, title, subtitle, heightClass, conten
         <div aria-hidden="true" className="absolute inset-y-0 left-0 hidden w-24 bg-gradient-to-r from-cream/60 to-transparent lg:block" />
       </div>
       <div aria-hidden="true" className="contour-lines absolute inset-y-0 left-0 -z-10 hidden w-[52%] lg:block" />
-      {/* Points qui glissent le long des ondes (grand écran, mouvement réduit respecté) */}
-      <svg aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 -z-10 hidden h-full w-[52%] motion-reduce:!hidden lg:block" viewBox="0 0 700 800" preserveAspectRatio="xMidYMid slice" fill="none">
-        <path id="hero-wave-a" d="M-40 250c140-70 260 50 400 0s240-80 380-10" stroke="#D2540F" strokeOpacity=".22" strokeWidth="1.2" />
-        <path id="hero-wave-b" d="M-40 610c150-60 250 55 410 5s230-70 370 5" stroke="#D2540F" strokeOpacity=".18" strokeWidth="1.2" />
-        <circle r="5" fill="#D2540F">
-          <animateMotion dur="16s" repeatCount="indefinite" rotate="auto">
+      {/* 4x4 qui roulent le long des ondes (grand écran, mouvement réduit respecté) */}
+      <svg aria-hidden="true" className="pointer-events-none absolute left-0 top-1 -z-10 hidden h-16 w-[52%] motion-reduce:!hidden lg:block" viewBox="0 0 700 70" preserveAspectRatio="xMidYMid meet" fill="none">
+        <defs>
+          {/* 4x4 de profil, roues posées sur l'onde (origine = milieu entre les roues, au sol) */}
+          <g id="hero-suv">
+            <g transform="translate(-24 -21) scale(1.4)">
+              <rect x="9" y="0" width="14" height="1.2" rx=".6" fill="currentColor" opacity=".9" />
+              <path d="M2 9 4 4.2Q5 2 7.2 2H24q1.9 0 3.2 1.8L30 7h2.2Q34 7 34 9v3H0v-1.4Q0 9 2 9Z" fill="currentColor" />
+              <path d="M8 3.6h7v3.6H6.6ZM16.6 3.6h7q1.3 0 2.1 1.1L27.2 7.2H16.6Z" fill="#FAF7F2" opacity=".92" />
+              <rect x="33" y="8.6" width="1.4" height="1.6" rx=".4" fill="#F79A5C" />
+              <circle cx="8" cy="12" r="3" fill="#13302A" />
+              <circle cx="8" cy="12" r="1.2" fill="#FAF7F2" />
+              <circle cx="27" cy="12" r="3" fill="#13302A" />
+              <circle cx="27" cy="12" r="1.2" fill="#FAF7F2" />
+            </g>
+          </g>
+        </defs>
+        <path id="hero-wave-a" d="M-40 50c140-26 260 18 400 0s240-26 380-4" stroke="#D2540F" strokeOpacity=".25" strokeWidth="1.2" />
+        <use href="#hero-suv" className="text-accent">
+          <animateMotion dur="18s" repeatCount="indefinite" rotate="auto">
             <mpath href="#hero-wave-a" />
           </animateMotion>
-        </circle>
-        <circle r="10" fill="#D2540F" opacity=".15">
-          <animateMotion dur="16s" repeatCount="indefinite">
-            <mpath href="#hero-wave-a" />
-          </animateMotion>
-        </circle>
-        <circle r="4" fill="#13302A" opacity=".55">
-          <animateMotion dur="22s" begin="-7s" repeatCount="indefinite" keyPoints="1;0" keyTimes="0;1" calcMode="linear">
+        </use>
+      </svg>
+      <svg aria-hidden="true" className="pointer-events-none absolute bottom-1 left-0 -z-10 hidden h-16 w-[52%] motion-reduce:!hidden lg:block" viewBox="0 0 700 70" preserveAspectRatio="xMidYMid meet" fill="none">
+        <path id="hero-wave-b" d="M-40 52c150-24 250 20 410 2s230-24 370 2" stroke="#D2540F" strokeOpacity=".2" strokeWidth="1.2" />
+        <use href="#hero-suv" className="text-ink" opacity=".7">
+          <animateMotion dur="24s" begin="-9s" repeatCount="indefinite" rotate="auto">
             <mpath href="#hero-wave-b" />
           </animateMotion>
-        </circle>
+        </use>
       </svg>
 
       <div className={`container-custom flex ${heightClass} items-center py-16 sm:py-20`}>
