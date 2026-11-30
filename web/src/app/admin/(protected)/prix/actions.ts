@@ -37,6 +37,11 @@ export async function saveVehicleType(formData: FormData) {
   const code = readText(formData, 'code').toLowerCase()
   const name = readText(formData, 'name')
   const capacity = readPositiveInteger(readText(formData, 'capacity'), 'Capacité', 100)
+  const fleetRaw = readText(formData, 'fleetCount')
+  const fleetCount = fleetRaw === '' ? 0 : Number(fleetRaw)
+  if (!Number.isSafeInteger(fleetCount) || fleetCount < 0 || fleetCount > 500) {
+    throw new Error('Nombre de véhicules invalide (0 à 500).')
+  }
   const pricePerDayRaw = readText(formData, 'pricePerDay')
   const pricePerDay = Number(pricePerDayRaw)
   const currency = readText(formData, 'currency').toUpperCase() || 'EUR'
@@ -54,7 +59,7 @@ export async function saveVehicleType(formData: FormData) {
     throw new Error('Informations du véhicule invalides.')
   }
 
-  // Un modèle par ligne : le nombre de véhicules d'un même modèle n'est pas limité (renforts),
+  // Un modèle par ligne : le nombre de véhicules se saisit dans « Véhicules dans la flotte »,
   // inutile de créer un doublon pour un second véhicule.
   if (active) {
     const sameName = await prisma.vehicleType.findMany({
@@ -62,7 +67,7 @@ export async function saveVehicleType(formData: FormData) {
       select: { name: true },
     })
     if (sameName.some((v) => v.name.trim().toLowerCase() === name.trim().toLowerCase())) {
-      throw new Error(`Le modèle « ${name} » existe déjà. Le nombre de véhicules n’est pas limité : inutile de créer une deuxième ligne pour un véhicule de renfort.`)
+      throw new Error(`Le modèle « ${name} » existe déjà. Indiquez le nombre de véhicules dans « Véhicules dans la flotte » plutôt que de créer une deuxième ligne.`)
     }
   }
 
@@ -70,6 +75,7 @@ export async function saveVehicleType(formData: FormData) {
     code,
     name,
     capacity,
+    fleetCount,
     pricePerDay,
     currency,
     indicativeOnly,

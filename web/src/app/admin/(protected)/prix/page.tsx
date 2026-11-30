@@ -67,6 +67,8 @@ export default async function PricingPage({ searchParams }: Props) {
     }),
   ])
 
+  const fleetTotal = vehicles.filter((v) => v.active).reduce((sum, v) => sum + v.fleetCount, 0)
+
   let catalogueAvailable = true
   let catalogue: { slug: string; title: string; language?: string }[] = []
 
@@ -204,9 +206,9 @@ export default async function PricingPage({ searchParams }: Props) {
             Véhicules
           </h2>
           <p className="mt-1 text-sm text-gray-500">
-            Une ligne par <strong>modèle</strong> de véhicule (aujourd’hui : 4x4 Prado et Hyundai Grand Starex), commune à tous les circuits.
-            Le <strong>nombre</strong> de véhicules n’est pas limité : le client indique combien il en veut, et les véhicules de renfort
-            du même modèle se gèrent dans la page Chauffeurs. Ne créez pas de deuxième ligne pour un même modèle.
+            Une ligne par <strong>modèle</strong> de véhicule, commune à tous les circuits ; indiquez combien vous en avez dans
+            « Véhicules dans la flotte » (flotte actuelle : {fleetTotal} véhicule(s)). Les véhicules de renfort du même modèle
+            se gèrent dans la page Chauffeurs. Ne créez pas de deuxième ligne pour un même modèle.
           </p>
         </div>
 
@@ -218,7 +220,7 @@ export default async function PricingPage({ searchParams }: Props) {
             >
               <form
                 action={saveVehicleType}
-                className="grid gap-3 md:grid-cols-2 xl:grid-cols-6 xl:items-end"
+                className="grid gap-3 md:grid-cols-2 xl:grid-cols-7 xl:items-end"
               >
                 <input
                   type="hidden"
@@ -257,6 +259,19 @@ export default async function PricingPage({ searchParams }: Props) {
                     min="1"
                     max="100"
                     defaultValue={vehicle.capacity}
+                    required
+                  />
+                </label>
+
+                <label className="text-sm font-medium text-gray-700">
+                  Véhicules dans la flotte
+                  <input
+                    className={input}
+                    name="fleetCount"
+                    type="number"
+                    min="0"
+                    max="500"
+                    defaultValue={vehicle.fleetCount}
                     required
                   />
                 </label>
@@ -312,7 +327,7 @@ export default async function PricingPage({ searchParams }: Props) {
                   </label>
                 </div>
 
-                <div className="flex flex-wrap gap-2 md:col-span-2 xl:col-span-6">
+                <div className="flex flex-wrap gap-2 md:col-span-2 xl:col-span-7">
                   <button className={button}>
                     Enregistrer
                   </button>
@@ -360,7 +375,7 @@ export default async function PricingPage({ searchParams }: Props) {
 
           <form
             action={saveVehicleType}
-            className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-5 xl:items-end"
+            className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-6 xl:items-end"
           >
             <label className="text-sm font-medium text-gray-700">
               Code interne
@@ -398,6 +413,19 @@ export default async function PricingPage({ searchParams }: Props) {
             </label>
 
             <label className="text-sm font-medium text-gray-700">
+              Véhicules dans la flotte
+              <input
+                className={input}
+                name="fleetCount"
+                type="number"
+                min="0"
+                max="500"
+                placeholder="1"
+                required
+              />
+            </label>
+
+            <label className="text-sm font-medium text-gray-700">
               Prix par jour
               <input
                 className={input}
@@ -428,7 +456,7 @@ export default async function PricingPage({ searchParams }: Props) {
               </select>
             </label>
 
-            <div className="flex flex-wrap items-center gap-4 md:col-span-2 xl:col-span-5">
+            <div className="flex flex-wrap items-center gap-4 md:col-span-2 xl:col-span-6">
               <label className="flex items-center gap-2 text-sm text-gray-700">
                 <input
                   type="checkbox"

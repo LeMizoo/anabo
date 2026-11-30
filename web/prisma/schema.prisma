@@ -140,6 +140,8 @@ model VehicleType {
   code           String   @unique @db.VarChar(120)
   name           String   @db.VarChar(120)
   capacity       Int
+  /// Véhicules de ce modèle dans la flotte (hors renforts temporaires)
+  fleetCount     Int      @default(0)
   pricePerDay    Int      @default(0)
   currency       String   @default("EUR") @db.VarChar(3)
   indicativeOnly Boolean  @default(false)

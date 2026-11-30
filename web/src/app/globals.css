@@ -343,3 +343,34 @@
     transform: none;
   }
 }
+
+/* Point qui parcourt la route des étapes (pages circuit) */
+.route-traveller {
+  left: 0.75rem;
+  animation: route-travel var(--route-duration, 10s) cubic-bezier(0.45, 0, 0.25, 1) infinite;
+}
+
+@keyframes route-travel {
+  0% {
+    left: 0.75rem;
+    opacity: 0;
+  }
+  6% {
+    opacity: 1;
+  }
+  88% {
+    left: var(--route-end);
+    opacity: 1;
+  }
+  100% {
+    left: var(--route-end);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .route-traveller {
+    animation: none;
+    display: none;
+  }
+}

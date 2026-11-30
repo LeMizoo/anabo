@@ -19,7 +19,14 @@ export async function RouteTimeline({ stops, id }: { stops: string[]; id?: strin
           <p className="max-w-sm text-sm leading-6 text-ink/60 md:text-right">{tour('suggestedRoute')}</p>
         </div>
 
-        <ol className={`route-scroll mt-10 flex snap-x gap-0 overflow-x-auto pb-4 ${stops.length > 8 ? '[mask-image:linear-gradient(to_right,black_88%,transparent)]' : ''}`} aria-label={tour('itinerary')}>
+        <div className={`route-scroll mt-10 snap-x overflow-x-auto pb-4 ${stops.length > 8 ? '[mask-image:linear-gradient(to_right,black_88%,transparent)]' : ''}`}>
+        <ol
+          className="relative flex w-max min-w-full"
+          aria-label={tour('itinerary')}
+          style={{ ['--route-end' as string]: `calc(100% - 100% / ${stops.length} + 0.75rem)`, ['--route-duration' as string]: `${Math.max(6, stops.length * 1.4)}s` }}
+        >
+          {/* Point qui parcourt la route d'une étape à l'autre */}
+          <span aria-hidden="true" className="route-traveller pointer-events-none absolute top-[0.75rem] z-[5] h-3 w-3 rounded-full bg-accent shadow-[0_0_0_6px_rgba(210,84,15,0.18)] motion-reduce:hidden" />
           {stops.map((stop, index) => (
             <li
               key={`${stop}-${index}`}
@@ -36,6 +43,7 @@ export async function RouteTimeline({ stops, id }: { stops: string[]; id?: strin
             </li>
           ))}
         </ol>
+        </div>
       </div>
     </section>
   )
