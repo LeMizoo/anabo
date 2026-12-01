@@ -207,7 +207,7 @@ export default async function PageBySlug({ params }: Props) {
             <nav aria-label={tc('switchCircuit')} className="container-custom border-b border-ink/5">
               <div className="flex items-center py-2">
                 <details className="group relative w-full max-w-md">
-                  <summary className="flex cursor-pointer list-none items-center gap-3 rounded-xl border border-ink/10 bg-white/80 px-4 py-2.5 transition-colors hover:border-accent/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent [&::-webkit-details-marker]:hidden">
+                  <summary className="flex cursor-pointer list-none items-center gap-3 rounded-full border border-ink/10 bg-white/80 px-4 py-2.5 transition-colors hover:border-accent/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent [&::-webkit-details-marker]:hidden">
                     <span className="eyebrow shrink-0 !text-ink/45">{tc('switchCircuit')}</span>
                     <span className="min-w-0 flex-1 truncate text-sm font-medium text-ink">
                       {titleCase(circuits.find((circuit) => circuit.slug === slug)?.title || page.title, locale)}
@@ -222,8 +222,8 @@ export default async function PageBySlug({ params }: Props) {
                       const isCurrent = circuit.slug === slug
                       const className = `block rounded-lg px-3 py-2.5 text-sm transition-colors ${
                         isCurrent
-                          ? 'bg-accent/10 font-semibold text-accent'
-                          : 'text-ink/80 hover:bg-ink/5 hover:text-ink'
+                          ? 'bg-accent font-semibold text-white'
+                          : 'text-ink/80 hover:bg-cream hover:text-ink'
                       }`
 
                       return (
