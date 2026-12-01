@@ -22,6 +22,7 @@ export function CookiePreferences({ copy }: { copy: Copy }) {
 
   const saveChoice = (value: 'accepted' | 'declined') => {
     localStorage.setItem('cookie-consent', value)
+    window.dispatchEvent(new Event('cookie-consent-change'))
     setChoice(value)
     setSaved(true)
   }

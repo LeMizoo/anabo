@@ -31,7 +31,8 @@
     "disclaimer": "Avvertenza",
     "paymentTerms": "Condizioni di pagamento",
     "cookiePreferences": "Preferenze sui cookie",
-    "faq": "FAQ"
+    "faq": "FAQ",
+    "legal": "Note legali"
   },
   "cookieBanner": {
     "description": "Utilizziamo i cookie per migliorare la tua esperienza, analizzare il traffico e mostrare le nostre recensioni su Tripadvisor. In conformità con la normativa, chiediamo il tuo consenso.",
@@ -87,10 +88,10 @@
     "cookiesWeUse": "Quali cookie utilizziamo?",
     "necessaryLabel": "Cookie strettamente necessari:",
     "necessaryDescription": "Sono indispensabili per il funzionamento del sito (ad esempio, per ricordare la lingua scelta o la sessione se sei un amministratore). Non richiedono il tuo consenso.",
-    "thirdPartyLabel": "Cookie di terze parti (Tripadvisor / Trustindex):",
-    "thirdPartyDescription": "Se acconsenti, carichiamo un widget Trustindex per mostrare le recensioni della nostra pagina Tripadvisor. Questo servizio può utilizzare cookie per misurare il pubblico o personalizzare la visualizzazione. Questi cookie richiedono il tuo consenso preventivo.",
+    "thirdPartyLabel": "Contenuti di terze parti (recensioni Tripadvisor, widget Jotform):",
+    "thirdPartyDescription": "Se acconsenti, carichiamo un widget Jotform che mostra le recensioni della nostra pagina Tripadvisor. Jotform e Tripadvisor possono allora impostare i propri cookie. Senza il tuo consenso questo blocco non viene caricato. Non usiamo cookie di misurazione del pubblico né pubblicitari.",
     "manageChoices": "Come posso gestire le mie preferenze?",
-    "manageChoicesDescription": "Alla prima visita, un banner ti consente di accettare o rifiutare questi cookie. Puoi modificare la scelta in qualsiasi momento cancellando i cookie del browser o utilizzando le sue impostazioni sulla privacy.",
+    "manageChoicesDescription": "Alla prima visita, un banner ti permette di accettare o rifiutare questi contenuti. Puoi cambiare la tua scelta in qualsiasi momento nella pagina «Preferenze sui cookie» (link in fondo a ogni pagina).",
     "contact": "Contatti",
     "contactDescription": "Per domande sull'utilizzo dei cookie, puoi contattarci all'indirizzo: "
   },
@@ -121,7 +122,7 @@
     "depositAmount": "Importo dell’acconto: {amount}",
     "depositHow": "Pagamento tramite {method} al numero {phone}",
     "depositHolder": "Intestatario del conto: {holder}",
-    "depositRef": "Indicate il riferimento {reference} come causale del pagamento.",
+    "depositRef": "Indica il riferimento {reference} come causale del pagamento.",
     "depositFinal": "La prenotazione diventa definitiva al ricevimento dell’acconto.",
     "depositReceived": "Acconto ricevuto il {date}. Grazie, la prenotazione è definitiva."
   },
@@ -207,7 +208,7 @@
     "includes": "Comprende il noleggio del veicolo, l’indennità dell’autista e, se il tour termina fuori da Antananarivo, i giorni di rientro a vuoto. Carburante non incluso.",
     "timeNotice": "Date e orari sono indicati nell’ora del Madagascar (GMT+3).",
     "receivedAt": "Richiesta registrata il {date} alle {time} (ora del Madagascar, GMT+3), ossia alle {gmt} GMT.",
-    "nosyBeTitle": "La vostra formula per Nosy Be",
+    "nosyBeTitle": "La tua formula per Nosy Be",
     "nosyBeStandard": "Senza imbarcare il veicolo",
     "nosyBeStandardHelp": "Veicolo e autista per tutta la durata del tour, 3 giorni di rientro a vuoto da Diego-Suarez.",
     "nosyBeFerry": "Veicolo imbarcato per Nosy Be",

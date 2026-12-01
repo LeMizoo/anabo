@@ -4,6 +4,7 @@ import { locales } from '@/lib/i18n'
 import { pageAlternates } from '@/lib/seo'
 import { getLegalPage } from '@/lib/legal-pages'
 import { LegalPage } from '@/components/pages/LegalPage'
+import { getPaymentSettings } from '@/lib/payment-settings'
 
 type Props = { params: Promise<{ locale: string }> }
 export function generateStaticParams() { return locales.map((locale) => ({ locale })) }
@@ -14,7 +15,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 export default async function PaymentTermsPage({ params }: Props) {
   const { locale } = await params
-  const content = getLegalPage('payment-terms', locale)
+  // Acompte, moyen et numéro de paiement : valeurs d'Admin > Paiement et acompte.
+  const settings = await getPaymentSettings()
+  const content = getLegalPage('payment-terms', locale, {
+    deposit: settings.depositPercent,
+    method: settings.method,
+    phone: settings.phoneNumber,
+    holder: settings.accountHolder,
+  })
   if (!content) notFound()
   return <LegalPage content={content} />
 }

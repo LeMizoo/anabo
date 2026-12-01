@@ -151,30 +151,32 @@ export async function Footer({ settings }: { settings?: SiteSettings | null }) {
           </nav>
         ) : null}
 
-        <nav
-          aria-label={t('navigation')}
-          className="mt-8 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs leading-5 text-ink/55 lg:flex-nowrap lg:whitespace-nowrap dark:text-gray-500"
-        >
-          {legalLinks.map((link, index) => (
-            <span key={link.key} className="inline-flex items-center gap-3">
-              {index > 0 && <span aria-hidden="true">·</span>}
-              <Link
-                href={`/${locale}${link.href}`}
-                className="transition-colors hover:text-accent hover:underline"
-              >
-                {t(link.key)}
-              </Link>
-            </span>
-          ))}
-        </nav>
+        {/* Sous la ligne : liens juridiques centrés sur une ligne, puis le copyright */}
+        <div className="mt-12 border-t border-ink/10 pt-6 dark:border-white/10">
+          <nav
+            aria-label={t('legal')}
+            className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-center text-xs leading-5 text-ink/60 xl:flex-nowrap xl:whitespace-nowrap dark:text-gray-400"
+          >
+            {legalLinks.map((link, index) => (
+              <span key={link.key} className="inline-flex items-center gap-3">
+                {index > 0 && <span aria-hidden="true" className="text-ink/30">·</span>}
+                <Link
+                  href={`/${locale}${link.href}`}
+                  className="transition-colors hover:text-accent hover:underline"
+                >
+                  {t(link.key)}
+                </Link>
+              </span>
+            ))}
+          </nav>
 
-        {/* Copyright */}
-        <div className="mt-12 flex flex-col gap-3 border-t border-ink/10 pt-6 text-xs uppercase tracking-[0.16em] text-ink/55 sm:flex-row sm:items-center sm:justify-between dark:text-gray-500">
-          <p>
-            © {new Date().getFullYear()} {SITE_NAME}
-          </p>
+          <div className="mt-5 flex flex-col items-center gap-2 text-center text-xs uppercase tracking-[0.16em] text-ink/55 sm:flex-row sm:justify-between sm:text-left dark:text-gray-500">
+            <p>
+              © {new Date().getFullYear()} {SITE_NAME}
+            </p>
 
-          <p>{t('country')}</p>
+            <p>{t('country')}</p>
+          </div>
         </div>
       </div>
     </footer>

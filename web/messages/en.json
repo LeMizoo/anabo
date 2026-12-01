@@ -29,9 +29,10 @@
     "privacyPolicy": "Privacy Policy",
     "terms": "Terms of Use",
     "disclaimer": "Disclaimer",
-    "paymentTerms": "Payment and Booking Terms",
+    "paymentTerms": "Payment Terms",
     "cookiePreferences": "Cookie Preferences",
-    "faq": "FAQ"
+    "faq": "FAQ",
+    "legal": "Legal information"
   },
   "cookieBanner": {
     "description": "We use cookies to improve your experience, analyse traffic and display our Tripadvisor reviews. In accordance with regulations, we ask for your consent.",
@@ -87,10 +88,10 @@
     "cookiesWeUse": "Which cookies do we use?",
     "necessaryLabel": "Strictly necessary cookies:",
     "necessaryDescription": "These are essential for the website to work (for example, to remember your language choice or your session if you are an administrator). They do not require your consent.",
-    "thirdPartyLabel": "Third-party cookies (Tripadvisor / Trustindex):",
-    "thirdPartyDescription": "If you consent, we load a Trustindex widget to display reviews from our Tripadvisor page. This service may use cookies to measure audience activity or personalise its display. These cookies require your prior consent.",
+    "thirdPartyLabel": "Third-party content (Tripadvisor reviews, Jotform widget):",
+    "thirdPartyDescription": "If you accept, we load a Jotform widget that displays the reviews from our Tripadvisor page. Jotform and Tripadvisor may then set their own cookies. Without your consent, this block is not loaded. We do not use any analytics or advertising cookies.",
     "manageChoices": "How can I manage my choices?",
-    "manageChoicesDescription": "On your first visit, a banner lets you accept or reject these cookies. You can change your choice at any time by clearing your browser cookies or using its privacy settings.",
+    "manageChoicesDescription": "On your first visit, a banner lets you accept or refuse this content. You can change your choice at any time on the “Cookie Preferences” page (link at the bottom of every page).",
     "contact": "Contact",
     "contactDescription": "If you have questions about our use of cookies, contact us at: "
   },

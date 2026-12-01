@@ -1,4 +1,9 @@
 import type { Locale } from '@/lib/i18n'
+import { LEGAL_IDENTITY as ID } from '@/lib/contact'
+
+/** Numéros affichés sans retour à la ligne au milieu. */
+const nbsp = (value: string) => value.replace(/ /g, ' ')
+const PHONE = nbsp(ID.phone)
 
 export type LegalSection = {
   title: string
@@ -21,153 +26,286 @@ export type LegalPageKey =
   | 'payment-terms'
   | 'cookie-preferences'
 
+/** Valeurs lues dans Admin > Paiement et acompte, insérées dans les textes ({deposit}, {method}, {phone}, {holder}). */
+export type PaymentValues = { deposit: number; method: string; phone: string; holder: string | null }
+
+const UPDATED = {
+  fr: 'Dernière mise à jour : 1er décembre 2026',
+  en: 'Last updated: 1 December 2026',
+  it: 'Ultimo aggiornamento: 1° dicembre 2026',
+}
+
+// Identité de l'entreprise, reprise sur les pages qui en ont besoin.
+const IDENTITY: Record<Locale, string[]> = {
+  fr: [
+    `${ID.name} — ${ID.address}`,
+    `Téléphone et WhatsApp : ${PHONE}`,
+    `E-mail : ${ID.email}`,
+    `Site : ${ID.website}`,
+    `NIF : ${ID.nif} · STAT : ${ID.stat}`,
+  ],
+  en: [
+    `${ID.name} — ${ID.address}`,
+    `Telephone and WhatsApp: ${PHONE}`,
+    `Email: ${ID.email}`,
+    `Website: ${ID.website}`,
+    `Tax ID (NIF): ${ID.nif} · Statistical ID (STAT): ${ID.stat}`,
+  ],
+  it: [
+    `${ID.name} — ${ID.address}`,
+    `Telefono e WhatsApp: ${PHONE}`,
+    `E-mail: ${ID.email}`,
+    `Sito: ${ID.website}`,
+    `Codice fiscale (NIF): ${ID.nif} · Numero statistico (STAT): ${ID.stat}`,
+  ],
+}
+
 const CONTENT: Record<LegalPageKey, Record<Locale, LegalPageContent>> = {
   'privacy-policy': {
     fr: {
       title: 'Politique de confidentialité',
-      description: 'Informations sur les données collectées, utilisées et protégées par ANABO Roadtrip Madagascar.',
-      intro: 'Cette politique explique comment nous collectons, utilisons et protégeons les informations personnelles lors de vos demandes de devis, de vos réservations et de votre navigation.',
-      updated: 'Dernière mise à jour : 1er décembre 2026',
+      description: 'Données collectées par ANABO Roadtrip Madagascar lors d’une demande de devis ou d’une réservation, utilisation, conservation et droits des voyageurs.',
+      intro: 'Cette politique explique quelles informations nous recueillons lorsque vous nous contactez, demandez un devis ou réservez un voyage, pourquoi nous les utilisons et comment vous pouvez exercer vos droits.',
+      updated: UPDATED.fr,
       sections: [
-        { title: 'Responsable du traitement', paragraphs: ['ANABO Roadtrip Madagascar collecte les données nécessaires à la gestion des demandes de voyage et au traitement des réservations. Pour toute question, contactez-nous à contact@anabo.mg.'] },
-        { title: 'Données collectées', paragraphs: ['Selon vos actions, nous pouvons collecter vos nom, prénom, adresse e-mail, téléphone, pays, dates de voyage, nombre de voyageurs, choix de circuit et message. Pour une demande de devis ou une réservation, nous conservons également les informations commerciales et les preuves nécessaires au suivi.'] },
-        { title: 'Finalités', paragraphs: ['Nous utilisons ces informations pour répondre à vos demandes, préparer un devis, organiser les prestations réservées, assurer le suivi du paiement, gérer les annulations et satisfaire nos obligations administratives.'] },
-        { title: 'Durée de conservation', paragraphs: ['Les données sont conservées aussi longtemps que nécessaire au suivi de la relation commerciale, à la comptabilité, aux obligations légales et à la défense de nos droits.'] },
-        { title: 'Prestataires', paragraphs: ['Nous pouvons transmettre les informations strictement nécessaires à des prestataires techniques, notamment l’hébergement, l’envoi d’e-mails, les paiements, les cartes ou les services d’avis, dans le cadre de leurs fonctions.'] },
-        { title: 'Vos droits', paragraphs: ['Vous pouvez demander l’accès, la rectification ou la suppression de vos données, sous réserve des obligations légales de conservation. Vous pouvez aussi retirer votre consentement pour les services optionnels.'] },
-        { title: 'Sécurité', paragraphs: ['Nous appliquons des mesures techniques et organisationnelles adaptées pour limiter l’accès, la perte, l’altération ou la divulgation non autorisée des données.'] },
+        { title: 'Responsable du traitement', paragraphs: ['Les données sont traitées par :'], items: IDENTITY.fr },
+        { title: 'Données recueillies', paragraphs: ['Lorsque vous remplissez un formulaire : nom, prénom, e-mail, téléphone, pays, circuit(s) choisi(s), dates de voyage, nombre d’adultes et d’enfants, véhicule souhaité et votre message.', 'Pour une réservation : le devis accepté (date et heure d’acceptation), l’acompte et le solde reçus, ainsi que les échanges utiles au suivi. Nous ne recueillons aucune donnée bancaire sur le site.'] },
+        { title: 'Utilisation', paragraphs: ['Ces informations servent uniquement à répondre à votre demande, établir et suivre votre devis, organiser le voyage (véhicule, chauffeur-guide, hébergements réservés à votre demande), suivre les paiements, traiter une éventuelle annulation et tenir notre comptabilité.', 'Elles ne sont ni vendues ni utilisées pour de la publicité.'] },
+        { title: 'Destinataires', paragraphs: ['Votre demande est lue par notre équipe et, une fois le voyage confirmé, par le chauffeur-guide qui vous accompagne. Seules les informations strictement nécessaires sont confiées à nos prestataires techniques :'], items: [`l’hébergement du site : ${ID.host} ;`, 'l’envoi des e-mails de confirmation : Resend ;', 'les hébergements, parcs ou prestataires locaux que vous nous demandez de réserver ;', 'WhatsApp, si vous choisissez de nous écrire par ce canal.'] },
+        { title: 'Durée de conservation', paragraphs: ['Les données d’une demande sont conservées le temps nécessaire à son suivi, puis archivées ; vous pouvez demander leur suppression à tout moment. Celles d’un voyage réalisé sont conservées le temps imposé par nos obligations comptables et fiscales.'] },
+        { title: 'Vos droits', paragraphs: [`Vous pouvez demander à consulter, corriger ou supprimer vos données, ou vous opposer à leur utilisation, en écrivant à ${ID.email}. Nous vous répondons dans les meilleurs délais. Les données que la loi nous oblige à conserver (facturation) ne peuvent être supprimées qu’à l’issue de ce délai.`, 'Ces règles s’appliquent conformément à la législation malgache et, pour les voyageurs résidant dans l’Union européenne, au Règlement général sur la protection des données (RGPD).'] },
+        { title: 'Sécurité', paragraphs: ['Le site est servi en HTTPS. L’espace d’administration est réservé à notre équipe, protégé par mot de passe, et chaque membre n’accède qu’aux informations utiles à son rôle.'] },
+        { title: 'Cookies', paragraphs: ['Les cookies sont décrits dans la politique de cookies ; vous pouvez modifier votre choix à tout moment sur la page « Préférences de cookies ».'] },
       ],
     },
     en: {
       title: 'Privacy Policy',
-      description: 'Information about the data collected, used and protected by ANABO Roadtrip Madagascar.',
-      intro: 'This policy explains how we collect, use and protect personal information when you request a quote, make a booking or browse our website.',
-      updated: 'Last updated: 1 December 2026',
+      description: 'Data collected by ANABO Roadtrip Madagascar when you request a quote or book a trip, how it is used and kept, and your rights.',
+      intro: 'This policy explains what information we collect when you contact us, request a quote or book a trip, why we use it and how you can exercise your rights.',
+      updated: UPDATED.en,
       sections: [
-        { title: 'Data controller', paragraphs: ['ANABO Roadtrip Madagascar collects the information needed to manage travel enquiries and bookings. For any question, contact us at contact@anabo.mg.'] },
-        { title: 'Data collected', paragraphs: ['Depending on your actions, we may collect your name, email address, telephone number, country, travel dates, number of travellers, tour choice and message. For a quote or booking, we also retain relevant commercial information and records needed for follow-up.'] },
-        { title: 'Purposes', paragraphs: ['We use this information to respond to enquiries, prepare quotes, organise reserved services, manage payments and cancellations, and meet administrative obligations.'] },
-        { title: 'Retention', paragraphs: ['Information is kept for as long as necessary for customer relationship management, accounting, legal obligations and the protection of our rights.'] },
-        { title: 'Service providers', paragraphs: ['We may share strictly necessary information with technical providers such as hosting, email, payment, mapping or review services, only for their relevant functions.'] },
-        { title: 'Your rights', paragraphs: ['You may request access to, correction or deletion of your data, subject to mandatory retention obligations. You may also withdraw consent for optional services.'] },
-        { title: 'Security', paragraphs: ['We use appropriate technical and organisational measures to reduce unauthorised access, loss, alteration or disclosure of data.'] },
+        { title: 'Data controller', paragraphs: ['Your data is processed by:'], items: IDENTITY.en },
+        { title: 'Data collected', paragraphs: ['When you fill in a form: first name, last name, email, telephone, country, chosen tour(s), travel dates, number of adults and children, preferred vehicle and your message.', 'For a booking: the accepted quote (date and time of acceptance), the deposit and balance received, and the messages needed to follow up your trip. No bank card details are collected on the website.'] },
+        { title: 'How we use it', paragraphs: ['This information is used only to answer your enquiry, prepare and follow up your quote, organise the trip (vehicle, driver-guide, accommodation booked at your request), track payments, handle any cancellation and keep our accounts.', 'It is never sold or used for advertising.'] },
+        { title: 'Recipients', paragraphs: ['Your enquiry is read by our team and, once the trip is confirmed, by the driver-guide travelling with you. Only strictly necessary information is shared with our technical providers:'], items: [`website hosting: ${ID.host};`, 'confirmation emails: Resend;', 'the accommodation, parks or local providers you ask us to book;', 'WhatsApp, if you choose to contact us that way.'] },
+        { title: 'Retention', paragraphs: ['Enquiry data is kept as long as needed to follow it up, then archived; you can ask for it to be deleted at any time. Data for a completed trip is kept for the period required by our accounting and tax obligations.'] },
+        { title: 'Your rights', paragraphs: [`You may ask to access, correct or delete your data, or object to its use, by writing to ${ID.email}. We will reply as soon as possible. Data we are legally required to keep (invoicing) can only be deleted once that period has ended.`, 'These rules apply under Malagasy law and, for travellers living in the European Union, under the General Data Protection Regulation (GDPR).'] },
+        { title: 'Security', paragraphs: ['The website is served over HTTPS. The administration area is reserved for our team, password-protected, and each member only sees the information needed for their role.'] },
+        { title: 'Cookies', paragraphs: ['Cookies are described in the cookie policy; you can change your choice at any time on the “Cookie Preferences” page.'] },
       ],
     },
     it: {
       title: 'Informativa sulla privacy',
-      description: 'Informazioni sui dati raccolti, utilizzati e protetti da ANABO Roadtrip Madagascar.',
-      intro: 'Questa informativa spiega come raccogliamo, utilizziamo e proteggiamo i dati personali quando richiedete un preventivo, effettuate una prenotazione o navigate sul nostro sito.',
-      updated: 'Ultimo aggiornamento: 1 dicembre 2026',
+      description: 'Dati raccolti da ANABO Roadtrip Madagascar quando chiedi un preventivo o prenoti un viaggio, come li usiamo e conserviamo, e i tuoi diritti.',
+      intro: 'Questa informativa spiega quali informazioni raccogliamo quando ci contatti, chiedi un preventivo o prenoti un viaggio, perché le usiamo e come puoi esercitare i tuoi diritti.',
+      updated: UPDATED.it,
       sections: [
-        { title: 'Titolare del trattamento', paragraphs: ['ANABO Roadtrip Madagascar raccoglie i dati necessari alla gestione delle richieste di viaggio e delle prenotazioni. Per qualsiasi domanda, contattateci all’indirizzo contact@anabo.mg.'] },
-        { title: 'Dati raccolti', paragraphs: ['A seconda delle vostre azioni, possiamo raccogliere nome, cognome, indirizzo e-mail, telefono, paese, date di viaggio, numero di viaggiatori, circuito scelto e messaggio. Per un preventivo o una prenotazione conserviamo inoltre i dati commerciali e le evidenze necessarie al follow-up.'] },
-        { title: 'Finalità', paragraphs: ['Utilizziamo queste informazioni per rispondere alle richieste, preparare preventivi, organizzare i servizi prenotati, seguire i pagamenti, gestire le cancellazioni e adempiere agli obblighi amministrativi.'] },
-        { title: 'Durata della conservazione', paragraphs: ['I dati sono conservati per il tempo necessario alla gestione commerciale, alla contabilità, agli obblighi legali e alla tutela dei nostri diritti.'] },
-        { title: 'Fornitori', paragraphs: ['Possiamo comunicare i dati strettamente necessari a fornitori tecnici quali hosting, posta elettronica, pagamenti, mappe o servizi di recensione, esclusivamente per le loro relative funzioni.'] },
-        { title: 'I vostri diritti', paragraphs: ['Potete chiedere accesso, rettifica o cancellazione dei vostri dati, salvo gli obblighi legali di conservazione. Potete inoltre revocare il consenso ai servizi facoltativi.'] },
-        { title: 'Sicurezza', paragraphs: ['Applichiamo misure tecniche e organizzative appropriate per ridurre accessi non autorizzati, perdite, alterazioni o divulgazioni dei dati.'] },
+        { title: 'Titolare del trattamento', paragraphs: ['I tuoi dati sono trattati da:'], items: IDENTITY.it },
+        { title: 'Dati raccolti', paragraphs: ['Quando compili un modulo: nome, cognome, e-mail, telefono, paese, circuito o circuiti scelti, date di viaggio, numero di adulti e bambini, veicolo desiderato e il tuo messaggio.', 'Per una prenotazione: il preventivo accettato (data e ora dell’accettazione), l’acconto e il saldo ricevuti e i messaggi utili a seguire il viaggio. Sul sito non raccogliamo alcun dato bancario.'] },
+        { title: 'Utilizzo', paragraphs: ['Queste informazioni servono solo a rispondere alla tua richiesta, preparare e seguire il preventivo, organizzare il viaggio (veicolo, autista-guida, alloggi prenotati su tua richiesta), seguire i pagamenti, gestire un’eventuale cancellazione e tenere la contabilità.', 'Non vengono mai vendute né usate a fini pubblicitari.'] },
+        { title: 'Destinatari', paragraphs: ['La tua richiesta è letta dal nostro team e, una volta confermato il viaggio, dall’autista-guida che ti accompagna. Ai nostri fornitori tecnici affidiamo solo le informazioni strettamente necessarie:'], items: [`hosting del sito: ${ID.host};`, 'invio delle e-mail di conferma: Resend;', 'gli alloggi, i parchi o i fornitori locali che ci chiedi di prenotare;', 'WhatsApp, se scegli di scriverci con questo canale.'] },
+        { title: 'Conservazione', paragraphs: ['I dati di una richiesta sono conservati per il tempo necessario a seguirla, poi archiviati; puoi chiederne la cancellazione in qualsiasi momento. Quelli di un viaggio effettuato sono conservati per il tempo imposto dagli obblighi contabili e fiscali.'] },
+        { title: 'I tuoi diritti', paragraphs: [`Puoi chiedere di consultare, correggere o cancellare i tuoi dati, oppure opporti al loro utilizzo, scrivendo a ${ID.email}. Ti rispondiamo il prima possibile. I dati che la legge ci obbliga a conservare (fatturazione) possono essere cancellati solo al termine di tale periodo.`, 'Queste regole si applicano secondo la legge malgascia e, per i viaggiatori residenti nell’Unione europea, secondo il Regolamento generale sulla protezione dei dati (GDPR).'] },
+        { title: 'Sicurezza', paragraphs: ['Il sito è servito in HTTPS. L’area di amministrazione è riservata al nostro team, protetta da password, e ogni membro vede solo le informazioni utili al proprio ruolo.'] },
+        { title: 'Cookie', paragraphs: ['I cookie sono descritti nella cookie policy; puoi cambiare la tua scelta in qualsiasi momento nella pagina «Preferenze sui cookie».'] },
       ],
     },
   },
+
   terms: {
-    fr: { title: 'Conditions générales d’utilisation', description: 'Conditions applicables à l’utilisation du site ANABO Roadtrip Madagascar et à ses demandes de services.', intro: 'En utilisant ce site, vous acceptez les présentes conditions. Elles ne remplacent pas les conditions contractuelles propres à chaque prestation réservée.', updated: 'Dernière mise à jour : 1er décembre 2026', sections: [
-      { title: 'Objet', paragraphs: ['Le site présente nos services de voyage, nos circuits et permet d’envoyer une demande de devis ou de contacter notre équipe.'] },
-      { title: 'Informations publiées', paragraphs: ['Les descriptions, durées, disponibilités, images et estimations sont fournies à titre indicatif et peuvent évoluer selon la saison, les conditions routières, les hébergements ou les dispositions locales.'] },
-      { title: 'Demandes de devis', paragraphs: ['Une demande de devis ne constitue pas une réservation définitive. Une prestation devient confirmée après acceptation du devis, réception éventuelle de l’acompte et confirmation écrite de notre part.'] },
-      { title: 'Réservation', paragraphs: ['Avant toute réservation, vérifiez les dates, le circuit, les participants, les montants, les modalités de paiement et les conditions d’annulation indiquées dans le devis.'] },
-      { title: 'Utilisation du site', paragraphs: ['Vous vous engagez à ne pas perturber le site, falsifier des informations, utiliser des moyens automatisés abusifs ou tenter d’accéder sans autorisation aux espaces administratifs.'] },
-      { title: 'Propriété intellectuelle', paragraphs: ['Les contenus, textes, images, éléments graphiques et marques présents sur le site sont protégés. Toute reproduction nécessitant une autorisation doit être demandée à ANABO Roadtrip Madagascar.'] },
-      { title: 'Responsabilité', paragraphs: ['Sous réserve de la loi applicable, ANABO Roadtrip Madagascar ne peut garantir l’absence permanente d’erreurs techniques ou de changement externe. Les conditions spécifiques à chaque voyage prévalent pour les prestations réservées.'] },
-    ] },
-    en: { title: 'Terms of Use', description: 'Terms applying to use of the ANABO Roadtrip Madagascar website and service enquiries.', intro: 'By using this website, you accept these terms. They do not replace the contractual terms applying to each reserved service.', updated: 'Last updated: 1 December 2026', sections: [
-      { title: 'Purpose', paragraphs: ['This website presents our travel services and tours and allows you to request a quote or contact our team.'] },
-      { title: 'Published information', paragraphs: ['Descriptions, durations, availability, images and estimates are indicative and may change according to season, road conditions, accommodation or local arrangements.'] },
-      { title: 'Quote requests', paragraphs: ['A quote request is not a final booking. A service becomes confirmed after acceptance of the quote, receipt of any deposit and written confirmation from us.'] },
-      { title: 'Booking', paragraphs: ['Before booking, check the dates, tour, participants, amounts, payment terms and cancellation conditions shown in the quote.'] },
-      { title: 'Use of the website', paragraphs: ['You agree not to disrupt the website, falsify information, use abusive automated means or attempt to access administrative areas without authorisation.'] },
-      { title: 'Intellectual property', paragraphs: ['The content, text, images, graphics and brands on this website are protected. Request permission before reproducing material where authorisation is required.'] },
-      { title: 'Liability', paragraphs: ['Subject to applicable law, ANABO Roadtrip Madagascar cannot guarantee the absence of all technical errors or external changes. The specific terms for each trip prevail for reserved services.'] },
-    ] },
-    it: { title: 'Termini di utilizzo', description: 'Termini applicabili all’utilizzo del sito ANABO Roadtrip Madagascar e alle richieste di servizi.', intro: 'Utilizzando questo sito accettate i presenti termini. Essi non sostituiscono le condizioni contrattuali specifiche di ciascun servizio prenotato.', updated: 'Ultimo aggiornamento: 1 dicembre 2026', sections: [
-      { title: 'Oggetto', paragraphs: ['Il sito presenta i nostri servizi di viaggio e circuiti e consente di richiedere un preventivo o contattare il nostro team.'] },
-      { title: 'Informazioni pubblicate', paragraphs: ['Descrizioni, durate, disponibilità, immagini e stime sono indicative e possono cambiare in base alla stagione, alle condizioni stradali, agli alloggi o alle disposizioni locali.'] },
-      { title: 'Richieste di preventivo', paragraphs: ['Una richiesta di preventivo non costituisce una prenotazione definitiva. Un servizio diventa confermato dopo l’accettazione del preventivo, l’eventuale ricezione dell’acconto e la conferma scritta da parte nostra.'] },
-      { title: 'Prenotazione', paragraphs: ['Prima della prenotazione, verificate date, circuito, partecipanti, importi, modalità di pagamento e condizioni di cancellazione indicate nel preventivo.'] },
-      { title: 'Utilizzo del sito', paragraphs: ['Vi impegnate a non disturbare il sito, falsificare informazioni, usare mezzi automatici abusivi o tentare accessi non autorizzati alle aree amministrative.'] },
-      { title: 'Proprietà intellettuale', paragraphs: ['Contenuti, testi, immagini, elementi grafici e marchi presenti sul sito sono protetti. Qualsiasi riproduzione soggetta ad autorizzazione deve essere richiesta ad ANABO Roadtrip Madagascar.'] },
-      { title: 'Responsabilità', paragraphs: ['Fatte salve le norme applicabili, ANABO Roadtrip Madagascar non può garantire l’assenza permanente di errori tecnici o cambiamenti esterni. Per i servizi prenotati prevalgono le condizioni specifiche di ciascun viaggio.'] },
-    ] },
+    fr: {
+      title: 'Conditions générales d’utilisation',
+      description: 'Conditions d’utilisation du site ANABO Roadtrip Madagascar : éditeur, informations publiées, demandes de devis et propriété des contenus.',
+      intro: 'Ces conditions encadrent l’utilisation du site. Les conditions propres à chaque voyage (prestations, montant, paiement, annulation) figurent dans le devis que vous acceptez.',
+      updated: UPDATED.fr,
+      sections: [
+        { title: 'Éditeur du site', paragraphs: ['Le site est édité par :'], items: [...IDENTITY.fr, `Hébergement : ${ID.host}`] },
+        { title: 'Objet du site', paragraphs: ['Le site présente la location de voiture avec chauffeur-guide à Madagascar, nos circuits et le voyage sur mesure. Il permet d’obtenir une estimation, d’envoyer une demande de devis, de suivre cette demande et de nous contacter.'] },
+        { title: 'Informations publiées', paragraphs: ['Les programmes, durées, photos et estimations sont donnés à titre indicatif : ils peuvent varier selon la saison, l’état des routes et les disponibilités. L’estimation affichée dans le formulaire est calculée à partir de nos tarifs du moment ; le montant qui engage est celui du devis accepté.'] },
+        { title: 'Demande de devis et réservation', paragraphs: ['Une demande de devis est gratuite et n’engage à rien. Le voyage est réservé lorsque vous acceptez le devis en ligne et que l’acompte est reçu ; nous vous le confirmons alors par écrit. Avant d’accepter, vérifiez les dates, le circuit, le nombre de voyageurs, le montant et les conditions d’annulation.'] },
+        { title: 'Utilisation du site', paragraphs: ['Vous vous engagez à fournir des informations exactes, à ne pas perturber le fonctionnement du site et à ne pas tenter d’accéder à l’espace d’administration.'] },
+        { title: 'Propriété des contenus', paragraphs: ['Les textes, photos, logos et éléments graphiques du site appartiennent à ANABO Roadtrip Madagascar ou à leurs auteurs. Toute reproduction sans autorisation écrite est interdite.'] },
+        { title: 'Responsabilité', paragraphs: ['Nous mettons tout en œuvre pour que les informations soient exactes et le site disponible, sans pouvoir garantir l’absence d’erreur ou d’interruption. Pour un voyage réservé, ce sont les conditions du devis accepté qui s’appliquent.'] },
+        { title: 'Droit applicable', paragraphs: ['Ces conditions sont soumises au droit malgache. En cas de désaccord, nous recherchons d’abord une solution amiable : écrivez-nous.'] },
+      ],
+    },
+    en: {
+      title: 'Terms of Use',
+      description: 'Terms of use of the ANABO Roadtrip Madagascar website: publisher, published information, quote requests and ownership of content.',
+      intro: 'These terms govern the use of the website. The terms of each trip (services, amount, payment, cancellation) are set out in the quote you accept.',
+      updated: UPDATED.en,
+      sections: [
+        { title: 'Website publisher', paragraphs: ['The website is published by:'], items: [...IDENTITY.en, `Hosting: ${ID.host}`] },
+        { title: 'Purpose of the website', paragraphs: ['The website presents car rental with a driver-guide in Madagascar, our tours and tailor-made trips. It lets you get an estimate, send a quote request, track it and contact us.'] },
+        { title: 'Published information', paragraphs: ['Itineraries, durations, photos and estimates are indicative: they may vary with the season, road conditions and availability. The estimate shown in the form is calculated from our current rates; the binding amount is the one in the accepted quote.'] },
+        { title: 'Quote request and booking', paragraphs: ['A quote request is free and without obligation. The trip is booked once you accept the quote online and the deposit is received; we then confirm it in writing. Before accepting, check the dates, tour, number of travellers, amount and cancellation terms.'] },
+        { title: 'Use of the website', paragraphs: ['You agree to provide accurate information, not to disrupt the website and not to attempt to access the administration area.'] },
+        { title: 'Ownership of content', paragraphs: ['The texts, photos, logos and graphics on the website belong to ANABO Roadtrip Madagascar or to their authors. Any reproduction without written permission is prohibited.'] },
+        { title: 'Liability', paragraphs: ['We do our best to keep the information accurate and the website available, but cannot guarantee it is free of errors or interruptions. For a booked trip, the terms of the accepted quote apply.'] },
+        { title: 'Governing law', paragraphs: ['These terms are governed by Malagasy law. In case of disagreement, we first look for an amicable solution: write to us.'] },
+      ],
+    },
+    it: {
+      title: 'Termini di utilizzo',
+      description: 'Termini di utilizzo del sito ANABO Roadtrip Madagascar: editore, informazioni pubblicate, richieste di preventivo e proprietà dei contenuti.',
+      intro: 'Questi termini regolano l’uso del sito. Le condizioni di ogni viaggio (servizi, importo, pagamento, cancellazione) sono indicate nel preventivo che accetti.',
+      updated: UPDATED.it,
+      sections: [
+        { title: 'Editore del sito', paragraphs: ['Il sito è pubblicato da:'], items: [...IDENTITY.it, `Hosting: ${ID.host}`] },
+        { title: 'Scopo del sito', paragraphs: ['Il sito presenta il noleggio auto con autista-guida in Madagascar, i nostri circuiti e il viaggio su misura. Ti permette di ottenere una stima, inviare una richiesta di preventivo, seguirla e contattarci.'] },
+        { title: 'Informazioni pubblicate', paragraphs: ['Programmi, durate, foto e stime sono indicativi: possono variare con la stagione, lo stato delle strade e la disponibilità. La stima mostrata nel modulo è calcolata con le nostre tariffe attuali; l’importo vincolante è quello del preventivo accettato.'] },
+        { title: 'Richiesta di preventivo e prenotazione', paragraphs: ['La richiesta di preventivo è gratuita e senza impegno. Il viaggio è prenotato quando accetti il preventivo online e l’acconto è ricevuto; te lo confermiamo allora per iscritto. Prima di accettare, controlla date, circuito, numero di viaggiatori, importo e condizioni di cancellazione.'] },
+        { title: 'Uso del sito', paragraphs: ['Ti impegni a fornire informazioni corrette, a non disturbare il funzionamento del sito e a non tentare di accedere all’area di amministrazione.'] },
+        { title: 'Proprietà dei contenuti', paragraphs: ['Testi, foto, loghi ed elementi grafici del sito appartengono ad ANABO Roadtrip Madagascar o ai rispettivi autori. È vietata qualsiasi riproduzione senza autorizzazione scritta.'] },
+        { title: 'Responsabilità', paragraphs: ['Facciamo il possibile perché le informazioni siano corrette e il sito disponibile, senza poter garantire l’assenza di errori o interruzioni. Per un viaggio prenotato valgono le condizioni del preventivo accettato.'] },
+        { title: 'Legge applicabile', paragraphs: ['Questi termini sono regolati dalla legge malgascia. In caso di disaccordo cerchiamo prima una soluzione amichevole: scrivici.'] },
+      ],
+    },
   },
+
   disclaimer: {
-    fr: { title: 'Avertissement et limites de responsabilité', description: 'Limites concernant les informations, estimations, itinéraires et services présentés sur ANABO Roadtrip Madagascar.', intro: 'Les informations du site sont destinées à aider à la planification. Elles ne constituent pas une garantie contractuelle jusqu’à l’établissement d’un devis accepté.', updated: 'Dernière mise à jour : 1er décembre 2026', sections: [
-      { title: 'Informations générales', paragraphs: ['Les durées, prix indicatifs, itinéraires, photographies et descriptions peuvent être modifiés en fonction des conditions locales, météo, saison, disponibilité des hébergements ou modifications de l’état des routes.'] },
-      { title: 'Voyage et sécurité', paragraphs: ['Chaque voyage comporte des risques liés aux routes, à la nature, à la météo et aux services locaux. Les consignes données par les autorités et votre chauffeur-guide doivent être respectées.'] },
-      { title: 'Documents de voyage', paragraphs: ['Il vous appartient de vérifier la validité de vos passeports, visas, assurances, vaccins et autres documents requis. ANABO Roadtrip Madagascar peut fournir des indications générales sans garantir l’obtention d’un document officiel.'] },
-      { title: 'Services tiers', paragraphs: ['Le site peut contenir des liens ou contenus fournis par des tiers. Leur disponibilité et leurs conditions relèvent de ces tiers ; aucun contrôle permanent ne peut être garanti.'] },
-      { title: 'Responsabilité contractuelle', paragraphs: ['Les conditions exactes de chaque voyage, les montants, les prestations incluses, les limites d’annulation et les responsabilités sont définies dans le devis accepté et les documents remis avant le départ.'] },
-    ] },
-    en: { title: 'Disclaimer and limitation of liability', description: 'Limitations concerning information, estimates, itineraries and services presented by ANABO Roadtrip Madagascar.', intro: 'Information on this website is intended to help with planning. It is not a contractual guarantee until an accepted quote is issued.', updated: 'Last updated: 1 December 2026', sections: [
-      { title: 'General information', paragraphs: ['Durations, indicative prices, itineraries, photographs and descriptions may change according to local conditions, weather, season, accommodation availability or road conditions.'] },
-      { title: 'Travel and safety', paragraphs: ['Every trip involves risks related to roads, nature, weather and local services. Official instructions and directions from your driver-guide must be followed.'] },
-      { title: 'Travel documents', paragraphs: ['You are responsible for checking the validity of passports, visas, insurance, vaccinations and any other required documents. ANABO Roadtrip Madagascar may provide general guidance but cannot guarantee issuance of an official document.'] },
-      { title: 'Third-party services', paragraphs: ['The website may contain links or content supplied by third parties. Their availability and terms are governed by those parties and cannot be permanently controlled by us.'] },
-      { title: 'Contractual liability', paragraphs: ['The exact terms of each trip, amounts, included services, cancellation limits and responsibilities are set out in the accepted quote and documents provided before departure.'] },
-    ] },
-    it: { title: 'Avvertenza e limiti di responsabilità', description: 'Limiti riguardanti informazioni, stime, itinerari e servizi presentati da ANABO Roadtrip Madagascar.', intro: 'Le informazioni del sito sono destinate a facilitare la pianificazione. Non costituiscono garanzia contrattuale fino alla emissione di un preventivo accettato.', updated: 'Ultimo aggiornamento: 1 dicembre 2026', sections: [
-      { title: 'Informazioni generali', paragraphs: ['Durate, prezzi indicativi, itinerari, fotografie e descrizioni possono cambiare in base alle condizioni locali, al meteo, alla stagione, alla disponibilità degli alloggi o alle condizioni stradali.'] },
-      { title: 'Viaggio e sicurezza', paragraphs: ['Ogni viaggio comporta rischi legati alle strade, alla natura, al meteo e ai servizi locali. Devono essere rispettate le disposizioni delle autorità e le indicazioni del vostro autista-guida.'] },
-      { title: 'Documenti di viaggio', paragraphs: ['Spetta a voi verificare la validità di passaporti, visti, assicurazioni, vaccinazioni e altri documenti richiesti. ANABO Roadtrip Madagascar può fornire indicazioni generali, ma non garantisce il rilascio di documenti ufficiali.'] },
-      { title: 'Servizi di terze parti', paragraphs: ['Il sito può contenere link o contenuti forniti da terzi. Disponibilità e condizioni sono controllate da tali soggetti e non possono essere garantite in modo permanente da noi.'] },
-      { title: 'Responsabilità contrattuale', paragraphs: ['Condizioni esatte di ciascun viaggio, importi, servizi inclusi, limiti di cancellazione e responsabilità sono definiti nel preventivo accettato e nei documenti consegnati prima della partenza.'] },
-    ] },
+    fr: {
+      title: 'Avertissement',
+      description: 'Limites des informations, estimations et itinéraires présentés sur le site ANABO Roadtrip Madagascar.',
+      intro: 'Le site vous aide à préparer votre voyage. Seul le devis accepté engage ANABO Roadtrip Madagascar sur un programme et un montant.',
+      updated: UPDATED.fr,
+      sections: [
+        { title: 'Programmes et estimations', paragraphs: ['Les durées des circuits varient selon la saison et l’état des routes ; l’estimation affichée correspond à la durée du programme et aux tarifs du moment. Le carburant n’est pas compris : il reste à la charge du voyageur pendant tout le séjour, y compris les éventuels jours de retour à vide du véhicule vers Antananarivo.'] },
+        { title: 'Routes, météo et sécurité', paragraphs: ['À Madagascar, certaines pistes deviennent difficiles, voire impraticables, en saison des pluies (novembre à avril). Pour votre sécurité, votre chauffeur-guide peut adapter l’itinéraire ou l’horaire ; merci de suivre ses consignes et celles des autorités et des guides des parcs.'] },
+        { title: 'Documents, santé et assurance', paragraphs: ['Il vous appartient de vérifier votre passeport, votre visa, les vaccins recommandés et de souscrire une assurance voyage (assistance, rapatriement, annulation). Nos conseils de voyage sont donnés à titre indicatif.'] },
+        { title: 'Photos et liens', paragraphs: ['Les photos illustrent des lieux visités lors de nos circuits ; les paysages et la faune observés peuvent différer. Les liens vers d’autres sites (cartes, avis, réseaux sociaux) relèvent de leurs éditeurs.'] },
+        { title: 'Ce qui fait foi', paragraphs: ['Le programme, les prestations comprises, le montant, les modalités de paiement et les conditions d’annulation sont ceux du devis accepté.'] },
+      ],
+    },
+    en: {
+      title: 'Disclaimer',
+      description: 'Limits of the information, estimates and itineraries presented on the ANABO Roadtrip Madagascar website.',
+      intro: 'The website helps you plan your trip. Only the accepted quote commits ANABO Roadtrip Madagascar to an itinerary and an amount.',
+      updated: UPDATED.en,
+      sections: [
+        { title: 'Itineraries and estimates', paragraphs: ['Tour durations vary with the season and road conditions; the estimate shown matches the programme length and current rates. Fuel is not included: it is paid by the traveller throughout the trip, including any days the vehicle returns empty to Antananarivo.'] },
+        { title: 'Roads, weather and safety', paragraphs: ['In Madagascar some tracks become difficult or impassable in the rainy season (November to April). For your safety, your driver-guide may adapt the route or timing; please follow their instructions and those of the authorities and park guides.'] },
+        { title: 'Documents, health and insurance', paragraphs: ['You are responsible for checking your passport, visa and recommended vaccinations, and for taking out travel insurance (assistance, repatriation, cancellation). Our travel tips are for guidance only.'] },
+        { title: 'Photos and links', paragraphs: ['Photos show places visited on our tours; the landscapes and wildlife you see may differ. Links to other websites (maps, reviews, social media) are the responsibility of their publishers.'] },
+        { title: 'What is binding', paragraphs: ['The itinerary, included services, amount, payment terms and cancellation conditions are those of the accepted quote.'] },
+      ],
+    },
+    it: {
+      title: 'Avvertenza',
+      description: 'Limiti delle informazioni, stime e itinerari presentati sul sito ANABO Roadtrip Madagascar.',
+      intro: 'Il sito ti aiuta a preparare il viaggio. Solo il preventivo accettato impegna ANABO Roadtrip Madagascar su un programma e un importo.',
+      updated: UPDATED.it,
+      sections: [
+        { title: 'Programmi e stime', paragraphs: ['La durata dei circuiti varia con la stagione e lo stato delle strade; la stima mostrata corrisponde alla durata del programma e alle tariffe attuali. Il carburante non è compreso: è a carico del viaggiatore per tutto il soggiorno, compresi gli eventuali giorni di rientro a vuoto del veicolo ad Antananarivo.'] },
+        { title: 'Strade, meteo e sicurezza', paragraphs: ['In Madagascar alcune piste diventano difficili o impraticabili nella stagione delle piogge (da novembre ad aprile). Per la tua sicurezza l’autista-guida può adattare l’itinerario o gli orari; segui le sue indicazioni e quelle delle autorità e delle guide dei parchi.'] },
+        { title: 'Documenti, salute e assicurazione', paragraphs: ['Spetta a te verificare passaporto, visto e vaccinazioni consigliate, e stipulare un’assicurazione di viaggio (assistenza, rimpatrio, annullamento). I nostri consigli di viaggio sono indicativi.'] },
+        { title: 'Foto e link', paragraphs: ['Le foto mostrano luoghi visitati durante i nostri circuiti; paesaggi e fauna osservati possono essere diversi. I link verso altri siti (mappe, recensioni, social) sono sotto la responsabilità dei rispettivi editori.'] },
+        { title: 'Cosa fa fede', paragraphs: ['Programma, servizi compresi, importo, modalità di pagamento e condizioni di cancellazione sono quelli del preventivo accettato.'] },
+      ],
+    },
   },
+
   'payment-terms': {
-    fr: { title: 'Conditions de paiement et de réservation', description: 'Modalités de devis, acompte, solde, confirmation et remboursement des voyages ANABO Roadtrip Madagascar.', intro: 'Les modalités exactes sont reprises dans chaque devis accepté. Le montant et le calendrier du paiement peuvent être adaptés selon les prestations réservées.', updated: 'Dernière mise à jour : 1er décembre 2026', sections: [
-      { title: 'Estimation et devis', paragraphs: ['Le montant affiché sur le site est une estimation ou un prix calculé selon les informations disponibles. Le devis personnalisé confirme les prestations, la durée, les options et le montant définitif proposé.'] },
-      { title: 'Acompte', paragraphs: ['Une réservation devient confirmée après acceptation du devis et réception de l’acompte fixé dans les paramètres de paiement ou indiqué dans le devis. La référence du devis doit être utilisée comme motif de paiement.'] },
-      { title: 'Solde', paragraphs: ['Le solde est exigible aux conditions indiquées dans le devis accepté. Toute modification des prestations peut entraîner une nouvelle ventilation du montant.'] },
-      { title: 'Moyens de paiement', paragraphs: ['Les moyens disponibles sont indiqués sur le devis et sur la page de suivi. Les frais éventuels facturés par votre établissement ou prestataire de paiement restent à votre charge.'] },
-      { title: 'Confirmation', paragraphs: ['L’envoi d’un devis ne vaut pas paiement ni confirmation définitive. La réservation est confirmée lorsque ANABO Roadtrip Madagascar a reçu l’acompte requis et a envoyé la confirmation.'] },
-      { title: 'Annulation', paragraphs: ['Les règles d’annulation, de remboursement et de départ anticipé sont détaillées sur la page Annulation et remboursement, ainsi que dans le devis accepté.'] },
-      { title: 'Litige ou erreur de paiement', paragraphs: ['En cas d’erreur ou de retard, contactez-nous rapidement avec votre référence, la preuve de paiement et la date de l’opération afin que nous puissions vérifier la transaction.'] },
-    ] },
-    en: { title: 'Payment and Booking Terms', description: 'Terms for quotes, deposits, balances, confirmation and refunds for ANABO Roadtrip Madagascar trips.', intro: 'Exact terms are repeated in each accepted quote. The payment amount and schedule may be adapted to the reserved services.', updated: 'Last updated: 1 December 2026', sections: [
-      { title: 'Estimate and quote', paragraphs: ['The amount shown on the website is an estimate or a price calculated from the information available. The personalised quote confirms the services, duration, options and proposed final amount.'] },
-      { title: 'Deposit', paragraphs: ['A booking becomes confirmed after acceptance of the quote and receipt of the deposit stated in the payment settings or shown in the quote. Use the quote reference as the payment description.'] },
-      { title: 'Balance', paragraphs: ['The balance is due under the terms stated in the accepted quote. Changes to services may require a revised breakdown of the amount.'] },
-      { title: 'Payment methods', paragraphs: ['Available methods are shown in the quote and tracking page. Fees charged by your bank or payment provider remain your responsibility.'] },
-      { title: 'Confirmation', paragraphs: ['Sending a quote is not payment or final confirmation. The booking is confirmed once ANABO Roadtrip Madagascar has received the required deposit and sent written confirmation.'] },
-      { title: 'Cancellation', paragraphs: ['Cancellation, refund and early-departure rules are detailed on the Cancellation and refund page and in the accepted quote.'] },
-      { title: 'Payment issue or dispute', paragraphs: ['If an error or delay occurs, contact us promptly with your reference, proof of payment and transaction date so we can investigate.'] },
-    ] },
-    it: { title: 'Condizioni di pagamento e prenotazione', description: 'Modalità di preventivo, acconto, saldo, conferma e rimborso dei viaggi ANABO Roadtrip Madagascar.', intro: 'Le modalità esatte sono riportate in ciascun preventivo accettato. Importo e calendario possono essere adattati ai servizi prenotati.', updated: 'Ultimo aggiornamento: 1 dicembre 2026', sections: [
-      { title: 'Stima e preventivo', paragraphs: ['L’importo mostrato sul sito è una stima o un prezzo calcolato sulle informazioni disponibili. Il preventivo personalizzato conferma servizi, durata, opzioni e importo finale proposto.'] },
-      { title: 'Acconto', paragraphs: ['Una prenotazione diventa confermata dopo l’accettazione del preventivo e la ricezione dell’acconto indicato nelle impostazioni di pagamento o nel preventivo. Utilizzate il riferimento del preventivo come causale.'] },
-      { title: 'Saldo', paragraphs: ['Il saldo è dovuto secondo i termini indicati nel preventivo accettato. Eventuali modifiche ai servizi possono richiedere una nuova ripartizione dell’importo.'] },
-      { title: 'Metodi di pagamento', paragraphs: ['I metodi disponibili sono indicati nel preventivo e nella pagina di monitoraggio. Eventuali commissioni applicate dalla banca o dal fornitore di pagamento restano a vostro carico.'] },
-      { title: 'Conferma', paragraphs: ['L’invio di un preventivo non vale come pagamento o conferma definitiva. La prenotazione è confermata quando ANABO Roadtrip Madagascar ha ricevuto l’acconto richiesto e inviato la conferma.'] },
-      { title: 'Cancellazione', paragraphs: ['Le regole di cancellazione, rimborso e partenza anticipata sono illustrate nella pagina Cancellazione e rimborso e nel preventivo accettato.'] },
-      { title: 'Problema o contestazione', paragraphs: ['In caso di errore o ritardo, contattateci tempestivamente con il vostro riferimento, la prova di pagamento e la data dell’operazione affinché possiamo verificare la transazione.'] },
-    ] },
+    fr: {
+      title: 'Conditions de paiement',
+      description: 'Montant, acompte, solde, moyen de paiement et confirmation des voyages ANABO Roadtrip Madagascar.',
+      intro: 'Voici comment se calcule et se règle le montant de votre voyage. Les montants exacts figurent dans votre devis et sur votre page de suivi.',
+      updated: UPDATED.fr,
+      sections: [
+        { title: 'Ce que comprend le montant', paragraphs: ['Le montant correspond à la location du véhicule avec son chauffeur-guide, par jour et par véhicule, indemnité du chauffeur comprise, pour toute la durée du voyage. Lorsque le voyage se termine loin d’Antananarivo, les jours de retour à vide du véhicule sont ajoutés.', 'Le carburant n’est pas compris. Les hébergements, entrées de parcs et autres prestations ne sont inclus que s’ils figurent dans le devis.'] },
+        { title: 'Estimation et devis', paragraphs: ['L’estimation affichée dans le formulaire est calculée automatiquement à partir de nos tarifs du moment. Nous vous envoyons ensuite un devis détaillé : c’est son montant qui fait foi.'] },
+        { title: 'Acompte', paragraphs: ['Un acompte de {deposit} % du montant total du devis confirme la réservation. Il se règle par {method} au {phone}{holder}, en indiquant la référence de votre devis comme motif.'] },
+        { title: 'Solde', paragraphs: ['Le solde est réglé selon les modalités indiquées dans le devis accepté. Si le voyage change (dates, circuit, véhicules), un nouveau devis est établi et le montant recalculé.'] },
+        { title: 'Confirmation', paragraphs: ['La réservation est définitive à réception de l’acompte : nous vous le confirmons par écrit et votre page de suivi l’indique. L’envoi d’un devis ou d’une demande ne vaut pas réservation.'] },
+        { title: 'Frais', paragraphs: ['Les éventuels frais de transfert facturés par votre opérateur ou votre banque restent à votre charge.'] },
+        { title: 'Annulation', paragraphs: ['Les règles d’annulation et de remboursement (délai de 15 jours, départ anticipé, remboursement sous 30 jours) sont détaillées sur la page « Annulation et remboursement ».'] },
+        { title: 'Problème de paiement', paragraphs: [`Contactez-nous au ${PHONE} ou à ${ID.email} avec votre référence de devis, la preuve et la date du paiement : nous vérifions et vous répondons rapidement.`] },
+      ],
+    },
+    en: {
+      title: 'Payment Terms',
+      description: 'Amount, deposit, balance, payment method and confirmation for ANABO Roadtrip Madagascar trips.',
+      intro: 'Here is how the amount of your trip is calculated and paid. The exact figures are in your quote and on your tracking page.',
+      updated: UPDATED.en,
+      sections: [
+        { title: 'What the amount includes', paragraphs: ['The amount covers the rental of the vehicle with its driver-guide, per day and per vehicle, including the driver’s allowance, for the whole trip. When the trip ends far from Antananarivo, the days the vehicle returns empty are added.', 'Fuel is not included. Accommodation, park fees and other services are only included if they appear in the quote.'] },
+        { title: 'Estimate and quote', paragraphs: ['The estimate shown in the form is calculated automatically from our current rates. We then send you a detailed quote: its amount is the one that applies.'] },
+        { title: 'Deposit', paragraphs: ['A deposit of {deposit}% of the total quote confirms the booking. It is paid by {method} to {phone}{holder}, using your quote reference as the payment description.'] },
+        { title: 'Balance', paragraphs: ['The balance is paid as stated in the accepted quote. If the trip changes (dates, tour, vehicles), a new quote is issued and the amount recalculated.'] },
+        { title: 'Confirmation', paragraphs: ['The booking is final once the deposit is received: we confirm it in writing and your tracking page shows it. Sending a quote or an enquiry is not a booking.'] },
+        { title: 'Fees', paragraphs: ['Any transfer fees charged by your operator or bank are your responsibility.'] },
+        { title: 'Cancellation', paragraphs: ['Cancellation and refund rules (15-day rule, early departure, refund within 30 days) are set out on the “Cancellation and refund” page.'] },
+        { title: 'Payment problem', paragraphs: [`Contact us on ${PHONE} or at ${ID.email} with your quote reference, proof and date of payment: we will check and get back to you quickly.`] },
+      ],
+    },
+    it: {
+      title: 'Condizioni di pagamento',
+      description: 'Importo, acconto, saldo, metodo di pagamento e conferma dei viaggi ANABO Roadtrip Madagascar.',
+      intro: 'Ecco come si calcola e si paga l’importo del tuo viaggio. Gli importi esatti sono nel tuo preventivo e nella tua pagina di monitoraggio.',
+      updated: UPDATED.it,
+      sections: [
+        { title: 'Cosa comprende l’importo', paragraphs: ['L’importo copre il noleggio del veicolo con il suo autista-guida, al giorno e per veicolo, indennità dell’autista compresa, per tutta la durata del viaggio. Quando il viaggio termina lontano da Antananarivo, si aggiungono i giorni di rientro a vuoto del veicolo.', 'Il carburante non è compreso. Alloggi, ingressi ai parchi e altri servizi sono inclusi solo se figurano nel preventivo.'] },
+        { title: 'Stima e preventivo', paragraphs: ['La stima mostrata nel modulo è calcolata automaticamente con le nostre tariffe attuali. Poi ti inviamo un preventivo dettagliato: fa fede il suo importo.'] },
+        { title: 'Acconto', paragraphs: ['Un acconto del {deposit}% dell’importo totale del preventivo conferma la prenotazione. Si paga tramite {method} al numero {phone}{holder}, indicando il riferimento del preventivo come causale.'] },
+        { title: 'Saldo', paragraphs: ['Il saldo si paga secondo le modalità indicate nel preventivo accettato. Se il viaggio cambia (date, circuito, veicoli), viene emesso un nuovo preventivo e l’importo è ricalcolato.'] },
+        { title: 'Conferma', paragraphs: ['La prenotazione è definitiva al ricevimento dell’acconto: te lo confermiamo per iscritto e la tua pagina di monitoraggio lo indica. L’invio di un preventivo o di una richiesta non vale come prenotazione.'] },
+        { title: 'Commissioni', paragraphs: ['Le eventuali commissioni di trasferimento applicate dal tuo operatore o dalla tua banca restano a tuo carico.'] },
+        { title: 'Cancellazione', paragraphs: ['Le regole di cancellazione e rimborso (regola dei 15 giorni, partenza anticipata, rimborso entro 30 giorni) sono illustrate nella pagina «Cancellazione e rimborso».'] },
+        { title: 'Problema di pagamento', paragraphs: [`Contattaci al ${PHONE} o a ${ID.email} con il riferimento del preventivo, la prova e la data del pagamento: verifichiamo e ti rispondiamo rapidamente.`] },
+      ],
+    },
   },
+
   'cookie-preferences': {
-    fr: { title: 'Gestion des préférences de cookies', description: 'Accepter ou refuser les cookies optionnels utilisés sur ANABO Roadtrip Madagascar.', intro: 'Gérez ici votre choix relatif aux cookies optionnels. Les cookies strictement nécessaires restent actifs pour assurer le fonctionnement du site.', updated: 'Dernière mise à jour : 1er décembre 2026', sections: [
-      { title: 'Cookies strictement nécessaires', paragraphs: ['Ils permettent au site de fonctionner et mémorisent, notamment, votre langue ou votre choix de consentement aux cookies.'], items: ['Toujours actifs'] },
-      { title: 'Cookies facultatifs', paragraphs: ['Ils concernent les contenus tiers susceptibles de charger des mesures d’audience ou des services d’avis. Vous pouvez accepter ou refuser ce dépôt.'] },
-    ] },
-    en: { title: 'Cookie Preferences', description: 'Accept or reject optional cookies used by ANABO Roadtrip Madagascar.', intro: 'Manage your choice for optional cookies here. Strictly necessary cookies remain active to keep the website working.', updated: 'Last updated: 1 December 2026', sections: [
-      { title: 'Strictly necessary cookies', paragraphs: ['They allow the website to work and may remember your language or cookie-consent choice.'], items: ['Always active'] },
-      { title: 'Optional cookies', paragraphs: ['These concern third-party content that may load audience measurement or review services. You can accept or reject this storage.'] },
-    ] },
-    it: { title: 'Gestione delle preferenze sui cookie', description: 'Accettare o rifiutare i cookie facoltativi utilizzati da ANABO Roadtrip Madagascar.', intro: 'Gestite qui la vostra scelta sui cookie facoltativi. I cookie strettamente necessari restano attivi per garantire il funzionamento del sito.', updated: 'Ultimo aggiornamento: 1 dicembre 2026', sections: [
-      { title: 'Cookie strettamente necessari', paragraphs: ['Permettono al sito di funzionare e possono ricordare la lingua o la scelta relativa ai cookie.'], items: ['Sempre attivi'] },
-      { title: 'Cookie facoltativi', paragraphs: ['Riguardano contenuti di terze parti che possono caricare strumenti di misurazione del pubblico o servizi di recensione. Potete accettare o rifiutare questo salvataggio.'] },
-    ] },
+    fr: {
+      title: 'Préférences de cookies',
+      description: 'Accepter ou refuser les contenus facultatifs (avis Tripadvisor) sur le site ANABO Roadtrip Madagascar.',
+      intro: 'Choisissez ici si vous acceptez les contenus facultatifs. Votre choix est enregistré sur cet appareil et peut être modifié à tout moment.',
+      updated: UPDATED.fr,
+      sections: [
+        { title: 'Indispensables (toujours actifs)', paragraphs: ['Ils mémorisent votre choix de consentement et votre thème d’affichage (clair ou sombre). Aucun cookie de mesure d’audience ni de publicité n’est utilisé.'] },
+        { title: 'Facultatifs', paragraphs: ['Le bloc d’avis Tripadvisor (affiché grâce à un widget Jotform) n’est chargé que si vous l’acceptez ; Jotform et Tripadvisor peuvent alors déposer leurs propres cookies. Si vous refusez, ce bloc n’est simplement pas affiché.'] },
+      ],
+    },
+    en: {
+      title: 'Cookie Preferences',
+      description: 'Accept or reject optional content (Tripadvisor reviews) on the ANABO Roadtrip Madagascar website.',
+      intro: 'Choose here whether you accept optional content. Your choice is saved on this device and can be changed at any time.',
+      updated: UPDATED.en,
+      sections: [
+        { title: 'Essential (always active)', paragraphs: ['They remember your consent choice and your display theme (light or dark). No analytics or advertising cookies are used.'] },
+        { title: 'Optional', paragraphs: ['The Tripadvisor reviews block (displayed through a Jotform widget) is only loaded if you accept it; Jotform and Tripadvisor may then set their own cookies. If you refuse, the block is simply not shown.'] },
+      ],
+    },
+    it: {
+      title: 'Preferenze sui cookie',
+      description: 'Accetta o rifiuta i contenuti facoltativi (recensioni Tripadvisor) sul sito ANABO Roadtrip Madagascar.',
+      intro: 'Scegli qui se accetti i contenuti facoltativi. La tua scelta è salvata su questo dispositivo e puoi cambiarla in qualsiasi momento.',
+      updated: UPDATED.it,
+      sections: [
+        { title: 'Indispensabili (sempre attivi)', paragraphs: ['Ricordano la tua scelta sul consenso e il tema di visualizzazione (chiaro o scuro). Non usiamo cookie di misurazione del pubblico né pubblicitari.'] },
+        { title: 'Facoltativi', paragraphs: ['Il blocco delle recensioni Tripadvisor (mostrato tramite un widget Jotform) viene caricato solo se lo accetti; Jotform e Tripadvisor possono allora impostare i propri cookie. Se rifiuti, il blocco semplicemente non viene mostrato.'] },
+      ],
+    },
   },
 }
 
-export function getLegalPage(key: LegalPageKey, locale: string): LegalPageContent | null {
+const HOLDER = {
+  fr: (h: string) => ` (titulaire : ${h})`,
+  en: (h: string) => ` (account holder: ${h})`,
+  it: (h: string) => ` (intestatario: ${h})`,
+}
+
+export function getLegalPage(key: LegalPageKey, locale: string, payment?: PaymentValues): LegalPageContent | null {
   if (!Object.prototype.hasOwnProperty.call(CONTENT, key)) return null
   if (!['en', 'fr', 'it'].includes(locale)) return null
-  return CONTENT[key][locale as Locale]
+  const content = CONTENT[key][locale as Locale]
+  if (!payment) return content
+  const fill = (text: string) =>
+    text
+      .replace('{deposit}', String(payment.deposit))
+      .replace('{method}', payment.method)
+      .replace('{phone}', nbsp(payment.phone))
+      .replace('{holder}', payment.holder ? HOLDER[locale as Locale](payment.holder) : '')
+  return { ...content, sections: content.sections.map((s) => ({ ...s, paragraphs: s.paragraphs.map(fill) })) }
 }

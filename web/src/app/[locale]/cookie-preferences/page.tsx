@@ -9,9 +9,9 @@ import { CookiePreferences } from '@/components/pages/CookiePreferences'
 type Props = { params: Promise<{ locale: string }> }
 
 const COPY = {
-  en: { accept: 'Accept optional cookies', reject: 'Reject optional cookies', statusAccepted: 'Optional cookies have been accepted.', statusDeclined: 'Optional cookies have been rejected.', statusUnset: 'No optional-cookie choice has been recorded.', save: 'Your choice has been saved on this device.' },
-  fr: { accept: 'Accepter les cookies facultatifs', reject: 'Refuser les cookies facultatifs', statusAccepted: 'Les cookies facultatifs ont été acceptés.', statusDeclined: 'Les cookies facultatifs ont été refusés.', statusUnset: 'Aucun choix concernant les cookies facultatifs n’a encore été enregistré.', save: 'Votre choix a été enregistré sur cet appareil.' },
-  it: { accept: 'Accettare i cookie facoltativi', reject: 'Rifiutare i cookie facoltativi', statusAccepted: 'I cookie facoltativi sono stati accettati.', statusDeclined: 'I cookie facoltativi sono stati rifiutati.', statusUnset: 'Non è stata ancora registrata alcuna scelta sui cookie facoltativi.', save: 'La vostra scelta è stata salvata su questo dispositivo.' },
+  en: { accept: 'Accept optional content', reject: 'Reject optional content', statusAccepted: 'Optional cookies have been accepted.', statusDeclined: 'Optional cookies have been rejected.', statusUnset: 'No optional-cookie choice has been recorded.', save: 'Your choice has been saved on this device.' },
+  fr: { accept: 'Accepter les contenus facultatifs', reject: 'Refuser les contenus facultatifs', statusAccepted: 'Les cookies facultatifs ont été acceptés.', statusDeclined: 'Les cookies facultatifs ont été refusés.', statusUnset: 'Aucun choix concernant les cookies facultatifs n’a encore été enregistré.', save: 'Votre choix a été enregistré sur cet appareil.' },
+  it: { accept: 'Accetta i contenuti facoltativi', reject: 'Rifiuta i contenuti facoltativi', statusAccepted: 'I cookie facoltativi sono stati accettati.', statusDeclined: 'I cookie facoltativi sono stati rifiutati.', statusUnset: 'Non è stata ancora registrata alcuna scelta sui cookie facoltativi.', save: 'La tua scelta è stata salvata su questo dispositivo.' },
 }
 
 export function generateStaticParams() { return locales.map((locale) => ({ locale })) }

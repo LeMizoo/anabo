@@ -7,11 +7,11 @@ Site web multilingue (FR / EN / IT) de **roadtrip.anabo.mg** : location de voitu
 ### Site public (`/fr`, `/en`, `/it`)
 
 - **Accueil, Madagascar, Idées de circuits, Conseils de voyage, À propos, Contact**, gérés dans Sanity.
-- **Madagascar** : présentation de l’île (situation, relief, climat, histoire) et galerie de 79 photos légendées (`#photos`). L’ancienne page Galerie redirige ici (308).
-- **10 circuits** : repères (durée, étapes, départ et arrivée), puces de navigation, parcours animé, programme jour par jour en frise, galerie légendée, barre « Demander un devis » (`/contact?circuit=…` présélectionne le circuit) ; **voyage sur mesure**.
+- **Madagascar** : présentation de l’île (situation, relief, climat, histoire) et galerie de 79 photos légendées (`#photos`), ouvrable en diaporama plein écran (clic ou toucher, flèches, glissement, lecture automatique). L’ancienne page Galerie redirige ici (308).
+- **10 circuits** : repères (durée, étapes, départ et arrivée), puces de navigation, parcours animé, programme jour par jour en frise, galerie « Photos du circuit » en mosaïque (photos jamais recadrées), barre « Demander un devis » (`/contact?circuit=…` présélectionne le circuit) ; **voyage sur mesure**.
 - **FAQ** (`/faq`) : 30 questions en 6 thèmes, avec données structurées `FAQPage`.
 - **Demande de devis** : montant exact affiché dès le choix du circuit (durée du programme), fourchette selon la saison et l’état des routes, cumul des circuits (extensions et « circuits à combiner » du sur mesure), retours à vide et option Nosy Be, proposition d’un circuit complémentaire quand les dates dépassent le programme ; récapitulatif avant envoi, e-mails Resend au client et à l’équipe, suivi client sur `/devis/[référence]`.
-- **Conditions d’annulation** (`/annulation`), **politique de cookies**, bandeau de consentement.
+- **Pages juridiques** (liens centrés sous la ligne du pied de page, au-dessus du copyright) : Annulation et remboursement (`/annulation`), Politique de confidentialité (`/privacy-policy`), Conditions générales d’utilisation (`/terms`), Avertissement (`/disclaimer`), Conditions de paiement (`/payment-terms`, acompte et moyen de paiement lus dans Admin > Paiement), Préférences de cookies (`/cookie-preferences`), politique de cookies (`/politique-cookies`) ; bandeau de consentement.
 - Responsive de 320 px à l’écran large ; heures affichées en heure de Madagascar (GMT+3).
 
 ### Administration (`/admin`)
@@ -127,8 +127,12 @@ Le Studio se publie avec `npm run deploy:studio`. Les modifications de contenu S
 - **Polices** : Outfit pour tout le site, Fraunces italique pour la fin des titres (`AccentTitle`, automatique : dernière proposition ou dernier mot). Les polices choisies dans Sanity sont ramenées à la charte (`tailwind.config.ts`).
 - **Couleurs** : encre `#13302A` (`ink`), accent terre rouge `#D2540F` (`accent`), fond crème `#FAF7F2` / `#F6F1E9` (`cream`).
 - **Composants** : hero en deux volets (`SplitHero`), boutons `btn-accent`, `btn-ink`, `btn-outline`, surtitres `eyebrow` (`web/src/app/globals.css`).
+- **Animations** : deux 4x4 roulent sur les ondes du hero (grand écran), un point parcourt les étapes du circuit, la frise du programme se remplit au défilement ; toutes désactivées si le visiteur demande de réduire les animations.
+- **Diaporama** : composant `Lightbox` (`web/src/components/ui/Lightbox.tsx`), réutilisable pour d’autres galeries.
 
 ## Conventions de contenu
+
+- **Pages juridiques** : textes FR/EN/IT dans `web/src/lib/legal-pages.ts` ; identité légale (adresse, téléphone, e-mail, NIF, STAT, hébergeur) dans `LEGAL_IDENTITY` (`web/src/lib/contact.ts`). Seul contenu tiers soumis au consentement : le bloc d’avis Tripadvisor (widget Jotform) ; aucun cookie de mesure d’audience.
 
 - **Voix** : c’est toujours Vonjy qui parle (« je », « mon équipe et moi »), jamais « Vonjy et son équipe ».
 - Chaque contenu existe en FR, EN et IT ; italien au tutoiement.

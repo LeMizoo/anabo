@@ -15,12 +15,16 @@ export function CookieBanner() {
     if (!consent) {
       setIsVisible(true)
     }
+    // Choix fait sur la page « Préférences de cookies » : le bandeau se ferme aussitôt.
+    const onChange = () => setIsVisible(false)
+    window.addEventListener('cookie-consent-change', onChange)
+    return () => window.removeEventListener('cookie-consent-change', onChange)
   }, [])
 
   const handleAccept = () => {
     localStorage.setItem('cookie-consent', 'accepted')
     setIsVisible(false)
-    // On recharge la page pour que le widget Trustindex puisse s'afficher
+    // On recharge la page pour que le widget d'avis (Jotform) puisse s'afficher
     window.location.reload()
   }
 

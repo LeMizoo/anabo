@@ -31,7 +31,8 @@
     "disclaimer": "Avertissement",
     "paymentTerms": "Conditions de paiement",
     "cookiePreferences": "Préférences de cookies",
-    "faq": "FAQ"
+    "faq": "FAQ",
+    "legal": "Informations légales"
   },
   "cookieBanner": {
     "description": "Nous utilisons des cookies pour améliorer votre expérience, analyser le trafic et afficher nos avis Tripadvisor. Conformément à la réglementation, nous vous demandons votre autorisation.",
@@ -87,10 +88,10 @@
     "cookiesWeUse": "Quels cookies utilisons-nous ?",
     "necessaryLabel": "Cookies strictement nécessaires :",
     "necessaryDescription": "Ils sont indispensables au fonctionnement du site (par exemple, pour mémoriser votre choix de langue ou votre session si vous êtes administrateur). Ils ne nécessitent pas votre consentement.",
-    "thirdPartyLabel": "Cookies tiers (Tripadvisor / Trustindex) :",
-    "thirdPartyDescription": "Lorsque vous acceptez, nous chargeons un widget fourni par Trustindex pour afficher les avis de notre page Tripadvisor. Ce service peut déposer des cookies pour mesurer l'audience ou personnaliser l'affichage. Ces cookies sont soumis à votre consentement préalable.",
+    "thirdPartyLabel": "Contenus tiers (avis Tripadvisor, widget Jotform) :",
+    "thirdPartyDescription": "Si vous les acceptez, nous chargeons un widget Jotform qui affiche les avis de notre page Tripadvisor. Jotform et Tripadvisor peuvent alors déposer leurs propres cookies. Sans votre accord, ce bloc n’est pas chargé. Nous n’utilisons aucun cookie de mesure d’audience ni de publicité.",
     "manageChoices": "Comment gérer vos choix ?",
-    "manageChoicesDescription": "Lors de votre première visite, un bandeau vous permet d'accepter ou de refuser le dépôt de ces cookies. Vous pouvez modifier votre choix à tout moment en vidant les cookies de votre navigateur ou en utilisant les paramètres de confidentialité de celui-ci.",
+    "manageChoicesDescription": "Lors de votre première visite, un bandeau vous permet d’accepter ou de refuser ces contenus. Vous pouvez modifier votre choix à tout moment sur la page « Préférences de cookies » (lien en bas de chaque page).",
     "contact": "Contact",
     "contactDescription": "Pour toute question concernant notre utilisation des cookies, vous pouvez nous contacter à l'adresse : "
   },

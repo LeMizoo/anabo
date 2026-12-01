@@ -15,7 +15,19 @@ export const OFFICIAL_CONTACT = {
   address: 'Itaosy, Antananarivo, Madagascar',
 } as const
 
-export const phoneDigits = (value: string) => value.replace(/\D/g, '')
+/** Identité légale de l'entreprise (pages juridiques). */
+export const LEGAL_IDENTITY = {
+  name: 'ANABO Roadtrip Madagascar',
+  address: 'Antananarivo 102, Madagascar',
+  phone: '+261 34 14 914 54',
+  email: 'mytrip.mada@gmail.com',
+  website: 'www.anabo.mg',
+  nif: '2000644400',
+  stat: '11 2011 0 06 705',
+  host: 'Simafri (Madagascar)',
+} as const
+
+export const phoneDigits =(value: string) => value.replace(/\D/g, '')
 /** Lien tel: au format international (+261…). */
 export const telHref = (value: string) => `tel:+${phoneDigits(value)}`
 /** Lien WhatsApp (wa.me attend uniquement des chiffres). */
