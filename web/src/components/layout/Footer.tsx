@@ -22,6 +22,14 @@ const socialIcons = {
   tiktok: Music2,
 }
 
+const fallbackSocialLinks = [
+  {
+    platform: 'instagram',
+    url: 'https://www.instagram.com/madagascar_car_rental_anabo?utm_source=qr&lqvp=MW5oeDdjaWZxcGg5aw==',
+  },
+  { platform: 'facebook', url: 'https://www.facebook.com/share/1A4NiwiYN3/' },
+]
+
 const legalLinks = [
   { key: 'cancellation', href: '/annulation' },
   { key: 'privacyPolicy', href: '/privacy-policy' },
@@ -50,6 +58,18 @@ export async function Footer({ settings }: { settings?: SiteSettings | null }) {
   const description = localized?.description || settings?.description
 
   const footer = settings?.footer
+  const configuredSocialLinks =
+    settings?.socialLinks?.filter(
+      (social): social is { platform: string; url: string } =>
+        Boolean(social.platform && social.url),
+    ) || []
+  const socialLinks = [
+    ...configuredSocialLinks,
+    ...fallbackSocialLinks.filter(
+      (fallback) =>
+        !configuredSocialLinks.some((social) => social.platform === fallback.platform),
+    ),
+  ]
 
   return (
     <footer className="bg-cream text-ink dark:bg-gray-950 dark:text-white">
@@ -128,10 +148,9 @@ export async function Footer({ settings }: { settings?: SiteSettings | null }) {
           </div>}
         </div>
 
-        {footer?.showSocialLinks !== false && settings?.socialLinks?.length ? (
+        {footer?.showSocialLinks !== false && socialLinks.length > 0 ? (
           <nav aria-label={t('socialLinks')} className="mt-8 flex flex-wrap gap-3">
-            {settings.socialLinks.map((social, index) => {
-              if (!social.platform || !social.url) return null
+            {socialLinks.map((social, index) => {
               const Icon = socialIcons[social.platform as keyof typeof socialIcons]
               if (!Icon) return null
 
