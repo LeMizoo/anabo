@@ -9,6 +9,7 @@ import { titleCase } from '@/lib/typography'
 import type { Locale } from '@/lib/i18n'
 import type { TextMediaBlock } from '@/lib/types'
 import { AccentTitle } from '@/components/ui/AccentTitle'
+import { Prado4x4Icon } from '@/components/ui/Prado4x4Icon'
 import { getPortableTextComponents } from '@/components/pages/TextMediaSection'
 
 import { DAY_TITLE } from '@/lib/circuit-layout'
@@ -26,7 +27,7 @@ export function DayTimeline({ id, days, intro, locale, labels }: Props) {
   const components = getPortableTextComponents(locale)
   const listRef = useRef<HTMLOListElement | null>(null)
   const reduceMotion = useReducedMotion()
-  // Progression du défilement dans le programme : la ligne se remplit, un point avance avec le lecteur.
+  // Progression du défilement dans le programme : la ligne se remplit, le 4x4 avance avec le lecteur.
   const { scrollYProgress } = useScroll({ target: listRef, offset: ['start 65%', 'end 65%'] })
   const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 30, mass: 0.4 })
   const dotTop = useTransform(progress, (value) => `${Math.min(100, Math.max(0, value * 100))}%`)
@@ -51,10 +52,11 @@ export function DayTimeline({ id, days, intro, locale, labels }: Props) {
           {!reduceMotion && (
             <span aria-hidden="true" className="pointer-events-none absolute bottom-6 left-[1.35rem] top-6 w-px md:left-[3.25rem]">
               <motion.span className="absolute inset-x-0 top-0 h-full origin-top bg-accent" style={{ scaleY: progress }} />
-              <motion.span
-                className="absolute left-1/2 z-20 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent shadow-[0_0_0_6px_rgba(210,84,15,0.2)]"
-                style={{ top: dotTop }}
-              />
+              <motion.span className="absolute left-1/2 z-20 -translate-x-1/2 -translate-y-1/2" style={{ top: dotTop }}>
+                <svg aria-hidden="true" className="h-5 w-8 -rotate-90 text-accent drop-shadow-sm" viewBox="0 0 64 40" fill="none">
+                  <Prado4x4Icon />
+                </svg>
+              </motion.span>
             </span>
           )}
           {days.map((day, index) => {
