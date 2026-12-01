@@ -1,4 +1,6 @@
-export const SITE_NAME =
+export const SITE_NAME = 'ANABO Roadtrip Madagascar'
+
+export const SITE_DESCRIPTION =
   'Madagascar Car Rental with Driver-Guide - Malagasy Company'
 
 /** URL publique du site, sans barre oblique finale. */

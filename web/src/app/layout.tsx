@@ -1,7 +1,7 @@
 import 'flag-icons/css/flag-icons.min.css'
 import type { Metadata } from 'next'
 import './globals.css'
-import { SITE_NAME, SITE_URL } from '@/lib/site'
+import { SITE_NAME, SITE_URL, SITE_DESCRIPTION } from '@/lib/site'
 
 export const metadata: Metadata = {
   title: {
@@ -9,7 +9,8 @@ export const metadata: Metadata = {
     template: `%s | ${SITE_NAME}`,
   },
   description:
-    'Circuits privés, road trips et voyages sur mesure à Madagascar avec nos chauffeurs-guides, reconnus par des voyageurs du monde entier.',
+    SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
   metadataBase: new URL(SITE_URL),
 }
 

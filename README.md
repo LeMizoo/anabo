@@ -2,6 +2,21 @@
 
 Site web multilingue (FR / EN / IT) de **roadtrip.anabo.mg** : location de voiture avec chauffeur-guide, circuits et voyages sur mesure à Madagascar. Le site est porté par Vonjy, chauffeur-guide certifié depuis 2017, qui travaille avec une équipe de chauffeurs-guides issus des écoles de tourisme et des tours opérateurs malgaches. Les visiteurs consultent les circuits et demandent un devis avec une estimation immédiate ; l’équipe traite les demandes dans un espace d’administration.
 
+## Identité officielle
+
+- **Nom commercial** : ANABO Roadtrip Madagascar
+- **Raison sociale** : Société Individuelle
+- **Activité** : location de véhicules avec chauffeur-guide et organisation de circuits touristiques à Madagascar.
+- **Descriptif commercial** : Madagascar Car Rental with Driver-Guide - Malagasy Company
+- **Domaine principal** : `anabo.mg`
+- **Sous-domaine du site** : `roadtrip.anabo.mg` (adresse canonique)
+- **Alias** : `madagascar-roadtrip.anabo.mg`
+- **Adresse** : Antananarivo 102, Madagascar
+- **Téléphone / WhatsApp** : +261 34 14 914 54
+- **E-mail** : mytrip.mada@gmail.com
+- **NIF / STAT** : 2000644400 / 11 2011 0 06 705
+- **Hébergeur** : Simafri (Madagascar)
+
 ## Fonctionnalités
 
 ### Site public (`/fr`, `/en`, `/it`)
@@ -11,7 +26,7 @@ Site web multilingue (FR / EN / IT) de **roadtrip.anabo.mg** : location de voitu
 - **10 circuits** : repères (durée, étapes, départ et arrivée), puces de navigation, parcours animé, programme jour par jour en frise, galerie « Photos du circuit » en mosaïque (photos jamais recadrées), barre « Demander un devis » (`/contact?circuit=…` présélectionne le circuit) ; **voyage sur mesure**.
 - **FAQ** (`/faq`) : 30 questions en 6 thèmes, avec données structurées `FAQPage`.
 - **Demande de devis** : montant exact affiché dès le choix du circuit (durée du programme), fourchette selon la saison et l’état des routes, cumul des circuits (extensions et « circuits à combiner » du sur mesure), retours à vide et option Nosy Be, proposition d’un circuit complémentaire quand les dates dépassent le programme ; récapitulatif avant envoi, e-mails Resend au client et à l’équipe, suivi client sur `/devis/[référence]`.
-- **Pages juridiques** (liens centrés sous la ligne du pied de page, au-dessus du copyright) : Annulation et remboursement (`/annulation`), Politique de confidentialité (`/privacy-policy`), Conditions générales d’utilisation (`/terms`), Avertissement (`/disclaimer`), Conditions de paiement (`/payment-terms`, acompte et moyen de paiement lus dans Admin > Paiement), Préférences de cookies (`/cookie-preferences`), politique de cookies (`/politique-cookies`) ; bandeau de consentement.
+- **Pages juridiques** (liens centrés sous la ligne du pied de page, au-dessus du copyright) : Annulation et remboursement (`/annulation`), Politique de confidentialité (`/privacy-policy`), Conditions générales d’utilisation (`/terms`), Avertissement (`/disclaimer`), Conditions de paiement (`/payment-terms`, identité de l’entreprise et paramètres de paiement lus dans les sources officielles), Préférences de cookies (`/cookie-preferences`), politique de cookies (`/politique-cookies`) ; bandeau de consentement.
 - Responsive de 320 px à l’écran large ; heures affichées en heure de Madagascar (GMT+3).
 
 ### Administration (`/admin`)
@@ -132,7 +147,7 @@ Le Studio se publie avec `npm run deploy:studio`. Les modifications de contenu S
 
 ## Conventions de contenu
 
-- **Pages juridiques** : textes FR/EN/IT dans `web/src/lib/legal-pages.ts` ; identité légale (adresse, téléphone, e-mail, NIF, STAT, hébergeur) dans `LEGAL_IDENTITY` (`web/src/lib/contact.ts`). Seul contenu tiers soumis au consentement : le bloc d’avis Tripadvisor (widget Jotform) ; aucun cookie de mesure d’audience.
+- **Pages juridiques** : textes FR/EN/IT dans `web/src/lib/legal-pages.ts` ; identité officielle (nom commercial, raison sociale, activité, domaines, coordonnées, NIF, STAT et hébergeur) dans `LEGAL_IDENTITY` (`web/src/lib/contact.ts`). Le nom de marque et le descriptif utilisés dans les métadonnées et le site sont définis dans `web/src/lib/site.ts`. Seul contenu tiers soumis au consentement : le bloc d’avis Tripadvisor (widget Jotform) ; aucun cookie de mesure d’audience.
 
 - **Voix** : c’est toujours Vonjy qui parle (« je », « mon équipe et moi »), jamais « Vonjy et son équipe ».
 - Chaque contenu existe en FR, EN et IT ; italien au tutoiement.

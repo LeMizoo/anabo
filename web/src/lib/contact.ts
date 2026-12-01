@@ -18,10 +18,15 @@ export const OFFICIAL_CONTACT = {
 /** Identité légale de l'entreprise (pages juridiques). */
 export const LEGAL_IDENTITY = {
   name: 'ANABO Roadtrip Madagascar',
+  legalName: 'Société Individuelle',
+  activity: 'Location de véhicules avec chauffeur-guide et organisation de circuits touristiques à Madagascar.',
+  commercialDescription: 'Madagascar Car Rental with Driver-Guide - Malagasy Company',
   address: 'Antananarivo 102, Madagascar',
   phone: '+261 34 14 914 54',
   email: 'mytrip.mada@gmail.com',
-  website: 'www.anabo.mg',
+  mainDomain: 'https://anabo.mg',
+  website: 'https://roadtrip.anabo.mg',
+  domainAlias: 'https://madagascar-roadtrip.anabo.mg',
   nif: '2000644400',
   stat: '11 2011 0 06 705',
   host: 'Simafri (Madagascar)',

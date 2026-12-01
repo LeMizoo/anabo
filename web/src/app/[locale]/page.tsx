@@ -9,7 +9,8 @@ import { circuitsQuery, homePageQuery } from '@/lib/queries'
 import { locales, type Locale } from '@/lib/i18n'
 import type { HomePage, HeroBlock, Circuit } from '@/lib/types'
 import { titleCase, titleSizeClass } from '@/lib/typography'
-import { SITE_NAME, SITE_URL } from '@/lib/site'
+import { SITE_NAME, SITE_URL, SITE_DESCRIPTION } from '@/lib/site'
+import { LEGAL_IDENTITY } from '@/lib/contact'
 import { pageAlternates } from '@/lib/seo'
 import { AccentTitle } from '@/components/ui/AccentTitle'
 
@@ -93,7 +94,6 @@ export default async function HomePage({ params }: Props) {
   )
 
   const siteUrl = SITE_URL
-  const description = (await getTranslations('metadata'))('description')
 
   // Données structurées : l'agence de location de voiture avec chauffeur-guide.
   const structuredData = {
@@ -101,8 +101,17 @@ export default async function HomePage({ params }: Props) {
     '@type': 'TravelAgency',
     '@id': `${siteUrl}/#organization`,
     name: SITE_NAME,
+    legalName: LEGAL_IDENTITY.legalName,
     url: `${siteUrl}/${locale}`,
-    description,
+    description: SITE_DESCRIPTION,
+    telephone: LEGAL_IDENTITY.phone,
+    email: LEGAL_IDENTITY.email,
+    address: {
+      '@type': 'PostalAddress',
+      addressLocality: 'Antananarivo',
+      postalCode: '102',
+      addressCountry: 'MG',
+    },
     areaServed: { '@type': 'Country', name: 'Madagascar' },
     knowsLanguage: ['mg', 'fr', 'en', 'it'],
   }

@@ -7,7 +7,7 @@ import { heroTitleSize, titleCase } from '@/lib/typography'
 import { localizeInternalPath } from '@/lib/localized-path'
 import type { HeroBlock, BlockSettings } from '@/lib/types'
 import type { Locale } from '@/lib/i18n'
-import { SITE_NAME } from '@/lib/site'
+import { SITE_DESCRIPTION } from '@/lib/site'
 import { ImagePlaceholder } from '@/components/pages/ImagePlaceholder'
 import { SplitHero } from '@/components/pages/SplitHero'
 
@@ -45,7 +45,7 @@ export async function HomeHero({ hero, settings, locale }: HomeHeroProps) {
     <SplitHero
       id={settings?.anchorId}
       media={media}
-      eyebrow={SITE_NAME}
+      eyebrow={SITE_DESCRIPTION}
       title={titleCase(hero.title || t('fallbackTitle'), locale)}
       subtitle={hero.subtitle}
       heightClass="min-h-[calc(100svh-4rem)] sm:min-h-[calc(100svh-5rem)]"
