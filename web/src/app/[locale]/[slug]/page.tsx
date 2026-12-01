@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { sanityClient } from '@/lib/sanity'
@@ -201,6 +202,37 @@ export default async function PageBySlug({ params }: Props) {
         <PageRenderer modules={[heroModule]} circuits={circuits} locale={locale} />
         <CircuitFacts duration={duration} dayCount={days.length} stops={stops} />
         <div className="h-8 md:h-12" />
+        {circuits.length > 1 && (
+          <nav aria-label={tc('switchCircuit')} className="container-custom pb-4">
+            <div className="flex items-center gap-4">
+              <span className="eyebrow hidden shrink-0 !text-ink/45 sm:block">{tc('switchCircuit')}</span>
+              <ul className="route-scroll -mx-1 flex min-w-0 flex-1 gap-2 overflow-x-auto px-1 py-0.5">
+                {circuits.map((circuit) => {
+                  const isCurrent = circuit.slug === slug
+                  const className = `shrink-0 whitespace-nowrap rounded-full border px-4 py-2 text-sm transition-colors ${
+                    isCurrent
+                      ? 'border-accent bg-accent text-white'
+                      : 'border-ink/15 bg-white/70 text-ink/75 hover:border-accent hover:text-accent'
+                  }`
+
+                  return (
+                    <li key={circuit.slug}>
+                      {isCurrent ? (
+                        <span aria-current="page" className={className}>
+                          {titleCase(circuit.title, locale)}
+                        </span>
+                      ) : (
+                        <Link href={`/${locale}/${circuit.slug}`} className={className}>
+                          {titleCase(circuit.title, locale)}
+                        </Link>
+                      )}
+                    </li>
+                  )
+                })}
+              </ul>
+            </div>
+          </nav>
+        )}
         <CircuitSectionNav items={navItems} label={tc('onThisPage')} />
         <PageRenderer modules={before} circuits={circuits} locale={locale} />
         <RouteTimeline stops={stops} id={routeId} />
@@ -213,8 +245,8 @@ export default async function PageBySlug({ params }: Props) {
             labels={{ day: tc('dayLabel'), eyebrow: tc('dayEyebrow'), title: tc('dayTitle') }}
           />
         )}
-        <PageRenderer modules={after} circuits={circuits} locale={locale} />
         <CircuitPlacesCarousel circuitSlug={slug} locale={locale} />
+        <PageRenderer modules={after} circuits={circuits} locale={locale} />
         <CircuitQuoteBar
           href={`/${locale}/contact?circuit=${encodeURIComponent(slug)}`}
           title={titleCase(page.title, locale)}
