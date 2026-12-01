@@ -15,6 +15,7 @@ import { RouteTimeline } from '@/components/circuit/RouteTimeline'
 import { CircuitSectionNav } from '@/components/circuit/CircuitSectionNav'
 import { DayTimeline } from '@/components/circuit/DayTimeline'
 import { CircuitQuoteBar } from '@/components/circuit/CircuitQuoteBar'
+import { CircuitPlacesCarousel } from '@/components/circuit/CircuitPlacesCarousel'
 import { navigableTitle, splitCircuitModules, stopsFromDays } from '@/lib/circuit-layout'
 import { getPublicCircuitDurations } from '@/lib/circuit-duration-actions'
 import { circuitDurationRange } from '@/lib/duration-range'
@@ -213,6 +214,7 @@ export default async function PageBySlug({ params }: Props) {
           />
         )}
         <PageRenderer modules={after} circuits={circuits} locale={locale} />
+        <CircuitPlacesCarousel circuitSlug={slug} locale={locale} />
         <CircuitQuoteBar
           href={`/${locale}/contact?circuit=${encodeURIComponent(slug)}`}
           title={titleCase(page.title, locale)}
@@ -256,6 +258,9 @@ export default async function PageBySlug({ params }: Props) {
         </section>
       )}
       <PageRenderer modules={remainingModules} circuits={circuits} locale={locale} sectionLinks={slug !== 'home'} />
+      {(page.pageType === 'circuit' || page.pageType === 'custom-trip') && (
+        <CircuitPlacesCarousel circuitSlug={slug} locale={locale} />
+      )}
       {faqScript}
     </>
   )

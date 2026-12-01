@@ -14,6 +14,7 @@ import { ImagePlaceholder } from '@/components/pages/ImagePlaceholder'
 import { titleCase, titleSizeClass } from '@/lib/typography'
 import { pageAlternates } from '@/lib/seo'
 import { AccentTitle } from '@/components/ui/AccentTitle'
+import { ANABO_TOUR_IDEAS_I18N } from '@/lib/anabo-curated-content'
 
 type Props = {
   params: Promise<{ locale: string }>
@@ -31,6 +32,7 @@ type TourIdea = {
   cardSummary?: string
   featuredImage?: SanityImage
   routeStops?: string[]
+  isCurated?: boolean
 }
 
 function getKeywords(value: unknown): string[] {
@@ -73,7 +75,7 @@ export default async function TourIdeasPage({ params }: Props) {
 
   const t = await getTranslations('tourIdeas')
 
-  const [page, tours, circuits] = await Promise.all([
+  const [page, sanityTours, circuits] = await Promise.all([
     sanityClient.fetch<Page | null>(
       pageBySlugQuery,
       { slug: 'tour-ideas', locale },
@@ -90,6 +92,19 @@ export default async function TourIdeasPage({ params }: Props) {
       { cache: 'no-store' },
     ),
   ])
+  const existingTourSlugs = new Set(sanityTours.map((tour) => tour.slug))
+  const curatedTours: TourIdea[] = ANABO_TOUR_IDEAS_I18N
+    .filter((tour) => !existingTourSlugs.has(tour.slug))
+    .map((tour) => ({
+      _id: `curated-${tour.slug}`,
+      title: tour.title[locale],
+      slug: tour.slug,
+      pageType: 'curated-idea',
+      excerpt: tour.summary[locale],
+      cardSummary: tour.summary[locale],
+      isCurated: true,
+    }))
+  const tours = [...sanityTours, ...curatedTours]
 
   const heroModule = page?.modules?.find(
     (module) => module._type === 'heroBlock' && !module.settings?.hidden,
@@ -128,6 +143,8 @@ export default async function TourIdeasPage({ params }: Props) {
         {tours.map((tour) => {
           const stops = getTourRouteStops(tour)
           const routeUrls = stops ? getRouteMapUrls(stops) : null
+          const cardHref = tour.isCurated ? `/${locale}/contact` : `/${locale}/${tour.slug}`
+          const cardAction = tour.isCurated ? t('routeRequest') : tour.pageType === 'custom-trip' ? t('createTrip') : t('details')
           const featuredImageUrl = tour.featuredImage
             ? getImageUrl(tour.featuredImage, 900, 85)
             : null
@@ -137,7 +154,7 @@ export default async function TourIdeasPage({ params }: Props) {
               key={tour._id}
               className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_8px_30px_-18px_rgba(6,36,95,0.35)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_20px_45px_-22px_rgba(6,36,95,0.4)]"
             >
-              <Link href={`/${locale}/${tour.slug}`} className="flex flex-1 flex-col">
+              <Link href={cardHref} className="flex flex-1 flex-col">
                 <div className="relative aspect-[16/10] overflow-hidden bg-slate-200">
                   {featuredImageUrl ? (
                     <Image
@@ -152,7 +169,7 @@ export default async function TourIdeasPage({ params }: Props) {
                   )}
                   <div className="absolute inset-0 bg-gradient-to-t from-[#0B1F1A]/80 via-transparent to-black/10" />
                   <span className="absolute left-4 top-4 rounded-full bg-white/95 px-3 py-1.5 text-xs font-semibold tracking-wide text-[#13302A] shadow-sm">
-                    {tour.pageType === 'custom-trip' ? t('createTrip') : t('details')}
+                    {cardAction}
                   </span>
                   {tour.cardTagline && (
                     <span className="absolute right-4 top-4 max-w-[60%] rounded-full bg-[#F79A5C] px-3 py-1.5 text-right text-xs font-bold tracking-wide text-[#13302A] shadow-sm">
@@ -168,7 +185,7 @@ export default async function TourIdeasPage({ params }: Props) {
                     <p className="line-clamp-4 text-sm leading-6 text-slate-600 dark:text-slate-300">{tour.cardSummary || tour.excerpt}</p>
                   )}
                   <span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[#13302A]">
-                    {tour.pageType === 'custom-trip' ? t('createTrip') : t('details')}
+                    {cardAction}
                     <ArrowUpRight size={16} aria-hidden="true" className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                   </span>
                 </div>
