@@ -17,6 +17,7 @@ import { CircuitSectionNav } from '@/components/circuit/CircuitSectionNav'
 import { DayTimeline } from '@/components/circuit/DayTimeline'
 import { CircuitQuoteBar } from '@/components/circuit/CircuitQuoteBar'
 import { CircuitPlacesCarousel } from '@/components/circuit/CircuitPlacesCarousel'
+import { FeaturedVideoSection, featuredVideoNavLabel } from '@/components/pages/FeaturedVideoSection'
 import { navigableTitle, splitCircuitModules, stopsFromDays } from '@/lib/circuit-layout'
 import { getPublicCircuitDurations } from '@/lib/circuit-duration-actions'
 import { circuitDurationRange } from '@/lib/duration-range'
@@ -188,6 +189,9 @@ export default async function PageBySlug({ params }: Props) {
     const navItems = [
       ...before.map(navigableTitle),
       stops.length > 1 ? { id: routeId, label: tc('routeEyebrow') } : null,
+      slug === 'sud-et-rn7'
+        ? { id: 'video-rn7', label: featuredVideoNavLabel('rn7', locale) }
+        : null,
       days.length > 0 ? { id: programmeId, label: tc('programmeChip') } : null,
       ...after.map(navigableTitle),
     ].filter((item): item is { id: string; label: string } => item !== null)
@@ -247,6 +251,9 @@ export default async function PageBySlug({ params }: Props) {
         </div>
         <PageRenderer modules={before} circuits={circuits} locale={locale} />
         <RouteTimeline stops={stops} id={routeId} />
+        {slug === 'sud-et-rn7' && (
+          <FeaturedVideoSection id="video-rn7" locale={locale} variant="rn7" />
+        )}
         {days.length > 0 && (
           <DayTimeline
             id={programmeId}
@@ -301,6 +308,9 @@ export default async function PageBySlug({ params }: Props) {
         </section>
       )}
       <PageRenderer modules={remainingModules} circuits={circuits} locale={locale} sectionLinks={slug !== 'home'} />
+      {slug === 'madagascar' && (
+        <FeaturedVideoSection id="video-valahara" locale={locale} variant="valahara" />
+      )}
       {(page.pageType === 'circuit' || page.pageType === 'custom-trip') && (
         <CircuitPlacesCarousel circuitSlug={slug} locale={locale} />
       )}
