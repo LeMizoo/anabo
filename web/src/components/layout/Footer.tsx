@@ -22,6 +22,15 @@ const socialIcons = {
   tiktok: Music2,
 }
 
+const legalLinks = [
+  { key: 'cancellation', href: '/annulation' },
+  { key: 'privacyPolicy', href: '/privacy-policy' },
+  { key: 'terms', href: '/terms' },
+  { key: 'disclaimer', href: '/disclaimer' },
+  { key: 'paymentTerms', href: '/payment-terms' },
+  { key: 'cookiePreferences', href: '/cookie-preferences' },
+] as const
+
 export async function Footer({ settings }: { settings?: SiteSettings | null }) {
   const [t, nav, locale] = await Promise.all([
     getTranslations('footer'),
@@ -80,12 +89,6 @@ export async function Footer({ settings }: { settings?: SiteSettings | null }) {
                 </Link>
               ))}
               <Link href={`/${locale}/faq`} className="text-sm text-ink/70 transition-colors hover:text-accent dark:text-gray-400 dark:hover:text-white">{t('faq')}</Link>
-              <Link href={`/${locale}/annulation`} className="text-sm text-ink/70 transition-colors hover:text-accent dark:text-gray-400 dark:hover:text-white">{t('cancellation')}</Link>
-              <Link href={`/${locale}/privacy-policy`} className="text-sm text-ink/70 transition-colors hover:text-accent dark:text-gray-400 dark:hover:text-white">{t('privacyPolicy')}</Link>
-              <Link href={`/${locale}/terms`} className="text-sm text-ink/70 transition-colors hover:text-accent dark:text-gray-400 dark:hover:text-white">{t('terms')}</Link>
-              <Link href={`/${locale}/disclaimer`} className="text-sm text-ink/70 transition-colors hover:text-accent dark:text-gray-400 dark:hover:text-white">{t('disclaimer')}</Link>
-              <Link href={`/${locale}/payment-terms`} className="text-sm text-ink/70 transition-colors hover:text-accent dark:text-gray-400 dark:hover:text-white">{t('paymentTerms')}</Link>
-              <Link href={`/${locale}/cookie-preferences`} className="text-sm text-ink/70 transition-colors hover:text-accent dark:text-gray-400 dark:hover:text-white">{t('cookiePreferences')}</Link>
             </nav>
           </div>}
 
@@ -147,6 +150,23 @@ export async function Footer({ settings }: { settings?: SiteSettings | null }) {
             })}
           </nav>
         ) : null}
+
+        <nav
+          aria-label={t('navigation')}
+          className="mt-8 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs leading-5 text-ink/55 lg:flex-nowrap lg:whitespace-nowrap dark:text-gray-500"
+        >
+          {legalLinks.map((link, index) => (
+            <span key={link.key} className="inline-flex items-center gap-3">
+              {index > 0 && <span aria-hidden="true">·</span>}
+              <Link
+                href={`/${locale}${link.href}`}
+                className="transition-colors hover:text-accent hover:underline"
+              >
+                {t(link.key)}
+              </Link>
+            </span>
+          ))}
+        </nav>
 
         {/* Copyright */}
         <div className="mt-12 flex flex-col gap-3 border-t border-ink/10 pt-6 text-xs uppercase tracking-[0.16em] text-ink/55 sm:flex-row sm:items-center sm:justify-between dark:text-gray-500">
