@@ -37,7 +37,7 @@ export function DayTimeline({ id, days, intro, locale, labels }: Props) {
       <div className="container-custom">
         <div className="max-w-3xl">
           <p className="eyebrow">{labels.eyebrow}</p>
-          <h2 className="mt-3 text-[clamp(1.9rem,4.4vw,3.4rem)] font-light">
+          <h2 className="mt-3 text-[clamp(1.9rem,4.4vw,3.4rem)] font-light text-ink">
             <AccentTitle text={intro?.title ? titleCase(intro.title, locale) : labels.title} />
           </h2>
           {Array.isArray(intro?.content) && intro.content.length > 0 && (

@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { Locale } from '@/lib/i18n'
 import { getCarouselItemsForCircuit, type CarouselCategory } from '@/lib/anabo-curated-content'
 import { ImagePlaceholder } from '@/components/pages/ImagePlaceholder'
+import { AccentTitle } from '@/components/ui/AccentTitle'
 
 type Props = {
   circuitSlug: string
@@ -177,8 +178,8 @@ export function CircuitPlacesCarousel({ circuitSlug, locale }: Props) {
     <section className="container-custom mx-auto py-12 md:py-16" aria-labelledby={sectionId}>
       <div className="mb-7 max-w-3xl">
         <p className="eyebrow">{labels.eyebrow}</p>
-        <h2 id={sectionId} className="mt-3 text-[clamp(1.8rem,3.8vw,2.7rem)] font-light text-ink">
-          {labels.title}
+        <h2 id={sectionId} className="mt-3 text-[clamp(1.9rem,4.4vw,3.4rem)] font-light text-ink">
+          <AccentTitle text={labels.title} />
         </h2>
         <p className="mt-3 leading-7 text-ink/65">{labels.subtitle}</p>
       </div>
