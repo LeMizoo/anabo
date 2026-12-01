@@ -22,13 +22,14 @@ const socialIcons = {
   tiktok: Music2,
 }
 
-const fallbackSocialLinks = [
-  {
-    platform: 'instagram',
-    url: 'https://www.instagram.com/madagascar_car_rental_anabo?utm_source=qr&lqvp=MW5oeDdjaWZxcGg5aw==',
-  },
-  { platform: 'facebook', url: 'https://www.facebook.com/share/1A4NiwiYN3/' },
-]
+const instagramSocialLink = {
+  platform: 'instagram',
+  url: 'https://www.instagram.com/madagascar_car_rental_anabo?utm_source=qr&lqvp=MW5oeDdjaWZxcGg5aw==',
+}
+const facebookSocialLink = {
+  platform: 'facebook',
+  url: 'https://www.facebook.com/share/1A4NiwiYN3/',
+}
 
 const legalLinks = [
   { key: 'cancellation', href: '/annulation' },
@@ -64,11 +65,11 @@ export async function Footer({ settings }: { settings?: SiteSettings | null }) {
         Boolean(social.platform && social.url),
     ) || []
   const socialLinks = [
-    ...configuredSocialLinks,
-    ...fallbackSocialLinks.filter(
-      (fallback) =>
-        !configuredSocialLinks.some((social) => social.platform === fallback.platform),
-    ),
+    ...configuredSocialLinks.filter((social) => social.platform !== 'facebook'),
+    ...(configuredSocialLinks.some((social) => social.platform === 'instagram')
+      ? []
+      : [instagramSocialLink]),
+    facebookSocialLink,
   ]
 
   return (
