@@ -9,7 +9,7 @@ import type { Page, Circuit } from '@/lib/types'
 import { PageRenderer } from '@/components/pages/PageRenderer'
 import { getTourRouteStops } from '@/lib/tour-routes'
 import { titleCase, titleSizeClass } from '@/lib/typography'
-import { MapPinned } from 'lucide-react'
+import { ChevronDown, MapPinned } from 'lucide-react'
 import { AccentTitle } from '@/components/ui/AccentTitle'
 import { CircuitFacts } from '@/components/circuit/CircuitFacts'
 import { RouteTimeline } from '@/components/circuit/RouteTimeline'
@@ -205,32 +205,41 @@ export default async function PageBySlug({ params }: Props) {
         <div className="sticky top-16 z-40 bg-cream-light/95 backdrop-blur-md sm:top-20">
           {circuits.length > 1 && (
             <nav aria-label={tc('switchCircuit')} className="container-custom border-b border-ink/5">
-              <div className="flex items-center gap-4 py-2">
-                <span className="eyebrow shrink-0 !text-ink/45">{tc('switchCircuit')}</span>
-                <ul className="route-scroll -mx-1 flex min-w-0 flex-1 gap-2 overflow-x-auto px-1 py-0.5">
-                  {circuits.map((circuit) => {
-                    const isCurrent = circuit.slug === slug
-                    const className = `shrink-0 whitespace-nowrap rounded-full border px-4 py-2 text-sm transition-colors ${
-                      isCurrent
-                        ? 'border-accent bg-accent text-white'
-                        : 'border-ink/15 bg-white/70 text-ink/75 hover:border-accent hover:text-accent'
-                    }`
+              <div className="flex items-center py-2">
+                <details className="group relative w-full max-w-md">
+                  <summary className="flex cursor-pointer list-none items-center gap-3 rounded-xl border border-ink/10 bg-white/80 px-4 py-2.5 transition-colors hover:border-accent/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent [&::-webkit-details-marker]:hidden">
+                    <span className="eyebrow shrink-0 !text-ink/45">{tc('switchCircuit')}</span>
+                    <span className="min-w-0 flex-1 truncate text-sm font-medium text-ink">
+                      {titleCase(circuits.find((circuit) => circuit.slug === slug)?.title || page.title, locale)}
+                    </span>
+                    <ChevronDown
+                      aria-hidden="true"
+                      className="h-4 w-4 shrink-0 text-ink/55 transition-transform group-open:rotate-180"
+                    />
+                  </summary>
+                  <ul className="absolute left-0 top-full z-[60] mt-2 max-h-[min(70vh,28rem)] w-[min(26rem,calc(100vw-2rem))] overflow-y-auto rounded-xl border border-ink/10 bg-cream-light p-2 shadow-xl">
+                    {circuits.map((circuit) => {
+                      const isCurrent = circuit.slug === slug
+                      const className = `block rounded-lg px-3 py-2.5 text-sm transition-colors ${
+                        isCurrent
+                          ? 'bg-accent/10 font-semibold text-accent'
+                          : 'text-ink/80 hover:bg-ink/5 hover:text-ink'
+                      }`
 
-                    return (
-                      <li key={circuit.slug}>
-                        {isCurrent ? (
-                          <span aria-current="page" className={className}>
-                            {titleCase(circuit.title, locale)}
-                          </span>
-                        ) : (
-                          <Link href={`/${locale}/${circuit.slug}`} className={className}>
+                      return (
+                        <li key={circuit.slug}>
+                          <Link
+                            href={`/${locale}/${circuit.slug}`}
+                            aria-current={isCurrent ? 'page' : undefined}
+                            className={className}
+                          >
                             {titleCase(circuit.title, locale)}
                           </Link>
-                        )}
-                      </li>
-                    )
-                  })}
-                </ul>
+                        </li>
+                      )
+                    })}
+                  </ul>
+                </details>
               </div>
             </nav>
           )}
