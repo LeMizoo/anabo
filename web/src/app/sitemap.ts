@@ -99,5 +99,28 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })
   }
 
+  const legalRoutes = [
+    'privacy-policy',
+    'terms',
+    'disclaimer',
+    'payment-terms',
+    'cookie-preferences',
+  ]
+
+  for (const route of legalRoutes) {
+    for (const locale of locales) {
+      entries.push({
+        url: `${baseUrl}/${locale}/${route}`,
+        changeFrequency: 'yearly',
+        priority: 0.2,
+        alternates: {
+          languages: Object.fromEntries(
+            locales.map((code) => [code, `${baseUrl}/${code}/${route}`]),
+          ),
+        },
+      })
+    }
+  }
+
   return entries
 }

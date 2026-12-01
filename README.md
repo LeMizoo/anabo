@@ -96,7 +96,7 @@ Les migrations sont dans `web/prisma/migrations/` (0001 à 0012). En production,
 - 0009 (règles de retour à vide paramétrables) : appliquée.
 - 0010 (rôle Chauffeur, `AdminUser.driverId`, `QuoteRequest.balancePaidAt`) : appliquée le 27/11/2026.
 - 0011 (ventilation comptable : `vehicleAmount`, `driverAmount`, `otherAmount`, `driverPaidAt`) : appliquée le 27/11/2026.
-- 0012 (`VehicleType.fleetCount` ; flotte au 30/11/2026 : 5 Toyota Prado, 3 Hyundai Grand Starex ; doublon `minivan2` désactivé) : à appliquer.
+- 0012 (`VehicleType.fleetCount` ; flotte au 30/11/2026 : 5 Toyota Prado, 3 Hyundai Grand Starex ; doublon `minivan2` désactivé) : appliquée et données vérifiées en production le 01/12/2026.
 
 ## Déploiement (production)
 

@@ -81,6 +81,11 @@ export async function Footer({ settings }: { settings?: SiteSettings | null }) {
               ))}
               <Link href={`/${locale}/faq`} className="text-sm text-ink/70 transition-colors hover:text-accent dark:text-gray-400 dark:hover:text-white">{t('faq')}</Link>
               <Link href={`/${locale}/annulation`} className="text-sm text-ink/70 transition-colors hover:text-accent dark:text-gray-400 dark:hover:text-white">{t('cancellation')}</Link>
+              <Link href={`/${locale}/privacy-policy`} className="text-sm text-ink/70 transition-colors hover:text-accent dark:text-gray-400 dark:hover:text-white">{t('privacyPolicy')}</Link>
+              <Link href={`/${locale}/terms`} className="text-sm text-ink/70 transition-colors hover:text-accent dark:text-gray-400 dark:hover:text-white">{t('terms')}</Link>
+              <Link href={`/${locale}/disclaimer`} className="text-sm text-ink/70 transition-colors hover:text-accent dark:text-gray-400 dark:hover:text-white">{t('disclaimer')}</Link>
+              <Link href={`/${locale}/payment-terms`} className="text-sm text-ink/70 transition-colors hover:text-accent dark:text-gray-400 dark:hover:text-white">{t('paymentTerms')}</Link>
+              <Link href={`/${locale}/cookie-preferences`} className="text-sm text-ink/70 transition-colors hover:text-accent dark:text-gray-400 dark:hover:text-white">{t('cookiePreferences')}</Link>
             </nav>
           </div>}
 
