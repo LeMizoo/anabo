@@ -346,13 +346,15 @@
 
 /* Point qui parcourt la route des étapes (pages circuit) */
 .route-traveller {
-  left: 0.75rem;
+  left: 1.125rem;
+  top: -0.35rem;
+  transform: translateX(-50%);
   animation: route-travel var(--route-duration, 10s) cubic-bezier(0.45, 0, 0.25, 1) infinite;
 }
 
 @keyframes route-travel {
   0% {
-    left: 0.75rem;
+    left: 1.125rem;
     opacity: 0;
   }
   6% {

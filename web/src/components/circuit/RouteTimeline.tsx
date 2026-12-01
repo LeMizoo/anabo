@@ -1,5 +1,6 @@
 import { getTranslations } from 'next-intl/server'
 import { AccentTitle } from '@/components/ui/AccentTitle'
+import { Prado4x4Icon } from '@/components/ui/Prado4x4Icon'
 
 /** Parcours du circuit : étapes numérotées reliées par une ligne (défilement horizontal sur mobile). */
 export async function RouteTimeline({ stops, id }: { stops: string[]; id?: string }) {
@@ -23,10 +24,13 @@ export async function RouteTimeline({ stops, id }: { stops: string[]; id?: strin
         <ol
           className="relative flex w-max min-w-full"
           aria-label={tour('itinerary')}
-          style={{ ['--route-end' as string]: `calc(100% - 100% / ${stops.length} + 0.75rem)`, ['--route-duration' as string]: `${Math.max(6, stops.length * 1.4)}s` }}
+          style={{ ['--route-end' as string]: `calc(100% - 100% / ${stops.length} + 1.125rem)`, ['--route-duration' as string]: `${Math.max(6, stops.length * 1.4)}s` }}
         >
-          {/* Point qui parcourt la route d'une étape à l'autre */}
-          <span aria-hidden="true" className="route-traveller pointer-events-none absolute top-[0.75rem] z-[5] h-3 w-3 rounded-full bg-accent shadow-[0_0_0_6px_rgba(210,84,15,0.18)] motion-reduce:hidden" />
+          <span aria-hidden="true" className="route-traveller pointer-events-none absolute z-[5] motion-reduce:hidden">
+            <svg className="h-7 w-11 text-accent drop-shadow-sm" viewBox="0 0 64 40" fill="none">
+              <Prado4x4Icon />
+            </svg>
+          </span>
           {stops.map((stop, index) => (
             <li
               key={`${stop}-${index}`}
