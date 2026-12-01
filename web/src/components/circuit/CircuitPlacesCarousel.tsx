@@ -1,7 +1,8 @@
 'use client'
 
 import Image from 'next/image'
-import { useEffect, useRef } from 'react'
+import type { CSSProperties } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { Locale } from '@/lib/i18n'
 import { getCarouselItemsForCircuit, type CarouselCategory } from '@/lib/anabo-curated-content'
 import { ImagePlaceholder } from '@/components/pages/ImagePlaceholder'
@@ -54,83 +55,39 @@ export function CircuitPlacesCarousel({ circuitSlug, locale }: Props) {
   const items = getCarouselItemsForCircuit(circuitSlug)
   const viewportRef = useRef<HTMLDivElement | null>(null)
   const firstSetRef = useRef<HTMLUListElement | null>(null)
-  const pausedRef = useRef(false)
   const resumeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const animationRef = useRef({ start: () => {}, stop: () => {} })
+  const [copiesPerSet, setCopiesPerSet] = useState(1)
+  const [loopReady, setLoopReady] = useState(false)
+  const [paused, setPaused] = useState(false)
 
   useEffect(() => {
     const viewport = viewportRef.current
     const firstSet = firstSetRef.current
     if (!viewport || !firstSet || items.length === 0) return
 
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
-    let frameId = 0
-    let previousFrameTime = 0
-    let isVisible = false
+    const updateCopies = () => {
+      const setWidth = firstSet.getBoundingClientRect().width
+      if (setWidth <= 0) return
 
-    const canAnimate = () =>
-      !reducedMotion.matches &&
-      isVisible &&
-      !pausedRef.current &&
-      document.visibilityState === 'visible' &&
-      firstSet.getBoundingClientRect().width >= viewport.clientWidth
-
-    const stop = () => {
-      if (frameId) window.cancelAnimationFrame(frameId)
-      frameId = 0
-      previousFrameTime = 0
+      const requiredCopies = Math.max(1, Math.ceil(viewport.clientWidth / setWidth))
+      setCopiesPerSet((current) => current === requiredCopies ? current : requiredCopies)
+      setLoopReady(true)
     }
 
-    const animate = (time: number) => {
-      frameId = 0
-      if (!canAnimate()) return
-
-      if (previousFrameTime) {
-        const elapsed = Math.min(time - previousFrameTime, 50)
-        const loopWidth = firstSet.getBoundingClientRect().width
-        viewport.scrollLeft += (elapsed * 32) / 1000
-        if (viewport.scrollLeft >= loopWidth) viewport.scrollLeft %= loopWidth
-      }
-
-      previousFrameTime = time
-      frameId = window.requestAnimationFrame(animate)
-    }
-
-    const start = () => {
-      if (!frameId && canAnimate()) {
-        previousFrameTime = 0
-        frameId = window.requestAnimationFrame(animate)
+    updateCopies()
+    if (typeof ResizeObserver !== 'undefined') {
+      const observer = new ResizeObserver(updateCopies)
+      observer.observe(viewport)
+      observer.observe(firstSet)
+      return () => {
+        observer.disconnect()
+        if (resumeTimerRef.current) clearTimeout(resumeTimerRef.current)
       }
     }
-    const updateAnimation = () => {
-      if (canAnimate()) start()
-      else stop()
-    }
-    animationRef.current = { start, stop }
-    const observer = typeof IntersectionObserver === 'undefined'
-      ? null
-      : new IntersectionObserver(([entry]) => {
-          isVisible = entry.isIntersecting
-          updateAnimation()
-        })
-    if (observer) observer.observe(viewport)
-    else {
-      isVisible = true
-      start()
-    }
-    const onMotionPreferenceChange = updateAnimation
-    const onVisibilityChange = updateAnimation
-    window.addEventListener('resize', updateAnimation)
-    document.addEventListener('visibilitychange', onVisibilityChange)
-    reducedMotion.addEventListener('change', onMotionPreferenceChange)
 
+    window.addEventListener('resize', updateCopies)
     return () => {
-      stop()
-      observer?.disconnect()
-      window.removeEventListener('resize', updateAnimation)
-      document.removeEventListener('visibilitychange', onVisibilityChange)
-      reducedMotion.removeEventListener('change', onMotionPreferenceChange)
-      animationRef.current = { start: () => {}, stop: () => {} }
+      window.removeEventListener('resize', updateCopies)
       if (resumeTimerRef.current) clearTimeout(resumeTimerRef.current)
     }
   }, [items.length])
@@ -140,26 +97,24 @@ export function CircuitPlacesCarousel({ circuitSlug, locale }: Props) {
   const labels = sectionLabels[locale]
   const sectionId = `circuit-places-${circuitSlug}`
   const pause = () => {
-    pausedRef.current = true
-    animationRef.current.stop()
+    setPaused(true)
     if (resumeTimerRef.current) clearTimeout(resumeTimerRef.current)
   }
   const resume = () => {
-    pausedRef.current = false
+    setPaused(false)
     if (resumeTimerRef.current) clearTimeout(resumeTimerRef.current)
-    animationRef.current.start()
   }
   const pauseAfterTouch = () => {
     pause()
     resumeTimerRef.current = setTimeout(resume, 2500)
   }
 
-  const renderItems = (duplicate = false) =>
+  const renderItems = (copyIndex: number) =>
     items.map((item) => {
       const imageUrl = item.media.imageUrl.trim()
 
       return (
-        <li key={`${duplicate ? 'duplicate-' : ''}${item.id}`} className="w-[min(84vw,21rem)] shrink-0">
+        <li key={`${copyIndex}-${item.id}`} className="w-[min(84vw,21rem)] shrink-0">
           <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-ink/10 bg-white shadow-sm">
             <div className="relative aspect-[16/10] overflow-hidden bg-cream">
               {imageUrl ? (
@@ -199,6 +154,25 @@ export function CircuitPlacesCarousel({ circuitSlug, locale }: Props) {
       )
     })
 
+  const renderSet = (duplicate = false) => (
+    <div className="circuit-places-marquee__set">
+      {Array.from({ length: copiesPerSet }, (_, copyIndex) => (
+        <ul
+          key={copyIndex}
+          ref={!duplicate && copyIndex === 0 ? firstSetRef : undefined}
+          aria-hidden={duplicate || copyIndex > 0}
+          className="flex shrink-0 gap-5 pr-5"
+        >
+          {renderItems(copyIndex)}
+        </ul>
+      ))}
+    </div>
+  )
+
+  const trackStyle = {
+    '--circuit-marquee-duration': `${Math.max(30, items.length * 8)}s`,
+  } as CSSProperties
+
   return (
     <section className="container-custom mx-auto py-12 md:py-16" aria-labelledby={sectionId}>
       <div className="mb-7 max-w-3xl">
@@ -215,6 +189,7 @@ export function CircuitPlacesCarousel({ circuitSlug, locale }: Props) {
         aria-label={labels.title}
         aria-live="off"
         tabIndex={0}
+        data-paused={paused}
         onPointerEnter={(event) => {
           if (event.pointerType === 'mouse') pause()
         }}
@@ -234,15 +209,15 @@ export function CircuitPlacesCarousel({ circuitSlug, locale }: Props) {
         onBlurCapture={(event) => {
           if (!event.currentTarget.contains(event.relatedTarget as Node | null)) resume()
         }}
-        className="route-scroll overflow-x-auto overscroll-x-contain pb-5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        className="circuit-places-marquee touch-pan-y focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
-        <div className="flex w-max">
-          <ul ref={firstSetRef} className="flex shrink-0 gap-5 pr-5">
-            {renderItems()}
-          </ul>
-          <ul aria-hidden="true" className="flex shrink-0 gap-5 pr-5">
-            {renderItems(true)}
-          </ul>
+        <div
+          className="circuit-places-marquee__track"
+          data-ready={loopReady}
+          style={trackStyle}
+        >
+          {renderSet()}
+          {renderSet(true)}
         </div>
       </div>
     </section>

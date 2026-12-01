@@ -233,10 +233,38 @@
     flex: 0 0 clamp(16rem, 32vw, 28rem);
     aspect-ratio: 4 / 3;
   }
+
+  .circuit-places-marquee {
+    overflow: hidden;
+  }
+
+  .circuit-places-marquee__track {
+    display: flex;
+    width: max-content;
+    will-change: transform;
+  }
+
+  .circuit-places-marquee__track[data-ready='true'] {
+    animation: circuit-places-marquee-scroll var(--circuit-marquee-duration, 40s) linear infinite;
+  }
+
+  .circuit-places-marquee[data-paused='true'] .circuit-places-marquee__track {
+    animation-play-state: paused;
+  }
+
+  .circuit-places-marquee__set {
+    display: flex;
+    flex: none;
+    width: max-content;
+  }
 }
 
 @keyframes image-marquee-scroll {
   to { transform: translateX(-10%); }
+}
+
+@keyframes circuit-places-marquee-scroll {
+  to { transform: translateX(-50%); }
 }
 
 @keyframes hero-pan-left {
@@ -299,6 +327,11 @@
 
   .image-marquee__track {
     animation: none;
+  }
+
+  .circuit-places-marquee__track[data-ready='true'] {
+    animation: none;
+    transform: none;
   }
 }
 

@@ -49,7 +49,7 @@ export function CircuitSectionNav({ items, label }: { items: Item[]; label: stri
   if (items.length < 2) return null
 
   return (
-    <nav aria-label={label} className="sticky top-16 z-40 border-y border-ink/5 bg-cream-light/90 backdrop-blur-md sm:top-20">
+    <nav aria-label={label} className="border-y border-ink/5 bg-cream-light/90 backdrop-blur-md">
       <div className="container-custom flex items-center gap-4 py-3">
         <span className="eyebrow hidden shrink-0 !text-ink/45 lg:block">{label}</span>
         <div ref={listRef} className="route-scroll -mx-1 flex min-w-0 flex-1 gap-2 overflow-x-auto px-1 py-0.5">
