@@ -151,6 +151,6 @@ Le Studio se publie avec `npm run deploy:studio`. Les modifications de contenu S
 
 - **Voix** : c’est toujours Vonjy qui parle (« je », « mon équipe et moi »), jamais « Vonjy et son équipe ».
 - Chaque contenu existe en FR, EN et IT ; italien au tutoiement.
-- Idées de circuits, parcs, réserves et hébergements curatés : `web/src/lib/anabo-curated-content.ts`. Les lieux s’affichent sur les pages associées par `circuitSlugs` ; les images non renseignées utilisent les placeholders existants.
+- Idées de circuits, parcs, réserves, hébergements et restaurants curatés : `web/src/lib/anabo-curated-content.ts`. Les lieux s’affichent sur les pages associées par `circuitSlugs` ; `alsoCategories` permet de signaler les hébergements qui proposent aussi un restaurant sans créer de fiche en doublon. Les images non renseignées utilisent les placeholders existants.
 - Chaque photo de galerie a une légende, qui sert aussi de texte alternatif.
 - Tarifs et règles commerciales : modifiés uniquement dans **Admin > Prix et véhicules**, puis répercutés dans la FAQ si nécessaire.

@@ -12,17 +12,17 @@ const sectionLabels: Record<Locale, { eyebrow: string; title: string; subtitle: 
   fr: {
     eyebrow: 'À découvrir',
     title: 'Parcs, réserves et bonnes adresses',
-    subtitle: 'Quelques lieux et hébergements à découvrir sur cet itinéraire.',
+    subtitle: 'Quelques lieux, tables et hébergements à découvrir sur cet itinéraire.',
   },
   en: {
     eyebrow: 'Discover',
-    title: 'Parks, reserves and local stays',
-    subtitle: 'A few places and accommodations to discover along this itinerary.',
+    title: 'Parks, reserves, places to stay and eat',
+    subtitle: 'A few places to visit, stay and eat along this itinerary.',
   },
   it: {
     eyebrow: 'Da scoprire',
-    title: 'Parchi, riserve e alloggi',
-    subtitle: 'Alcuni luoghi e alloggi da scoprire lungo questo itinerario.',
+    title: 'Parchi, riserve, alloggi e ristoranti',
+    subtitle: 'Alcuni luoghi, ristoranti e alloggi da scoprire lungo questo itinerario.',
   },
 }
 
@@ -84,9 +84,16 @@ export function CircuitPlacesCarousel({ circuitSlug, locale }: Props) {
                   ) : (
                     <ImagePlaceholder locale={locale} variant="cover" className="absolute inset-0" />
                   )}
-                  <span className="absolute left-3 top-3 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-ink shadow-sm">
-                    {categoryLabels[locale][item.category]}
-                  </span>
+                  <div className="absolute left-3 top-3 flex flex-wrap gap-1">
+                    {[item.category, ...(item.alsoCategories ?? [])].map((category) => (
+                      <span
+                        key={category}
+                        className="rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-ink shadow-sm"
+                      >
+                        {categoryLabels[locale][category]}
+                      </span>
+                    ))}
+                  </div>
                 </div>
                 <div className="flex flex-1 flex-col p-5">
                   <h3 className="text-lg font-medium text-ink">{item.name[locale]}</h3>

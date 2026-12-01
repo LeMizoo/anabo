@@ -12,6 +12,7 @@ export interface CarouselItem {
   id: string;
   slug: string;
   category: CarouselCategory;
+  alsoCategories?: CarouselCategory[];
   name: LocalizedText;
   specialty: LocalizedText;
   description?: LocalizedText;
@@ -510,7 +511,7 @@ export const ANABO_CAROUSEL_ITEMS: CarouselItem[] = [
     active: true,
   },
 
-  // --- HÔTELS & RESTAURANTS PARTENAIRES ---
+  // --- HÉBERGEMENTS & RESTAURANTS ---
   {
     id: "hotel-relais-mantadia",
     slug: "relais-de-mantadia",
@@ -547,8 +548,10 @@ export const ANABO_CAROUSEL_ITEMS: CarouselItem[] = [
       "andasibe-et-ses-lemuriens",
       "cote-est-et-lemuriens",
       "circuit-safari-en-voiture",
+      "birding-tour-madagascar",
       "voyage-sur-mesure-a-madagascar",
     ],
+    alsoCategories: ["restaurant"],
     active: true,
   },
   {
@@ -587,8 +590,10 @@ export const ANABO_CAROUSEL_ITEMS: CarouselItem[] = [
       "andasibe-et-ses-lemuriens",
       "cote-est-et-lemuriens",
       "circuit-safari-en-voiture",
+      "birding-tour-madagascar",
       "voyage-sur-mesure-a-madagascar",
     ],
+    alsoCategories: ["restaurant"],
     active: true,
   },
   {
@@ -626,8 +631,10 @@ export const ANABO_CAROUSEL_ITEMS: CarouselItem[] = [
     circuitSlugs: [
       "sud-et-rn7",
       "circuit-safari-en-voiture",
+      "birding-tour-madagascar",
       "voyage-sur-mesure-a-madagascar",
     ],
+    alsoCategories: ["restaurant"],
     active: true,
   },
   {
@@ -666,6 +673,7 @@ export const ANABO_CAROUSEL_ITEMS: CarouselItem[] = [
       "sud-et-rn7",
       "circuit-safari-en-voiture",
       "circuit-du-grand-sud",
+      "birding-tour-madagascar",
       "voyage-sur-mesure-a-madagascar",
     ],
     active: true,
@@ -706,8 +714,10 @@ export const ANABO_CAROUSEL_ITEMS: CarouselItem[] = [
       "sud-et-rn7",
       "circuit-safari-en-voiture",
       "circuit-du-grand-sud",
+      "birding-tour-madagascar",
       "voyage-sur-mesure-a-madagascar",
     ],
+    alsoCategories: ["restaurant"],
     active: true,
   },
   {
@@ -747,6 +757,7 @@ export const ANABO_CAROUSEL_ITEMS: CarouselItem[] = [
       "circuit-du-grand-sud",
       "voyage-sur-mesure-a-madagascar",
     ],
+    alsoCategories: ["restaurant"],
     active: true,
   },
   {
@@ -786,6 +797,261 @@ export const ANABO_CAROUSEL_ITEMS: CarouselItem[] = [
       "circuit-du-grand-sud",
       "voyage-sur-mesure-a-madagascar",
     ],
+    alsoCategories: ["restaurant"],
+    active: true,
+  },
+  {
+    id: "hotel-eucalyptus-ampefy",
+    slug: "hotel-restaurant-leucalyptus-ampefy",
+    category: "hotel",
+    alsoCategories: ["restaurant"],
+    name: {
+      fr: "Hôtel-restaurant L'Eucalyptus",
+      en: "L'Eucalyptus Hotel & Restaurant",
+      it: "Hotel-ristorante L'Eucalyptus",
+    },
+    specialty: {
+      fr: "Hébergement et restauration à Ampefy, dans la région de l'Itasy",
+      en: "Accommodation and dining in Ampefy, in the Itasy region",
+      it: "Soggiorno e ristorazione ad Ampefy, nella regione di Itasy",
+    },
+    location: {
+      region: "Itasy",
+      townOrArea: "Ampefy",
+    },
+    media: {
+      logoUrl: "",
+      imageUrl: "",
+      alt: {
+        fr: "Hôtel-restaurant L'Eucalyptus à Ampefy",
+        en: "L'Eucalyptus Hotel & Restaurant in Ampefy",
+        it: "Hotel-ristorante L'Eucalyptus ad Ampefy",
+      },
+    },
+    circuitSlugs: ["ampefy-et-la-cascade-lily", "voyage-sur-mesure-a-madagascar"],
+    active: true,
+  },
+  {
+    id: "hotel-la-vanille-manakara",
+    slug: "la-vanille-manakara",
+    category: "hotel",
+    alsoCategories: ["restaurant"],
+    name: {
+      fr: "La Vanille",
+      en: "La Vanille",
+      it: "La Vanille",
+    },
+    specialty: {
+      fr: "Hôtel et restaurant à Manakara, près du terminus de la ligne ferroviaire",
+      en: "Hotel and restaurant in Manakara, near the railway line's terminus",
+      it: "Hotel e ristorante a Manakara, vicino al capolinea della linea ferroviaria",
+    },
+    location: {
+      region: "Vatovavy",
+      townOrArea: "Manakara",
+    },
+    media: {
+      logoUrl: "",
+      imageUrl: "",
+      alt: {
+        fr: "Hôtel et restaurant La Vanille à Manakara",
+        en: "La Vanille Hotel & Restaurant in Manakara",
+        it: "Hotel e ristorante La Vanille a Manakara",
+      },
+    },
+    circuitSlugs: ["train-manakara", "cote-est-et-lemuriens", "voyage-sur-mesure-a-madagascar"],
+    active: true,
+  },
+  {
+    id: "hotel-princesse-bora",
+    slug: "princesse-bora-lodge-sainte-marie",
+    category: "hotel",
+    alsoCategories: ["restaurant"],
+    name: {
+      fr: "Princesse Bora Lodge & Spa",
+      en: "Princesse Bora Lodge & Spa",
+      it: "Princesse Bora Lodge & Spa",
+    },
+    specialty: {
+      fr: "Hébergement et restauration sur l'île Sainte-Marie",
+      en: "Accommodation and dining on Sainte-Marie Island",
+      it: "Soggiorno e ristorazione sull'isola di Sainte-Marie",
+    },
+    location: {
+      region: "Analanjirofo",
+      townOrArea: "Île Sainte-Marie",
+    },
+    media: {
+      logoUrl: "",
+      imageUrl: "",
+      alt: {
+        fr: "Princesse Bora Lodge & Spa sur l'île Sainte-Marie",
+        en: "Princesse Bora Lodge & Spa on Sainte-Marie Island",
+        it: "Princesse Bora Lodge & Spa sull'isola di Sainte-Marie",
+      },
+    },
+    circuitSlugs: ["cote-est-et-lemuriens", "voyage-sur-mesure-a-madagascar"],
+    active: true,
+  },
+  {
+    id: "hotel-anjiamarango-nosy-be",
+    slug: "anjiamarango-beach-resort-nosy-be",
+    category: "hotel",
+    name: {
+      fr: "Anjiamarango Beach Resort",
+      en: "Anjiamarango Beach Resort",
+      it: "Anjiamarango Beach Resort",
+    },
+    specialty: {
+      fr: "Hébergement sur la côte nord-ouest de Nosy Be",
+      en: "Accommodation on Nosy Be's northwestern coast",
+      it: "Soggiorno sulla costa nord-occidentale di Nosy Be",
+    },
+    location: {
+      region: "Diana",
+      townOrArea: "Nosy Be",
+    },
+    media: {
+      logoUrl: "",
+      imageUrl: "",
+      alt: {
+        fr: "Anjiamarango Beach Resort à Nosy Be",
+        en: "Anjiamarango Beach Resort in Nosy Be",
+        it: "Anjiamarango Beach Resort a Nosy Be",
+      },
+    },
+    circuitSlugs: ["circuit-nord-et-nosibe", "voyage-sur-mesure-a-madagascar"],
+    active: true,
+  },
+  {
+    id: "hotel-andasibe-lemurs-lodge",
+    slug: "andasibe-lemurs-lodge",
+    category: "hotel",
+    alsoCategories: ["restaurant"],
+    name: {
+      fr: "Andasibe Lemurs Lodge",
+      en: "Andasibe Lemurs Lodge",
+      it: "Andasibe Lemurs Lodge",
+    },
+    specialty: {
+      fr: "Hébergement et restaurant à Andasibe",
+      en: "Accommodation and restaurant in Andasibe",
+      it: "Soggiorno e ristorante ad Andasibe",
+    },
+    location: {
+      region: "Alaotra-Mangoro",
+      townOrArea: "Andasibe",
+    },
+    media: {
+      logoUrl: "",
+      imageUrl: "",
+      alt: {
+        fr: "Andasibe Lemurs Lodge",
+        en: "Andasibe Lemurs Lodge",
+        it: "Andasibe Lemurs Lodge",
+      },
+    },
+    circuitSlugs: [
+      "andasibe-et-ses-lemuriens",
+      "cote-est-et-lemuriens",
+      "circuit-safari-en-voiture",
+      "birding-tour-madagascar",
+      "voyage-sur-mesure-a-madagascar",
+    ],
+    active: true,
+  },
+  {
+    id: "restaurant-la-capannina-morondava",
+    slug: "la-capannina-morondava",
+    category: "restaurant",
+    name: {
+      fr: "La Capannina",
+      en: "La Capannina",
+      it: "La Capannina",
+    },
+    specialty: {
+      fr: "Restaurant à Morondava, étape avant ou après l'allée des Baobabs",
+      en: "Restaurant in Morondava, before or after a visit to the Avenue of the Baobabs",
+      it: "Ristorante a Morondava, prima o dopo una visita al Viale dei Baobab",
+    },
+    location: {
+      region: "Menabe",
+      townOrArea: "Morondava",
+    },
+    media: {
+      logoUrl: "",
+      imageUrl: "",
+      alt: {
+        fr: "Restaurant La Capannina à Morondava",
+        en: "La Capannina restaurant in Morondava",
+        it: "Ristorante La Capannina a Morondava",
+      },
+    },
+    circuitSlugs: [
+      "baobab-et-tsingy",
+      "circuit-du-grand-sud",
+      "voyage-sur-mesure-a-madagascar",
+    ],
+    active: true,
+  },
+  {
+    id: "restaurant-alta-marea-nosy-be",
+    slug: "alta-marea-restaurant-nosy-be",
+    category: "restaurant",
+    name: {
+      fr: "Alta Marea Restaurant",
+      en: "Alta Marea Restaurant",
+      it: "Alta Marea Restaurant",
+    },
+    specialty: {
+      fr: "Restaurant italien à Nosy Be",
+      en: "Italian restaurant in Nosy Be",
+      it: "Ristorante italiano a Nosy Be",
+    },
+    location: {
+      region: "Diana",
+      townOrArea: "Nosy Be",
+    },
+    media: {
+      logoUrl: "",
+      imageUrl: "",
+      alt: {
+        fr: "Alta Marea Restaurant à Nosy Be",
+        en: "Alta Marea Restaurant in Nosy Be",
+        it: "Alta Marea Restaurant a Nosy Be",
+      },
+    },
+    circuitSlugs: ["circuit-nord-et-nosibe", "voyage-sur-mesure-a-madagascar"],
+    active: true,
+  },
+  {
+    id: "restaurant-chez-gregoire-nosy-be",
+    slug: "chez-gregoire-andilana-nosy-be",
+    category: "restaurant",
+    name: {
+      fr: "Restaurant Chez Grégoire",
+      en: "Chez Grégoire Restaurant",
+      it: "Ristorante Chez Grégoire",
+    },
+    specialty: {
+      fr: "Restaurant à Andilana, sur la côte ouest de Nosy Be",
+      en: "Restaurant in Andilana, on Nosy Be's west coast",
+      it: "Ristorante ad Andilana, sulla costa occidentale di Nosy Be",
+    },
+    location: {
+      region: "Diana",
+      townOrArea: "Andilana, Nosy Be",
+    },
+    media: {
+      logoUrl: "",
+      imageUrl: "",
+      alt: {
+        fr: "Restaurant Chez Grégoire à Andilana",
+        en: "Chez Grégoire Restaurant in Andilana",
+        it: "Ristorante Chez Grégoire ad Andilana",
+      },
+    },
+    circuitSlugs: ["circuit-nord-et-nosibe", "voyage-sur-mesure-a-madagascar"],
     active: true,
   },
 ];
@@ -796,7 +1062,12 @@ export function getCarouselItemsForCircuit(
 ): CarouselItem[] {
   return ANABO_CAROUSEL_ITEMS.filter((item) => {
     if (!item.active) return false;
-    if (categoryFilter && categoryFilter !== "all" && item.category !== categoryFilter) {
+    if (
+      categoryFilter &&
+      categoryFilter !== "all" &&
+      item.category !== categoryFilter &&
+      !item.alsoCategories?.includes(categoryFilter)
+    ) {
       return false;
     }
     if (!circuitSlug) return true;
