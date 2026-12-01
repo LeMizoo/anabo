@@ -132,6 +132,8 @@ En cas de problème : `rm -rf .next && mv .next.old .next && touch tmp/restart.t
 
 Le Studio se publie avec `npm run deploy:studio`. Les modifications de contenu Sanity sont visibles sur le site sans redéploiement.
 
+Le compte rendu de la livraison des vidéos gérées par Sanity (archive, BUILD_ID et état des déploiements) est dans [docs/livraison-videos-sanity-2026-12-01.md](docs/livraison-videos-sanity-2026-12-01.md).
+
 ## Référencement
 
 - `sitemap.xml` généré depuis Sanity (60 URL, versions FR/EN/IT liées par `hreflang`) ; les pages redirigées en sont exclues.
