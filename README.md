@@ -21,7 +21,7 @@ Site web multilingue (FR / EN / IT) de **roadtrip.anabo.mg** : location de voitu
 
 ### Site public (`/fr`, `/en`, `/it`)
 
-- **Accueil, Madagascar, Idées de circuits, Conseils de voyage, À propos, Contact**, gérés dans Sanity.
+- **Accueil, Madagascar, Idées de circuits, Conseils de voyage, À propos, Contact**, gérés dans Sanity. La page Idées de circuits complète les circuits publiés par les idées FR/EN/IT de `web/src/lib/anabo-curated-content.ts` uniquement lorsque leur slug est absent, afin d’éviter les doublons.
 - **Madagascar** : présentation de l’île (situation, relief, climat, histoire) et galerie de 79 photos légendées (`#photos`), ouvrable en diaporama plein écran (clic ou toucher, flèches, glissement, lecture automatique). L’ancienne page Galerie redirige ici (308).
 - **10 circuits** : repères (durée, étapes, départ et arrivée), puces de navigation, parcours animé, programme jour par jour en frise, galerie « Photos du circuit » en mosaïque (photos jamais recadrées), barre « Demander un devis » (`/contact?circuit=…` présélectionne le circuit) ; **voyage sur mesure**.
 - **FAQ** (`/faq`) : 30 questions en 6 thèmes, avec données structurées `FAQPage`.
@@ -151,5 +151,6 @@ Le Studio se publie avec `npm run deploy:studio`. Les modifications de contenu S
 
 - **Voix** : c’est toujours Vonjy qui parle (« je », « mon équipe et moi »), jamais « Vonjy et son équipe ».
 - Chaque contenu existe en FR, EN et IT ; italien au tutoiement.
+- Idées de circuits, parcs, réserves et hébergements curatés : `web/src/lib/anabo-curated-content.ts`. Les lieux s’affichent sur les pages associées par `circuitSlugs` ; les images non renseignées utilisent les placeholders existants.
 - Chaque photo de galerie a une légende, qui sert aussi de texte alternatif.
 - Tarifs et règles commerciales : modifiés uniquement dans **Admin > Prix et véhicules**, puis répercutés dans la FAQ si nécessaire.
