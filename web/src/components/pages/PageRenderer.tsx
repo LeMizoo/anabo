@@ -19,6 +19,7 @@ import { HeadingSection } from './HeadingSection'
 import { FaqSection } from './FaqSection'
 import { JotformWidget } from './JotformWidget'
 import { CardsSection } from './CardsSection'
+import { VideoBlockSection } from './VideoBlockSection'
 
 type Props = {
   modules?: PageModule[] | null
@@ -125,6 +126,8 @@ export function PageRenderer({ modules, circuits = [], globalHeadingFont, global
               return <GallerySection block={module} locale={locale} />
             case 'imageBlock':
               return <ImageBlockSection block={module} locale={locale} />
+            case 'videoBlock':
+              return <VideoBlockSection block={module} locale={locale} />
             case 'imageMarqueeBlock':
               return <ImageMarquee block={module} locale={locale} />
             case 'headingBlock':

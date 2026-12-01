@@ -3,9 +3,9 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { sanityClient } from '@/lib/sanity'
-import { pageBySlugQuery, circuitsQuery } from '@/lib/queries'
+import { pageBySlugQuery, circuitsQuery, discoverVideosQuery } from '@/lib/queries'
 import { locales, type Locale } from '@/lib/i18n'
-import type { Page, Circuit } from '@/lib/types'
+import type { Page, Circuit, DiscoverVideo } from '@/lib/types'
 import { PageRenderer } from '@/components/pages/PageRenderer'
 import { getTourRouteStops } from '@/lib/tour-routes'
 import { titleCase, titleSizeClass } from '@/lib/typography'
@@ -129,6 +129,14 @@ export default async function PageBySlug({ params }: Props) {
       { cache: 'no-store' }
     )
   }
+
+  const discoverVideos = page.pageType === 'circuit' || page.pageType === 'custom-trip'
+    ? (await sanityClient.fetch<DiscoverVideo[] | null>(
+        discoverVideosQuery,
+        {},
+        { cache: 'no-store' },
+      )) ?? []
+    : []
 
   const itineraryStops = page.pageType === 'circuit' || page.pageType === 'custom-trip'
     ? getTourRouteStops(page)
@@ -263,7 +271,7 @@ export default async function PageBySlug({ params }: Props) {
             labels={{ day: tc('dayLabel'), eyebrow: tc('dayEyebrow'), title: tc('dayTitle') }}
           />
         )}
-        <CircuitPlacesCarousel circuitSlug={slug} locale={locale} />
+        <CircuitPlacesCarousel circuitSlug={slug} locale={locale} videos={discoverVideos} />
         <PageRenderer modules={after} circuits={circuits} locale={locale} />
         <CircuitQuoteBar
           href={`/${locale}/contact?circuit=${encodeURIComponent(slug)}`}
@@ -312,7 +320,7 @@ export default async function PageBySlug({ params }: Props) {
         <FeaturedVideoSection id="video-valahara" locale={locale} variant="valahara" />
       )}
       {(page.pageType === 'circuit' || page.pageType === 'custom-trip') && (
-        <CircuitPlacesCarousel circuitSlug={slug} locale={locale} />
+        <CircuitPlacesCarousel circuitSlug={slug} locale={locale} videos={discoverVideos} />
       )}
       {faqScript}
     </>

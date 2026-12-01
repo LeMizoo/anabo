@@ -222,6 +222,7 @@ export default {
         { type: 'commitmentsBlock' },
         { type: 'imageBlock' },
         { type: 'imageMarqueeBlock' },
+        { type: 'videoBlock' },
         { type: 'headingBlock' },
         { type: 'cardsBlock' },
       ],

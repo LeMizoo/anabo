@@ -43,7 +43,26 @@ export const siteSettingsQuery = `
     socialLinks[]{
       platform,
       url
+    },
+    discoverVideos[active != false]{
+      _key,
+      title{fr, en, it},
+      description{fr, en, it},
+      video{asset->{url, mimeType, originalFilename}},
+      poster{..., asset->{url, metadata{dimensions}}, alt},
+      active
     }
+  }
+`
+
+export const discoverVideosQuery = `
+  *[_type == "siteSettings"][0].discoverVideos[active != false]{
+    _key,
+    title{fr, en, it},
+    description{fr, en, it},
+    video{asset->{url, mimeType, originalFilename}},
+    poster{..., asset->{url, metadata{dimensions}}, alt},
+    active
   }
 `
 
@@ -253,6 +272,12 @@ const pageModulesProjection = `
     image{ ..., asset->{_id, url, metadata{dimensions}}, alt, presentation },
     scale,
     crop
+  },
+  _type == "videoBlock" => {
+    title,
+    description,
+    video{asset->{url, mimeType, originalFilename}},
+    poster{..., asset->{url, metadata{dimensions}}, alt}
   },
   _type == "imageMarqueeBlock" => {
     title,

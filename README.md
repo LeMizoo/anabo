@@ -23,7 +23,8 @@ Site web multilingue (FR / EN / IT) de **roadtrip.anabo.mg** : location de voitu
 
 - **Accueil, Madagascar, Idées de circuits, Conseils de voyage, À propos, Contact**, gérés dans Sanity. La page Idées de circuits complète les circuits publiés par les idées FR/EN/IT de `web/src/lib/anabo-curated-content.ts` uniquement lorsque leur slug est absent, afin d’éviter les doublons.
 - **Madagascar** : présentation de l’île (situation, relief, climat, histoire) et galerie de 79 photos légendées (`#photos`), ouvrable en diaporama plein écran (clic ou toucher, flèches, glissement, lecture automatique). L’ancienne page Galerie redirige ici (308).
-- **10 circuits** : repères (durée, étapes, départ et arrivée), menu déroulant « Changer de circuit » listant tous les circuits et puces « Sur cette page » sous l’en-tête, parcours animé, programme jour par jour en frise, recommandations « À découvrir » en boucle continue (pause au survol ou au toucher, désactivée si le visiteur réduit les animations), galerie « Photos du circuit » en mosaïque (photos jamais recadrées), barre « Demander un devis » (`/contact?circuit=…` présélectionne le circuit) ; **voyage sur mesure**.
+- **10 circuits** : repères (durée, étapes, départ et arrivée), menu déroulant « Changer de circuit » listant tous les circuits et puces « Sur cette page » sous l’en-tête, parcours animé, programme jour par jour en frise, recommandations « À découvrir » en boucle continue (pause au survol ou au toucher, désactivée si le visiteur réduit les animations) suivies d’une rangée de vidéos contrôlables, galerie « Photos du circuit » en mosaïque (photos jamais recadrées), barre « Demander un devis » (`/contact?circuit=…` présélectionne le circuit) ; **voyage sur mesure**.
+- Dans Sanity, le bloc **Vidéo** s’ajoute aux modules de page. Les vidéos de la rangée globale « À découvrir » se gèrent dans **Paramètres du site → Vidéos « À découvrir »** ; elles sont affichées sur tous les circuits, peuvent être activées/désactivées et comporter des titres et descriptions FR/EN/IT.
 - **FAQ** (`/faq`) : 30 questions en 6 thèmes, avec données structurées `FAQPage`.
 - **Demande de devis** : montant exact affiché dès le choix du circuit (durée du programme), fourchette selon la saison et l’état des routes, cumul des circuits (extensions et « circuits à combiner » du sur mesure), retours à vide et option Nosy Be, proposition d’un circuit complémentaire quand les dates dépassent le programme ; récapitulatif avant envoi, e-mails Resend au client et à l’équipe, suivi client sur `/devis/[référence]`.
 - **Pages juridiques** (liens centrés sous la ligne du pied de page, au-dessus du copyright) : Annulation et remboursement (`/annulation`), Politique de confidentialité (`/privacy-policy`), Conditions générales d’utilisation (`/terms`), Avertissement (`/disclaimer`), Conditions de paiement (`/payment-terms`, identité de l’entreprise et paramètres de paiement lus dans les sources officielles), Préférences de cookies (`/cookie-preferences`), politique de cookies (`/politique-cookies`) ; bandeau de consentement.
@@ -116,7 +117,7 @@ Les migrations sont dans `web/prisma/migrations/` (0001 à 0012). En production,
 ## Déploiement (production)
 
 1. Construire en local : `cd web && npm run build`.
-2. Créer l’archive : `tar --exclude='.next/cache' -czf next-build-AAAAMMJJ.tar.gz .next public/admin-sw.js`.
+2. Créer l’archive : `tar --exclude='.next/cache' -czf next-build-AAAAMMJJ.tar.gz .next public/admin-sw.js public/videos/rn7.mp4 public/videos/valahara.mp4`.
 3. L’envoyer dans `~/roadtrip.anabo.mg/` sur le serveur, puis :
 
 ```bash

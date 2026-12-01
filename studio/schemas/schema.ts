@@ -24,6 +24,8 @@ import imageBlock from './objects/blocks/imageBlock'
 import imageMarqueeBlock from './objects/blocks/imageMarqueeBlock'
 import headingBlock from './objects/blocks/headingBlock'
 import cardsBlock from './objects/blocks/cardsBlock'
+import videoBlock from './objects/blocks/videoBlock'
+import discoverVideo from './objects/discoverVideo'
 import { PageBlockInput } from '../components/PageBlockInput'
 
 const pageBlockTypes = [
@@ -45,6 +47,7 @@ const pageBlockTypes = [
   imageMarqueeBlock,
   headingBlock,
   cardsBlock,
+  videoBlock,
 ]
 
 const withPageBlockInput = <T extends { name: string }>(schemaType: T) => ({
@@ -56,6 +59,7 @@ export const schemaTypes = [
   page,
   siteSettings,
   testimonial,
+  discoverVideo,
   seoFields,
   blockSettings,
   ...pageBlockTypes.map(withPageBlockInput),

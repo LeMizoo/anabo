@@ -1,3 +1,5 @@
+import { defineField } from 'sanity'
+
 export default {
   name: 'siteSettings',
   title: 'Paramètres du site',
@@ -8,6 +10,7 @@ export default {
     { name: 'headerFooter', title: 'En-tête et pied de page' },
     { name: 'contact', title: 'Contact' },
     { name: 'social', title: 'Réseaux sociaux' },
+    { name: 'discover', title: 'Vidéos « À découvrir »' },
   ],
   fields: [
     {
@@ -252,6 +255,14 @@ export default {
       ],
       group: 'social',
     },
+    defineField({
+      name: 'discoverVideos',
+      type: 'array',
+      title: 'Vidéos à découvrir sur les circuits',
+      description: 'Les vidéos actives apparaissent sous le carrousel « À découvrir » sur toutes les pages de circuit.',
+      of: [{ type: 'discoverVideo' }],
+      group: 'discover',
+    }),
   ],
   preview: {
     prepare() {

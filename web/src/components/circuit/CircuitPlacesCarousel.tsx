@@ -4,6 +4,7 @@ import Image from 'next/image'
 import type { CSSProperties } from 'react'
 import { useEffect, useRef, useState } from 'react'
 import type { Locale } from '@/lib/i18n'
+import type { DiscoverVideo } from '@/lib/types'
 import { getCarouselItemsForCircuit, type CarouselCategory } from '@/lib/anabo-curated-content'
 import { ImagePlaceholder } from '@/components/pages/ImagePlaceholder'
 import { AccentTitle } from '@/components/ui/AccentTitle'
@@ -11,23 +12,50 @@ import { AccentTitle } from '@/components/ui/AccentTitle'
 type Props = {
   circuitSlug: string
   locale: Locale
+  videos?: DiscoverVideo[]
 }
 
-const sectionLabels: Record<Locale, { eyebrow: string; title: string; subtitle: string }> = {
+type VideoCard = {
+  id: string
+  title: string
+  description?: string
+  url: string
+  posterUrl?: string
+}
+
+const localVideos: Record<Locale, VideoCard[]> = {
+  fr: [
+    { id: 'valahara', title: 'Valahara en vidéo', description: 'Découvrez Valahara à travers cette vidéo.', url: '/videos/valahara.mp4' },
+    { id: 'rn7', title: 'Le Sud et la RN7', description: 'Un aperçu vidéo du voyage sur la RN7.', url: '/videos/rn7.mp4' },
+  ],
+  en: [
+    { id: 'valahara', title: 'Valahara on video', description: 'Discover Valahara in this video.', url: '/videos/valahara.mp4' },
+    { id: 'rn7', title: 'The South and the RN7', description: 'A video glimpse of the journey along the RN7.', url: '/videos/rn7.mp4' },
+  ],
+  it: [
+    { id: 'valahara', title: 'Valahara in video', description: 'Scopri Valahara attraverso questo video.', url: '/videos/valahara.mp4' },
+    { id: 'rn7', title: 'Il Sud e la RN7', description: 'Uno scorcio video del viaggio lungo la RN7.', url: '/videos/rn7.mp4' },
+  ],
+}
+
+const sectionLabels: Record<Locale, { eyebrow: string; title: string; subtitle: string; videosTitle: string }> = {
   fr: {
     eyebrow: 'À découvrir',
     title: 'Parcs, réserves et bonnes adresses',
     subtitle: 'Quelques lieux, tables et hébergements à découvrir sur cet itinéraire.',
+    videosTitle: 'Vidéos à découvrir',
   },
   en: {
     eyebrow: 'Discover',
     title: 'Parks, reserves, places to stay and eat',
     subtitle: 'A few places to visit, stay and eat along this itinerary.',
+    videosTitle: 'Videos to discover',
   },
   it: {
     eyebrow: 'Da scoprire',
     title: 'Parchi, riserve, alloggi e ristoranti',
     subtitle: 'Alcuni luoghi, ristoranti e alloggi da scoprire lungo questo itinerario.',
+    videosTitle: 'Video da scoprire',
   },
 }
 
@@ -52,8 +80,28 @@ const categoryLabels: Record<Locale, Record<CarouselCategory, string>> = {
   },
 }
 
-export function CircuitPlacesCarousel({ circuitSlug, locale }: Props) {
+export function CircuitPlacesCarousel({ circuitSlug, locale, videos = [] }: Props) {
   const items = getCarouselItemsForCircuit(circuitSlug)
+  const videoCards: VideoCard[] = [
+    ...localVideos[locale],
+    ...videos.flatMap((video) => {
+      const url = video.video?.asset?.url
+      if (!url) return []
+
+      const title =
+        video.title?.[locale] ||
+        video.title?.fr ||
+        { fr: 'Vidéo à découvrir', en: 'Video to discover', it: 'Video da scoprire' }[locale]
+
+      return [{
+        id: video._key || url,
+        title,
+        description: video.description?.[locale] || video.description?.fr,
+        url,
+        posterUrl: video.poster?.asset?.url,
+      }]
+    }),
+  ]
   const viewportRef = useRef<HTMLDivElement | null>(null)
   const firstSetRef = useRef<HTMLUListElement | null>(null)
   const resumeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -93,7 +141,7 @@ export function CircuitPlacesCarousel({ circuitSlug, locale }: Props) {
     }
   }, [items.length])
 
-  if (items.length === 0) return null
+  if (items.length === 0 && videoCards.length === 0) return null
 
   const labels = sectionLabels[locale]
   const sectionId = `circuit-places-${circuitSlug}`
@@ -184,43 +232,76 @@ export function CircuitPlacesCarousel({ circuitSlug, locale }: Props) {
         <p className="mt-3 leading-7 text-ink/65">{labels.subtitle}</p>
       </div>
 
-      <div
-        ref={viewportRef}
-        role="group"
-        aria-label={labels.title}
-        aria-live="off"
-        tabIndex={0}
-        data-paused={paused}
-        onPointerEnter={(event) => {
-          if (event.pointerType === 'mouse') pause()
-        }}
-        onPointerLeave={(event) => {
-          if (event.pointerType === 'mouse') resume()
-        }}
-        onPointerDown={(event) => {
-          if (event.pointerType === 'touch') pause()
-        }}
-        onPointerUp={(event) => {
-          if (event.pointerType === 'touch') pauseAfterTouch()
-        }}
-        onPointerCancel={(event) => {
-          if (event.pointerType === 'touch') pauseAfterTouch()
-        }}
-        onFocusCapture={pause}
-        onBlurCapture={(event) => {
-          if (!event.currentTarget.contains(event.relatedTarget as Node | null)) resume()
-        }}
-        className="circuit-places-marquee touch-pan-y focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-      >
+      {items.length > 0 && (
         <div
-          className="circuit-places-marquee__track"
-          data-ready={loopReady}
-          style={trackStyle}
+          ref={viewportRef}
+          role="group"
+          aria-label={labels.title}
+          aria-live="off"
+          tabIndex={0}
+          data-paused={paused}
+          onPointerEnter={(event) => {
+            if (event.pointerType === 'mouse') pause()
+          }}
+          onPointerLeave={(event) => {
+            if (event.pointerType === 'mouse') resume()
+          }}
+          onPointerDown={(event) => {
+            if (event.pointerType === 'touch') pause()
+          }}
+          onPointerUp={(event) => {
+            if (event.pointerType === 'touch') pauseAfterTouch()
+          }}
+          onPointerCancel={(event) => {
+            if (event.pointerType === 'touch') pauseAfterTouch()
+          }}
+          onFocusCapture={pause}
+          onBlurCapture={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget as Node | null)) resume()
+          }}
+          className="circuit-places-marquee touch-pan-y focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
-          {renderSet()}
-          {renderSet(true)}
+          <div
+            className="circuit-places-marquee__track"
+            data-ready={loopReady}
+            style={trackStyle}
+          >
+            {renderSet()}
+            {renderSet(true)}
+          </div>
         </div>
-      </div>
+      )}
+      {videoCards.length > 0 && (
+        <div className="mt-12">
+          <h3 className="font-caflisch text-2xl font-normal text-[#13302A] md:text-3xl">
+            <AccentTitle text={labels.videosTitle} />
+          </h3>
+          <div className="mt-5 grid gap-6 md:grid-cols-2">
+            {videoCards.map((video) => (
+              <article
+                key={video.id}
+                className="overflow-hidden rounded-2xl border border-ink/10 bg-white shadow-sm"
+              >
+                <video
+                  src={video.url}
+                  poster={video.posterUrl}
+                  controls
+                  playsInline
+                  preload="metadata"
+                  aria-label={video.title}
+                  className="aspect-video w-full bg-black object-contain"
+                />
+                <div className="p-5">
+                  <h4 className="text-lg font-medium text-ink">{video.title}</h4>
+                  {video.description && (
+                    <p className="mt-2 text-sm leading-6 text-ink/70">{video.description}</p>
+                  )}
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      )}
     </section>
   )
 }

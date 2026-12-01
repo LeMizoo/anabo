@@ -43,6 +43,7 @@ export interface SiteSettings {
   showFloatingWhatsapp?: boolean
   address?: string
   socialLinks?: { platform?: string; url?: string }[]
+  discoverVideos?: DiscoverVideo[]
 }
 
 export interface SanityImage {
@@ -56,6 +57,25 @@ export interface SanityImage {
   alt?: string
   presentation?: ImagePresentation
   [key: string]: unknown
+}
+
+export type LocalizedVideoText = Partial<Record<'fr' | 'en' | 'it', string>>
+
+export interface SanityVideoFile {
+  asset?: {
+    url?: string
+    mimeType?: string
+    originalFilename?: string
+  }
+}
+
+export interface DiscoverVideo {
+  _key?: string
+  title?: LocalizedVideoText
+  description?: LocalizedVideoText
+  video?: SanityVideoFile
+  poster?: SanityImage
+  active?: boolean
 }
 
 export interface ImagePresentation {
@@ -370,6 +390,15 @@ export interface ImageBlock {
   settings?: BlockSettings
 }
 
+export interface VideoBlock {
+  _type: 'videoBlock'
+  title?: string
+  description?: string
+  video?: SanityVideoFile
+  poster?: SanityImage
+  settings?: BlockSettings
+}
+
 export interface ImageMarqueeBlock {
   _type: 'imageMarqueeBlock'
   title?: string
@@ -442,6 +471,7 @@ export type PageModule =
   | TestimonialBlock
   | GalleryBlock
   | ImageBlock
+  | VideoBlock
   | ImageMarqueeBlock
   | HeadingBlock
   | FaqBlock
