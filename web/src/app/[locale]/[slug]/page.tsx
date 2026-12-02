@@ -212,7 +212,15 @@ export default async function PageBySlug({ params }: Props) {
 
     return (
       <>
-        <PageRenderer modules={[heroModule]} circuits={circuits} locale={locale} />
+        <PageRenderer
+          modules={[
+            heroModule._type === 'heroBlock' && heroModule.ctaPrimary?.label
+              ? { ...heroModule, ctaPrimary: { ...heroModule.ctaPrimary, link: `/contact?circuit=${encodeURIComponent(slug)}` } }
+              : heroModule,
+          ]}
+          circuits={circuits}
+          locale={locale}
+        />
         <CircuitFacts duration={duration} dayCount={days.length} stops={stops} />
         <div className="container-custom flex justify-end pt-4">
           <MyWayAddButton circuitSlug={slug} locale={locale} />

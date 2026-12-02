@@ -85,25 +85,17 @@ export function HeroSection({ block, locale }: Props) {
       overlayOpacity={block.overlay === false ? 25 : block.overlayOpacity ?? 45}
     >
         <div className="mt-9 flex flex-wrap gap-3">
-          {block.ctaPrimary?.label && block.ctaPrimary.link && (
-            <Link href={localizeInternalPath(block.ctaPrimary.link, locale)} className="btn-accent">
-              {block.ctaPrimary.label}
-              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
-          )}
-          {block.ctaSecondary?.label && block.ctaSecondary.link && (
-            <Link
-              href={localizeInternalPath(block.ctaSecondary.link, locale)}
-              className="inline-flex items-center justify-center rounded-full border border-white/70 px-7 py-3.5 text-sm font-semibold text-white backdrop-blur-sm transition hover:bg-white hover:text-ink lg:border-ink/25 lg:text-ink lg:backdrop-blur-none lg:hover:border-ink lg:hover:bg-ink lg:hover:text-white"
-            >
-              {block.ctaSecondary.label}
-            </Link>
-          )}
-          <ContactMeButtons
-            locale={locale}
-            tone="hero"
-            existingHrefs={[block.ctaPrimary?.link, block.ctaSecondary?.link]}
-          />
+          {(() => {
+            const cta = block.ctaPrimary?.label && block.ctaPrimary.link ? block.ctaPrimary : block.ctaSecondary?.label && block.ctaSecondary.link ? block.ctaSecondary : null
+            return cta?.label && cta.link ? (
+              <Link href={localizeInternalPath(cta.link, locale)} className="btn-accent">
+                {cta.label}
+                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            ) : (
+              <ContactMeButtons locale={locale} tone="hero" only="whatsapp" />
+            )
+          })()}
         </div>
     </SplitHero>
   )

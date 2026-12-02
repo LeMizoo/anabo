@@ -26,6 +26,8 @@ type Props = {
   existingHrefs?: (string | null | undefined)[]
   /** Boutons ronds sans libellé visible (barres compactes). */
   compact?: boolean
+  /** N'afficher qu'un des deux boutons. */
+  only?: 'whatsapp' | 'mail'
   className?: string
 }
 
@@ -33,7 +35,7 @@ type Props = {
  * « Contactez-moi » (WhatsApp de Vonjy) et « Écrivez-moi » (e-mail), à placer à côté des boutons d'action.
  * C'est Vonjy qui parle : libellés à la première personne, dans les trois langues.
  */
-export function ContactMeButtons({ locale, tone = 'dark', existingHrefs = [], compact = false, className = '' }: Props) {
+export function ContactMeButtons({ locale, tone = 'dark', existingHrefs = [], compact = false, only, className = '' }: Props) {
   const l = LABELS[(['fr', 'en', 'it'].includes(locale) ? locale : 'fr') as Locale]
   const existing = existingHrefs.filter(Boolean).map((href) => String(href).toLowerCase())
   const hasWhatsApp = existing.some((href) => href.includes('wa.me') || href.includes('whatsapp'))
@@ -42,8 +44,8 @@ export function ContactMeButtons({ locale, tone = 'dark', existingHrefs = [], co
   const whatsapp = `${whatsappHref(OFFICIAL_CONTACT.whatsapp)}?text=${encodeURIComponent(l.hello)}`
   const mail = `mailto:${LEGAL_IDENTITY.email}?subject=${encodeURIComponent(l.subject)}`
   const items = [
-    !hasWhatsApp && { key: 'whatsapp', href: whatsapp, label: l.contact, Icon: MessageCircle, external: true },
-    !hasMail && { key: 'mail', href: mail, label: l.mail, Icon: Mail, external: false },
+    !hasWhatsApp && only !== 'mail' && { key: 'whatsapp', href: whatsapp, label: l.contact, Icon: MessageCircle, external: true },
+    !hasMail && only !== 'whatsapp' && { key: 'mail', href: mail, label: l.mail, Icon: Mail, external: false },
   ].filter(Boolean) as { key: string; href: string; label: string; Icon: typeof Mail; external: boolean }[]
 
   if (items.length === 0) return null

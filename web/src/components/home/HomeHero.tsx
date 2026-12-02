@@ -61,25 +61,17 @@ export async function HomeHero({ hero, settings, locale }: HomeHeroProps) {
       </p>
 
         <div className="mt-9 flex flex-wrap gap-3">
-          {hero.ctaPrimary?.label && hero.ctaPrimary.link && (
-            <Link href={localizeInternalPath(hero.ctaPrimary.link, locale)} className="btn-accent">
-              {hero.ctaPrimary.label}
-              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-            </Link>
-          )}
-          {hero.ctaSecondary?.label && hero.ctaSecondary.link && (
-            <Link
-              href={localizeInternalPath(hero.ctaSecondary.link, locale)}
-              className="inline-flex items-center justify-center rounded-full border border-white/70 px-7 py-3.5 text-sm font-semibold text-white backdrop-blur-sm transition hover:bg-white hover:text-ink lg:border-ink/25 lg:text-ink lg:backdrop-blur-none lg:hover:border-ink lg:hover:bg-ink lg:hover:text-white"
-            >
-              {hero.ctaSecondary.label}
-            </Link>
-          )}
-          <ContactMeButtons
-            locale={locale}
-            tone="hero"
-            existingHrefs={[hero.ctaPrimary?.link, hero.ctaSecondary?.link]}
-          />
+          {(() => {
+            const cta = hero.ctaPrimary?.label && hero.ctaPrimary.link ? hero.ctaPrimary : hero.ctaSecondary?.label && hero.ctaSecondary.link ? hero.ctaSecondary : null
+            return cta?.label && cta.link ? (
+              <Link href={localizeInternalPath(cta.link, locale)} className="btn-accent">
+                {cta.label}
+                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            ) : (
+              <ContactMeButtons locale={locale} tone="hero" only="whatsapp" />
+            )
+          })()}
         </div>
     </SplitHero>
   )

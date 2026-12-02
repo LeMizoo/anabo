@@ -58,7 +58,14 @@ export function SplitHero({ media, eyebrow, title, subtitle, heightClass, conten
           </h1>
           {subtitle && (
             <p className="mt-6 max-w-xl text-[clamp(1.05rem,1.6vw,1.3rem)] leading-relaxed text-white/90 [text-shadow:0_1px_12px_rgba(0,0,0,0.45)] lg:text-ink/75 lg:[text-shadow:none]">
-              {subtitle}
+              {subtitle.includes('\n') ? (
+                <>
+                  <span className="mb-1 block font-accent text-[1.15em] italic text-accent-light lg:text-accent">{subtitle.split('\n')[0]}</span>
+                  {subtitle.split('\n').slice(1).join(' ')}
+                </>
+              ) : (
+                subtitle
+              )}
             </p>
           )}
           {children}
