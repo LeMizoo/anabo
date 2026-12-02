@@ -1,7 +1,7 @@
 # Livraison — espace client My Way
 
 **Date :** 2 décembre 2026  
-**État :** déployé en production le 2 décembre 2026 avec l’archive `next-build-anabo-language-selector-20261202.tar.gz` (BUILD_ID `7Emd7vjQ8MhmvvFyBzKNe`), qui inclut aussi l’estimation carburant, la présentation de Vonjy, le slogan et le sélecteur de langue. Migrations 0013 et 0014 appliquées (vérifiées en production). **Connexion Google pas encore configurée** (voir Prérequis, point 2).
+**État :** déployé en production le 2 décembre 2026 avec l’archive `next-build-anabo-language-selector-20261202.tar.gz` (BUILD_ID `7Emd7vjQ8MhmvvFyBzKNe`), qui inclut aussi l’estimation carburant, la présentation de Vonjy, le slogan et le sélecteur de langue. Migrations 0013 et 0014 appliquées (vérifiées en production). Connexion Google activée le 2 décembre 2026 (projet `roadtrip-anabomg`, application publiée, identifiants OAuth renseignés sur le serveur) ; redirection vers Google vérifiée sans erreur.
 
 ## Contenu livré
 
@@ -36,7 +36,7 @@ cat .next/BUILD_ID
 : > stderr.log && touch tmp/restart.txt && sleep 15 && tail -n 20 stderr.log
 ```
 
-Mise à jour du 2 décembre : les scripts 0013 et 0014 ont été exécutés ; les identifiants OAuth Google restent à configurer sur le serveur.
+Mise à jour du 2 décembre : les scripts 0013 et 0014 ont été exécutés et les identifiants OAuth Google sont configurés sur le serveur.
 
 La migration 0014 (paramètres carburant) n’est pas incluse dans l’archive `next-build-my-way-20261202.tar.gz`, mais elle l’est dans l’archive déployée (`next-build-anabo-language-selector-20261202.tar.gz`) et elle est appliquée en production.
 
