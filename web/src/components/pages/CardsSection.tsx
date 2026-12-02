@@ -7,6 +7,7 @@ import { brandTextColor, titleCase, titleSizeClass, headingFont } from '@/lib/ty
 import { localizeInternalPath } from '@/lib/localized-path'
 import { ImageFrame, imageContentStyle } from './ImageFrame'
 import { AccentTitle } from '@/components/ui/AccentTitle'
+import { VehicleRateCards, isRateCards } from './VehicleRateCards'
 
 type Props = {
   block: CardsBlock
@@ -78,7 +79,9 @@ export function CardsSection({
           {block.description}
         </p>
       )}
-      {block.cards?.length ? (
+      {block.cards && isRateCards(block.cards) ? (
+        <VehicleRateCards cards={block.cards} locale={locale} />
+      ) : block.cards?.length ? (
         <div className={`grid grid-cols-1 gap-6 ${columns}`}>
           {block.cards.map((card, index) => {
             const imageUrl = card.image

@@ -1,0 +1,89 @@
+import Image from 'next/image'
+import Link from 'next/link'
+import { ArrowUpRight } from 'lucide-react'
+import { getImageUrl } from '@/lib/sanity'
+import { localizeInternalPath } from '@/lib/localized-path'
+import type { Locale } from '@/lib/i18n'
+import type { CardsBlock } from '@/lib/types'
+
+type Card = NonNullable<CardsBlock['cards']>[number]
+
+/** « 4x4 SUV · 60 € / jour » → { name: « 4x4 SUV », price: « 60 € », unit: « / jour » } */
+export function parseRateTitle(title?: string | null) {
+  if (!title) return null
+  const [name, rate] = title.split(/\s+[·•|–-]\s+/)
+  if (!rate || !/\d/.test(rate)) return null
+  const slash = rate.indexOf('/')
+  return {
+    name: name.trim(),
+    price: (slash === -1 ? rate : rate.slice(0, slash)).trim(),
+    unit: slash === -1 ? '' : rate.slice(slash).replace(/\s*\/\s*/, '/ ').trim(),
+  }
+}
+
+/** Toutes les cartes affichent-elles un tarif (« … · 60 € / jour ») avec une photo ? */
+export function isRateCards(cards?: Card[] | null) {
+  return !!cards?.length && cards.every((card) => card.image && parseRateTitle(card.title))
+}
+
+/**
+ * Tarifs des véhicules : grande carte photo (bouton flèche vers le devis) et petite carte
+ * qui la chevauche, avec le prix par jour bien en vue.
+ */
+export function VehicleRateCards({ cards, locale }: { cards: Card[]; locale: Locale }) {
+  return (
+    <div className="mt-10 grid gap-x-10 gap-y-16 md:grid-cols-2">
+      {cards.map((card, index) => {
+        const rate = parseRateTitle(card.title)!
+        const imageUrl = card.image ? getImageUrl(card.image, 1100, 85) : null
+        const href = card.cta?.link ? localizeInternalPath(card.cta.link, locale) : null
+        return (
+          <article key={card._key || index} className="group">
+            <div className="relative pb-14 pl-6 sm:pb-16 sm:pl-12">
+              {/* Grande carte : la photo du véhicule */}
+              <div className="relative aspect-[4/3] overflow-hidden rounded-[2rem] border-4 border-white bg-cream shadow-[0_30px_60px_-30px_rgba(19,48,42,0.55)]">
+                {imageUrl && (
+                  <Image
+                    src={imageUrl}
+                    alt={card.image?.alt || rate.name}
+                    fill
+                    sizes="(min-width: 768px) 45vw, 100vw"
+                    className="object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-105"
+                  />
+                )}
+                {href && (
+                  <Link
+                    href={href}
+                    aria-label={`${card.cta?.label || ''} – ${rate.name}`}
+                    className="absolute bottom-4 right-4 inline-flex h-12 w-12 items-center justify-center rounded-full bg-ink/70 text-white backdrop-blur-md transition hover:scale-110 hover:bg-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                  >
+                    <ArrowUpRight className="h-5 w-5" aria-hidden="true" />
+                  </Link>
+                )}
+              </div>
+
+              {/* Petite carte : le prix par jour */}
+              <div className="absolute bottom-0 left-0 w-[46%] min-w-[9.5rem] max-w-[13rem] rounded-[1.5rem] border-4 border-white bg-ink p-4 text-white shadow-[0_24px_50px_-24px_rgba(19,48,42,0.7)] transition-transform duration-500 group-hover:-translate-y-1 sm:p-5">
+                <p className="text-[0.62rem] font-semibold uppercase tracking-[0.24em] text-accent-light">{rate.name}</p>
+                <p className="mt-2 font-accent text-[clamp(2.2rem,5vw,3rem)] font-medium italic leading-none">{rate.price}</p>
+                {rate.unit && <p className="mt-1 text-sm text-white/70">{rate.unit}</p>}
+              </div>
+            </div>
+
+            {(card.description || (card.cta?.label && href)) && (
+              <div className="mt-6 pl-6 sm:pl-12">
+                {card.description && <p className="max-w-md leading-relaxed text-ink/70">{card.description}</p>}
+                {card.cta?.label && href && (
+                  <Link href={href} className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-accent underline-offset-4 hover:underline">
+                    {card.cta.label}
+                    <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                  </Link>
+                )}
+              </div>
+            )}
+          </article>
+        )
+      })}
+    </div>
+  )
+}
