@@ -4,6 +4,7 @@ import type { Metadata } from 'next'
 import { GoogleSignInButton } from '@/components/customer/GoogleSignInButton'
 import { googleLoginEnabled } from '@/lib/auth'
 import { locales, type Locale } from '@/lib/i18n'
+import { NoGoogleFallback } from '@/components/customer/NoGoogleFallback'
 
 type Props = {
   params: Promise<{ locale: string }>
@@ -71,6 +72,7 @@ export default async function CustomerSignInPage({ params, searchParams }: Props
           )}
         </div>
         <p className="mt-5 text-xs leading-5 text-ink/55">{text.privacy}</p>
+        <NoGoogleFallback locale={locale} className="mt-6" />
         <Link href={`/${locale}`} className="mt-7 inline-block text-sm font-medium text-[#13302A] underline underline-offset-4">{text.back}</Link>
       </section>
     </main>

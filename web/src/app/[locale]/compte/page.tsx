@@ -10,6 +10,7 @@ import { formatMgDate, formatTimestamp, formatTripDate } from '@/lib/datetime'
 import { depositAmount, formatAmount, getPaymentSettings } from '@/lib/payment-settings'
 import { OFFICIAL_CONTACT } from '@/lib/contact'
 import { locales, type Locale } from '@/lib/i18n'
+import { NoGoogleFallback } from '@/components/customer/NoGoogleFallback'
 
 type Props = {
   params: Promise<{ locale: string }>
@@ -157,6 +158,7 @@ export default async function CustomerAccountPage({ params }: Props) {
               ) : (
                 <p role="status" className="rounded-xl bg-amber-50 p-4 text-sm text-amber-900">{text.unavailable}</p>
               )}
+              <NoGoogleFallback locale={locale} className="mt-6" />
             </div>
           )}
         </div>

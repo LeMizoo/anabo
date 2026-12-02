@@ -7,6 +7,8 @@ import { getCurrentCustomerAccount } from '@/lib/customer-account'
 import { googleLoginEnabled } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { locales, type Locale } from '@/lib/i18n'
+import { GuestMyWayCart } from '@/components/customer/GuestMyWayCart'
+import { NoGoogleFallback } from '@/components/customer/NoGoogleFallback'
 
 type Props = {
   params: Promise<{ locale: string }>
@@ -68,6 +70,8 @@ export default async function MyWayPage({ params }: Props) {
           <p className="eyebrow">ANABO · {text.title}</p>
           <h1 className="mt-3 font-caflisch text-4xl font-normal text-[#13302A] md:text-5xl">{text.title}</h1>
           <p className="mt-4 max-w-2xl leading-7 text-ink/70">{text.intro}</p>
+          {/* Circuits ajoutés sans connexion (gardés sur cet appareil) */}
+          <GuestMyWayCart locale={locale} />
           <div className="mt-8 rounded-2xl border border-ink/10 bg-white p-6 shadow-sm">
             <p className="mb-5 text-ink/70">{text.signIn}</p>
             {googleLoginEnabled ? (
@@ -75,6 +79,7 @@ export default async function MyWayPage({ params }: Props) {
             ) : (
               <p role="status" className="rounded-xl bg-amber-50 p-4 text-sm text-amber-900">{text.unavailable}</p>
             )}
+            <NoGoogleFallback locale={locale} className="mt-6" />
           </div>
           <Link href={`/${locale}/tour-ideas`} className="btn-ink mt-6 inline-flex">{text.explore}</Link>
         </div>

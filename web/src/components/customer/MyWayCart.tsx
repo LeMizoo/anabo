@@ -1,7 +1,8 @@
 'use client'
 
 import Link from 'next/link'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { clearGuestCart, readGuestCart } from '@/lib/guest-cart'
 import { ArrowRight, Trash2 } from 'lucide-react'
 
 export type MyWayItem = {
@@ -42,6 +43,37 @@ export function MyWayCart({ items: initialItems, locale }: Props) {
   const [items, setItems] = useState(initialItems)
   const [error, setError] = useState('')
   const copy = labels[locale]
+
+  // Première visite après connexion : les circuits ajoutés sans compte rejoignent le panier du compte.
+  useEffect(() => {
+    const guest = readGuestCart().filter((item) => !initialItems.some((existing) => existing.circuitSlug === item.circuitSlug))
+    if (guest.length === 0) {
+      clearGuestCart()
+      return
+    }
+    let active = true
+    void (async () => {
+      const added: MyWayItem[] = []
+      for (const item of guest) {
+        try {
+          const response = await fetch('/api/client/cart', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ slug: item.circuitSlug, locale }),
+          })
+          if (response.ok) added.push(item)
+        } catch (cause) {
+          console.error('[my-way] Could not transfer guest circuit:', cause)
+        }
+      }
+      clearGuestCart()
+      if (active && added.length) setItems((current) => [...current, ...added.filter((item) => !current.some((c) => c.circuitSlug === item.circuitSlug))])
+    })()
+    return () => {
+      active = false
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   const remove = async (slug: string) => {
     setError('')

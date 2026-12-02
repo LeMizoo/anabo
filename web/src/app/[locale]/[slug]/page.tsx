@@ -223,7 +223,7 @@ export default async function PageBySlug({ params }: Props) {
         />
         <CircuitFacts duration={duration} dayCount={days.length} stops={stops} />
         <div className="container-custom flex justify-end pt-4">
-          <MyWayAddButton circuitSlug={slug} locale={locale} />
+          <MyWayAddButton circuitSlug={slug} circuitTitle={titleCase(page.title, locale)} locale={locale} />
         </div>
         <div className="h-8 md:h-12" />
         <div className="sticky top-16 z-40 bg-cream-light/95 backdrop-blur-md sm:top-20">

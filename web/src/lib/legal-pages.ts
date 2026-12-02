@@ -284,7 +284,7 @@ const CONTENT: Record<LegalPageKey, Record<Locale, LegalPageContent>> = {
       intro: 'Choisissez ici si vous acceptez les contenus facultatifs. Votre choix est enregistré sur cet appareil et peut être modifié à tout moment.',
       updated: UPDATED.fr,
       sections: [
-        { title: 'Indispensables (toujours actifs)', paragraphs: ['Ils mémorisent votre choix de consentement et votre thème d’affichage (clair ou sombre), et permettent de sécuriser la connexion et la session My Way. Aucun cookie de mesure d’audience ni de publicité n’est utilisé.'] },
+        { title: 'Indispensables (toujours actifs)', paragraphs: ['Ils mémorisent votre choix de consentement, votre thème d’affichage (clair ou sombre) et les circuits ajoutés à My Way sans connexion (sur cet appareil uniquement), et permettent de sécuriser la connexion et la session My Way. Aucun cookie de mesure d’audience ni de publicité n’est utilisé.'] },
         { title: 'Facultatifs', paragraphs: ['Le bloc d’avis Tripadvisor (affiché grâce à un widget Jotform) n’est chargé que si vous l’acceptez ; Jotform et Tripadvisor peuvent alors déposer leurs propres cookies. Si vous refusez, ce bloc n’est simplement pas affiché.'] },
       ],
     },
@@ -294,7 +294,7 @@ const CONTENT: Record<LegalPageKey, Record<Locale, LegalPageContent>> = {
       intro: 'Choose here whether you accept optional content. Your choice is saved on this device and can be changed at any time.',
       updated: UPDATED.en,
       sections: [
-        { title: 'Essential (always active)', paragraphs: ['They remember your consent choice and display theme (light or dark), and enable secure sign-in and the My Way session. No analytics or advertising cookies are used.'] },
+        { title: 'Essential (always active)', paragraphs: ['They remember your consent choice, display theme (light or dark) and the tours added to My Way without signing in (on this device only), and enable secure sign-in and the My Way session. No analytics or advertising cookies are used.'] },
         { title: 'Optional', paragraphs: ['The Tripadvisor reviews block (displayed through a Jotform widget) is only loaded if you accept it; Jotform and Tripadvisor may then set their own cookies. If you refuse, the block is simply not shown.'] },
       ],
     },
@@ -304,7 +304,7 @@ const CONTENT: Record<LegalPageKey, Record<Locale, LegalPageContent>> = {
       intro: 'Scegli qui se accetti i contenuti facoltativi. La tua scelta è salvata su questo dispositivo e puoi cambiarla in qualsiasi momento.',
       updated: UPDATED.it,
       sections: [
-        { title: 'Indispensabili (sempre attivi)', paragraphs: ['Ricordano la tua scelta sul consenso e il tema di visualizzazione (chiaro o scuro) e consentono l’accesso sicuro e la sessione My Way. Non usiamo cookie di misurazione del pubblico né pubblicitari.'] },
+        { title: 'Indispensabili (sempre attivi)', paragraphs: ['Ricordano la tua scelta sul consenso, il tema di visualizzazione (chiaro o scuro) e i circuiti aggiunti a My Way senza accesso (solo su questo dispositivo) e consentono l’accesso sicuro e la sessione My Way. Non usiamo cookie di misurazione del pubblico né pubblicitari.'] },
         { title: 'Facoltativi', paragraphs: ['Il blocco delle recensioni Tripadvisor (mostrato tramite un widget Jotform) viene caricato solo se lo accetti; Jotform e Tripadvisor possono allora impostare i propri cookie. Se rifiuti, il blocco semplicemente non viene mostrato.'] },
       ],
     },
