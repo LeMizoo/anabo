@@ -11,6 +11,7 @@ import { depositAmount, formatAmount, getPaymentSettings } from '@/lib/payment-s
 import { OFFICIAL_CONTACT } from '@/lib/contact'
 import { locales, type Locale } from '@/lib/i18n'
 import { NoGoogleFallback } from '@/components/customer/NoGoogleFallback'
+import { QuoteLookupForm } from '@/components/customer/QuoteLookupForm'
 
 type Props = {
   params: Promise<{ locale: string }>
@@ -161,6 +162,7 @@ export default async function CustomerAccountPage({ params }: Props) {
               <NoGoogleFallback locale={locale} className="mt-6" />
             </div>
           )}
+          <QuoteLookupForm locale={locale} className="mt-6 max-w-lg" />
         </div>
       </main>
     )

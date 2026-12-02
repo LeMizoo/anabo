@@ -9,6 +9,7 @@ import { prisma } from '@/lib/prisma'
 import { locales, type Locale } from '@/lib/i18n'
 import { GuestMyWayCart } from '@/components/customer/GuestMyWayCart'
 import { NoGoogleFallback } from '@/components/customer/NoGoogleFallback'
+import { QuoteLookupForm } from '@/components/customer/QuoteLookupForm'
 
 type Props = {
   params: Promise<{ locale: string }>
@@ -81,6 +82,8 @@ export default async function MyWayPage({ params }: Props) {
             )}
             <NoGoogleFallback locale={locale} className="mt-6" />
           </div>
+          {/* Sans compte : retrouver une demande avec sa référence et son e-mail */}
+          <QuoteLookupForm locale={locale} className="mt-6" />
           <Link href={`/${locale}/tour-ideas`} className="btn-ink mt-6 inline-flex">{text.explore}</Link>
         </div>
       </main>
