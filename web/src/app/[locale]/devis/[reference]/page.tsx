@@ -9,6 +9,7 @@ import { locales, defaultLocale, type Locale } from '@/lib/i18n'
 import { verifyQuoteToken } from '@/lib/quote-token'
 import { calendarDaysBetween, getCancellationStatus } from '@/lib/cancellation'
 import { getPaymentSettings, depositAmount, formatAmount } from '@/lib/payment-settings'
+import { parseVehicleEstimateSnapshot, type FuelEstimateSnapshot } from '@/lib/trip-pricing'
 
 const REFERENCE_PATTERN = /^AR-[A-Z0-9]+-[A-F0-9]+$/
 
@@ -86,6 +87,14 @@ export default async function DevisPage({ params, searchParams }: Props) {
   // Les données personnelles et le contenu du devis ne sont visibles
   // qu'avec le lien signé envoyé par e-mail.
   const hasValidToken = !!token && verifyQuoteToken(quote.id, token)
+  let fuelEstimate: FuelEstimateSnapshot | null = null
+  if (hasValidToken && quote.estimateDetails) {
+    try {
+      fuelEstimate = parseVehicleEstimateSnapshot(JSON.parse(quote.estimateDetails))?.fuelEstimate ?? null
+    } catch (error) {
+      console.error('[devis] Impossible de lire l’estimation carburant du devis :', error)
+    }
+  }
   const canConfirm = quote.status === 'DEVIS_ENVOYE' && hasValidToken
   const daysUntilDeparture = quote.startDate ? calendarDaysBetween(new Date(), quote.startDate) : null
   const acceptance = getCancellationStatus(quote.clientAcceptedAt, quote.acceptedStartDate || quote.startDate)
@@ -138,7 +147,19 @@ export default async function DevisPage({ params, searchParams }: Props) {
         )}
 
         {hasValidToken && (
-          <p className="mb-6 rounded-lg bg-amber-50 p-4 text-sm text-amber-900">⛽ {tq('fuelNotice')}</p>
+          <div className="mb-6 rounded-lg bg-amber-50 p-4 text-sm text-amber-900">
+            <p>⛽ {tq('fuelNotice')}</p>
+            <p className="mt-1 font-medium">
+              {fuelEstimate
+                ? tq('fuelEstimate', {
+                    amount: formatAmount(fuelEstimate.totalCostMGA, 'MGA', intlLocale),
+                    litres: new Intl.NumberFormat(intlLocale, { maximumFractionDigits: 1 }).format(fuelEstimate.estimatedLitres),
+                    distance: new Intl.NumberFormat(intlLocale).format(fuelEstimate.totalDistanceKm),
+                    vehicles: fuelEstimate.vehicleCount,
+                  })
+                : tq('fuelManual')}
+            </p>
+          </div>
         )}
 
         {quote.status === 'CONFIRME' && (

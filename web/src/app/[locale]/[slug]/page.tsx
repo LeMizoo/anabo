@@ -16,6 +16,7 @@ import { RouteTimeline } from '@/components/circuit/RouteTimeline'
 import { CircuitSectionNav } from '@/components/circuit/CircuitSectionNav'
 import { DayTimeline } from '@/components/circuit/DayTimeline'
 import { CircuitQuoteBar } from '@/components/circuit/CircuitQuoteBar'
+import { MyWayAddButton } from '@/components/customer/MyWayAddButton'
 import { CircuitPlacesCarousel } from '@/components/circuit/CircuitPlacesCarousel'
 import { FeaturedVideoSection, featuredVideoNavLabel } from '@/components/pages/FeaturedVideoSection'
 import { navigableTitle, splitCircuitModules, stopsFromDays } from '@/lib/circuit-layout'
@@ -213,6 +214,9 @@ export default async function PageBySlug({ params }: Props) {
       <>
         <PageRenderer modules={[heroModule]} circuits={circuits} locale={locale} />
         <CircuitFacts duration={duration} dayCount={days.length} stops={stops} />
+        <div className="container-custom flex justify-end pt-4">
+          <MyWayAddButton circuitSlug={slug} locale={locale} />
+        </div>
         <div className="h-8 md:h-12" />
         <div className="sticky top-16 z-40 bg-cream-light/95 backdrop-blur-md sm:top-20">
           {circuits.length > 1 && (

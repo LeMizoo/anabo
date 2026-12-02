@@ -134,6 +134,27 @@ model QuoteRequest {
   @@index([archivedAt])
 }
 
+model CustomerAccount {
+  googleSubject String             @id @db.VarChar(191)
+  email         String             @unique @db.VarChar(191)
+  name          String?            @db.VarChar(150)
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+  cartItems     CustomerCartItem[]
+}
+
+model CustomerCartItem {
+  id            String          @id @default(cuid()) @db.VarChar(30)
+  googleSubject String          @db.VarChar(191)
+  circuitSlug   String          @db.VarChar(191)
+  circuitTitle  String          @db.VarChar(191)
+  createdAt     DateTime        @default(now())
+  account       CustomerAccount @relation(fields: [googleSubject], references: [googleSubject], onDelete: Cascade)
+
+  @@unique([googleSubject, circuitSlug])
+  @@index([googleSubject])
+}
+
 // Nouveau catalogue global de véhicules
 model VehicleType {
   id             String   @id @default(cuid()) @db.VarChar(30)
@@ -161,6 +182,8 @@ model EmptyReturnRule {
   days         Int
   /// Jours si le véhicule est embarqué (ex. vers Nosy Be) ; vide = option non proposée.
   ferryDays    Int?
+  returnDistanceKm Int?
+  ferryDistanceKm  Int?
   circuitSlugs String   @db.Text
   regionValues String   @db.Text
   keywords     String?  @db.Text
@@ -170,6 +193,13 @@ model EmptyReturnRule {
   updatedAt    DateTime @updatedAt
 
   @@index([active, sortOrder])
+}
+
+model FuelPricingSettings {
+  id                         String   @id @default("default") @db.VarChar(30)
+  pricePerLitreMGA           Int      @default(4800)
+  averageConsumptionLPer100Km Decimal  @default(16.00) @db.Decimal(6, 2)
+  updatedAt                  DateTime @updatedAt
 }
 
 model CircuitDuration {

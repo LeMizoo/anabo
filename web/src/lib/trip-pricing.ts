@@ -1,4 +1,5 @@
 import { prisma } from '@/lib/prisma'
+import { sanityClient } from '@/lib/sanity'
 import type { RoadCondition, TravelSeason } from '@/generated/prisma/enums'
 import type { NosyBeOption } from '@/lib/nosy-be-option'
 
@@ -35,6 +36,7 @@ export type EmptyReturnBreakdown = {
   destinationLabel: string | null
   matchedSlug: string | null
   returnDays: number
+  distanceKm: number | null
   /** Nord et Nosy Be : formule choisie (véhicule embarqué ou standard). */
   nosyBeOption?: NosyBeOption | null
   /** Véhicule embarqué en bac vers Nosy Be : transport à la charge du client, non inclus. */
@@ -43,6 +45,23 @@ export type EmptyReturnBreakdown = {
   driverCost: number
   total: number
 }
+
+export type FuelEstimateSnapshot = {
+  circuitDistanceKm: number
+  emptyReturnDistanceKm: number
+  localDistanceKm: number
+  totalDistanceKm: number
+  estimatedLitres: number
+  pricePerLitreMGA: number
+  consumptionLPer100Km: number
+  vehicleCount: number
+  totalCostMGA: number
+}
+
+export type PublicFuelEstimate = Pick<
+  FuelEstimateSnapshot,
+  'totalDistanceKm' | 'estimatedLitres' | 'vehicleCount' | 'totalCostMGA'
+>
 
 export type TripVehiclePriceSnapshot = {
   vehicleId: string
@@ -58,6 +77,7 @@ export type TripVehiclePriceSnapshot = {
   vehicleCost: number
   driverCost: number
   emptyReturn: EmptyReturnBreakdown
+  fuelEstimate: FuelEstimateSnapshot | null
   total: number
 }
 
@@ -99,6 +119,8 @@ export type EmptyReturnRuleConfig = {
   days: number
   /** Jours si le véhicule est embarqué (ex. Nosy Be) ; null = option non proposée. */
   ferryDays: number | null
+  returnDistanceKm: number | null
+  ferryDistanceKm: number | null
   circuitSlugs: string[]
   regionValues: string[]
   keywords: string[]
@@ -114,6 +136,8 @@ export const DEFAULT_EMPTY_RETURN_RULES: EmptyReturnRuleConfig[] = [
     label: 'Sud – RN7 (Tuléar, Ifaty, Anakao)',
     days: 3,
     ferryDays: null,
+    returnDistanceKm: null,
+    ferryDistanceKm: null,
     circuitSlugs: ['sud-et-rn7', 'circuit-safari-en-voiture', 'birding-tour'],
     regionValues: ['sud', 'south', 'rn7', 'madagascar-sud-et-rn7', 'circuit-sud-rn7'],
     keywords: ['sud et rn7', 'madagascar sud et rn7', 'circuit sud rn7', 'circuit nature et faune', 'wildlife tour', 'tour naturalistico e fauna', 'birding tour', 'observation des oiseaux', 'birdwatching in madagascar'],
@@ -123,6 +147,8 @@ export const DEFAULT_EMPTY_RETURN_RULES: EmptyReturnRuleConfig[] = [
     label: 'Morondava',
     days: 2,
     ferryDays: null,
+    returnDistanceKm: null,
+    ferryDistanceKm: null,
     circuitSlugs: ['baobab-et-tsingy'],
     regionValues: ['ouest', 'west', 'ovest', 'morondava', 'baobab-tsingy'],
     keywords: ['baobab et tsingy', 'morondava'],
@@ -132,6 +158,8 @@ export const DEFAULT_EMPTY_RETURN_RULES: EmptyReturnRuleConfig[] = [
     label: 'Diego-Suarez (Antsiranana)',
     days: 3,
     ferryDays: 5,
+    returnDistanceKm: null,
+    ferryDistanceKm: null,
     circuitSlugs: ['circuit-nord-et-nosibe'],
     regionValues: ['nord', 'north', 'nord-de-madagascar-et-nosy-be', 'diego-suarez', 'nosy-be', 'nosibe'],
     keywords: ['circuit nord et nosibe', 'nord de madagascar et nosy be', 'diego suarez', 'nosy be'],
@@ -141,6 +169,8 @@ export const DEFAULT_EMPTY_RETURN_RULES: EmptyReturnRuleConfig[] = [
     label: 'Toamasina (Tamatave)',
     days: 2,
     ferryDays: null,
+    returnDistanceKm: null,
+    ferryDistanceKm: null,
     circuitSlugs: ['cote-est-et-lemuriens'],
     regionValues: ['est', 'east', 'cotes-est-et-lemuriens', 'tamatave', 'toamasina'],
     keywords: ['cote est et lemuriens', 'cotes est et lemuriens', 'tamatave', 'toamasina'],
@@ -170,6 +200,8 @@ export async function getEmptyReturnRules(): Promise<EmptyReturnRuleConfig[]> {
       label: row.label,
       days: row.days,
       ferryDays: row.ferryDays ?? null,
+      returnDistanceKm: row.returnDistanceKm ?? null,
+      ferryDistanceKm: row.ferryDistanceKm ?? null,
       circuitSlugs: splitList(row.circuitSlugs).map(normalizeSlug),
       regionValues: splitList(row.regionValues).map(normalizeSlug),
       keywords: splitList(row.keywords).map(normalizePhrase),
@@ -177,7 +209,7 @@ export async function getEmptyReturnRules(): Promise<EmptyReturnRuleConfig[]> {
   } catch {
     if (!fallbackWarned) {
       fallbackWarned = true
-      console.warn('[trip-pricing] Table EmptyReturnRule absente (migration 0009) : règles de retour à vide par défaut utilisées.')
+      console.warn('[trip-pricing] Table ou colonnes EmptyReturnRule indisponibles (migration 0009/0014) : règles par défaut sans distances de retour utilisées.')
     }
     return DEFAULT_EMPTY_RETURN_RULES
   }
@@ -222,6 +254,7 @@ export function resolveEmptyReturnDays(
   destinationLabel: string | null
   matchedSlug: string | null
   returnDays: number
+  distanceKm: number | null
   nosyBeOption: NosyBeOption | null
   vehicleFerryNotIncluded: boolean
 } {
@@ -244,7 +277,7 @@ export function resolveEmptyReturnDays(
   }
 
   if (!best) {
-    return { destinationLabel: null, matchedSlug: null, returnDays: 0, nosyBeOption: null, vehicleFerryNotIncluded: false }
+    return { destinationLabel: null, matchedSlug: null, returnDays: 0, distanceKm: 0, nosyBeOption: null, vehicleFerryNotIncluded: false }
   }
 
   const rule = best as EmptyReturnRuleConfig
@@ -255,13 +288,14 @@ export function resolveEmptyReturnDays(
         destinationLabel: `${rule.label} – véhicule embarqué (transport du véhicule en sus)`,
         matchedSlug,
         returnDays: rule.ferryDays,
+        distanceKm: rule.ferryDistanceKm,
         nosyBeOption: 'ferry',
         vehicleFerryNotIncluded: true,
       }
     }
-    return { destinationLabel: rule.label, matchedSlug, returnDays: rule.days, nosyBeOption: 'diego', vehicleFerryNotIncluded: false }
+    return { destinationLabel: rule.label, matchedSlug, returnDays: rule.days, distanceKm: rule.returnDistanceKm, nosyBeOption: 'diego', vehicleFerryNotIncluded: false }
   }
-  return { destinationLabel: rule.label, matchedSlug, returnDays: rule.days, nosyBeOption: null, vehicleFerryNotIncluded: false }
+  return { destinationLabel: rule.label, matchedSlug, returnDays: rule.days, distanceKm: rule.returnDistanceKm, nosyBeOption: null, vehicleFerryNotIncluded: false }
 }
 
 /** Informations publiques : où proposer l'option « véhicule embarqué » (aucun prix). */
@@ -328,6 +362,102 @@ export async function getPublicVehicleTypes(): Promise<PublicVehicleType[]> {
   })
 }
 
+const LOCAL_DISTANCE_ALLOWANCE_KM = 200
+let fuelSettingsWarningShown = false
+
+async function calculateFuelEstimate(
+  input: {
+    circuitSlug?: string | null
+    circuitSlugs?: string[] | null
+    regions?: string[] | null
+    vehicleCount: number
+  },
+  emptyReturn: Pick<EmptyReturnBreakdown, 'returnDays' | 'distanceKm'>,
+): Promise<FuelEstimateSnapshot | null> {
+  if (input.circuitSlug && normalizeSlug(input.circuitSlug) === 'sur-mesure') return null
+
+  const slugs = [...new Set(
+    (input.circuitSlugs?.length ? input.circuitSlugs : input.circuitSlug ? [input.circuitSlug] : [])
+      .map(normalizeSlug)
+      .filter(Boolean),
+  )]
+  if (slugs.length !== 1) return null
+  if (input.regions?.some((region) => !slugs.includes(normalizeSlug(region)))) return null
+  if (emptyReturn.returnDays > 0 && emptyReturn.distanceKm === null) return null
+
+  try {
+    const [routes, settings] = await Promise.all([
+      sanityClient.fetch<{ slug: string; totalDistanceKm?: number | null }[]>(
+        `*[_type == "page" && pageType == "circuit" && language == "fr" && slug.current in $slugs && !(_id in path("drafts.**"))]{
+          "slug": slug.current,
+          totalDistanceKm
+        }`,
+        { slugs },
+      ),
+      prisma.fuelPricingSettings.findUnique({
+        where: { id: 'default' },
+        select: {
+          pricePerLitreMGA: true,
+          averageConsumptionLPer100Km: true,
+        },
+      }),
+    ])
+
+    const circuitDistanceKm = routes.find((route) => route.slug === slugs[0])?.totalDistanceKm
+    if (!Number.isSafeInteger(circuitDistanceKm) || !circuitDistanceKm || circuitDistanceKm < 1 || circuitDistanceKm > 20000) {
+      return null
+    }
+
+    if (!settings) {
+      if (!fuelSettingsWarningShown) {
+        fuelSettingsWarningShown = true
+        console.warn('[trip-pricing] Paramètres carburant absents : vérifier la migration 0014 et la configuration en administration.')
+      }
+      return null
+    }
+
+    const pricePerLitreMGA = settings.pricePerLitreMGA
+    const consumptionLPer100Km = Number(settings.averageConsumptionLPer100Km)
+    if (
+      !Number.isSafeInteger(pricePerLitreMGA) ||
+      pricePerLitreMGA < 1 ||
+      pricePerLitreMGA > 1_000_000 ||
+      !Number.isFinite(consumptionLPer100Km) ||
+      consumptionLPer100Km <= 0 ||
+      consumptionLPer100Km > 100
+    ) {
+      console.warn('[trip-pricing] Paramètres carburant invalides : estimation manuelle requise.')
+      return null
+    }
+
+    const emptyReturnDistanceKm = emptyReturn.returnDays === 0 ? 0 : emptyReturn.distanceKm
+    if (emptyReturnDistanceKm === null) return null
+    const totalDistanceKm = circuitDistanceKm + emptyReturnDistanceKm + LOCAL_DISTANCE_ALLOWANCE_KM
+    const rawLitres = (totalDistanceKm * consumptionLPer100Km * input.vehicleCount) / 100
+    const estimatedLitres = Math.round(rawLitres * 10) / 10
+    const totalCostMGA = Math.round(rawLitres * pricePerLitreMGA)
+
+    if (!Number.isSafeInteger(totalCostMGA) || totalCostMGA < 0 || !Number.isFinite(estimatedLitres)) {
+      throw new Error('Résultat du calcul carburant invalide.')
+    }
+
+    return {
+      circuitDistanceKm,
+      emptyReturnDistanceKm,
+      localDistanceKm: LOCAL_DISTANCE_ALLOWANCE_KM,
+      totalDistanceKm,
+      estimatedLitres,
+      pricePerLitreMGA,
+      consumptionLPer100Km,
+      vehicleCount: input.vehicleCount,
+      totalCostMGA,
+    }
+  } catch (error) {
+    console.error('[trip-pricing] Échec du calcul carburant ; estimation à confirmer manuellement :', error)
+    return null
+  }
+}
+
 /**
  * Récupère la fourchette indicative d'un circuit selon :
  * - la date de départ ;
@@ -390,6 +520,7 @@ export async function calculateTripVehiclePrice(input: {
   vehicleCount: number
   destination?: string | null
   circuitSlug?: string | null
+  circuitSlugs?: string[] | null
   circuitTitle?: string | null
   regions?: string[] | null
   nosyBeOption?: NosyBeOption | null
@@ -442,6 +573,7 @@ export async function calculateTripVehiclePrice(input: {
     },
     await getEmptyReturnRules(),
   )
+  const fuelEstimate = await calculateFuelEstimate(input, returnInfo)
 
   const vehicleCost = input.days * vehicle.pricePerDay * input.vehicleCount
   const driverCost = input.days * DRIVER_DAILY_RATE_EUR * input.vehicleCount
@@ -482,12 +614,14 @@ export async function calculateTripVehiclePrice(input: {
       destinationLabel: returnInfo.destinationLabel,
       matchedSlug: returnInfo.matchedSlug,
       returnDays: returnInfo.returnDays,
+      distanceKm: returnInfo.distanceKm,
       nosyBeOption: returnInfo.nosyBeOption,
       vehicleFerryNotIncluded: returnInfo.vehicleFerryNotIncluded,
       vehicleCost: returnVehicleCost,
       driverCost: returnDriverCost,
       total: returnTotal,
     },
+    fuelEstimate,
     total,
   }
 }

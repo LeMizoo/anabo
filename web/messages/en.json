@@ -18,7 +18,12 @@
     "eyebrow": "Madagascar Car Rental with Driver-Guide - Malagasy Company",
     "fallbackTitle": "Discover Madagascar with us, Malagasy driver-guides",
     "fallbackDescription": "Travel Madagascar with us, Malagasy driver-guides trusted by travellers from around the world: private tours, authentic road trips and tailor-made journeys.",
-    "vonjyBadge": "With us, driver-guides trusted by travellers worldwide"
+    "vonjyBadge": "With us, driver-guides trusted by travellers worldwide",
+    "vonjyPhotoAlt": "Vonjy at the wheel of his 4x4 in Madagascar",
+    "vonjyEyebrow": "Your Malagasy driver-guide",
+    "vonjyPresentationTitle": "I’m Vonjy, your guide in Madagascar",
+    "vonjyPresentationText": "A certified driver-guide since 2017, I’ll help you discover Madagascar and plan an itinerary around the way you want to travel.",
+    "vonjyAboutLink": "Meet me"
   },
   "footer": {
     "navigation": "Navigation",
@@ -87,7 +92,7 @@
     "cookieDescription": "A cookie is a small text file stored on your device (computer, tablet or smartphone) when you visit a website. It helps remember user settings, make browsing easier and enable certain features.",
     "cookiesWeUse": "Which cookies do we use?",
     "necessaryLabel": "Strictly necessary cookies:",
-    "necessaryDescription": "These are essential for the website to work (for example, to remember your language choice or your session if you are an administrator). They do not require your consent.",
+    "necessaryDescription": "These are essential for the website to work (for example, to remember your language choice or maintain a secure My Way or administrator session). They do not require your consent.",
     "thirdPartyLabel": "Third-party content (Tripadvisor reviews, Jotform widget):",
     "thirdPartyDescription": "If you accept, we load a Jotform widget that displays the reviews from our Tripadvisor page. Jotform and Tripadvisor may then set their own cookies. Without your consent, this block is not loaded. We do not use any analytics or advertising cookies.",
     "manageChoices": "How can I manage my choices?",
@@ -172,7 +177,8 @@
     "required": "Please complete the required fields.",
     "successTitle": "Thank you, your request has been sent!",
     "successBody": "We will reply within 24 to 48 business hours. A confirmation email has just been sent to you.",
-    "referenceLabel": "Reference"
+    "referenceLabel": "Reference",
+    "myWayLink": "Track this request in My Way"
   },
   "NotFound": {
     "badge": "ANABO ROADTRIP",
@@ -205,6 +211,8 @@
     "send": "Send my request",
     "cancel": "Cancel",
     "fuelNotice": "Rates include vehicle rental and the driver allowance. Fuel is paid by the client throughout the trip, including any empty-return days of the vehicle to Antananarivo.",
+    "fuelEstimate": "Separate fuel estimate: {amount}, about {litres} L for {distance} km and {vehicles} vehicle(s). To be confirmed in the quote; not included in the rental price.",
+    "fuelManual": "Fuel is not included. Vonjy will confirm the estimate in the quote because the exact distance is not yet known.",
     "includes": "Includes vehicle rental, the driver allowance and, if the tour ends outside Antananarivo, the empty-return days. Fuel not included.",
     "timeNotice": "Dates and times are shown in Madagascar time (GMT+3).",
     "receivedAt": "Request received on {date} at {time} (Madagascar time, GMT+3), i.e. {gmt} GMT.",

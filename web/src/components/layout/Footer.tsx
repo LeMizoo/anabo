@@ -4,7 +4,7 @@ import { OFFICIAL_CONTACT, telHref, whatsappHref } from '@/lib/contact'
 import { getLocale, getTranslations } from 'next-intl/server'
 import type { SiteSettings } from '@/lib/types'
 import { titleCase } from '@/lib/typography'
-import { SITE_NAME } from '@/lib/site'
+import { BRAND_SLOGAN, SITE_NAME } from '@/lib/site'
 
 const navigation = [
   { key: 'home', href: '' },
@@ -55,7 +55,7 @@ export async function Footer({ settings }: { settings?: SiteSettings | null }) {
     locale === 'en' ? `${driverName}, local driver-guide` : locale === 'it' ? `${driverName}, autista-guida locale` : `${driverName}, chauffeur-guide local`
 
   const localized = settings?.localized?.[locale as 'en' | 'fr' | 'it']
-  const tagline = localized?.tagline || settings?.tagline
+  const tagline = BRAND_SLOGAN
   const description = localized?.description || settings?.description
 
   const footer = settings?.footer

@@ -500,6 +500,7 @@ export interface Page {
   cardSummary?: string
   featuredImage?: SanityImage
   routeStops?: string[]
+  totalDistanceKm?: number
   seo?: PageSeo
   modules?: PageModule[]
 }
@@ -532,6 +533,7 @@ export interface Testimonial {
 export interface Circuit {
   slug: string
   title: string
+  totalDistanceKm?: number
   stopDays?: {
     place?: string
     days: number

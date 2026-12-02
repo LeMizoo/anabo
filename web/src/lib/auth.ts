@@ -1,8 +1,13 @@
 import NextAuth from 'next-auth'
 import Credentials from 'next-auth/providers/credentials'
+import Google from 'next-auth/providers/google'
 import bcrypt from 'bcryptjs'
 import { prisma } from '@/lib/prisma'
 import { authConfig } from './auth.config'
+
+const googleClientId = process.env.AUTH_GOOGLE_CLIENT_ID
+const googleClientSecret = process.env.AUTH_GOOGLE_CLIENT_SECRET
+export const googleLoginEnabled = Boolean(googleClientId && googleClientSecret)
 
 // Protection contre les essais de mots de passe en série :
 // 5 échecs en 15 minutes pour un même e-mail bloquent ce compte 15 minutes.
@@ -83,5 +88,78 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         }
       },
     }),
+    ...(googleLoginEnabled
+      ? [
+          Google({
+            clientId: googleClientId!,
+            clientSecret: googleClientSecret!,
+            authorization: { params: { prompt: 'select_account' } },
+          }),
+        ]
+      : []),
   ],
+  callbacks: {
+    ...authConfig.callbacks,
+    async signIn({ user, account, profile }) {
+      if (account?.provider !== 'google') return true
+
+      const googleProfile = profile as { sub?: string; email_verified?: boolean } | undefined
+      const googleSubject = googleProfile?.sub
+      const email = user.email?.trim().toLowerCase()
+
+      if (!googleSubject || googleProfile?.email_verified !== true || !email) {
+        return false
+      }
+
+      try {
+        const [bySubject, byEmail] = await Promise.all([
+          prisma.customerAccount.findUnique({ where: { googleSubject } }),
+          prisma.customerAccount.findUnique({ where: { email } }),
+        ])
+
+        if (bySubject && byEmail && bySubject.googleSubject !== byEmail.googleSubject) {
+          return false
+        }
+
+        if (bySubject) {
+          await prisma.customerAccount.update({
+            where: { googleSubject },
+            data: { email, name: user.name || null },
+          })
+        } else if (byEmail) {
+          if (byEmail.googleSubject !== googleSubject) return false
+          await prisma.customerAccount.update({
+            where: { email },
+            data: { name: user.name || null },
+          })
+        } else {
+          await prisma.customerAccount.create({
+            data: { googleSubject, email, name: user.name || null },
+          })
+        }
+
+        return true
+      } catch (error) {
+        console.error('[auth] Impossible de créer ou actualiser le compte client Google :', error)
+        return false
+      }
+    },
+    async jwt({ token, user, account }) {
+      if (user) {
+        const role = (user as { role?: string }).role || (account?.provider === 'google' ? 'CLIENT' : undefined)
+        if (role) token.role = role
+        else delete token.role
+        token.id = user.id
+      }
+      return token
+    },
+    async session({ session, token }) {
+      if (session.user) {
+        if (typeof token.role === 'string') session.user.role = token.role
+        else delete session.user.role
+        session.user.id = typeof token.id === 'string' ? token.id : token.sub || ''
+      }
+      return session
+    },
+  },
 })

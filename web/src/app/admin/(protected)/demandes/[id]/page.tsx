@@ -721,10 +721,18 @@ export default async function AdminDemandeDetailPage({ params }: Props) {
                   Tarif indicatif : confirmer disponibilité et saison.
                 </p>
               )}
-              <p className="mt-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
-                ⛽ Carburant non inclus : à la charge du client pendant tout le voyage, y compris les
-                transferts et les jours de retour à vide. À rappeler dans le devis.
-              </p>
+              <div className="mt-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
+                <p>⛽ Carburant non inclus dans la location : à la charge du client pendant tout le voyage, y compris les transferts et les jours de retour à vide.</p>
+                {vehicleEstimate.fuelEstimate ? (
+                  <p className="mt-1 font-semibold">
+                    Estimation séparée : {formatMoney(vehicleEstimate.fuelEstimate.totalCostMGA, 'MGA')} (environ {vehicleEstimate.fuelEstimate.estimatedLitres} L pour {vehicleEstimate.fuelEstimate.totalDistanceKm} km, {vehicleEstimate.fuelEstimate.vehicleCount} véhicule(s)). À confirmer avant envoi du devis.
+                  </p>
+                ) : (
+                  <p className="mt-1 font-semibold">
+                    À confirmer par Vonjy dans le devis : une distance ou un paramètre carburant manque.
+                  </p>
+                )}
+              </div>
             </section>
           )}
 

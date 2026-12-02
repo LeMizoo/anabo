@@ -134,6 +134,17 @@ export default {
       group: 'content',
     }),
     defineField({
+      name: 'totalDistanceKm',
+      type: 'number',
+      title: 'Distance totale du circuit (km)',
+      description:
+        'Kilomètres routiers réellement parcourus par les voyageurs sur l’itinéraire décrit. Exclure le retour à vide du véhicule vers Antananarivo et la marge locale de 200 km ; inclure uniquement les trajets du circuit effectués par les voyageurs. Renseignez une valeur fiable sur la version française, sinon laissez vide pour confirmation manuelle dans le devis.',
+      hidden: ({ document }: any) =>
+        document?.pageType !== 'circuit' || document?.language !== 'fr',
+      validation: (Rule) => Rule.integer().min(1).max(20000),
+      group: 'content',
+    }),
+    defineField({
       name: 'totalDays',
       type: 'number',
       title: 'Nombre total de jours du circuit',

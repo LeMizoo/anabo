@@ -49,6 +49,15 @@ export function QuoteReviewDialog({
     : null
   const deposit = estimate ? formatRange(estimate.depositMin, estimate.depositMax, estimate.currency, locale) : null
   const percent = estimate?.depositPercent ?? 30
+  const intlLocale = locale === 'en' ? 'en-GB' : locale === 'it' ? 'it-IT' : 'fr-FR'
+  const fuelEstimateText = estimate?.fuelEstimate
+    ? t('fuelEstimate', {
+        amount: new Intl.NumberFormat(intlLocale, { style: 'currency', currency: 'MGA', maximumFractionDigits: 0 }).format(estimate.fuelEstimate.totalCostMGA),
+        litres: new Intl.NumberFormat(intlLocale, { maximumFractionDigits: 1 }).format(estimate.fuelEstimate.estimatedLitres),
+        distance: new Intl.NumberFormat(intlLocale).format(estimate.fuelEstimate.totalDistanceKm),
+        vehicles: estimate.fuelEstimate.vehicleCount,
+      })
+    : t('fuelManual')
 
   return (
     <div
@@ -102,7 +111,7 @@ export function QuoteReviewDialog({
 
         <p className="mt-4 flex items-start gap-2 rounded-xl bg-amber-50 p-3 text-sm leading-6 text-amber-900">
           <Fuel className="mt-1 h-4 w-4 shrink-0" aria-hidden="true" />
-          <span>{t('fuelNotice')}</span>
+          <span>{t('fuelNotice')}<br /><strong>{fuelEstimateText}</strong></span>
         </p>
 
         {percent > 0 && (

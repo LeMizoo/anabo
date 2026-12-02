@@ -3,6 +3,7 @@
 import { circuitDurationRange } from '@/lib/duration-range'
 import { ExtraDaysSuggestion } from './ExtraDaysSuggestion'
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
+import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { AlertCircle, CheckCircle2, FileText, Loader2, Mail, X } from 'lucide-react'
@@ -190,14 +191,18 @@ export function ContactForm({
     }
   }, [initialCircuitSlug, selectedCircuit])
 
-  // Arrivée depuis une page circuit (« ?circuit=slug ») : circuit présélectionné, formulaire de devis ouvert.
+  // Arrivée depuis un circuit ou My Way : préselectionne le circuit et ses extensions.
   useEffect(() => {
-    const slug = new URLSearchParams(window.location.search).get('circuit')
-    if (!slug) return
-    const match = circuits.find((item) => item.slug === slug)
-    if (!match) return
-    setSelectedCircuit(match.slug)
-    if (isChoice) setActiveForm('quote')
+    const params = new URLSearchParams(window.location.search)
+    const requested = params.get('circuits')?.split(',') ?? [params.get('circuit') || '']
+    const validSlugs = [...new Set(requested)]
+      .map((slug) => circuits.find((item) => item.slug === slug)?.slug)
+      .filter((slug): slug is string => !!slug)
+    if (validSlugs.length === 0) return
+
+    setSelectedCircuit(validSlugs[0])
+    setExtraCircuits(validSlugs.slice(1))
+    if (isChoice || params.has('circuits')) setActiveForm('quote')
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [circuits])
 
@@ -442,6 +447,9 @@ export function ContactForm({
           <div>
             <QuoteReceivedAt iso={receivedAt} locale={locale} />
           </div>
+          <Link href={`/${locale}/compte`} className="mt-4 inline-block text-sm font-semibold text-[#13302A] underline underline-offset-4">
+            {t('myWayLink')}
+          </Link>
         </div>
       ) : (
         <form onSubmit={handleSubmit} className="space-y-5">
@@ -752,6 +760,7 @@ export function ContactForm({
               vehicleLabel={vehicleLabel}
               vehicleCount={vehicleCount}
               circuitSlug={selectedCircuit || null}
+              circuitSlugs={selectedCircuitSlugs}
               circuitTitle={activeCircuitTitle || null}
               regions={extraCircuits.length > 0 ? extraCircuits : null}
               nosyBeOption={nosyBeOption}

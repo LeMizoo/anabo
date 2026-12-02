@@ -17,6 +17,7 @@ import { sendQuoteStatusEmail, sendNewUserEmail, sendDepositReceivedEmail } from
 import { signQuoteToken } from '@/lib/quote-token'
 import { notifyIfShortage } from '@/lib/capacity-alerts'
 import { getPaymentSettings } from '@/lib/payment-settings'
+import { parseVehicleEstimateSnapshot, type FuelEstimateSnapshot } from '@/lib/trip-pricing'
 import { redirect } from 'next/navigation'
 import { archiveRuleWhere, isArchiveRule } from '@/lib/quote-archive'
 
@@ -97,6 +98,16 @@ export async function updateQuoteStatus(
         newStatus === 'DEVIS_ENVOYE'
           ? signQuoteToken(updatedQuote.id)
           : undefined
+      let fuelEstimate: FuelEstimateSnapshot | null = null
+      if (typeof updatedQuote.estimateDetails === 'string') {
+        try {
+          fuelEstimate = parseVehicleEstimateSnapshot(
+            JSON.parse(updatedQuote.estimateDetails),
+          )?.fuelEstimate ?? null
+        } catch (error) {
+          console.error('[admin] Impossible de lire l’estimation carburant du devis :', error)
+        }
+      }
 
       await sendQuoteStatusEmail(
         updatedQuote.email,
@@ -109,6 +120,7 @@ export async function updateQuoteStatus(
           settings: await getPaymentSettings(),
           total: updatedQuote.quoteTotalAmount,
           currency: updatedQuote.quoteCurrency,
+          fuelEstimate,
         },
       )
 

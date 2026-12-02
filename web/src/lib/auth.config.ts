@@ -10,15 +10,18 @@ export const authConfig = {
   callbacks: {
     async jwt({ token, user }) {
       if (user) {
-        token.role = (user as { role?: string }).role
+        const role = (user as { role?: string }).role
+        if (role) token.role = role
+        else delete token.role
         token.id = user.id
       }
       return token
     },
     async session({ session, token }) {
       if (session.user) {
-        ;(session.user as { role?: string }).role = token.role as string
-        ;(session.user as { id?: string }).id = token.id as string
+        if (typeof token.role === 'string') session.user.role = token.role
+        else delete session.user.role
+        session.user.id = typeof token.id === 'string' ? token.id : token.sub || ''
       }
       return session
     },

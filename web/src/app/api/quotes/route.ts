@@ -157,6 +157,7 @@ export async function POST(request: Request) {
         vehicleCode: data.vehicleCode,
         vehicleCount: data.vehicleCount,
         circuitSlug: data.circuitSlug || null,
+        circuitSlugs,
         circuitTitle: data.circuitTitle || null,
         regions: pricingRegions.length ? pricingRegions : null,
         nosyBeOption: data.nosyBeOption ?? null,
@@ -192,6 +193,14 @@ export async function POST(request: Request) {
         totalMax: estimateSnapshot.totalMax ?? estimateSnapshot.total,
         vehicleName: estimateSnapshot.vehicleName,
         vehicleFerryNotIncluded: !!estimateSnapshot.emptyReturn.vehicleFerryNotIncluded,
+        fuelEstimate: estimateSnapshot.fuelEstimate
+          ? {
+              totalDistanceKm: estimateSnapshot.fuelEstimate.totalDistanceKm,
+              estimatedLitres: estimateSnapshot.fuelEstimate.estimatedLitres,
+              vehicleCount: estimateSnapshot.fuelEstimate.vehicleCount,
+              totalCostMGA: estimateSnapshot.fuelEstimate.totalCostMGA,
+            }
+          : null,
       }
     : null
 

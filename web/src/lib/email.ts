@@ -1,6 +1,6 @@
 import { Resend } from 'resend'
 import type { QuoteEstimateSnapshot } from '@/lib/pricing'
-import type { VehicleEstimateSnapshot } from '@/lib/trip-pricing'
+import type { FuelEstimateSnapshot, VehicleEstimateSnapshot } from '@/lib/trip-pricing'
 import { signQuoteToken } from '@/lib/quote-token'
 import { depositAmount, formatAmount, getPaymentSettings, type PaymentSettingsData } from '@/lib/payment-settings'
 import { formatTimestamp, formatTripDate } from '@/lib/datetime'
@@ -41,10 +41,22 @@ type QuoteData = {
 }
 
 // Texte de la politique tarifaire à rappeler sur chaque devis.
-const FUEL_NOTICE: Record<'fr' | 'en' | 'it', string> = {
-  fr: 'Les tarifs comprennent la location du véhicule et l’indemnité chauffeur. Le carburant reste à la charge du client pendant toute la durée du voyage, y compris les éventuels jours de retour à vide du véhicule vers Antananarivo.',
-  en: 'Rates include vehicle rental and the driver allowance. Fuel is paid by the client throughout the trip, including any empty-return days of the vehicle to Antananarivo.',
-  it: 'Le tariffe comprendono il noleggio del veicolo e l’indennità dell’autista. Il carburante è a carico del cliente per tutta la durata del viaggio, compresi gli eventuali giorni di rientro a vuoto del veicolo ad Antananarivo.',
+const FUEL_NOTICE: Record<'fr' | 'en' | 'it', { base: string; estimate: (amount: string, litres: string, distance: string, vehicles: number) => string; manual: string }> = {
+  fr: {
+    base: 'Les tarifs comprennent la location du véhicule et l’indemnité chauffeur. Le carburant reste à la charge du client, y compris pendant les éventuels jours de retour à vide ; il est facturé séparément.',
+    estimate: (amount, litres, distance, vehicles) => `Estimation indicative : ${amount}, environ ${litres} L pour ${distance} km et ${vehicles} véhicule(s).`,
+    manual: 'La distance exacte n’étant pas encore connue, Vonjy confirmera l’estimation du carburant dans le devis.',
+  },
+  en: {
+    base: 'Rates include vehicle rental and the driver allowance. Fuel is paid separately by the client, including during any empty-return days.',
+    estimate: (amount, litres, distance, vehicles) => `Indicative estimate: ${amount}, about ${litres} L for ${distance} km and ${vehicles} vehicle(s).`,
+    manual: 'As the exact distance is not yet known, Vonjy will confirm the fuel estimate in the quote.',
+  },
+  it: {
+    base: 'Le tariffe comprendono il noleggio del veicolo e l’indennità dell’autista. Il carburante è a carico del cliente e viene addebitato separatamente, anche durante gli eventuali giorni di rientro a vuoto.',
+    estimate: (amount, litres, distance, vehicles) => `Stima indicativa: ${amount}, circa ${litres} L per ${distance} km e ${vehicles} veicolo/i.`,
+    manual: 'Poiché la distanza esatta non è ancora nota, Vonjy confermerà la stima del carburante nel preventivo.',
+  },
 }
 
 // Coordonnées officielles en pied de chaque e-mail client (l'expéditeur Resend reste contact@anabo.mg).
@@ -66,8 +78,17 @@ function contactFooterHtml(lang: 'fr' | 'en' | 'it') {
       </p>`
 }
 
-function fuelHtml(lang: 'fr' | 'en' | 'it') {
-  return `<p style="font-size: 13px; color: #78350f; background: #fef3c7; padding: 12px; border-radius: 6px;">⛽ ${FUEL_NOTICE[lang]}</p>`
+function fuelHtml(lang: 'fr' | 'en' | 'it', estimate?: FuelEstimateSnapshot | null) {
+  const intlLocale = lang === 'en' ? 'en-GB' : lang === 'it' ? 'it-IT' : 'fr-FR'
+  const detail = estimate
+    ? FUEL_NOTICE[lang].estimate(
+        formatMoney(estimate.totalCostMGA, 'MGA'),
+        new Intl.NumberFormat(intlLocale, { maximumFractionDigits: 1 }).format(estimate.estimatedLitres),
+        new Intl.NumberFormat(intlLocale).format(estimate.totalDistanceKm),
+        estimate.vehicleCount,
+      )
+    : FUEL_NOTICE[lang].manual
+  return `<p style="font-size: 13px; color: #78350f; background: #fef3c7; padding: 12px; border-radius: 6px;">⛽ ${escapeHtml(FUEL_NOTICE[lang].base)}<br/><strong>${escapeHtml(detail)}</strong></p>`
 }
 
 const RECEIVED_LABEL: Record<'fr' | 'en' | 'it', string> = {
@@ -161,7 +182,9 @@ function buildAdminEmail(data: QuoteData) {
       <li>Indemnité chauffeur (${vehicleEstimate.days} j) : <strong>${formatMoney(driverCost, vehicleEstimate.currency)}</strong> (${formatMoney(driverRatePerDay, vehicleEstimate.currency)} / j × ${vehicleEstimate.days} j × ${vehicleEstimate.vehicleCount} véhicule(s))</li>
       <li>Retour à vide Antananarivo${emptyReturnDestination ? ` (${escapeHtml(emptyReturnDestination)})` : ''} — ${emptyReturnDays} j : <strong>${formatMoney(emptyReturnTotal, vehicleEstimate.currency)}</strong>${emptyReturnDays > 0 ? ` [Véhicule : ${formatMoney(emptyReturnVehicleCost, vehicleEstimate.currency)} · Chauffeur : ${formatMoney(emptyReturnDriverCost, vehicleEstimate.currency)}]` : ''}</li>
       ${vehicleEstimate.indicativeOnly ? '<li>Tarif indicatif : confirmer disponibilité et saison.</li>' : ''}
-      <li>Carburant non inclus : à la charge du client (circuit, transferts et retour à vide).</li>
+      ${vehicleEstimate.fuelEstimate
+        ? `<li>Estimation carburant séparée et indicative : <strong>${formatMoney(vehicleEstimate.fuelEstimate.totalCostMGA, 'MGA')}</strong>, environ ${vehicleEstimate.fuelEstimate.estimatedLitres} L pour ${vehicleEstimate.fuelEstimate.totalDistanceKm} km et ${vehicleEstimate.fuelEstimate.vehicleCount} véhicule(s). À la charge du client, hors total de location.</li>`
+        : '<li>Carburant hors total de location, à la charge du client : estimation à confirmer par Vonjy (distance ou paramètres manquants).</li>'}
       ${vehicleEstimate.emptyReturn?.vehicleFerryNotIncluded ? '<li><strong>Véhicule embarqué vers Nosy Be</strong> : frais de bac du véhicule (Ankify ↔ Nosy Be) à ajouter au devis.</li>' : ''}
     </ul>
   ` : estimate ? `
@@ -182,6 +205,9 @@ function buildAdminEmail(data: QuoteData) {
     <hr /><h3>Estimation indicative</h3>
     <p>Aucun tarif complet n’a pu être calculé. Véhicule sélectionné : ${data.vehicleCode ? `${escapeHtml(data.vehicleLabel)} [${escapeHtml(data.vehicleCode)}]` : 'aucun'}, ${data.vehicleCount || 1} véhicule(s), ${data.consecutiveCircuits || 1} circuit(s) consécutif(s). Vérifiez que le circuit et les clés techniques des véhicules disposent de tarifs configurés.</p>
   ` : ''
+  const fuelAdminNote = vehicleEstimate
+    ? ''
+    : '<hr /><h3>Carburant (séparé du prix de location)</h3><p>Estimation à confirmer par Vonjy : distance du circuit, retour à vide ou nombre de véhicules non renseigné.</p>'
   return `
     <h2>Nouvelle demande de devis — ${escapeHtml(data.reference)}</h2>
     <p><strong>Langue :</strong> ${escapeHtml(data.locale.toUpperCase())}</p>
@@ -200,6 +226,7 @@ function buildAdminEmail(data: QuoteData) {
     <p><strong>Message :</strong></p>
     <p>${data.message ? escapeHtml(data.message).replace(/\n/g, '<br />') : '—'}</p>
     ${estimateSection}
+    ${fuelAdminNote}
     <hr />
     <p><a href="${SITE_URL}/admin/demandes/${encodeURIComponent(data.id)}">Ouvrir la fiche administrative</a></p>
     <p style="color:#888;font-size:12px;">Référence : ${escapeHtml(data.reference)}</p>
@@ -227,7 +254,7 @@ function buildClientEmail(data: QuoteData, depositPercent = 0) {
       ${d.circuitTitle ? `<p><strong>Itinéraire :</strong> ${escapeHtml(d.circuitTitle)}</p>` : ''}
       <p>Notre équipe vous répondra sous 24 à 48 heures ouvrées.</p>
       ${depositPercent > 0 ? `<p>Bon à savoir : la réservation se confirme avec un acompte de ${depositPercent} % du montant du devis.</p>` : ''}
-      ${fuelHtml('fr')}
+      ${fuelHtml('fr', d.vehicleEstimate?.fuelEstimate)}
       <p>À très bientôt,<br />L'équipe ANABO Roadtrip Madagascar</p>
       ${contactFooterHtml('fr')}
     `,
@@ -240,7 +267,7 @@ function buildClientEmail(data: QuoteData, depositPercent = 0) {
       ${d.circuitTitle ? `<p><strong>Itinerary:</strong> ${escapeHtml(d.circuitTitle)}</p>` : ''}
       <p>Our team will reply within 24 to 48 business hours.</p>
       ${depositPercent > 0 ? `<p>Good to know: your booking is confirmed with a deposit of ${depositPercent}% of the quote amount.</p>` : ''}
-      ${fuelHtml('en')}
+      ${fuelHtml('en', d.vehicleEstimate?.fuelEstimate)}
       <p>See you soon,<br />The ANABO Roadtrip Madagascar team</p>
       ${contactFooterHtml('en')}
     `,
@@ -253,7 +280,7 @@ function buildClientEmail(data: QuoteData, depositPercent = 0) {
       ${d.circuitTitle ? `<p><strong>Itinerario:</strong> ${escapeHtml(d.circuitTitle)}</p>` : ''}
       <p>Il nostro team risponderà entro 24-48 ore lavorative.</p>
       ${depositPercent > 0 ? `<p>Da sapere: la prenotazione si conferma con un acconto del ${depositPercent}% dell’importo del preventivo.</p>` : ''}
-      ${fuelHtml('it')}
+      ${fuelHtml('it', d.vehicleEstimate?.fuelEstimate)}
       <p>A presto,<br />Il team ANABO Roadtrip Madagascar</p>
       ${contactFooterHtml('it')}
     `,
@@ -363,6 +390,7 @@ type DepositInfo = {
   settings: PaymentSettingsData
   total?: number | null
   currency?: string | null
+  fuelEstimate?: FuelEstimateSnapshot | null
 }
 
 const DEPOSIT_TEXTS = {
@@ -431,7 +459,7 @@ export async function sendQuoteStatusEmail(
       </p>
       <p>${t.quoteOutro}</p>
       ${depositHtml(lang, reference, deposit)}
-      ${fuelHtml(lang)}
+      ${fuelHtml(lang, deposit?.fuelEstimate)}
       <p style="font-size: 13px; color: #92400e; background: #fffbeb; padding: 12px; border-radius: 6px;">${t.cancellationNote}</p>
       <p>${t.bye}<br/>${t.team}</p>
       ${contactFooterHtml(lang)}

@@ -365,6 +365,7 @@ export const pageBySlugQuery = `
     pageType,
     excerpt,
     routeStops,
+    totalDistanceKm,
     featuredImage{ ..., asset->, alt },
     seo{
       metaTitle,
@@ -404,6 +405,7 @@ export const tourIdeasQuery = `
     cardTagline,
     cardSummary,
     routeStops,
+    totalDistanceKm,
     featuredImage{ ..., asset->, alt }
   }
 `
@@ -413,6 +415,7 @@ export const circuitsQuery = `
   *[_type == "page" && pageType == "circuit" && language == $locale && !(_id in path("drafts.**"))] | order(title asc) {
     "slug": slug.current,
     title,
+    totalDistanceKm,
     stopDays[] {
       place,
       days

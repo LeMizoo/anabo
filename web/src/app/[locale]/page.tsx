@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { HomeHero } from '@/components/home/HomeHero'
+import { VonjyIntroduction } from '@/components/home/VonjyIntroduction'
 import { JotformWidget } from '@/components/pages/JotformWidget'
 import { PageRenderer } from '@/components/pages/PageRenderer'
 import { sanityClient, getImageUrl } from '@/lib/sanity'
@@ -138,6 +139,7 @@ export default async function HomePage({ params }: Props) {
         }}
       />
       <HomeHero hero={hero} settings={hero.settings} locale={locale} />
+      <VonjyIntroduction locale={locale} />
 
       <PageRenderer
         modules={otherModules}

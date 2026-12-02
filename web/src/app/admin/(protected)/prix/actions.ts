@@ -26,6 +26,43 @@ function readPositiveInteger(value: string, label: string, max = 10000) {
   return number
 }
 
+function readOptionalDistance(value: string, label: string) {
+  if (!value) return null
+  const number = Number(value)
+  if (!Number.isSafeInteger(number) || number < 1 || number > 20000) {
+    throw new Error(`${label} invalide (1 à 20 000 km).`)
+  }
+  return number
+}
+
+export async function saveFuelPricingSettings(formData: FormData) {
+  await requireSuperAdmin()
+
+  const pricePerLitreMGA = readPositiveInteger(
+    readText(formData, 'pricePerLitreMGA'),
+    'Prix du litre',
+    1_000_000,
+  )
+  const consumptionRaw = readText(formData, 'averageConsumptionLPer100Km').replace(',', '.')
+  const averageConsumptionLPer100Km = Number(consumptionRaw)
+  if (
+    !Number.isFinite(averageConsumptionLPer100Km) ||
+    averageConsumptionLPer100Km <= 0 ||
+    averageConsumptionLPer100Km > 100 ||
+    Math.round(averageConsumptionLPer100Km * 100) !== averageConsumptionLPer100Km * 100
+  ) {
+    throw new Error('Consommation invalide (0,01 à 100 L/100 km, deux décimales maximum).')
+  }
+
+  await prisma.fuelPricingSettings.upsert({
+    where: { id: 'default' },
+    create: { id: 'default', pricePerLitreMGA, averageConsumptionLPer100Km },
+    update: { pricePerLitreMGA, averageConsumptionLPer100Km },
+  })
+
+  revalidatePath('/admin/prix')
+}
+
 // ======================================================
 // NOUVELLE ADMINISTRATION : VÉHICULES GLOBAUX
 // ======================================================
@@ -217,6 +254,8 @@ export async function saveEmptyReturnRule(formData: FormData) {
   if (!label) throw new Error('Nom de la règle obligatoire.')
   const days = readDays(readText(formData, 'days'), 'Jours de retour à vide') as number
   const ferryDays = readDays(readText(formData, 'ferryDays'), 'Jours si véhicule embarqué', true)
+  const returnDistanceKm = readOptionalDistance(readText(formData, 'returnDistanceKm'), 'Distance de retour routier')
+  const ferryDistanceKm = readOptionalDistance(readText(formData, 'ferryDistanceKm'), 'Distance de retour avec véhicule embarqué')
   const circuitSlugs = readList(formData, 'circuitSlugs', 'circuitSlugsExtra', 'slug')
   const regionValues = readList(formData, 'regionValues', 'regionValuesExtra', 'slug')
   const keywords = readList(formData, 'keywordsList', 'keywords', 'phrase')
@@ -230,6 +269,8 @@ export async function saveEmptyReturnRule(formData: FormData) {
     label,
     days,
     ferryDays,
+    returnDistanceKm,
+    ferryDistanceKm,
     circuitSlugs: circuitSlugs.join(','),
     regionValues: regionValues.join(','),
     keywords: keywords.length ? keywords.join(',') : null,

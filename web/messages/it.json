@@ -18,7 +18,12 @@
     "eyebrow": "Madagascar Car Rental with Driver-Guide - Malagasy Company",
     "fallbackTitle": "Scopri il Madagascar con noi, autisti-guida malgasci",
     "fallbackDescription": "Viaggia in Madagascar con noi, autisti-guida malgasci apprezzati da viaggiatori di tutto il mondo: tour privati, road trip autentici e viaggi su misura.",
-    "vonjyBadge": "Con noi, autisti-guida apprezzati da viaggiatori di tutto il mondo"
+    "vonjyBadge": "Con noi, autisti-guida apprezzati da viaggiatori di tutto il mondo",
+    "vonjyPhotoAlt": "Vonjy al volante del suo 4x4 in Madagascar",
+    "vonjyEyebrow": "Il tuo autista-guida malgascio",
+    "vonjyPresentationTitle": "Sono Vonjy, la tua guida in Madagascar",
+    "vonjyPresentationText": "Autista-guida certificato dal 2017, ti accompagno alla scoperta del Madagascar e preparo un itinerario secondo il tuo modo di viaggiare.",
+    "vonjyAboutLink": "Scopri la mia storia"
   },
   "footer": {
     "navigation": "Navigazione",
@@ -87,7 +92,7 @@
     "cookieDescription": "Un cookie è un piccolo file di testo salvato sul tuo dispositivo (computer, tablet o smartphone) quando visiti un sito web. Aiuta a ricordare le preferenze dell'utente, semplifica la navigazione e consente alcune funzionalità.",
     "cookiesWeUse": "Quali cookie utilizziamo?",
     "necessaryLabel": "Cookie strettamente necessari:",
-    "necessaryDescription": "Sono indispensabili per il funzionamento del sito (ad esempio, per ricordare la lingua scelta o la sessione se sei un amministratore). Non richiedono il tuo consenso.",
+    "necessaryDescription": "Sono indispensabili per il funzionamento del sito (ad esempio, per ricordare la lingua scelta o mantenere una sessione sicura My Way o di amministrazione). Non richiedono il tuo consenso.",
     "thirdPartyLabel": "Contenuti di terze parti (recensioni Tripadvisor, widget Jotform):",
     "thirdPartyDescription": "Se acconsenti, carichiamo un widget Jotform che mostra le recensioni della nostra pagina Tripadvisor. Jotform e Tripadvisor possono allora impostare i propri cookie. Senza il tuo consenso questo blocco non viene caricato. Non usiamo cookie di misurazione del pubblico né pubblicitari.",
     "manageChoices": "Come posso gestire le mie preferenze?",
@@ -172,7 +177,8 @@
     "required": "Compila i campi obbligatori.",
     "successTitle": "Grazie, la tua richiesta è stata inviata!",
     "successBody": "Ti risponderemo entro 24-48 ore lavorative. Ti abbiamo appena inviato un’e-mail di conferma.",
-    "referenceLabel": "Riferimento"
+    "referenceLabel": "Riferimento",
+    "myWayLink": "Segui questa richiesta in My Way"
   },
   "NotFound": {
     "badge": "ANABO ROADTRIP",
@@ -205,6 +211,8 @@
     "send": "Invia la mia richiesta",
     "cancel": "Annulla",
     "fuelNotice": "Le tariffe comprendono il noleggio del veicolo e l’indennità dell’autista. Il carburante è a carico del cliente per tutta la durata del viaggio, compresi gli eventuali giorni di rientro a vuoto del veicolo ad Antananarivo.",
+    "fuelEstimate": "Stima del carburante separata: {amount}, circa {litres} L per {distance} km e {vehicles} veicolo/i. Da confermare nel preventivo; non è inclusa nel noleggio.",
+    "fuelManual": "Carburante non incluso. Vonjy confermerà la stima nel preventivo perché la distanza esatta non è ancora nota.",
     "includes": "Comprende il noleggio del veicolo, l’indennità dell’autista e, se il tour termina fuori da Antananarivo, i giorni di rientro a vuoto. Carburante non incluso.",
     "timeNotice": "Date e orari sono indicati nell’ora del Madagascar (GMT+3).",
     "receivedAt": "Richiesta registrata il {date} alle {time} (ora del Madagascar, GMT+3), ossia alle {gmt} GMT.",

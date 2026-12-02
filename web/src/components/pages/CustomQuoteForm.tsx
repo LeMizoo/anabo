@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import { AlertCircle, Check, Loader2 } from 'lucide-react'
 import { urlFor } from '@/lib/sanity'
@@ -110,6 +111,12 @@ export function CustomQuoteForm({ block, locale, circuits = [] }: Props) {
         : locale === 'it'
           ? 'Invia un’altra richiesta'
           : 'Envoyer une autre demande',
+    accountLink:
+      locale === 'en'
+        ? 'Track this request in My Way'
+        : locale === 'it'
+          ? 'Segui questa richiesta in My Way'
+          : 'Suivre cette demande dans My Way',
     required:
       locale === 'en'
         ? 'Please fill in your name, email and phone number.'
@@ -335,6 +342,9 @@ export function CustomQuoteForm({ block, locale, circuits = [] }: Props) {
             <div>
               <QuoteReceivedAt iso={receivedAt} locale={locale} />
             </div>
+            <Link href={`/${locale}/compte`} className="mt-4 inline-block text-sm font-semibold text-[#13302A] underline underline-offset-4">
+              {labels.accountLink}
+            </Link>
             <button
               type="button"
               onClick={() => setReference('')}
@@ -465,6 +475,7 @@ export function CustomQuoteForm({ block, locale, circuits = [] }: Props) {
                 vehicleLabel={vehicleOptions.find((v) => v.value === vehicle)?.title || ''}
                 vehicleCount={vehicleCount}
                 circuitSlug="sur-mesure"
+                circuitSlugs={selectedCircuits}
                 circuitTitle={labels.trip}
                 regions={[...regions, ...selectedCircuits]}
                 nosyBeOption={nosyBeOption}

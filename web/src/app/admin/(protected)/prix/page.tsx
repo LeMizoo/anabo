@@ -9,6 +9,7 @@ import {
   deleteEmptyReturnRule,
   saveCircuitDurations,
   saveEmptyReturnRule,
+  saveFuelPricingSettings,
   saveVehicleType,
 } from './actions'
 import { DEFAULT_EMPTY_RETURN_RULES, splitList } from '@/lib/trip-pricing'
@@ -67,6 +68,27 @@ export default async function PricingPage({ searchParams }: Props) {
     }),
   ])
 
+  let fuelSettings: {
+    pricePerLitreMGA: number
+    averageConsumptionLPer100Km: number
+  } | null = null
+  let fuelSettingsUnavailable = false
+  try {
+    const storedFuelSettings = await prisma.fuelPricingSettings.findUnique({
+      where: { id: 'default' },
+      select: { pricePerLitreMGA: true, averageConsumptionLPer100Km: true },
+    })
+    fuelSettings = storedFuelSettings
+      ? {
+          pricePerLitreMGA: storedFuelSettings.pricePerLitreMGA,
+          averageConsumptionLPer100Km: Number(storedFuelSettings.averageConsumptionLPer100Km),
+        }
+      : null
+  } catch (error) {
+    fuelSettingsUnavailable = true
+    console.error('[admin/prix] Paramètres carburant indisponibles :', error)
+  }
+
   const fleetTotal = vehicles.filter((v) => v.active).reduce((sum, v) => sum + v.fleetCount, 0)
 
   let catalogueAvailable = true
@@ -124,12 +146,13 @@ export default async function PricingPage({ searchParams }: Props) {
   )
 
   // ---------- Retours à vide ----------
-  type RuleRow = { id: string; label: string; days: number; ferryDays: number | null; circuitSlugs: string; regionValues: string; keywords: string | null; active: boolean; sortOrder: number }
+  type RuleRow = { id: string; label: string; days: number; ferryDays: number | null; returnDistanceKm: number | null; ferryDistanceKm: number | null; circuitSlugs: string; regionValues: string; keywords: string | null; active: boolean; sortOrder: number }
   let emptyReturnRules: RuleRow[] | null = null
   try {
     emptyReturnRules = await prisma.emptyReturnRule.findMany({ orderBy: [{ sortOrder: 'asc' }, { label: 'asc' }] })
-  } catch {
-    emptyReturnRules = null // table absente : migration 0009 à exécuter
+  } catch (error) {
+    emptyReturnRules = null
+    console.error('[admin/prix] Règles ou distances de retour indisponibles :', error)
   }
 
   // Régions proposées dans le formulaire « voyage sur mesure » (valeurs par langue).
@@ -211,6 +234,54 @@ export default async function PricingPage({ searchParams }: Props) {
             se gèrent dans la page Chauffeurs. Ne créez pas de deuxième ligne pour un même modèle.
           </p>
         </div>
+
+        <form action={saveFuelPricingSettings} className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4">
+          <div className="mb-3">
+            <h3 className="font-semibold text-amber-950">Paramètres de l’estimation carburant</h3>
+            <p className="mt-1 text-sm text-amber-900">
+              Estimation affichée à part du prix de location. Le calcul ajoute 200 km pour les visites et déplacements locaux ; les distances de circuit et de retour se règlent séparément.
+            </p>
+            {fuelSettingsUnavailable && (
+              <p className="mt-2 text-sm font-medium text-red-800">
+                Paramètres non disponibles : exécutez d’abord la migration 0014 dans phpMyAdmin.
+              </p>
+            )}
+            {!fuelSettingsUnavailable && !fuelSettings && (
+              <p className="mt-2 text-sm font-medium text-amber-900">
+                Valeurs initiales proposées : 4 800 MGA/L et 16 L/100 km. Enregistrez-les pour activer le calcul.
+              </p>
+            )}
+          </div>
+          <div className="grid gap-3 sm:grid-cols-3 sm:items-end">
+            <label className="text-sm font-medium text-gray-700">
+              Prix du litre (MGA)
+              <input
+                className={input}
+                name="pricePerLitreMGA"
+                type="number"
+                min="1"
+                max="1000000"
+                step="1"
+                defaultValue={fuelSettings?.pricePerLitreMGA ?? 4800}
+                required
+              />
+            </label>
+            <label className="text-sm font-medium text-gray-700">
+              Consommation moyenne (L/100 km)
+              <input
+                className={input}
+                name="averageConsumptionLPer100Km"
+                type="number"
+                min="0.01"
+                max="100"
+                step="0.01"
+                defaultValue={fuelSettings?.averageConsumptionLPer100Km ?? 16}
+                required
+              />
+            </label>
+            <button className={button}>Enregistrer les paramètres carburant</button>
+          </div>
+        </form>
 
         <div className="space-y-4">
           {vehicles.map((vehicle) => (
@@ -644,16 +715,16 @@ export default async function PricingPage({ searchParams }: Props) {
             Quand un voyage se termine hors d’Antananarivo, le client prend en charge les jours de retour du véhicule et du
             chauffeur (location + indemnité chauffeur). Une règle s’applique au circuit choisi, aux régions cochées dans le
             voyage sur mesure ou, à défaut, aux mots-clés reconnus. Si plusieurs règles correspondent, la plus longue
-            s’applique.
+            s’applique. Les distances routières de retour et de retour avec véhicule embarqué sont nécessaires à l’estimation du carburant ; si elles manquent, Vonjy la confirme dans le devis.
           </p>
         </div>
 
         {emptyReturnRules === null ? (
           <div className="space-y-3 rounded-lg bg-amber-50 p-4 text-sm text-amber-900">
             <p>
-              <strong>Migration à exécuter :</strong> la table des retours à vide n’existe pas encore. Exécutez{' '}
-              <code>prisma/deploy/0009_empty_return_rules_phpmyadmin.sql</code> dans phpMyAdmin. En attendant, le site
-              applique les règles par défaut ci-dessous.
+              <strong>Migration à exécuter :</strong> exécutez{' '}
+              <code>0009_empty_return_rules_phpmyadmin.sql</code> si la table des règles n’existe pas, puis{' '}
+              <code>0014_fuel_estimate_phpmyadmin.sql</code> pour ajouter les distances de retour. En attendant, l’estimation carburant reste à confirmer par Vonjy.
             </p>
             <ul className="list-disc pl-5">
               {DEFAULT_EMPTY_RETURN_RULES.map((r) => (
@@ -682,6 +753,10 @@ export default async function PricingPage({ searchParams }: Props) {
                       <span className="flex flex-wrap items-center gap-2 text-xs text-gray-600">
                         <span className="rounded-full bg-blue-50 px-2 py-0.5 font-semibold text-blue-900">{rule.days} j</span>
                         {rule.ferryDays !== null && <span className="rounded-full bg-amber-50 px-2 py-0.5 text-amber-900">véhicule embarqué : {rule.ferryDays} j</span>}
+                        {rule.returnDistanceKm !== null && <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-emerald-900">retour : {rule.returnDistanceKm} km</span>}
+                        {rule.days > 0 && rule.returnDistanceKm === null && <span className="rounded-full bg-amber-50 px-2 py-0.5 text-amber-900">distance retour à renseigner</span>}
+                        {rule.ferryDistanceKm !== null && <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-emerald-900">retour embarqué : {rule.ferryDistanceKm} km</span>}
+                        {rule.ferryDays !== null && rule.ferryDays > 0 && rule.ferryDistanceKm === null && <span className="rounded-full bg-amber-50 px-2 py-0.5 text-amber-900">distance retour embarqué à renseigner</span>}
                         <span>{ruleCircuits.length} circuit(s) · {ruleRegions.length} région(s)</span>
                         {!rule.active && <span className="rounded-full bg-gray-200 px-2 py-0.5">inactive</span>}
                         <span className="text-gray-400 transition group-open:rotate-90">›</span>
@@ -698,7 +773,7 @@ export default async function PricingPage({ searchParams }: Props) {
                       </label>
                     </div>
 
-                    <div className="grid gap-4 sm:grid-cols-4">
+                    <div className="grid gap-4 sm:grid-cols-6">
                       <label className="text-sm font-medium text-gray-700 sm:col-span-2">
                         Nom (fin du voyage)
                         <input name="label" required maxLength={120} defaultValue={rule?.label || ''} placeholder="Ex. Sud – RN7 (Tuléar)" className={input} />
@@ -710,6 +785,16 @@ export default async function PricingPage({ searchParams }: Props) {
                       <label className="text-sm font-medium text-gray-700">
                         Jours si véhicule embarqué
                         <input name="ferryDays" type="number" min={0} max={60} defaultValue={rule?.ferryDays ?? ''} placeholder="Vide = non proposé" className={input} />
+                      </label>
+                      <label className="text-sm font-medium text-gray-700">
+                        Distance du retour routier (km)
+                        <input name="returnDistanceKm" type="number" min={1} max={20000} step={1} defaultValue={rule?.returnDistanceKm ?? ''} placeholder="À renseigner" className={input} />
+                        <span className="mt-1 block text-xs font-normal text-gray-500">Kilomètres par la route jusqu’à Antananarivo, hors traversée en bac.</span>
+                      </label>
+                      <label className="text-sm font-medium text-gray-700">
+                        Distance du retour avec véhicule embarqué (km)
+                        <input name="ferryDistanceKm" type="number" min={1} max={20000} step={1} defaultValue={rule?.ferryDistanceKm ?? ''} placeholder="Si applicable" className={input} />
+                        <span className="mt-1 block text-xs font-normal text-gray-500">Kilomètres par la route ; ne pas compter la traversée en bac.</span>
                       </label>
                     </div>
 

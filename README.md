@@ -22,11 +22,14 @@ Site web multilingue (FR / EN / IT) de **roadtrip.anabo.mg** : location de voitu
 ### Site public (`/fr`, `/en`, `/it`)
 
 - **Accueil, Madagascar, Idées de circuits, Conseils de voyage, À propos, Contact**, gérés dans Sanity. La page Idées de circuits complète les circuits publiés par les idées FR/EN/IT de `web/src/lib/anabo-curated-content.ts` uniquement lorsque leur slug est absent, afin d’éviter les doublons.
+- La signature **« Your trip, your way! »** est cohérente dans l’en-tête et le pied de page. L’accueil présente aussi Vonjy avec sa photo au volant.
+- **En-tête** : sélecteur de langue réduit aux drapeaux (la langue active est entourée d’un anneau terre rouge) et bouton **My Way** (panier) toujours visible.
 - **Madagascar** : présentation de l’île (situation, relief, climat, histoire) et galerie de 79 photos légendées (`#photos`), ouvrable en diaporama plein écran (clic ou toucher, flèches, glissement, lecture automatique). L’ancienne page Galerie redirige ici (308).
 - **10 circuits** : repères (durée, étapes, départ et arrivée), menu déroulant « Changer de circuit » listant tous les circuits et puces « Sur cette page » sous l’en-tête, parcours animé, programme jour par jour en frise, recommandations « À découvrir » en boucle continue (pause au survol ou au toucher, désactivée si le visiteur réduit les animations) suivies d’une rangée de vidéos contrôlables, galerie « Photos du circuit » en mosaïque (photos jamais recadrées), barre « Demander un devis » (`/contact?circuit=…` présélectionne le circuit) ; **voyage sur mesure**.
 - Dans Sanity, le bloc **Vidéo** s’ajoute aux modules de page. Les vidéos de la rangée globale « À découvrir » se gèrent dans **Paramètres du site → Vidéos « À découvrir »** ; elles sont affichées sur tous les circuits, peuvent être activées/désactivées et comporter des titres et descriptions FR/EN/IT.
 - **FAQ** (`/faq`) : 30 questions en 6 thèmes, avec données structurées `FAQPage`.
-- **Demande de devis** : montant exact affiché dès le choix du circuit (durée du programme), fourchette selon la saison et l’état des routes, cumul des circuits (extensions et « circuits à combiner » du sur mesure), retours à vide et option Nosy Be, proposition d’un circuit complémentaire quand les dates dépassent le programme ; récapitulatif avant envoi, e-mails Resend au client et à l’équipe, suivi client sur `/devis/[référence]`.
+- **Demande de devis** : montant exact affiché dès le choix du circuit (durée du programme), fourchette selon la saison et l’état des routes, cumul des circuits (extensions et « circuits à combiner » du sur mesure), retours à vide et option Nosy Be, proposition d’un circuit complémentaire quand les dates dépassent le programme ; estimation carburant séparée du prix de location (distance du circuit + retour à vide + 200 km locaux, consommation moyenne et prix au litre configurables), récapitulatif avant envoi, e-mails Resend au client et à l’équipe, suivi client sur `/devis/[référence]`. Si un itinéraire combiné ou une distance manque, le carburant est signalé comme à confirmer par Vonjy.
+- **Espace client My Way** : connexion Google avec adresse vérifiée, panier de circuits persistant entre appareils, préparation d’une demande groupée, et suivi des demandes existantes (statut, circuit, dates, proposition et paiements). Les dossiers sont retrouvés par adresse e-mail Google vérifiée; les notes internes ne sont jamais affichées. Les témoignages envoyés par le client, le chat et le partage de fichiers ne font pas partie de cette version.
 - **Pages juridiques** (liens centrés sous la ligne du pied de page, au-dessus du copyright) : Annulation et remboursement (`/annulation`), Politique de confidentialité (`/privacy-policy`), Conditions générales d’utilisation (`/terms`), Avertissement (`/disclaimer`), Conditions de paiement (`/payment-terms`, identité de l’entreprise et paramètres de paiement lus dans les sources officielles), Préférences de cookies (`/cookie-preferences`), politique de cookies (`/politique-cookies`) ; bandeau de consentement.
 - Responsive de 320 px à l’écran large ; heures affichées en heure de Madagascar (GMT+3).
 
@@ -38,7 +41,7 @@ Site web multilingue (FR / EN / IT) de **roadtrip.anabo.mg** : location de voitu
 | Demandes de devis | Liste paginée (10 par page), filtres, archivage manuel ou par règle, fiche détaillée avec « Résumé du voyage » (séjour, montant ventilé, écart avec l’estimation, acompte, solde, reste) |
 | Planning | Voyages confirmés et chevauchements véhicules/chauffeurs (« Mes voyages » pour un chauffeur) |
 | Chauffeurs | Équipe et renforts temporaires |
-| Prix et véhicules | Onglets **Véhicules** (un modèle par ligne avec le nombre de véhicules de la flotte), **Durées des circuits**, **Retours à vide** (super-admin) |
+| Prix et véhicules | Onglets **Véhicules** (un modèle par ligne, flotte et paramètres carburant), **Durées des circuits**, **Retours à vide** (jours et distances routières, super-admin) |
 | Comptabilité | Chiffre d’affaires ventilé (location, indemnités, autres frais), encaissé dont acomptes et soldes, reste à encaisser, indemnités par chauffeur (versées / à verser), export CSV (super-admin) |
 | Paiement et acompte | Taux d’acompte et instructions de paiement (super-admin) |
 | Utilisateurs | Invitation, modification, activation et suppression des comptes, fiche chauffeur liée (super-admin) |
@@ -93,7 +96,7 @@ Ne jamais committer ces fichiers. Variables utilisées :
 - Sanity : `NEXT_PUBLIC_SANITY_PROJECT_ID`, `NEXT_PUBLIC_SANITY_DATASET`, `NEXT_PUBLIC_SANITY_API_VERSION`, `SANITY_API_READ_TOKEN`, `SANITY_REVALIDATE_SECRET`
 - Site : `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_SITE_NAME`, `NEXT_PUBLIC_WHATSAPP_NUMBER`, `NEXT_PUBLIC_TRIPADVISOR_URL`
 - E-mails : `RESEND_API_KEY`, `CONTACT_EMAIL`
-- Base et authentification : `DATABASE_URL`, `AUTH_SECRET`, `AUTH_URL`, `AUTH_TRUST_HOST`
+- Base et authentification : `DATABASE_URL`, `AUTH_SECRET`, `AUTH_URL`, `AUTH_TRUST_HOST`, `AUTH_GOOGLE_CLIENT_ID`, `AUTH_GOOGLE_CLIENT_SECRET`
 - Notifications push et tâches planifiées : `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`, `CRON_SECRET`
 
 ## Build et vérifications
@@ -107,17 +110,19 @@ npm run build
 
 ## Base de données
 
-Les migrations sont dans `web/prisma/migrations/` (0001 à 0012). En production, la base est modifiée **uniquement** en exécutant dans phpMyAdmin, après sauvegarde, le script correspondant de `web/prisma/deploy/` (tables préfixées `anabomg1_anabo_roadtrip`), **avant** de déployer la version qui l’utilise.
+Les migrations Prisma sont dans `web/prisma/migrations/` (0001 à 0014) et les scripts de production correspondants dans `web/prisma/deploy/` (0009 à 0014). En production, la base est modifiée **uniquement** en exécutant dans phpMyAdmin, après sauvegarde, le script correspondant (tables préfixées `anabomg1_anabo_roadtrip`), **avant** de déployer la version qui l’utilise.
 
 - 0009 (règles de retour à vide paramétrables) : appliquée.
 - 0010 (rôle Chauffeur, `AdminUser.driverId`, `QuoteRequest.balancePaidAt`) : appliquée le 27/11/2026.
 - 0011 (ventilation comptable : `vehicleAmount`, `driverAmount`, `otherAmount`, `driverPaidAt`) : appliquée le 27/11/2026.
 - 0012 (`VehicleType.fleetCount` ; flotte au 30/11/2026 : 5 Toyota Prado, 3 Hyundai Grand Starex ; doublon `minivan2` désactivé) : appliquée et données vérifiées en production le 01/12/2026.
+- 0013 (comptes Google des clients et panier persistant My Way) : `web/prisma/deploy/0013_customer_accounts_my_way_phpmyadmin.sql` ; appliquée (tables vérifiées en production le 02/12/2026).
+- 0014 (paramètres carburant et distances de retour routier) : `web/prisma/deploy/0014_fuel_estimate_phpmyadmin.sql` ; appliquée (table et colonnes vérifiées en production le 02/12/2026). Valeurs initiales : 4 800 MGA/L et 16 L/100 km. Renseigner les distances des circuits dans leur document français Sanity, ainsi que les distances de retour dans Admin > Prix et véhicules. La marge fixe de 200 km est ajoutée une seule fois par estimation.
 
 ## Déploiement (production)
 
 1. Construire en local : `cd web && npm run build`.
-2. Créer l’archive : `tar --exclude='.next/cache' -czf next-build-AAAAMMJJ.tar.gz .next public/admin-sw.js public/videos/rn7.mp4 public/videos/valahara.mp4`.
+2. Créer l’archive : `tar --exclude='.next/cache' -czf next-build-AAAAMMJJ.tar.gz .next public/admin-sw.js public/videos/rn7.mp4 public/videos/valahara.mp4 public/sary/MANAGER-580x450.jpg`.
 3. L’envoyer dans `~/roadtrip.anabo.mg/` sur le serveur, puis :
 
 ```bash
@@ -132,7 +137,10 @@ En cas de problème : `rm -rf .next && mv .next.old .next && touch tmp/restart.t
 
 Le Studio se publie avec `npm run deploy:studio`. Les modifications de contenu Sanity sont visibles sur le site sans redéploiement.
 
+**Connexion Google : pas encore active en production au 02/12/2026** (les variables `AUTH_GOOGLE_CLIENT_ID` et `AUTH_GOOGLE_CLIENT_SECRET` manquent sur le serveur ; la page de connexion l’indique aux clients). Pour l’activer, utiliser le compte de gestion Google `roadtripanabomg@gmail.com` afin de créer un OAuth Client ID de type **Web application** dans Google Cloud Console. Autoriser l’URI de redirection `https://roadtrip.anabo.mg/api/auth/callback/google`, puis renseigner le Client ID et le Client Secret dans `AUTH_GOOGLE_CLIENT_ID` et `AUTH_GOOGLE_CLIENT_SECRET` dans le `.env` du serveur et redémarrer (`touch tmp/restart.txt`), sans redéploiement. L’adresse e-mail est le compte qui gère l’application OAuth, pas le Client ID ni le secret. Configurer également `http://localhost:3000/api/auth/callback/google` en développement.
+
 Le compte rendu de la livraison des vidéos gérées par Sanity (archive, BUILD_ID et état des déploiements) est dans [docs/livraison-videos-sanity-2026-12-01.md](docs/livraison-videos-sanity-2026-12-01.md).
+Le compte rendu de la livraison de l’espace client My Way (archive, BUILD_ID et prérequis de production) est dans [docs/livraison-my-way-2026-12-02.md](docs/livraison-my-way-2026-12-02.md).
 
 ## Référencement
 

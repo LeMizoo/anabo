@@ -1,6 +1,11 @@
 'use server'
 
-import { calculateTripVehiclePrice, getPublicVehicleTypes, getVehicleShippingContext } from '@/lib/trip-pricing'
+import {
+  calculateTripVehiclePrice,
+  getPublicVehicleTypes,
+  getVehicleShippingContext,
+  type PublicFuelEstimate,
+} from '@/lib/trip-pricing'
 import { getPaymentSettings } from '@/lib/payment-settings'
 import { isNosyBeOption, type NosyBeOption, type VehicleShippingContext } from '@/lib/nosy-be-option'
 
@@ -10,6 +15,7 @@ type CalculateTripVehiclePriceInput = {
   vehicleCount: number
   destination?: string | null
   circuitSlug?: string | null
+  circuitSlugs?: string[] | null
   circuitTitle?: string | null
   regions?: string[] | null
   nosyBeOption?: NosyBeOption | null
@@ -23,6 +29,8 @@ export type PublicTripVehicleEstimate = {
   vehicleName: string
   /** Formule « véhicule embarqué » vers Nosy Be : frais de bac du véhicule en sus. */
   vehicleFerryNotIncluded: boolean
+  /** Estimation indicative distincte du prix de location. */
+  fuelEstimate: PublicFuelEstimate | null
 }
 
 /**
@@ -55,6 +63,13 @@ export async function calculateTripVehiclePriceAction(
         .filter(Boolean)
         .slice(0, 20)
     : null
+  const safeCircuitSlugs = Array.isArray(input.circuitSlugs)
+    ? input.circuitSlugs
+        .filter((item): item is string => typeof item === 'string')
+        .map((item) => item.trim().slice(0, 191))
+        .filter(Boolean)
+        .slice(0, 20)
+    : null
 
   const result = await calculateTripVehiclePrice({
     vehicleCode: input.vehicleCode,
@@ -68,6 +83,7 @@ export async function calculateTripVehiclePriceAction(
       typeof input.circuitSlug === 'string'
         ? input.circuitSlug.trim().slice(0, 191) || null
         : null,
+    circuitSlugs: safeCircuitSlugs,
     circuitTitle:
       typeof input.circuitTitle === 'string'
         ? input.circuitTitle.trim().slice(0, 191) || null
@@ -85,6 +101,14 @@ export async function calculateTripVehiclePriceAction(
     days: result.days,
     vehicleName: result.vehicleName,
     vehicleFerryNotIncluded: !!result.emptyReturn.vehicleFerryNotIncluded,
+    fuelEstimate: result.fuelEstimate
+      ? {
+          totalDistanceKm: result.fuelEstimate.totalDistanceKm,
+          estimatedLitres: result.fuelEstimate.estimatedLitres,
+          vehicleCount: result.fuelEstimate.vehicleCount,
+          totalCostMGA: result.fuelEstimate.totalCostMGA,
+        }
+      : null,
   }
 }
 

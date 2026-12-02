@@ -2,14 +2,14 @@
 
 import Link from 'next/link'
 import Image from 'next/image'
-import { ArrowUpRight, Menu, X } from 'lucide-react'
+import { ArrowUpRight, Menu, ShoppingBag, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { cn } from '@/lib/utils'
 import { ThemeToggle } from '@/components/ui/ThemeToggle'
 import type { SiteSettings } from '@/lib/types'
-import { SITE_NAME } from '@/lib/site'
+import { BRAND_SLOGAN, SITE_NAME } from '@/lib/site'
 
 const navigation = [
   { key: 'madagascar', href: '/madagascar' },
@@ -20,9 +20,9 @@ const navigation = [
 ]
 
 const locales = [
-  { code: 'en', label: 'EN', name: 'English', flagClass: 'fi fi-gb' },
-  { code: 'fr', label: 'FR', name: 'Français', flagClass: 'fi fi-fr' },
-  { code: 'it', label: 'IT', name: 'Italiano', flagClass: 'fi fi-it' },
+  { code: 'en', name: 'English', flagClass: 'fi fi-gb' },
+  { code: 'fr', name: 'Français', flagClass: 'fi fi-fr' },
+  { code: 'it', name: 'Italiano', flagClass: 'fi fi-it' },
 ]
 
 export function Header({ settings }: { settings?: SiteSettings | null }) {
@@ -71,7 +71,7 @@ export function Header({ settings }: { settings?: SiteSettings | null }) {
   }, [mobileOpen])
 
   const languageSwitcher = showLanguageSwitcher && (
-    <nav aria-label="Langue / Language" className="flex items-center gap-1 sm:gap-1.5">
+    <nav aria-label="Langue / Language" className="flex items-center gap-0.5 sm:gap-1">
       {locales.map((locale) => {
         const active = currentLocale === locale.code
         return (
@@ -84,18 +84,21 @@ export function Header({ settings }: { settings?: SiteSettings | null }) {
             aria-current={active ? 'true' : undefined}
             title={locale.name}
             className={cn(
-              'flex items-center gap-1.5 rounded-full px-1.5 py-1 text-xs font-semibold transition-all duration-200 sm:px-2.5',
+              'flex h-9 w-9 items-center justify-center rounded-full transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2',
               active
-                ? 'bg-ink text-white shadow-sm dark:bg-primary-500'
+                ? 'text-ink dark:text-white'
                 : 'text-ink/70 hover:bg-ink/5 hover:text-ink dark:text-gray-300 dark:hover:bg-gray-800 dark:hover:text-white',
             )}
           >
             <span
               aria-hidden="true"
-              className={cn(locale.flagClass, 'rounded-[3px] shadow-sm')}
-              style={{ width: '20px', height: '14px', backgroundSize: 'cover' }}
+              className={cn(
+                locale.flagClass,
+                'rounded-[3px] shadow-sm',
+                active && 'ring-2 ring-accent ring-offset-2 ring-offset-cream-light dark:ring-offset-gray-900',
+              )}
+              style={{ width: '18px', height: '12px', backgroundSize: 'cover' }}
             />
-            <span className="hidden sm:inline">{locale.label}</span>
           </Link>
         )
       })}
@@ -113,7 +116,7 @@ export function Header({ settings }: { settings?: SiteSettings | null }) {
             {showLogo && (
               <Link
                 href={getHref('')}
-                className="flex shrink-0 items-center transition-opacity hover:opacity-80"
+                className="flex shrink-0 flex-col items-start transition-opacity hover:opacity-80"
                 aria-label={SITE_NAME}
               >
                 <Image
@@ -126,6 +129,9 @@ export function Header({ settings }: { settings?: SiteSettings | null }) {
                   style={{ ['--logo-h' as string]: `${logoHeight}px`, opacity: logoOpacity }}
                   priority
                 />
+                <span className="mt-0.5 hidden whitespace-nowrap text-[10px] font-semibold tracking-wide text-ink/65 md:block">
+                  {BRAND_SLOGAN}
+                </span>
               </Link>
             )}
             {languageSwitcher}
@@ -164,6 +170,15 @@ export function Header({ settings }: { settings?: SiteSettings | null }) {
           )}
 
           <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+            <Link
+              href={getHref('/my-way')}
+              aria-label="My Way"
+              title="My Way"
+              className="inline-flex items-center gap-2 rounded-full border border-ink/10 bg-white/70 px-3 py-2 text-sm font-semibold text-[#13302A] transition hover:border-accent/50 hover:text-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            >
+              <ShoppingBag aria-hidden="true" className="h-4 w-4" />
+              <span className="hidden sm:inline">My Way</span>
+            </Link>
             <Link href={getHref('/contact')} className="btn-ink hidden !px-5 !py-2.5 xl:inline-flex">
               {t('quote')}
               <ArrowUpRight className="h-4 w-4" aria-hidden="true" />

@@ -1,0 +1,91 @@
+'use client'
+
+import Link from 'next/link'
+import { useState } from 'react'
+import { ArrowRight, Trash2 } from 'lucide-react'
+
+export type MyWayItem = {
+  circuitSlug: string
+  circuitTitle: string
+}
+
+type Props = {
+  items: MyWayItem[]
+  locale: 'fr' | 'en' | 'it'
+}
+
+const labels = {
+  fr: {
+    empty: 'Votre panier est vide. Parcourez les circuits et ajoutez ceux qui vous intéressent.',
+    explore: 'Découvrir les circuits',
+    remove: 'Retirer',
+    quote: 'Demander un devis pour ces circuits',
+    error: 'Impossible de modifier votre panier.',
+  },
+  en: {
+    empty: 'Your basket is empty. Browse the tours and add the ones you are interested in.',
+    explore: 'Explore the tours',
+    remove: 'Remove',
+    quote: 'Request a quote for these tours',
+    error: 'Could not update your basket.',
+  },
+  it: {
+    empty: 'Il tuo carrello è vuoto. Sfoglia i circuiti e aggiungi quelli che ti interessano.',
+    explore: 'Scopri i circuiti',
+    remove: 'Rimuovi',
+    quote: 'Richiedi un preventivo per questi circuiti',
+    error: 'Impossibile aggiornare il carrello.',
+  },
+}
+
+export function MyWayCart({ items: initialItems, locale }: Props) {
+  const [items, setItems] = useState(initialItems)
+  const [error, setError] = useState('')
+  const copy = labels[locale]
+
+  const remove = async (slug: string) => {
+    setError('')
+    try {
+      const response = await fetch(`/api/client/cart/${encodeURIComponent(slug)}`, { method: 'DELETE' })
+      if (!response.ok) throw new Error('Cart request failed')
+      setItems((current) => current.filter((item) => item.circuitSlug !== slug))
+    } catch (cause) {
+      console.error('[my-way] Could not remove circuit:', cause)
+      setError(copy.error)
+    }
+  }
+
+  const quoteHref = `/${locale}/contact?circuits=${encodeURIComponent(items.map((item) => item.circuitSlug).join(','))}`
+
+  if (items.length === 0) {
+    return (
+      <div className="rounded-2xl border border-ink/10 bg-white p-7 text-center shadow-sm">
+        <p className="text-ink/70">{copy.empty}</p>
+        <Link href={`/${locale}/tour-ideas`} className="btn-ink mt-5 inline-flex">{copy.explore}</Link>
+      </div>
+    )
+  }
+
+  return (
+    <div>
+      {error && <p role="alert" className="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-800">{error}</p>}
+      <ul className="space-y-3">
+        {items.map((item) => (
+          <li key={item.circuitSlug} className="flex items-center justify-between gap-4 rounded-xl border border-ink/10 bg-white p-4 shadow-sm">
+            <Link href={`/${locale}/${item.circuitSlug}`} className="font-medium text-[#13302A] underline-offset-4 hover:underline">
+              {item.circuitTitle}
+            </Link>
+            <button type="button" onClick={() => void remove(item.circuitSlug)} className="inline-flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-sm text-ink/65 transition hover:bg-red-50 hover:text-red-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+              <Trash2 aria-hidden="true" className="h-4 w-4" />
+              <span className="sr-only sm:not-sr-only">{copy.remove}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      <Link href={quoteHref} className="btn-accent mt-6 inline-flex">
+        {copy.quote}
+        <ArrowRight aria-hidden="true" className="h-4 w-4" />
+      </Link>
+    </div>
+  )
+}

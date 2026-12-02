@@ -1,5 +1,7 @@
 export const SITE_NAME = 'ANABO Roadtrip Madagascar'
 
+export const BRAND_SLOGAN = 'Your trip, your way!'
+
 export const SITE_DESCRIPTION =
   'Madagascar Car Rental with Driver-Guide - Malagasy Company'
 

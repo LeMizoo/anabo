@@ -10,6 +10,7 @@ import {
   listPublicVehiclesAction,
   type PublicVehicleOption,
 } from '@/lib/trip-pricing-actions'
+import type { PublicFuelEstimate } from '@/lib/trip-pricing'
 import { involvesNorth, NOSY_BE_DEFAULT_OPTION, type NosyBeOption, type VehicleShippingContext } from '@/lib/nosy-be-option'
 
 export type QuoteEstimate = {
@@ -31,6 +32,7 @@ export type QuoteEstimate = {
   /** Nord et Nosy Be : formule retenue et frais de bac du véhicule en sus. */
   nosyBeOption: NosyBeOption | null
   vehicleFerryNotIncluded: boolean
+  fuelEstimate: PublicFuelEstimate | null
 }
 
 type Props = {
@@ -46,6 +48,7 @@ type Props = {
   vehicleCount: number
   destination?: string | null
   circuitSlug?: string | null
+  circuitSlugs?: string[] | null
   circuitTitle?: string | null
   regions?: string[] | null
   nosyBeOption?: NosyBeOption
@@ -92,6 +95,7 @@ export function QuoteEstimatePanel({
   vehicleCount,
   destination = null,
   circuitSlug = null,
+  circuitSlugs = null,
   circuitTitle = null,
   regions = null,
   nosyBeOption = NOSY_BE_DEFAULT_OPTION,
@@ -111,6 +115,7 @@ export function QuoteEstimatePanel({
   const [estimate, setEstimate] = useState<QuoteEstimate | null>(null)
 
   const regionsKey = Array.isArray(regions) ? regions.join('|') : ''
+  const circuitSlugsKey = Array.isArray(circuitSlugs) ? circuitSlugs.join('|') : ''
   const [shippingContext, setShippingContext] = useState<VehicleShippingContext | null>(null)
   const north = involvesNorth(circuitSlug, regions, shippingContext)
   const effectiveNosyBe: NosyBeOption | null = north ? nosyBeOption : null
@@ -154,6 +159,9 @@ export function QuoteEstimatePanel({
     const normalizedRegions = Array.isArray(regions)
       ? regions.map((r) => r.trim()).filter(Boolean)
       : null
+    const normalizedCircuitSlugs = circuitSlugsKey
+      ? circuitSlugsKey.split('|').filter(Boolean)
+      : null
 
     const runSingle = async (d: number) =>
       calculateTripVehiclePriceAction({
@@ -162,6 +170,7 @@ export function QuoteEstimatePanel({
         vehicleCount: safeCount,
         destination,
         circuitSlug,
+        circuitSlugs: normalizedCircuitSlugs,
         circuitTitle,
         regions: normalizedRegions,
         nosyBeOption: effectiveNosyBe,
@@ -212,6 +221,7 @@ export function QuoteEstimatePanel({
             vehicleName: res.vehicleName,
             nosyBeOption: effectiveNosyBe,
             vehicleFerryNotIncluded: res.vehicleFerryNotIncluded,
+            fuelEstimate: res.fuelEstimate,
           })
           return
         }
@@ -245,6 +255,7 @@ export function QuoteEstimatePanel({
           vehicleName: low.vehicleName,
           nosyBeOption: effectiveNosyBe,
           vehicleFerryNotIncluded: low.vehicleFerryNotIncluded || high.vehicleFerryNotIncluded,
+          fuelEstimate: low.fuelEstimate,
         })
       } catch {
         if (!active) return
@@ -266,6 +277,7 @@ export function QuoteEstimatePanel({
     maxDays,
     destination,
     circuitSlug,
+    circuitSlugsKey,
     circuitTitle,
     regionsKey,
     effectiveNosyBe,
@@ -279,6 +291,15 @@ export function QuoteEstimatePanel({
     : null
   const shortDates = estimate && estimate.days && programMinDays && estimate.days < programMinDays
   const depositText = estimate ? formatRange(estimate.depositMin, estimate.depositMax, estimate.currency, locale) : null
+  const intlLocale = locale === 'en' ? 'en-GB' : locale === 'it' ? 'it-IT' : 'fr-FR'
+  const fuelEstimateText = estimate?.fuelEstimate
+    ? t('fuelEstimate', {
+        amount: formatMoney(estimate.fuelEstimate.totalCostMGA, 'MGA', locale),
+        litres: new Intl.NumberFormat(intlLocale, { maximumFractionDigits: 1 }).format(estimate.fuelEstimate.estimatedLitres),
+        distance: new Intl.NumberFormat(intlLocale).format(estimate.fuelEstimate.totalDistanceKm),
+        vehicles: estimate.fuelEstimate.vehicleCount,
+      })
+    : t('fuelManual')
 
   return (
     <div className="space-y-4 rounded-2xl border border-[#13302A]/15 bg-[#F6F1E9] p-5">
@@ -298,6 +319,11 @@ export function QuoteEstimatePanel({
           <Fuel className="mt-0.5 h-4 w-4 shrink-0 text-[#D2540F]" aria-hidden="true" />
           <span>{t('fuelNotice')}</span>
         </p>
+        {status !== 'ready' && (
+          <p className="pl-6 text-xs text-amber-900" data-testid="fuel-manual">
+            {t('fuelManual')}
+          </p>
+        )}
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
@@ -422,6 +448,10 @@ export function QuoteEstimatePanel({
           )}
 
           <p className="pt-1 text-xs text-slate-500">{t('includes')}</p>
+          <p className="flex items-start gap-2 text-xs text-slate-700" data-testid="fuel-estimate">
+            <Fuel className="mt-0.5 h-4 w-4 shrink-0 text-[#D2540F]" aria-hidden="true" />
+            <span>{fuelEstimateText}</span>
+          </p>
           {estimate.vehicleFerryNotIncluded && (
             <p className="text-xs font-medium text-amber-800">{t('nosyBeFerryFees')}</p>
           )}
