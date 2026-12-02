@@ -153,7 +153,7 @@ Le compte rendu de la livraison de l’espace client My Way (archive, BUILD_ID e
 - **Polices** : Outfit pour tout le site, Fraunces italique pour la fin des titres (`AccentTitle`, automatique : dernière proposition ou dernier mot). Les polices choisies dans Sanity sont ramenées à la charte (`tailwind.config.ts`).
 - **Couleurs** : encre `#13302A` (`ink`), accent terre rouge `#D2540F` (`accent`), fond crème `#FAF7F2` / `#F6F1E9` (`cream`).
 - **Composants** : hero en deux volets (`SplitHero`), boutons `btn-accent`, `btn-ink`, `btn-outline`, surtitres `eyebrow` (`web/src/app/globals.css`).
-- **Animations** : deux 4x4 roulent sur les ondes du hero (grand écran), un point parcourt les étapes du circuit, la frise du programme se remplit au défilement ; toutes désactivées si le visiteur demande de réduire les animations.
+- **Animations** : l’icône Prado 4x4 (`web/src/components/ui/Prado4x4Icon.tsx` : carrosserie à la couleur courante — terre rouge ou encre —, détails crème, roues encre) roule sur les ondes du hero (grand écran), parcourt les étapes du circuit et suit la frise du programme, qui se remplit au défilement ; toutes désactivées si le visiteur demande de réduire les animations.
 - **Diaporama** : composant `Lightbox` (`web/src/components/ui/Lightbox.tsx`), réutilisable pour d’autres galeries.
 
 ## Conventions de contenu
