@@ -362,6 +362,7 @@ export async function getPublicVehicleTypes(): Promise<PublicVehicleType[]> {
   })
 }
 
+/** Visites et déplacements locaux : 200 km ajoutés pour chaque circuit du voyage. */
 const LOCAL_DISTANCE_ALLOWANCE_KM = 200
 let fuelSettingsWarningShown = false
 
@@ -381,7 +382,7 @@ async function calculateFuelEstimate(
       .map(normalizeSlug)
       .filter(Boolean),
   )]
-  if (slugs.length !== 1) return null
+  if (slugs.length === 0) return null
   if (input.regions?.some((region) => !slugs.includes(normalizeSlug(region)))) return null
   if (emptyReturn.returnDays > 0 && emptyReturn.distanceKm === null) return null
 
@@ -393,6 +394,8 @@ async function calculateFuelEstimate(
           totalDistanceKm
         }`,
         { slugs },
+        // Toujours la valeur actuelle : une distance saisie dans Sanity doit compter dès la prochaine estimation.
+        { cache: 'no-store' },
       ),
       prisma.fuelPricingSettings.findUnique({
         where: { id: 'default' },
@@ -403,9 +406,12 @@ async function calculateFuelEstimate(
       }),
     ])
 
-    const circuitDistanceKm = routes.find((route) => route.slug === slugs[0])?.totalDistanceKm
-    if (!Number.isSafeInteger(circuitDistanceKm) || !circuitDistanceKm || circuitDistanceKm < 1 || circuitDistanceKm > 20000) {
-      return null
+    // Distance du voyage = somme des distances des circuits choisis ; une distance manquante => estimation manuelle.
+    let circuitDistanceKm = 0
+    for (const slug of slugs) {
+      const distance = routes.find((route) => route.slug === slug)?.totalDistanceKm
+      if (!Number.isSafeInteger(distance) || !distance || distance < 1 || distance > 20000) return null
+      circuitDistanceKm += distance
     }
 
     if (!settings) {
@@ -432,7 +438,8 @@ async function calculateFuelEstimate(
 
     const emptyReturnDistanceKm = emptyReturn.returnDays === 0 ? 0 : emptyReturn.distanceKm
     if (emptyReturnDistanceKm === null) return null
-    const totalDistanceKm = circuitDistanceKm + emptyReturnDistanceKm + LOCAL_DISTANCE_ALLOWANCE_KM
+    const localDistanceKm = LOCAL_DISTANCE_ALLOWANCE_KM * slugs.length
+    const totalDistanceKm = circuitDistanceKm + emptyReturnDistanceKm + localDistanceKm
     const rawLitres = (totalDistanceKm * consumptionLPer100Km * input.vehicleCount) / 100
     const estimatedLitres = Math.round(rawLitres * 10) / 10
     const totalCostMGA = Math.round(rawLitres * pricePerLitreMGA)
@@ -444,7 +451,7 @@ async function calculateFuelEstimate(
     return {
       circuitDistanceKm,
       emptyReturnDistanceKm,
-      localDistanceKm: LOCAL_DISTANCE_ALLOWANCE_KM,
+      localDistanceKm,
       totalDistanceKm,
       estimatedLitres,
       pricePerLitreMGA,

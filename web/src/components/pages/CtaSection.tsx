@@ -5,6 +5,7 @@ import type { Locale } from '@/lib/i18n'
 import { brandTextColor, titleCase, titleSizeClass, headingFont } from '@/lib/typography'
 import { localizeInternalPath } from '@/lib/localized-path'
 import { AccentTitle } from '@/components/ui/AccentTitle'
+import { ContactMeButtons } from '@/components/ui/ContactMeButtons'
 
 type Props = {
   block: CtaBlock
@@ -44,15 +45,18 @@ export function CtaSection({ block, locale }: Props) {
           </p>
         )}
 
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
         {block.buttonLabel && block.buttonLink && (
           <Link
             href={localizeInternalPath(block.buttonLink, locale)}
-            className={`mt-8 ${secondary ? 'btn-ink' : 'btn-accent'}`}
+            className={secondary ? 'btn-ink' : 'btn-accent'}
           >
             {block.buttonLabel}
             <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         )}
+          <ContactMeButtons locale={locale} tone={secondary ? 'dark' : 'light'} existingHrefs={[block.buttonLink]} />
+        </div>
       </div>
     </section>
   )

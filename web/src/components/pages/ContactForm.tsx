@@ -15,6 +15,7 @@ import { QuoteReviewDialog } from './QuoteReviewDialog'
 import { QuoteReceivedAt } from './QuoteReceivedAt'
 import { NOSY_BE_DEFAULT_OPTION, type NosyBeOption } from '@/lib/nosy-be-option'
 import { AccentTitle } from '@/components/ui/AccentTitle'
+import { ContactMeButtons } from '@/components/ui/ContactMeButtons'
 
 type Circuit = {
   slug: string
@@ -855,6 +856,7 @@ export function ContactForm({
               {t('openQuote')}
             </button>
           </div>
+          <ContactMeButtons locale={locale} className="mt-4 justify-center" />
         </div>
         {modalOpen && renderModal()}
       </section>

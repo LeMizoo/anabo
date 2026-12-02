@@ -10,6 +10,7 @@ import type { Locale } from '@/lib/i18n'
 import { SITE_DESCRIPTION } from '@/lib/site'
 import { ImagePlaceholder } from '@/components/pages/ImagePlaceholder'
 import { SplitHero } from '@/components/pages/SplitHero'
+import { ContactMeButtons } from '@/components/ui/ContactMeButtons'
 
 type HomeHeroProps = {
   hero: HeroBlock
@@ -59,7 +60,6 @@ export async function HomeHero({ hero, settings, locale }: HomeHeroProps) {
         <span>{t('vonjyBadge')}</span>
       </p>
 
-      {(hero.ctaPrimary?.label || hero.ctaSecondary?.label) && (
         <div className="mt-9 flex flex-wrap gap-3">
           {hero.ctaPrimary?.label && hero.ctaPrimary.link && (
             <Link href={localizeInternalPath(hero.ctaPrimary.link, locale)} className="btn-accent">
@@ -75,8 +75,12 @@ export async function HomeHero({ hero, settings, locale }: HomeHeroProps) {
               {hero.ctaSecondary.label}
             </Link>
           )}
+          <ContactMeButtons
+            locale={locale}
+            tone="hero"
+            existingHrefs={[hero.ctaPrimary?.link, hero.ctaSecondary?.link]}
+          />
         </div>
-      )}
     </SplitHero>
   )
 }

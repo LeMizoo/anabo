@@ -10,6 +10,7 @@ import { cn } from '@/lib/utils'
 import { ThemeToggle } from '@/components/ui/ThemeToggle'
 import type { SiteSettings } from '@/lib/types'
 import { BRAND_SLOGAN, SITE_NAME } from '@/lib/site'
+import { ContactMeButtons } from '@/components/ui/ContactMeButtons'
 
 const navigation = [
   { key: 'madagascar', href: '/madagascar' },
@@ -232,6 +233,7 @@ export function Header({ settings }: { settings?: SiteSettings | null }) {
                   {t('quote')}
                   <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
+                <ContactMeButtons locale={currentLocale} className="mt-2 justify-center" />
               </nav>
             )}
             {showThemeToggle && (

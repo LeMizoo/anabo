@@ -9,6 +9,7 @@ import type { HeroBlock } from '@/lib/types'
 import { ImageFrame, imageContentStyle } from './ImageFrame'
 import { ImagePlaceholder } from './ImagePlaceholder'
 import { SplitHero } from './SplitHero'
+import { ContactMeButtons } from '@/components/ui/ContactMeButtons'
 
 type Props = {
   block: HeroBlock
@@ -83,7 +84,6 @@ export function HeroSection({ block, locale }: Props) {
       titleSizeClass={heroTitleSize(block.titleSize)}
       overlayOpacity={block.overlay === false ? 25 : block.overlayOpacity ?? 45}
     >
-      {(block.ctaPrimary?.label || block.ctaSecondary?.label) && (
         <div className="mt-9 flex flex-wrap gap-3">
           {block.ctaPrimary?.label && block.ctaPrimary.link && (
             <Link href={localizeInternalPath(block.ctaPrimary.link, locale)} className="btn-accent">
@@ -99,8 +99,12 @@ export function HeroSection({ block, locale }: Props) {
               {block.ctaSecondary.label}
             </Link>
           )}
+          <ContactMeButtons
+            locale={locale}
+            tone="hero"
+            existingHrefs={[block.ctaPrimary?.link, block.ctaSecondary?.link]}
+          />
         </div>
-      )}
     </SplitHero>
   )
 }

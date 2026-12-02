@@ -239,7 +239,7 @@ export default async function PricingPage({ searchParams }: Props) {
           <div className="mb-3">
             <h3 className="font-semibold text-amber-950">Paramètres de l’estimation carburant</h3>
             <p className="mt-1 text-sm text-amber-900">
-              Estimation affichée à part du prix de location. Le calcul ajoute 200 km pour les visites et déplacements locaux ; les distances de circuit et de retour se règlent séparément.
+              Estimation affichée à part du prix de location. Distance estimée = distances des circuits choisis (champ Sanity « Distance totale du circuit ») + distance du retour à vide + 200 km par circuit pour les visites et déplacements locaux.
             </p>
             {fuelSettingsUnavailable && (
               <p className="mt-2 text-sm font-medium text-red-800">
