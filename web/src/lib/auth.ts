@@ -144,12 +144,19 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         return false
       }
     },
-    async jwt({ token, user, account }) {
+    async jwt({ token, user, account, profile }) {
       if (user) {
-        const role = (user as { role?: string }).role || (account?.provider === 'google' ? 'CLIENT' : undefined)
-        if (role) token.role = role
-        else delete token.role
-        token.id = user.id
+        if (account?.provider === 'google') {
+          // Auth.js remplace user.id par un identifiant aléatoire pour les connexions OAuth :
+          // le compte client est identifié par l'identifiant Google (sub), conservé dans providerAccountId.
+          token.role = 'CLIENT'
+          token.id = account.providerAccountId || (profile as { sub?: string } | undefined)?.sub || user.id
+        } else {
+          const role = (user as { role?: string }).role
+          if (role) token.role = role
+          else delete token.role
+          token.id = user.id
+        }
       }
       return token
     },
