@@ -85,6 +85,24 @@ export default {
               initialValue: 'none',
             },
             {
+              name: 'tilt',
+              type: 'string',
+              title: 'Inclinaison',
+              description: 'Angle du tirage photo dans le collage. « Automatique » : angle tiré au hasard, toujours le même pour cette photo.',
+              options: {
+                list: [
+                  { title: 'Automatique', value: 'auto' },
+                  { title: 'Droite (aucune inclinaison)', value: 'none' },
+                  { title: 'Penchée à gauche', value: 'left' },
+                  { title: 'Penchée à droite', value: 'right' },
+                  { title: 'Très penchée à gauche', value: 'strong-left' },
+                  { title: 'Très penchée à droite', value: 'strong-right' },
+                ],
+                layout: 'radio',
+              },
+              initialValue: 'auto',
+            },
+            {
               name: 'pixelation',
               type: 'string',
               title: 'Pixelisation',

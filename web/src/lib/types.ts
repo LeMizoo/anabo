@@ -124,6 +124,8 @@ export interface PuzzleItem {
   image?: SanityImage
   size?: 'small' | 'wide' | 'tall' | 'large'
   overlap?: 'none' | 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right'
+  /** Inclinaison du tirage dans le collage (vide = automatique) */
+  tilt?: 'auto' | 'none' | 'left' | 'right' | 'strong-left' | 'strong-right'
   pixelation?: 'none' | 'low' | 'medium' | 'high'
   overlay?: 'none' | 'dark' | 'light' | 'accent'
   caption?: string

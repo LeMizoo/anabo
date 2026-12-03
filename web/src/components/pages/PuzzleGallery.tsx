@@ -54,8 +54,11 @@ function seeded(key: string, salt: number) {
 }
 
 /** Inclinaison, décalage et superposition de chaque tirage photo (style collage). */
-function scatter(key: string, overlap?: PuzzleItem['overlap']) {
-  const rotate = (seeded(key, 1) - 0.5) * 9 // -4,5° à +4,5°
+const TILTS: Record<string, number> = { none: 0, left: -3, right: 3, 'strong-left': -6, 'strong-right': 6 }
+
+function scatter(key: string, overlap?: PuzzleItem['overlap'], tilt?: PuzzleItem['tilt']) {
+  // Inclinaison choisie dans Studio, sinon tirée au hasard (-4,5° à +4,5°), stable pour chaque photo.
+  const rotate = tilt && tilt !== 'auto' && tilt in TILTS ? TILTS[tilt] : (seeded(key, 1) - 0.5) * 9
   let x = Math.round((seeded(key, 2) - 0.5) * 26)
   let y = Math.round((seeded(key, 3) - 0.5) * 26)
   // Superposition choisie dans Studio : décalage plus marqué dans la direction voulue.
@@ -129,7 +132,7 @@ export function PuzzleGallery({ block, locale }: Props) {
               pixelWidths[item.pixelation || 'none'],
               80,
             )
-            const place = scatter(item._key, item.overlap)
+            const place = scatter(item._key, item.overlap, item.tilt)
             return (
               <motion.div
                 key={item._key}

@@ -21,13 +21,13 @@ Site web multilingue (FR / EN / IT) de **roadtrip.anabo.mg** : location de voitu
 
 ### Site public (`/fr`, `/en`, `/it`)
 
-- **Accueil, Madagascar, Idées de circuits, Conseils de voyage, À propos, Contact**, gérés dans Sanity. La page Idées de circuits complète les circuits publiés par les idées FR/EN/IT de `web/src/lib/anabo-curated-content.ts` uniquement lorsque leur slug est absent, afin d’éviter les doublons.
+- **Accueil, Madagascar, Idées de circuits, Conseils de voyage, À propos, Contact**, gérés dans Sanity. La page Idées de circuits affiche une carte « voyage » par circuit publié ; les anciennes idées FR/EN/IT de `web/src/lib/anabo-curated-content.ts` ne s’ajoutent que si aucun circuit Sanity ne les remplace (même slug, slug correspondant dans `CURATED_TO_SANITY_SLUG` ou même titre).
 - La signature **« Your trip, your way! »** est cohérente dans l’en-tête et le pied de page. L’accueil présente aussi Vonjy avec sa photo devant son Prado (`web/public/sary/vonjy-accueil.jpeg`).
 - **Boutons de contact** : à côté des boutons d’action (blocs d’appel à l’action, présentation de Vonjy, page Contact, menu mobile, barre de devis des circuits), « Contactez-moi / Contact me / Contattami » (WhatsApp de Vonjy) et « Écrivez-moi / Mail me / Scrivimi » (e-mail), groupe intitulé « Get in touch with me » ; un bouton n’est pas ajouté si un bouton voisin mène déjà au même endroit (`web/src/components/ui/ContactMeButtons.tsx`).
 - **Tarifs de location** (accueil, `#tarifs-voitures`) : pour chaque véhicule, grande carte photo avec bouton flèche vers le devis et petite carte superposée affichant le prix par jour ; mise en page automatique pour toute section de cartes dont les titres suivent le format « Nom · 60 € / jour » (`web/src/components/pages/VehicleRateCards.tsx`). Le prix affiché est celui du titre de la carte dans Sanity.
 - **Hero** : un seul bouton, le bouton principal défini dans Sanity (sur les circuits, il ouvre le devis avec le circuit présélectionné ; à défaut de bouton, « Contactez-moi »). Le sous-titre de l’accueil commence par la signature « Your trip, your way! » (première ligne, mise en avant).
 - **En-tête** : sélecteur de langue réduit aux drapeaux (la langue active est entourée d’un anneau terre rouge) et bouton **My Way** (panier) toujours visible.
-- **Madagascar** : présentation de l’île (situation, relief, climat, histoire) et galerie de 79 photos légendées (`#photos`), ouvrable en diaporama plein écran (clic ou toucher, flèches, glissement, lecture automatique). L’ancienne page Galerie redirige ici (308).
+- **Madagascar** : présentation de l’île (situation, relief, climat, histoire) et galerie « Madagascar en images » en **collage de tirages photo** (cadre blanc, inclinaison et décalage stables par photo, ruban adhésif sur environ un tirage sur trois, redressement au survol), ouvrable en diaporama plein écran (clic ou toucher, flèches, glissement, lecture automatique). Réglages par photo dans Studio : taille, superposition, **inclinaison** (automatique, droite, penchée, très penchée), voile, pixelisation, légende (`web/src/components/pages/PuzzleGallery.tsx`).
 - **10 circuits** : repères (durée, étapes, départ et arrivée), menu déroulant « Changer de circuit » listant tous les circuits et puces « Sur cette page » sous l’en-tête, parcours animé, programme jour par jour en frise, recommandations « À découvrir » en boucle continue (pause au survol ou au toucher, désactivée si le visiteur réduit les animations) suivies d’une rangée de vidéos contrôlables, galerie « Photos du circuit » en mosaïque (photos jamais recadrées), barre « Demander un devis » (`/contact?circuit=…` présélectionne le circuit) ; **voyage sur mesure**.
 - Dans Sanity, le bloc **Vidéo** s’ajoute aux modules de page. Les vidéos de la rangée globale « À découvrir » se gèrent dans **Paramètres du site → Vidéos « À découvrir »** ; elles sont affichées sur tous les circuits, peuvent être activées/désactivées et comporter des titres et descriptions FR/EN/IT.
 - **FAQ** (`/faq`) : 30 questions en 6 thèmes, avec données structurées `FAQPage`.
@@ -40,7 +40,7 @@ Site web multilingue (FR / EN / IT) de **roadtrip.anabo.mg** : location de voitu
 
 | Page | Rôle |
 |---|---|
-| Tableau de bord | Chiffres clés, alertes de capacité, dernières demandes |
+| Tableau de bord | Chiffres clés, alertes de capacité, dernières demandes, interrupteur « Protection du clic droit » (super-admin) |
 | Demandes de devis | Liste paginée (10 par page), filtres, archivage manuel ou par règle, fiche détaillée avec « Résumé du voyage » (séjour, montant ventilé, écart avec l’estimation, acompte, solde, reste) |
 | Planning | Voyages confirmés et chevauchements véhicules/chauffeurs (« Mes voyages » pour un chauffeur) |
 | Chauffeurs | Équipe et renforts temporaires |
@@ -113,14 +113,15 @@ npm run build
 
 ## Base de données
 
-Les migrations Prisma sont dans `web/prisma/migrations/` (0001 à 0014) et les scripts de production correspondants dans `web/prisma/deploy/` (0009 à 0014). En production, la base est modifiée **uniquement** en exécutant dans phpMyAdmin, après sauvegarde, le script correspondant (tables préfixées `anabomg1_anabo_roadtrip`), **avant** de déployer la version qui l’utilise.
+Les migrations Prisma sont dans `web/prisma/migrations/` (0001 à 0015) et les scripts de production correspondants dans `web/prisma/deploy/` (0009 à 0015). En production, la base est modifiée **uniquement** en exécutant dans phpMyAdmin, après sauvegarde, le script correspondant (tables préfixées `anabomg1_anabo_roadtrip`), **avant** de déployer la version qui l’utilise.
 
 - 0009 (règles de retour à vide paramétrables) : appliquée.
 - 0010 (rôle Chauffeur, `AdminUser.driverId`, `QuoteRequest.balancePaidAt`) : appliquée le 27/11/2026.
 - 0011 (ventilation comptable : `vehicleAmount`, `driverAmount`, `otherAmount`, `driverPaidAt`) : appliquée le 27/11/2026.
 - 0012 (`VehicleType.fleetCount` ; flotte au 30/11/2026 : 5 Toyota Prado, 3 Hyundai Grand Starex ; doublon `minivan2` désactivé) : appliquée et données vérifiées en production le 01/12/2026.
 - 0013 (comptes Google des clients et panier persistant My Way) : `web/prisma/deploy/0013_customer_accounts_my_way_phpmyadmin.sql` ; appliquée (tables vérifiées en production le 02/12/2026).
-- 0014 (paramètres carburant et distances de retour routier) : `web/prisma/deploy/0014_fuel_estimate_phpmyadmin.sql` ; appliquée (table et colonnes vérifiées en production le 02/12/2026). Valeurs initiales : 4 800 MGA/L et 16 L/100 km. Renseigner les distances des circuits dans leur document français Sanity, ainsi que les distances de retour dans Admin > Prix et véhicules. 200 km sont ajoutés pour chaque circuit du voyage. Distances saisies le 02/12/2026 (somme des « Étape : … km » des jours sur route, vols et bateaux exclus) : Sud et RN7 1 175 km, Circuit nature et faune 1 300 km, Côte Est et lémuriens 480 km, Lémuriens et circuit vers l’Est 280 km ; les 6 autres circuits restent à compléter (étapes sans kilométrage).
+- 0014 (paramètres carburant et distances de retour routier) : `web/prisma/deploy/0014_fuel_estimate_phpmyadmin.sql` ; appliquée (table et colonnes vérifiées en production le 02/12/2026). Valeurs initiales : 4 800 MGA/L et 16 L/100 km. Renseigner les distances des circuits dans leur document français Sanity, ainsi que les distances de retour dans Admin > Prix et véhicules. 200 km sont ajoutés pour chaque circuit du voyage. Distances des 10 circuits renseignées (02 et 03/12/2026) : valeurs du programme et estimations provisoires pour les étapes sans kilométrage, détaillées jour par jour dans `docs/referentiel-kilometrique.md` ; distances de retour à vide enregistrées (950, 670, 880/910 et 450 km).
+- 0015 (protection du clic droit, table `SiteProtectionSettings`) : `web/prisma/deploy/0015_site_protection_phpmyadmin.sql`, à exécuter avant d’activer l’interrupteur du tableau de bord ; sans la table, la protection reste désactivée.
 
 ## Déploiement (production)
 
@@ -171,6 +172,7 @@ Le compte rendu de la livraison de l’espace client My Way (archive, BUILD_ID e
 - **Photo de Vonjy** : partout où Vonjy est présenté, c'est la même photo que sur l'accueil (`vonjy-accueil.jpeg`). Les photos d'étape utilisent de préférence une photo nommée d'après le lieu (`public/sary/`, ex. `Marojejy.jpg`, `mer-emeraude-…`).
 - **Présentation de Vonjy et badge de l'accueil** : Studio > Paramètres du site > onglet « Accueil – Vonjy » (photo avec point focal, textes FR/EN/IT). Un champ vide garde le texte du fichier de traduction (`messages/*.json`, clés `home.vonjy*`).
 - **Ce qui se modifie dans Sanity ou non** : `docs/sanity-modifiable.md`.
+- **Document de livraison** (structure du site et tutoriel Sanity Studio avec exemples) : `D:\Vonjy\Livraison-ANABO-Roadtrip-20261203-structure-sanity.docx` / `.pdf`.
 - **Kilométrages** : `docs/referentiel-kilometrique.md`. Il contient le détail jour par jour, avec la mention programme ou estimation. Les totaux sont dans le champ « Distance totale (km) » de chaque circuit (FR) ; les retours à vide sont dans Admin > Prix.
 - **Cartes « voyage »** (`components/ui/TripCard.tsx`) : grande photo arrondie, titre sur la photo, pastille de durée (Admin), bouton rond. Elles servent pour « Idées de circuits » et pour les blocs Cartes de Studio dont chaque carte a une photo, un titre et un lien. Les anciennes idées du code déjà publiées dans Sanity sont écartées (`CURATED_TO_SANITY_SLUG`).
 - **Puces « Sur cette page »** (`CircuitSectionNav`) : numérotées, avec compteur, flèches et fondus sur les bords. Elles servent sur les circuits et sur toutes les pages à sections (elles remplacent la liste « Aller à une section »). FAQ en cartes avec un bouton +.

@@ -236,6 +236,7 @@ const pageModulesProjection = `
       caption,
       size,
       overlap,
+      tilt,
       pixelation,
       overlay,
       image{ ..., asset->, alt, presentation }
