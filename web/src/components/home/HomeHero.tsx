@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import Image from 'next/image'
-import { ArrowUpRight, Star } from 'lucide-react'
+import { Star } from 'lucide-react'
 import { getTranslations } from 'next-intl/server'
 import { getImageUrl } from '@/lib/sanity'
 import { heroTitleSize, titleCase } from '@/lib/typography'
@@ -11,6 +11,7 @@ import { SITE_DESCRIPTION } from '@/lib/site'
 import { ImagePlaceholder } from '@/components/pages/ImagePlaceholder'
 import { SplitHero } from '@/components/pages/SplitHero'
 import { ContactMeButtons } from '@/components/ui/ContactMeButtons'
+import { LinkIcon } from '@/components/ui/LinkIcon'
 
 type HomeHeroProps = {
   hero: HeroBlock
@@ -65,8 +66,8 @@ export async function HomeHero({ hero, settings, locale }: HomeHeroProps) {
             const cta = hero.ctaPrimary?.label && hero.ctaPrimary.link ? hero.ctaPrimary : hero.ctaSecondary?.label && hero.ctaSecondary.link ? hero.ctaSecondary : null
             return cta?.label && cta.link ? (
               <Link href={localizeInternalPath(cta.link, locale)} className="btn-accent">
+                <LinkIcon href={cta.link} label={cta.label} />
                 {cta.label}
-                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             ) : (
               <ContactMeButtons locale={locale} tone="hero" only="whatsapp" />

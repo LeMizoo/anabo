@@ -8,6 +8,7 @@ import { localizeInternalPath } from '@/lib/localized-path'
 import { ImageFrame, imageContentStyle } from './ImageFrame'
 import { AccentTitle } from '@/components/ui/AccentTitle'
 import { VehicleRateCards, isRateCards } from './VehicleRateCards'
+import { LinkIcon } from '@/components/ui/LinkIcon'
 
 type Props = {
   block: CardsBlock
@@ -144,6 +145,7 @@ export function CardsSection({
                       href={localizeInternalPath(card.cta.link, locale)}
                       className={`mt-6 self-start !px-5 !py-2.5 ${block.backgroundColor === 'navy' ? 'btn-accent' : 'btn-ink'}`}
                     >
+                      <LinkIcon href={card.cta.link} label={card.cta.label} />
                       {card.cta.label}
                     </Link>
                   )}

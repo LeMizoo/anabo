@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { Check, X } from 'lucide-react'
 
 type Copy = {
   accept: string
@@ -41,9 +42,11 @@ export function CookiePreferences({ copy }: { copy: Copy }) {
       </p>
       <div className="mt-4 flex flex-wrap gap-3">
         <button type="button" onClick={() => saveChoice('accepted')} className="btn-accent">
+          <Check className="h-4 w-4" aria-hidden="true" />
           {copy.accept}
         </button>
         <button type="button" onClick={() => saveChoice('declined')} className="btn-outline">
+          <X className="h-4 w-4" aria-hidden="true" />
           {copy.reject}
         </button>
       </div>

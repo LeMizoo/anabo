@@ -2,8 +2,9 @@
 
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
-import { ArrowRight, Smartphone, Trash2 } from 'lucide-react'
+import { Smartphone, Trash2 } from 'lucide-react'
 import { GUEST_CART_EVENT, readGuestCart, removeFromGuestCart, type GuestCartItem } from '@/lib/guest-cart'
+import { LinkIcon } from '@/components/ui/LinkIcon'
 
 const COPY = {
   fr: {
@@ -63,8 +64,8 @@ export function GuestMyWayCart({ locale }: { locale: 'fr' | 'en' | 'it' }) {
         ))}
       </ul>
       <Link href={quoteHref} className="btn-accent mt-6 inline-flex">
+        <LinkIcon href={quoteHref} />
         {copy.quote}
-        <ArrowRight aria-hidden="true" className="h-4 w-4" />
       </Link>
       <p className="mt-4 flex items-start gap-2 text-sm leading-6 text-ink/60">
         <Smartphone aria-hidden="true" className="mt-1 h-4 w-4 shrink-0" />

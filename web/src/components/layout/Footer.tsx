@@ -5,6 +5,7 @@ import { getLocale, getTranslations } from 'next-intl/server'
 import type { SiteSettings } from '@/lib/types'
 import { titleCase } from '@/lib/typography'
 import { BRAND_SLOGAN, SITE_NAME } from '@/lib/site'
+import { LinkIcon } from '@/components/ui/LinkIcon'
 
 const navigation = [
   { key: 'home', href: '' },
@@ -104,12 +105,13 @@ export async function Footer({ settings }: { settings?: SiteSettings | null }) {
                 <Link
                   key={item.key}
                   href={`/${locale}${item.href}`}
-                  className="text-sm text-ink/70 transition-colors hover:text-accent dark:text-gray-400 dark:hover:text-white"
+                  className="inline-flex items-center gap-2 text-sm text-ink/70 transition-colors hover:text-accent dark:text-gray-400 dark:hover:text-white"
                 >
+                  <LinkIcon href={item.href || '/'} className="h-3.5 w-3.5 opacity-70" />
                   {nav(item.key)}
                 </Link>
               ))}
-              <Link href={`/${locale}/faq`} className="text-sm text-ink/70 transition-colors hover:text-accent dark:text-gray-400 dark:hover:text-white">{t('faq')}</Link>
+              <Link href={`/${locale}/faq`} className="inline-flex items-center gap-2 text-sm text-ink/70 transition-colors hover:text-accent dark:text-gray-400 dark:hover:text-white"><LinkIcon href="/faq" className="h-3.5 w-3.5 opacity-70" />{t('faq')}</Link>
             </nav>
           </div>}
 
@@ -182,8 +184,9 @@ export async function Footer({ settings }: { settings?: SiteSettings | null }) {
                 {index > 0 && <span aria-hidden="true" className="text-ink/30">·</span>}
                 <Link
                   href={`/${locale}${link.href}`}
-                  className="transition-colors hover:text-accent hover:underline"
+                  className="inline-flex items-center gap-1.5 transition-colors hover:text-accent hover:underline"
                 >
+                  <LinkIcon href={link.href} className="h-3 w-3 opacity-70" />
                   {t(link.key)}
                 </Link>
               </span>

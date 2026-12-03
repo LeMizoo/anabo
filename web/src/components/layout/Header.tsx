@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import Image from 'next/image'
-import { ArrowUpRight, Menu, ShoppingBag, X } from 'lucide-react'
+import { Menu, ShoppingBag, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { useTranslations } from 'next-intl'
@@ -11,6 +11,7 @@ import { ThemeToggle } from '@/components/ui/ThemeToggle'
 import type { SiteSettings } from '@/lib/types'
 import { BRAND_SLOGAN, SITE_NAME } from '@/lib/site'
 import { ContactMeButtons } from '@/components/ui/ContactMeButtons'
+import { LinkIcon } from '@/components/ui/LinkIcon'
 
 const navigation = [
   { key: 'madagascar', href: '/madagascar' },
@@ -140,7 +141,7 @@ export function Header({ settings }: { settings?: SiteSettings | null }) {
 
           {/* Navigation (grand écran) */}
           {showNavigation && (
-            <nav className="hidden items-center gap-1 lg:flex xl:gap-2">
+            <nav className="hidden items-center gap-0.5 pl-3 lg:flex">
               {navigation.map((item) => {
                 const href = getHref(item.href)
                 const active = pathname.startsWith(href)
@@ -150,17 +151,18 @@ export function Header({ settings }: { settings?: SiteSettings | null }) {
                     href={href}
                     aria-current={active ? 'page' : undefined}
                     className={cn(
-                      'group relative rounded-lg px-3 py-2 text-[0.95rem] font-normal tracking-wide transition-colors',
+                      'group relative inline-flex items-center gap-1 rounded-lg px-1.5 py-2 text-[0.9rem] font-normal tracking-wide transition-colors xl:whitespace-nowrap',
                       active
                         ? 'text-accent dark:text-primary-400'
                         : 'text-ink/80 hover:text-accent dark:text-gray-300 dark:hover:text-primary-400',
                     )}
                   >
+                    <LinkIcon href={item.href} className="h-3.5 w-3.5 opacity-70" />
                     {t(item.key)}
                     <span
                       aria-hidden="true"
                       className={cn(
-                        'absolute inset-x-3 -bottom-0.5 h-0.5 origin-left rounded-full bg-[#D2540F] transition-transform duration-300',
+                        'absolute inset-x-1.5 -bottom-0.5 h-0.5 origin-left rounded-full bg-[#D2540F] transition-transform duration-300',
                         active ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100',
                       )}
                     />
@@ -181,8 +183,8 @@ export function Header({ settings }: { settings?: SiteSettings | null }) {
               <span className="hidden sm:inline">My Way</span>
             </Link>
             <Link href={getHref('/contact')} className="btn-ink hidden !px-5 !py-2.5 xl:inline-flex">
+              <LinkIcon href="/devis" />
               {t('quote')}
-              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
             </Link>
             {showThemeToggle && (
               <div className="hidden lg:block">
@@ -219,19 +221,20 @@ export function Header({ settings }: { settings?: SiteSettings | null }) {
                       aria-current={active ? 'page' : undefined}
                       onClick={() => setMobileOpen(false)}
                       className={cn(
-                        'rounded-xl px-4 py-3 text-base font-medium transition-colors',
+                        'flex items-center gap-3 rounded-xl px-4 py-3 text-base font-medium transition-colors',
                         active
                           ? 'bg-accent/10 text-accent dark:bg-gray-800 dark:text-primary-400'
                           : 'text-ink hover:bg-ink/5 active:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800',
                       )}
                     >
+                      <LinkIcon href={item.href} className="opacity-70" />
                       {t(item.key)}
                     </Link>
                   )
                 })}
                 <Link href={getHref('/contact')} onClick={() => setMobileOpen(false)} className="btn-accent mt-2 w-full">
+                  <LinkIcon href="/devis" />
                   {t('quote')}
-                  <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
                 <ContactMeButtons locale={currentLocale} className="mt-2 justify-center" />
               </nav>

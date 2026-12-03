@@ -13,6 +13,7 @@ import { Children, isValidElement, type ReactNode } from 'react'
 import { ImageFrame, imageContentStyle } from './ImageFrame'
 import { ImagePlaceholder } from './ImagePlaceholder'
 import { AccentTitle } from '@/components/ui/AccentTitle'
+import { LinkIcon } from '@/components/ui/LinkIcon'
 
 type Props = {
   block: TextMediaBlock
@@ -181,6 +182,7 @@ export function TextMediaSection({ block, locale, globalHeadingFont }: Props) {
                 href={localizeInternalPath(block.cta.link, locale)}
                 className="btn-accent mt-7"
               >
+                <LinkIcon href={block.cta.link} label={block.cta.label} />
                 {block.cta.label}
               </Link>
             )}
@@ -247,6 +249,7 @@ export function TextMediaSection({ block, locale, globalHeadingFont }: Props) {
               href={localizeInternalPath(block.cta.link, locale)}
               className="btn-accent mt-7"
             >
+              <LinkIcon href={block.cta.link} label={block.cta.label} />
               {block.cta.label}
             </Link>
           )}

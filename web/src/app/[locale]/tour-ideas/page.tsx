@@ -1,7 +1,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import type { Metadata } from 'next'
-import { ArrowUpRight, HelpCircle, MapPinned } from 'lucide-react'
+import { ExternalLink, HelpCircle, MapPinned } from 'lucide-react'
 import { setRequestLocale, getTranslations } from 'next-intl/server'
 import { sanityClient, getImageUrl } from '@/lib/sanity'
 import { pageBySlugQuery, tourIdeasQuery, circuitsQuery } from '@/lib/queries'
@@ -15,6 +15,7 @@ import { titleCase, titleSizeClass } from '@/lib/typography'
 import { pageAlternates } from '@/lib/seo'
 import { AccentTitle } from '@/components/ui/AccentTitle'
 import { ANABO_TOUR_IDEAS_I18N } from '@/lib/anabo-curated-content'
+import { LinkIcon } from '@/components/ui/LinkIcon'
 
 type Props = {
   params: Promise<{ locale: string }>
@@ -185,8 +186,8 @@ export default async function TourIdeasPage({ params }: Props) {
                     <p className="line-clamp-4 text-sm leading-6 text-slate-600 dark:text-slate-300">{tour.cardSummary || tour.excerpt}</p>
                   )}
                   <span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[#13302A]">
+                    <LinkIcon href={cardHref} label={cardAction} className="transition-transform group-hover:translate-x-0.5" />
                     {cardAction}
-                    <ArrowUpRight size={16} aria-hidden="true" className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                   </span>
                 </div>
               </Link>
@@ -204,8 +205,8 @@ export default async function TourIdeasPage({ params }: Props) {
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1 text-xs font-semibold text-[#13302A] hover:text-[#D2540F]"
                     >
+                      <ExternalLink size={13} aria-hidden="true" />
                       {t('viewRoute')}
-                      <ArrowUpRight size={13} aria-hidden="true" />
                     </a>
                   )}
                 </div>
@@ -225,8 +226,9 @@ export default async function TourIdeasPage({ params }: Props) {
                     <p className="text-sm text-slate-700">{t('routeNotConfigured')}</p>
                     <Link
                       href={`/${locale}/contact`}
-                      className="rounded-full bg-[#13302A] px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-[#1E4A3F]"
+                      className="inline-flex items-center gap-1.5 rounded-full bg-[#13302A] px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-[#1E4A3F]"
                     >
+                      <LinkIcon href="/contact" className="h-3.5 w-3.5" />
                       {t('routeRequest')}
                     </Link>
                   </div>
@@ -253,8 +255,8 @@ export default async function TourIdeasPage({ params }: Props) {
             href={`/${locale}/faq`}
             className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-[#13302A] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#1E4A3F]"
           >
+            <LinkIcon href="/faq" />
             {t('faqCtaLink')}
-            <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </div>
       </section>

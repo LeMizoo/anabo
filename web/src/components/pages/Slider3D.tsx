@@ -11,6 +11,7 @@ import type { BrandTextColor, ImagePresentation } from '@/lib/types'
 import { imageContentStyle, imageFrameStyle } from './ImageFrame'
 import { ImagePlaceholder } from './ImagePlaceholder'
 import { AccentTitle } from '@/components/ui/AccentTitle'
+import { LinkIcon } from '@/components/ui/LinkIcon'
 
 type Slide = {
   title?: string
@@ -138,8 +139,9 @@ export function Slider3D({ block, locale }: Props) {
                     {s.linkUrl && i === active && (
                       <Link
                         href={localizeInternalPath(s.linkUrl, locale)}
-                        className="mt-3 inline-block text-sm underline"
+                        className="mt-3 inline-flex items-center gap-1.5 text-sm underline"
                       >
+                        <LinkIcon href={s.linkUrl} label={s.linkLabel} />
                         {s.linkLabel || t('learnMore')}
                       </Link>
                     )}

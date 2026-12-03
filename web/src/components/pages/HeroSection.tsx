@@ -1,6 +1,5 @@
 import Image from 'next/image'
 import Link from 'next/link'
-import { ArrowUpRight } from 'lucide-react'
 import { getImageUrl } from '@/lib/sanity'
 import { titleCase, heroTitleSize } from '@/lib/typography'
 import { localizeInternalPath } from '@/lib/localized-path'
@@ -10,6 +9,7 @@ import { ImageFrame, imageContentStyle } from './ImageFrame'
 import { ImagePlaceholder } from './ImagePlaceholder'
 import { SplitHero } from './SplitHero'
 import { ContactMeButtons } from '@/components/ui/ContactMeButtons'
+import { LinkIcon } from '@/components/ui/LinkIcon'
 
 type Props = {
   block: HeroBlock
@@ -89,8 +89,8 @@ export function HeroSection({ block, locale }: Props) {
             const cta = block.ctaPrimary?.label && block.ctaPrimary.link ? block.ctaPrimary : block.ctaSecondary?.label && block.ctaSecondary.link ? block.ctaSecondary : null
             return cta?.label && cta.link ? (
               <Link href={localizeInternalPath(cta.link, locale)} className="btn-accent">
+                <LinkIcon href={cta.link} label={cta.label} />
                 {cta.label}
-                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             ) : (
               <ContactMeButtons locale={locale} tone="hero" only="whatsapp" />

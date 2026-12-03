@@ -2,8 +2,8 @@
 
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
-import { ArrowUpRight } from 'lucide-react'
 import { ContactMeButtons } from '@/components/ui/ContactMeButtons'
+import { LinkIcon } from '@/components/ui/LinkIcon'
 
 type Props = {
   href: string
@@ -42,9 +42,9 @@ export function CircuitQuoteBar({ href, title, detail, cta, hint }: Props) {
         </div>
         <ContactMeButtons locale={href.split('/')[1] || 'fr'} tone="light" compact className="hidden shrink-0 flex-nowrap sm:flex" />
         <Link href={href} tabIndex={visible ? 0 : -1} className="btn-accent shrink-0 !px-4 !py-2.5 sm:!px-5">
+          <LinkIcon href={href} label={cta} />
           <span className="hidden sm:inline">{cta}</span>
           <span className="capitalize sm:hidden">{cta.split(' ').slice(-1)[0]}</span>
-          <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
         </Link>
       </div>
     </div>

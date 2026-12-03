@@ -22,6 +22,7 @@ import { FeaturedVideoSection, featuredVideoNavLabel } from '@/components/pages/
 import { navigableTitle, splitCircuitModules, stopsFromDays } from '@/lib/circuit-layout'
 import { getPublicCircuitDurations } from '@/lib/circuit-duration-actions'
 import { circuitDurationRange } from '@/lib/duration-range'
+import { LinkIcon } from '@/components/ui/LinkIcon'
 
 type Props = {
   params: Promise<{
@@ -244,7 +245,7 @@ export default async function PageBySlug({ params }: Props) {
                   <ul className="absolute left-0 top-full z-[60] mt-2 max-h-[min(70vh,28rem)] w-[min(26rem,calc(100vw-2rem))] overflow-y-auto rounded-xl border border-ink/10 bg-cream-light p-2 shadow-xl">
                     {circuits.map((circuit) => {
                       const isCurrent = circuit.slug === slug
-                      const className = `block rounded-lg px-3 py-2.5 text-sm transition-colors ${
+                      const className = `flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm transition-colors ${
                         isCurrent
                           ? 'bg-accent font-semibold text-white'
                           : 'text-ink/80 hover:bg-cream hover:text-ink'
@@ -257,6 +258,7 @@ export default async function PageBySlug({ params }: Props) {
                             aria-current={isCurrent ? 'page' : undefined}
                             className={className}
                           >
+                            <LinkIcon href={`/${circuit.slug}`} className="h-3.5 w-3.5 opacity-70" />
                             {titleCase(circuit.title, locale)}
                           </Link>
                         </li>

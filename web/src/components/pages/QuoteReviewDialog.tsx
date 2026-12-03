@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react'
 import { useTranslations } from 'next-intl'
-import { Fuel, Loader2, ShieldCheck } from 'lucide-react'
+import { Fuel, Loader2, Send, ShieldCheck, X } from 'lucide-react'
 import { formatRange, type QuoteEstimate } from './QuoteEstimatePanel'
 
 type Props = {
@@ -126,8 +126,9 @@ export function QuoteReviewDialog({
             type="button"
             onClick={onCancelAction}
             disabled={sending}
-            className="rounded-full border border-slate-300 px-6 py-3 font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-60"
+            className="inline-flex items-center justify-center gap-2 rounded-full border border-slate-300 px-6 py-3 font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-60"
           >
+            <X className="h-4 w-4" aria-hidden="true" />
             {t('cancel')}
           </button>
           <button
@@ -137,7 +138,7 @@ export function QuoteReviewDialog({
             disabled={sending}
             className="inline-flex items-center justify-center gap-2 rounded-full bg-[#13302A] px-6 py-3 font-semibold text-white shadow-md transition hover:-translate-y-0.5 hover:bg-[#1E4A3F] disabled:opacity-60"
           >
-            {sending && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
+            {sending ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Send className="h-4 w-4" aria-hidden="true" />}
             {t('send')}
           </button>
         </div>

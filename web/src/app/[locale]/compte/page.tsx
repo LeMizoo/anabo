@@ -12,6 +12,7 @@ import { OFFICIAL_CONTACT } from '@/lib/contact'
 import { locales, type Locale } from '@/lib/i18n'
 import { NoGoogleFallback } from '@/components/customer/NoGoogleFallback'
 import { QuoteLookupForm } from '@/components/customer/QuoteLookupForm'
+import { LinkIcon } from '@/components/ui/LinkIcon'
 
 type Props = {
   params: Promise<{ locale: string }>
@@ -210,7 +211,7 @@ export default async function CustomerAccountPage({ params }: Props) {
 
         <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-ink/10 bg-white px-4 py-3 text-sm">
           <span className="text-ink/60">{text.account}: <strong className="font-medium text-ink">{account.email}</strong></span>
-          <Link href={`/${locale}/my-way`} className="font-semibold text-[#13302A] underline underline-offset-4">{text.myWay}</Link>
+          <Link href={`/${locale}/my-way`} className="inline-flex items-center gap-2 font-semibold text-[#13302A] underline underline-offset-4"><LinkIcon href="/my-way" />{text.myWay}</Link>
         </div>
 
         {quotes.length === 0 ? (

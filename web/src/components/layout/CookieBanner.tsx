@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { Check, X } from 'lucide-react'
 import Link from 'next/link'
 import { useLocale, useTranslations } from 'next-intl'
 
@@ -49,15 +50,17 @@ export function CookieBanner() {
         <div className="flex gap-3 w-full md:w-auto">
           <button
             onClick={handleDecline}
-            className="flex-1 rounded-full border border-ink/20 px-6 py-2.5 text-sm font-medium text-ink transition-colors hover:border-ink md:flex-none"
+            className="inline-flex flex-1 items-center justify-center gap-2 rounded-full border border-ink/20 px-6 py-2.5 text-sm font-medium text-ink transition-colors hover:border-ink md:flex-none"
           >
+            <X className="h-4 w-4" aria-hidden="true" />
             {t('reject')}
           </button>
           
           <button
             onClick={handleAccept}
-            className="flex-1 rounded-full bg-ink px-6 py-2.5 text-sm font-medium text-white transition-colors hover:bg-ink-soft md:flex-none"
+            className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-ink px-6 py-2.5 text-sm font-medium text-white transition-colors hover:bg-ink-soft md:flex-none"
           >
+            <Check className="h-4 w-4" aria-hidden="true" />
             {t('accept')}
           </button>
         </div>

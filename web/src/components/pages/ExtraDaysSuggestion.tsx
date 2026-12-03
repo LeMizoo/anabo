@@ -101,8 +101,9 @@ export function ExtraDaysSuggestion({ locale, days, programme, startDate, season
           type="button"
           onClick={() => onSetEndDateAction(adjusted)}
           data-testid="extra-adjust"
-          className="rounded-full bg-[#13302A] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1E4A3F]"
+          className="inline-flex items-center gap-1.5 rounded-full bg-[#13302A] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1E4A3F]"
         >
+          <CalendarClock className="h-3.5 w-3.5" aria-hidden="true" />
           {t('extraAdjust', { date: adjustedLabel, days: programme.min })}
         </button>
         <span className="text-xs text-slate-600">{t('extraKeep')}</span>

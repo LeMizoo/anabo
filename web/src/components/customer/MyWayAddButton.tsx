@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { Plus, Check, LoaderCircle } from 'lucide-react'
 import { addToGuestCart, readGuestCart } from '@/lib/guest-cart'
+import { LinkIcon } from '@/components/ui/LinkIcon'
 
 type Props = {
   circuitSlug: string
@@ -79,7 +80,8 @@ export function MyWayAddButton({ circuitSlug, circuitTitle, locale }: Props) {
         {loading ? text.loading : added ? text.added : text.add}
       </button>
       {added && (
-        <Link href={`/${locale}/my-way`} className="mt-2 inline-block text-sm font-medium text-accent underline-offset-4 hover:underline">
+        <Link href={`/${locale}/my-way`} className="mt-2 inline-flex items-center gap-1.5 text-sm font-medium text-accent underline-offset-4 hover:underline">
+          <LinkIcon href="/my-way" />
           {text.view}
         </Link>
       )}

@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
-import { AlertCircle, Check, Loader2 } from 'lucide-react'
+import { AlertCircle, Check, Loader2, Plus, Send } from 'lucide-react'
 import { urlFor } from '@/lib/sanity'
 import { brandTextColor, titleCase, titleSizeClass, headingFont } from '@/lib/typography'
 import type { Circuit, CustomQuoteBlock, CustomQuoteOption, SanityImage } from '@/lib/types'
@@ -16,6 +16,7 @@ import { QuoteReceivedAt } from './QuoteReceivedAt'
 import { ExtraDaysSuggestion } from './ExtraDaysSuggestion'
 import { NOSY_BE_DEFAULT_OPTION, type NosyBeOption } from '@/lib/nosy-be-option'
 import { AccentTitle } from '@/components/ui/AccentTitle'
+import { LinkIcon } from '@/components/ui/LinkIcon'
 
 type Props = { block: CustomQuoteBlock; locale: Locale; circuits?: Circuit[] }
 
@@ -342,14 +343,16 @@ export function CustomQuoteForm({ block, locale, circuits = [] }: Props) {
             <div>
               <QuoteReceivedAt iso={receivedAt} locale={locale} />
             </div>
-            <Link href={`/${locale}/compte`} className="mt-4 inline-block text-sm font-semibold text-[#13302A] underline underline-offset-4">
+            <Link href={`/${locale}/compte`} className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-[#13302A] underline underline-offset-4">
+              <LinkIcon href="/my-way" />
               {labels.accountLink}
             </Link>
             <button
               type="button"
               onClick={() => setReference('')}
-              className="mt-6 rounded-full bg-[#13302A] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#1E4A3F]"
+              className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#13302A] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#1E4A3F]"
             >
+              <Plus className="h-4 w-4" aria-hidden="true" />
               {labels.another}
             </button>
           </div>
@@ -527,7 +530,7 @@ export function CustomQuoteForm({ block, locale, circuits = [] }: Props) {
               disabled={sending}
               className="inline-flex items-center justify-center gap-2 rounded-full bg-[#13302A] px-8 py-3.5 text-sm font-semibold text-white shadow transition hover:bg-[#1E4A3F] disabled:opacity-50"
             >
-              {sending && <Loader2 className="h-4 w-4 animate-spin" />}
+              {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" aria-hidden="true" />}
               {sending ? t('sending') : block.submitLabel || t('submitQuote')}
             </button>
           </form>

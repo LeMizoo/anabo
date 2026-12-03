@@ -5,6 +5,7 @@ import { getImageUrl } from '@/lib/sanity'
 import { localizeInternalPath } from '@/lib/localized-path'
 import type { Locale } from '@/lib/i18n'
 import type { CardsBlock } from '@/lib/types'
+import { LinkIcon } from '@/components/ui/LinkIcon'
 
 type Card = NonNullable<CardsBlock['cards']>[number]
 
@@ -75,8 +76,8 @@ export function VehicleRateCards({ cards, locale }: { cards: Card[]; locale: Loc
                 {card.description && <p className="max-w-md leading-relaxed text-ink/70">{card.description}</p>}
                 {card.cta?.label && href && (
                   <Link href={href} className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-accent underline-offset-4 hover:underline">
+                    <LinkIcon href={href} label={card.cta.label} />
                     {card.cta.label}
-                    <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                   </Link>
                 )}
               </div>

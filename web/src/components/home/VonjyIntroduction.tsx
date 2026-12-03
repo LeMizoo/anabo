@@ -1,8 +1,8 @@
 import Image from 'next/image'
 import Link from 'next/link'
-import { ArrowUpRight } from 'lucide-react'
 import { getTranslations } from 'next-intl/server'
 import { ContactMeButtons } from '@/components/ui/ContactMeButtons'
+import { LinkIcon } from '@/components/ui/LinkIcon'
 
 type Props = {
   locale: 'fr' | 'en' | 'it'
@@ -38,8 +38,8 @@ export async function VonjyIntroduction({ locale }: Props) {
               href={`/${locale}/about-us`}
               className="btn-ink inline-flex w-fit"
             >
+              <LinkIcon href="/about-us" />
               {t('vonjyAboutLink')}
-              <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
             </Link>
             <ContactMeButtons locale={locale} />
           </div>

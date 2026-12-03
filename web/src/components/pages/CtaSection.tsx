@@ -1,11 +1,11 @@
 import Link from 'next/link'
-import { ArrowUpRight } from 'lucide-react'
 import type { CtaBlock } from '@/lib/types'
 import type { Locale } from '@/lib/i18n'
 import { brandTextColor, titleCase, titleSizeClass, headingFont } from '@/lib/typography'
 import { localizeInternalPath } from '@/lib/localized-path'
 import { AccentTitle } from '@/components/ui/AccentTitle'
 import { ContactMeButtons } from '@/components/ui/ContactMeButtons'
+import { LinkIcon } from '@/components/ui/LinkIcon'
 
 type Props = {
   block: CtaBlock
@@ -51,8 +51,8 @@ export function CtaSection({ block, locale }: Props) {
             href={localizeInternalPath(block.buttonLink, locale)}
             className={secondary ? 'btn-ink' : 'btn-accent'}
           >
+            <LinkIcon href={block.buttonLink} label={block.buttonLabel} />
             {block.buttonLabel}
-            <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         )}
           <ContactMeButtons locale={locale} tone={secondary ? 'dark' : 'light'} existingHrefs={[block.buttonLink]} />

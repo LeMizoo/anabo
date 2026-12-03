@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useTranslations } from 'next-intl'
-import { AlertCircle, CheckCircle2, FileText, Loader2, Mail, X } from 'lucide-react'
+import { AlertCircle, CheckCircle2, FileText, Loader2, Mail, Send, X } from 'lucide-react'
 import type { ContactFormBlock } from '@/lib/types'
 import { getPublicCircuitDurations } from '@/lib/circuit-duration-actions'
 import { brandTextColor, titleCase, titleSizeClass, headingFont } from '@/lib/typography'
@@ -16,6 +16,7 @@ import { QuoteReceivedAt } from './QuoteReceivedAt'
 import { NOSY_BE_DEFAULT_OPTION, type NosyBeOption } from '@/lib/nosy-be-option'
 import { AccentTitle } from '@/components/ui/AccentTitle'
 import { ContactMeButtons } from '@/components/ui/ContactMeButtons'
+import { LinkIcon } from '@/components/ui/LinkIcon'
 
 type Circuit = {
   slug: string
@@ -448,7 +449,8 @@ export function ContactForm({
           <div>
             <QuoteReceivedAt iso={receivedAt} locale={locale} />
           </div>
-          <Link href={`/${locale}/compte`} className="mt-4 inline-block text-sm font-semibold text-[#13302A] underline underline-offset-4">
+          <Link href={`/${locale}/compte`} className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-[#13302A] underline underline-offset-4">
+            <LinkIcon href="/my-way" />
             {t('myWayLink')}
           </Link>
         </div>
@@ -801,7 +803,7 @@ export function ContactForm({
             disabled={sending}
             className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#13302A] px-8 py-3.5 font-semibold text-white shadow-md transition hover:-translate-y-0.5 hover:bg-[#1E4A3F] disabled:opacity-60 sm:w-auto"
           >
-            {sending && <Loader2 className="h-4 w-4 animate-spin" />}
+            {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" aria-hidden="true" />}
             {sending
               ? t('sending')
               : isQuote

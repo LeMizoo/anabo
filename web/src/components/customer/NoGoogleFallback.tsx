@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { ArrowUpRight } from 'lucide-react'
+import { LinkIcon } from '@/components/ui/LinkIcon'
 
 const COPY = {
   fr: { text: 'Pas de compte Google ? Demandez votre devis directement : vous recevrez par e-mail un lien pour suivre votre demande.', cta: 'Demander un devis' },
@@ -14,8 +14,8 @@ export function NoGoogleFallback({ locale, className = '' }: { locale: 'fr' | 'e
     <div className={`rounded-2xl border border-dashed border-ink/15 bg-cream-light p-5 ${className}`}>
       <p className="text-sm leading-6 text-ink/70">{text.text}</p>
       <Link href={`/${locale}/contact`} className="btn-ink mt-4 inline-flex !px-5 !py-2.5">
+        <LinkIcon href="/contact" />
         {text.cta}
-        <ArrowUpRight aria-hidden="true" className="h-4 w-4" />
       </Link>
     </div>
   )

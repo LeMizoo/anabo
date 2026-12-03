@@ -3,7 +3,8 @@
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { clearGuestCart, readGuestCart } from '@/lib/guest-cart'
-import { ArrowRight, Trash2 } from 'lucide-react'
+import { Trash2 } from 'lucide-react'
+import { LinkIcon } from '@/components/ui/LinkIcon'
 
 export type MyWayItem = {
   circuitSlug: string
@@ -93,7 +94,7 @@ export function MyWayCart({ items: initialItems, locale }: Props) {
     return (
       <div className="rounded-2xl border border-ink/10 bg-white p-7 text-center shadow-sm">
         <p className="text-ink/70">{copy.empty}</p>
-        <Link href={`/${locale}/tour-ideas`} className="btn-ink mt-5 inline-flex">{copy.explore}</Link>
+        <Link href={`/${locale}/tour-ideas`} className="btn-ink mt-5 inline-flex"><LinkIcon href="/tour-ideas" />{copy.explore}</Link>
       </div>
     )
   }
@@ -115,8 +116,8 @@ export function MyWayCart({ items: initialItems, locale }: Props) {
         ))}
       </ul>
       <Link href={quoteHref} className="btn-accent mt-6 inline-flex">
+        <LinkIcon href={quoteHref} />
         {copy.quote}
-        <ArrowRight aria-hidden="true" className="h-4 w-4" />
       </Link>
     </div>
   )
