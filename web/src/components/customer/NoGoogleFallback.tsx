@@ -8,15 +8,32 @@ const COPY = {
 }
 
 /** Issue pour les visiteurs sans compte Google : la demande de devis classique, suivie par lien e-mail. */
-export function NoGoogleFallback({ locale, className = '' }: { locale: 'fr' | 'en' | 'it'; className?: string }) {
+export function NoGoogleFallback({
+  locale,
+  className = '',
+  secondary,
+}: {
+  locale: 'fr' | 'en' | 'it'
+  className?: string
+  /** Second bouton affiché à côté de « Demander un devis » (ex. Découvrir les circuits) */
+  secondary?: { href: string; label: string }
+}) {
   const text = COPY[locale]
   return (
     <div className={`rounded-2xl border border-dashed border-ink/15 bg-cream-light p-5 ${className}`}>
       <p className="text-sm leading-6 text-ink/70">{text.text}</p>
-      <Link href={`/${locale}/contact`} className="btn-ink mt-4 inline-flex !px-5 !py-2.5">
-        <LinkIcon href="/contact" />
-        {text.cta}
-      </Link>
+      <div className="mt-4 flex flex-wrap items-center gap-3">
+        <Link href={`/${locale}/contact`} className="btn-ink !px-5 !py-2.5">
+          <LinkIcon href="/contact" />
+          {text.cta}
+        </Link>
+        {secondary && (
+          <Link href={`/${locale}${secondary.href}`} className="btn-outline !px-5 !py-2.5">
+            <LinkIcon href={secondary.href} />
+            {secondary.label}
+          </Link>
+        )}
+      </div>
     </div>
   )
 }

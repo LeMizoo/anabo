@@ -10,7 +10,6 @@ import { locales, type Locale } from '@/lib/i18n'
 import { GuestMyWayCart } from '@/components/customer/GuestMyWayCart'
 import { NoGoogleFallback } from '@/components/customer/NoGoogleFallback'
 import { QuoteLookupForm } from '@/components/customer/QuoteLookupForm'
-import { LinkIcon } from '@/components/ui/LinkIcon'
 
 type Props = {
   params: Promise<{ locale: string }>
@@ -81,11 +80,10 @@ export default async function MyWayPage({ params }: Props) {
             ) : (
               <p role="status" className="rounded-xl bg-amber-50 p-4 text-sm text-amber-900">{text.unavailable}</p>
             )}
-            <NoGoogleFallback locale={locale} className="mt-6" />
+            <NoGoogleFallback locale={locale} className="mt-6" secondary={{ href: '/tour-ideas', label: text.explore }} />
           </div>
           {/* Sans compte : retrouver une demande avec sa référence et son e-mail */}
           <QuoteLookupForm locale={locale} className="mt-6" />
-          <Link href={`/${locale}/tour-ideas`} className="btn-ink mt-6 inline-flex"><LinkIcon href="/tour-ideas" />{text.explore}</Link>
         </div>
       </main>
     )
