@@ -97,6 +97,8 @@ export default async function LocaleLayout({ children, params }: Props) {
               <Footer settings={settings} />
               <FloatingWhatsApp
                 phone={settings?.whatsappNumber || OFFICIAL_CONTACT.whatsapp}
+                callPhone={settings?.contactPhone || OFFICIAL_CONTACT.driverGuidePhone}
+                email={settings?.driverGuideEmail || OFFICIAL_CONTACT.driverGuideEmail}
                 enabled={settings?.showFloatingWhatsapp !== false}
                 locale={locale}
               />

@@ -53,7 +53,7 @@ export function DayTimeline({ id, days, intro, locale, labels }: Props) {
             <span aria-hidden="true" className="pointer-events-none absolute bottom-6 left-[1.35rem] top-6 w-px md:left-[3.25rem]">
               <motion.span className="absolute inset-x-0 top-0 h-full origin-top bg-accent" style={{ scaleY: progress }} />
               <motion.span className="absolute left-1/2 z-20 -translate-x-1/2 -translate-y-1/2" style={{ top: dotTop }}>
-                <svg aria-hidden="true" className="h-5 w-8 -rotate-90 text-accent drop-shadow-sm" viewBox="0 0 64 40" fill="none">
+                <svg aria-hidden="true" className="h-7 w-11 rounded-full bg-white px-1.5 py-1 text-accent shadow-[0_6px_16px_-6px_rgba(19,48,42,0.5)] ring-1 ring-ink/10" viewBox="0 0 64 40" fill="none">
                   <Prado4x4Icon />
                 </svg>
               </motion.span>

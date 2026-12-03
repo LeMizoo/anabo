@@ -1,7 +1,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import type { Metadata } from 'next'
-import { ExternalLink, HelpCircle, MapPinned } from 'lucide-react'
+import { ChevronDown, ExternalLink, HelpCircle, MapPinned } from 'lucide-react'
 import { setRequestLocale, getTranslations } from 'next-intl/server'
 import { sanityClient, getImageUrl } from '@/lib/sanity'
 import { pageBySlugQuery, tourIdeasQuery, circuitsQuery } from '@/lib/queries'
@@ -16,6 +16,18 @@ import { pageAlternates } from '@/lib/seo'
 import { AccentTitle } from '@/components/ui/AccentTitle'
 import { ANABO_TOUR_IDEAS_I18N } from '@/lib/anabo-curated-content'
 import { LinkIcon } from '@/components/ui/LinkIcon'
+import { TripCard } from '@/components/ui/TripCard'
+import { getPublicCircuitDurations } from '@/lib/circuit-duration-actions'
+import { circuitDurationRange } from '@/lib/duration-range'
+
+/** Ancienne adresse de l'idée (liste du code) → page Sanity qui la remplace. */
+const CURATED_TO_SANITY_SLUG: Record<string, string> = {
+  'ampefy-et-la-cascade-lily': 'ampefy-et-la-campagne',
+  'andasibe-et-ses-lemuriens': 'lemuriens-et-circuit-vers-l-est',
+  'circuit-du-grand-sud': 'voyage-hors-route-et-baobabs',
+  'birding-tour-madagascar': 'birding-tour',
+  'voyage-sur-mesure-a-madagascar': 'sur-mesure',
+}
 
 type Props = {
   params: Promise<{ locale: string }>
@@ -94,8 +106,11 @@ export default async function TourIdeasPage({ params }: Props) {
     ),
   ])
   const existingTourSlugs = new Set(sanityTours.map((tour) => tour.slug))
+  // Idées historiques du code déjà publiées comme pages Sanity (sous une autre adresse) : pas de doublon.
+  const normalize = (text: string) => text.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim()
+  const existingTitles = new Set(sanityTours.map((tour) => normalize(tour.title || '')))
   const curatedTours: TourIdea[] = ANABO_TOUR_IDEAS_I18N
-    .filter((tour) => !existingTourSlugs.has(tour.slug))
+    .filter((tour) => !existingTourSlugs.has(tour.slug) && !existingTourSlugs.has(CURATED_TO_SANITY_SLUG[tour.slug] || '') && !existingTitles.has(normalize(tour.title[locale])))
     .map((tour) => ({
       _id: `curated-${tour.slug}`,
       title: tour.title[locale],
@@ -106,6 +121,9 @@ export default async function TourIdeasPage({ params }: Props) {
       isCurated: true,
     }))
   const tours = [...sanityTours, ...curatedTours]
+  const tc = await getTranslations('circuitPage')
+  // Durées indicatives (Admin) pour les pastilles des cartes ; sans base disponible, pas de pastille.
+  const durationRows = await getPublicCircuitDurations(sanityTours.filter((tour) => tour.pageType === 'circuit').map((tour) => tour.slug)).catch(() => [])
 
   const heroModule = page?.modules?.find(
     (module) => module._type === 'heroBlock' && !module.settings?.hidden,
@@ -122,7 +140,7 @@ export default async function TourIdeasPage({ params }: Props) {
     : page?.modules
 
   return (
-    <div className="min-h-screen bg-[#F7F8FA] pb-20">
+    <div className="min-h-screen bg-cream-light pb-24">
       {heroModule && <PageRenderer modules={[heroModule]} locale={locale} />}
 
       {page?.excerpt && !page.modules?.length && (
@@ -140,8 +158,8 @@ export default async function TourIdeasPage({ params }: Props) {
         />
       ) : null}
 
-      <div className="container-custom mx-auto mt-10 grid gap-7 md:grid-cols-2 lg:mt-14 lg:grid-cols-3">
-        {tours.map((tour) => {
+      <div className="container-custom mx-auto mt-10 grid gap-x-8 gap-y-14 md:grid-cols-2 lg:mt-14 lg:grid-cols-3">
+        {tours.map((tour, index) => {
           const stops = getTourRouteStops(tour)
           const routeUrls = stops ? getRouteMapUrls(stops) : null
           const cardHref = tour.isCurated ? `/${locale}/contact` : `/${locale}/${tour.slug}`
@@ -149,111 +167,79 @@ export default async function TourIdeasPage({ params }: Props) {
           const featuredImageUrl = tour.featuredImage
             ? getImageUrl(tour.featuredImage, 900, 85)
             : null
+          const range = tour.pageType === 'circuit' ? circuitDurationRange(durationRows, [tour.slug], null) : null
+          const durationBadge = range
+            ? range.minDays === range.maxDays
+              ? tc('durationDays', { days: range.minDays })
+              : tc('durationRange', { min: range.minDays, max: range.maxDays })
+            : null
 
           return (
-            <article
+            <TripCard
               key={tour._id}
-              className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_8px_30px_-18px_rgba(6,36,95,0.35)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_20px_45px_-22px_rgba(6,36,95,0.4)]"
-            >
-              <Link href={cardHref} className="flex flex-1 flex-col">
-                <div className="relative aspect-[16/10] overflow-hidden bg-slate-200">
-                  {featuredImageUrl ? (
-                    <Image
-                      src={featuredImageUrl}
-                      alt={tour.featuredImage?.alt || tour.title}
-                      fill
-                      sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                      className="object-cover transition duration-700 group-hover:scale-105"
-                    />
-                  ) : (
-                    <ImagePlaceholder locale={locale} />
-                  )}
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#0B1F1A]/80 via-transparent to-black/10" />
-                  <span className="absolute left-4 top-4 rounded-full bg-white/95 px-3 py-1.5 text-xs font-semibold tracking-wide text-[#13302A] shadow-sm">
-                    {cardAction}
-                  </span>
-                  {tour.cardTagline && (
-                    <span className="absolute right-4 top-4 max-w-[60%] rounded-full bg-[#F79A5C] px-3 py-1.5 text-right text-xs font-bold tracking-wide text-[#13302A] shadow-sm">
-                      {tour.cardTagline}
-                    </span>
-                  )}
-                  <h2 className={`absolute inset-x-5 bottom-5 font-caflisch font-normal leading-tight text-white drop-shadow ${titleSizeClass('md')}`}>
-                    {titleCase(tour.title, locale)}
-                  </h2>
-                </div>
-                <div className="flex flex-1 flex-col p-5">
-                  {(tour.cardSummary || tour.excerpt) && (
-                    <p className="line-clamp-4 text-sm leading-6 text-slate-600 dark:text-slate-300">{tour.cardSummary || tour.excerpt}</p>
-                  )}
-                  <span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[#13302A]">
-                    <LinkIcon href={cardHref} label={cardAction} className="transition-transform group-hover:translate-x-0.5" />
-                    {cardAction}
-                  </span>
-                </div>
-              </Link>
-
-              <div className="border-t border-slate-100 bg-slate-50/80 p-4">
-                <div className="mb-2 flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-2 text-xs font-semibold tracking-wider text-slate-600">
-                    <MapPinned size={15} aria-hidden="true" className="text-[#D2540F]" />
-                    {t('itinerary')}
-                  </span>
-                  {routeUrls && (
-                    <a
-                      href={routeUrls.directionsUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#13302A] hover:text-[#D2540F]"
-                    >
-                      <ExternalLink size={13} aria-hidden="true" />
-                      {t('viewRoute')}
-                    </a>
-                  )}
-                </div>
-                {routeUrls ? (
-                  <div className="relative h-40 overflow-hidden rounded-xl border border-slate-200 bg-slate-200">
-                    <iframe
-                      title={`${titleCase(t('itinerary'), locale)} — ${titleCase(tour.title, locale)}`}
-                      src={routeUrls.embedUrl}
-                      loading="lazy"
-                      referrerPolicy="no-referrer-when-downgrade"
-                      className="absolute inset-0 h-full w-full border-0"
-                    />
-                  </div>
-                ) : (
-                  <div className="flex flex-col items-center gap-3 rounded-xl border border-slate-200 bg-[#F6F1E9] px-4 py-5 text-center">
-                    <MapPinned className="h-5 w-5 text-[#D2540F]" aria-hidden="true" />
-                    <p className="text-sm text-slate-700">{t('routeNotConfigured')}</p>
-                    <Link
-                      href={`/${locale}/contact`}
-                      className="inline-flex items-center gap-1.5 rounded-full bg-[#13302A] px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-[#1E4A3F]"
-                    >
-                      <LinkIcon href="/contact" className="h-3.5 w-3.5" />
-                      {t('routeRequest')}
-                    </Link>
-                  </div>
-                )}
-              </div>
-            </article>
+              href={cardHref}
+              title={titleCase(tour.title, locale)}
+              imageUrl={featuredImageUrl}
+              imageAlt={tour.featuredImage?.alt || tour.title}
+              badges={[durationBadge]}
+              tagline={tour.cardTagline}
+              index={index}
+              summary={tour.cardSummary || tour.excerpt}
+              actionLabel={cardAction}
+              placeholder={<ImagePlaceholder locale={locale} />}
+              footer={
+                routeUrls ? (
+                  <details className="group/map mt-5 rounded-2xl border border-ink/10 bg-white/70 open:bg-white">
+                    <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-4 py-3 text-sm font-medium text-ink/75 marker:hidden hover:text-accent">
+                      <span className="inline-flex items-center gap-2">
+                        <MapPinned size={16} aria-hidden="true" className="text-accent" />
+                        {t('itinerary')}
+                      </span>
+                      <ChevronDown size={16} aria-hidden="true" className="transition-transform group-open/map:rotate-180" />
+                    </summary>
+                    <div className="px-3 pb-3">
+                      <div className="relative h-44 overflow-hidden rounded-xl bg-cream">
+                        <iframe
+                          title={`${titleCase(t('itinerary'), locale)} — ${titleCase(tour.title, locale)}`}
+                          src={routeUrls.embedUrl}
+                          loading="lazy"
+                          referrerPolicy="no-referrer-when-downgrade"
+                          className="absolute inset-0 h-full w-full border-0"
+                        />
+                      </div>
+                      <a
+                        href={routeUrls.directionsUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-ink hover:text-accent"
+                      >
+                        <ExternalLink size={13} aria-hidden="true" />
+                        {t('viewRoute')}
+                      </a>
+                    </div>
+                  </details>
+                ) : null
+              }
+            />
           )
         })}
       </div>
 
       {/* Renvoi vers la FAQ complète (page /faq, gérée dans Sanity). */}
       <section className="container-custom mx-auto mt-14 max-w-4xl">
-        <div className="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-slate-50 p-6 sm:flex-row sm:items-center sm:justify-between md:p-8">
+        <div className="flex flex-col gap-4 rounded-[2rem] bg-ink p-6 text-white sm:flex-row sm:items-center sm:justify-between md:p-10">
           <div className="flex items-start gap-3">
-            <HelpCircle className="mt-1 h-6 w-6 shrink-0 text-[#D2540F]" aria-hidden="true" />
+            <HelpCircle className="mt-1 h-6 w-6 shrink-0 text-accent-light" aria-hidden="true" />
             <div>
-              <h2 className={`font-caflisch font-normal text-[#13302A] ${titleSizeClass('lg')}`}>
+              <h2 className={`font-light text-white [&_.title-accent]:text-accent-light ${titleSizeClass('lg')}`}>
                 <AccentTitle text={titleCase(t('faqCtaTitle'), locale)} />
               </h2>
-              <p className="mt-2 leading-7 text-slate-600">{t('faqCtaText')}</p>
+              <p className="mt-2 leading-7 text-white/70">{t('faqCtaText')}</p>
             </div>
           </div>
           <Link
             href={`/${locale}/faq`}
-            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-[#13302A] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#1E4A3F]"
+            className="btn-accent shrink-0"
           >
             <LinkIcon href="/faq" />
             {t('faqCtaLink')}

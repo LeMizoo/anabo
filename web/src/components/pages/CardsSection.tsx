@@ -9,6 +9,7 @@ import { ImageFrame, imageContentStyle } from './ImageFrame'
 import { AccentTitle } from '@/components/ui/AccentTitle'
 import { VehicleRateCards, isRateCards } from './VehicleRateCards'
 import { LinkIcon } from '@/components/ui/LinkIcon'
+import { TripCard } from '@/components/ui/TripCard'
 
 type Props = {
   block: CardsBlock
@@ -82,6 +83,23 @@ export function CardsSection({
       )}
       {block.cards && isRateCards(block.cards) ? (
         <VehicleRateCards cards={block.cards} locale={locale} />
+      ) : block.cards?.length && block.cards.every((card) => card.image && card.title && card.cta?.link) ? (
+        // Cartes avec photo et lien : format « voyage » de la charte (titre sur la photo).
+        <div className={`grid grid-cols-1 gap-x-8 gap-y-12 ${columns}`}>
+          {block.cards.map((card, index) => (
+            <TripCard
+              key={card._key || index}
+              href={localizeInternalPath(card.cta!.link!, locale)}
+              external={/^https?:\/\//.test(card.cta!.link!)}
+              title={titleCase(card.title!, locale)}
+              imageUrl={card.image ? getImageUrl(card.image, 900, 85) : null}
+              imageAlt={card.image?.alt || card.title}
+              summary={card.description}
+              actionLabel={card.cta?.label || card.title!}
+              index={block.cards!.length > 1 ? index : undefined}
+            />
+          ))}
+        </div>
       ) : block.cards?.length ? (
         <div className={`grid grid-cols-1 gap-6 ${columns}`}>
           {block.cards.map((card, index) => {

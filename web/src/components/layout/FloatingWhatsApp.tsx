@@ -1,43 +1,99 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { MessageCircle } from 'lucide-react'
+import { ArrowUp, Mail, MessageCircle, Phone } from 'lucide-react'
 
 type Props = {
   phone?: string
+  /** Numéro d'appel (téléphone de Vonjy) */
+  callPhone?: string
+  email?: string
   enabled?: boolean
   locale: string
 }
 
-const labels: Record<string, string> = {
-  fr: 'Contacter ANABO sur WhatsApp',
-  en: 'Contact ANABO on WhatsApp',
-  it: 'Contatta ANABO su WhatsApp',
+const LABELS: Record<string, { whatsapp: string; call: string; mail: string; top: string; group: string }> = {
+  fr: { whatsapp: 'WhatsApp', call: 'Appeler', mail: 'Écrivez-moi', top: 'Haut de page', group: 'Contact rapide' },
+  en: { whatsapp: 'WhatsApp', call: 'Call', mail: 'Mail me', top: 'Back to top', group: 'Quick contact' },
+  it: { whatsapp: 'WhatsApp', call: 'Chiama', mail: 'Scrivimi', top: 'Torna su', group: 'Contatto rapido' },
 }
 
-export function FloatingWhatsApp({ phone, enabled = true, locale }: Props) {
+const digitsOf = (value?: string) => (value || '').replace(/\D/g, '')
+
+/**
+ * Petits boutons flottants en bas à droite : WhatsApp (principal), appel, e-mail et retour en haut.
+ * Le libellé apparaît au survol ; le retour en haut n'apparaît qu'après défilement.
+ */
+export function FloatingWhatsApp({ phone, callPhone, email, enabled = true, locale }: Props) {
   const [cookieChoiceMade, setCookieChoiceMade] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
+  const l = LABELS[locale] || LABELS.en
 
   useEffect(() => {
     setCookieChoiceMade(localStorage.getItem('cookie-consent') !== null)
+    const onConsent = () => setCookieChoiceMade(true)
+    const onScroll = () => setScrolled(window.scrollY > 600)
+    onScroll()
+    window.addEventListener('cookie-consent-change', onConsent)
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => {
+      window.removeEventListener('cookie-consent-change', onConsent)
+      window.removeEventListener('scroll', onScroll)
+    }
   }, [])
 
   if (!enabled) return null
 
-  const digits = (phone || '+261341491454').replace(/\D/g, '')
-  if (digits.length < 7 || digits.length > 15) return null
+  const whatsappDigits = digitsOf(phone || '+261341491454')
+  const callDigits = digitsOf(callPhone)
+  const hasWhatsApp = whatsappDigits.length >= 7 && whatsappDigits.length <= 15
+
+  const small =
+    'group/fab relative flex h-10 w-10 items-center justify-center rounded-full border border-ink/10 bg-cream-light/95 text-ink shadow-[0_10px_25px_-12px_rgba(19,48,42,0.55)] backdrop-blur transition hover:-translate-y-0.5 hover:border-accent hover:bg-accent hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-accent'
+  const tip =
+    'pointer-events-none absolute right-full mr-3 hidden whitespace-nowrap rounded-full bg-ink px-3 py-1 text-xs font-medium text-white opacity-0 transition-opacity group-hover/fab:opacity-100 group-focus-visible/fab:opacity-100 md:block'
 
   return (
-    <a
-      href={`https://wa.me/${digits}`}
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label={labels[locale] || labels.en}
-      className={`fixed right-5 z-[110] inline-flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-lg transition-[bottom,transform,background-color] hover:scale-105 hover:bg-[#1ebe5d] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#25D366]/40 focus-visible:ring-offset-2 ${
-        cookieChoiceMade ? 'bottom-5' : 'bottom-56 md:bottom-32'
-      }`}
+    <div
+      role="group"
+      aria-label={l.group}
+      className={`fixed right-4 z-[110] flex flex-col items-center gap-2 transition-[bottom] sm:right-5 ${cookieChoiceMade ? 'bottom-5' : 'bottom-56 md:bottom-32'}`}
     >
-      <MessageCircle className="h-7 w-7" strokeWidth={2.2} aria-hidden="true" />
-    </a>
+      <button
+        type="button"
+        onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+        aria-label={l.top}
+        tabIndex={scrolled ? 0 : -1}
+        aria-hidden={!scrolled}
+        className={`${small} ${scrolled ? 'opacity-100' : 'pointer-events-none translate-y-2 opacity-0'}`}
+      >
+        <ArrowUp className="h-4 w-4" aria-hidden="true" />
+        <span className={tip}>{l.top}</span>
+      </button>
+      {email && (
+        <a href={`mailto:${email}`} aria-label={l.mail} className={small}>
+          <Mail className="h-4 w-4" aria-hidden="true" />
+          <span className={tip}>{l.mail}</span>
+        </a>
+      )}
+      {callDigits.length >= 7 && (
+        <a href={`tel:+${callDigits}`} aria-label={l.call} className={small}>
+          <Phone className="h-4 w-4" aria-hidden="true" />
+          <span className={tip}>{l.call}</span>
+        </a>
+      )}
+      {hasWhatsApp && (
+        <a
+          href={`https://wa.me/${whatsappDigits}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={l.whatsapp}
+          className="group/fab relative flex h-12 w-12 items-center justify-center rounded-full bg-[#25D366] text-white shadow-[0_12px_28px_-10px_rgba(37,211,102,0.8)] transition hover:-translate-y-0.5 hover:bg-[#1ebe5d] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#25D366]/40"
+        >
+          <MessageCircle className="h-6 w-6" strokeWidth={2.2} aria-hidden="true" />
+          <span className={tip}>{l.whatsapp}</span>
+        </a>
+      )}
+    </div>
   )
 }

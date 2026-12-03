@@ -32,6 +32,8 @@ export function CookieBanner() {
   const handleDecline = () => {
     localStorage.setItem('cookie-consent', 'declined')
     setIsVisible(false)
+    // Les boutons flottants redescendent aussitôt.
+    window.dispatchEvent(new Event('cookie-consent-change'))
   }
 
   if (!isVisible) return null
