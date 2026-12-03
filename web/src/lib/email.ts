@@ -560,3 +560,71 @@ export async function sendClientAcceptedAdminEmail(data: {
     `,
   })
 }
+/** Modification du voyage proposée au client (circuit, dates, montant) : lien pour l'accepter. */
+export async function sendTripModificationEmail(data: {
+  to: string
+  firstName: string
+  reference: string
+  token: string
+  locale?: string
+  kind: 'FORCE_MAJEURE' | 'PENDANT_SEJOUR'
+  reason: string
+  before: string
+  after: string
+  amountLine?: string | null
+}) {
+  const lang: 'fr' | 'en' | 'it' = data.locale === 'en' || data.locale === 'it' ? data.locale : 'fr'
+  const T = {
+    fr: {
+      subject: `Modification de votre voyage – ${data.reference}`,
+      hello: 'Bonjour',
+      intro: data.kind === 'FORCE_MAJEURE'
+        ? 'En raison d’un cas de force majeure, je vous propose la modification suivante de votre voyage :'
+        : 'Comme convenu ensemble pendant votre séjour, voici la modification de votre voyage :',
+      reason: 'Motif', before: 'Avant', after: 'Après',
+      cta: 'Voir et accepter la modification',
+      outro: 'La modification s’applique dès que vous l’acceptez depuis votre page de suivi. Votre première acceptation du devis reste la référence pour les conditions d’annulation.',
+      bye: 'À très bientôt,', team: 'Vonjy – ANABO Roadtrip',
+    },
+    en: {
+      subject: `Change to your trip – ${data.reference}`,
+      hello: 'Hello',
+      intro: data.kind === 'FORCE_MAJEURE'
+        ? 'Due to force majeure, I am proposing the following change to your trip:'
+        : 'As agreed together during your stay, here is the change to your trip:',
+      reason: 'Reason', before: 'Before', after: 'After',
+      cta: 'View and accept the change',
+      outro: 'The change applies as soon as you accept it from your tracking page. Your first acceptance of the quote remains the reference for the cancellation terms.',
+      bye: 'See you soon,', team: 'Vonjy – ANABO Roadtrip',
+    },
+    it: {
+      subject: `Modifica del tuo viaggio – ${data.reference}`,
+      hello: 'Ciao',
+      intro: data.kind === 'FORCE_MAJEURE'
+        ? 'A causa di un caso di forza maggiore, ti propongo la seguente modifica del viaggio:'
+        : 'Come concordato insieme durante il soggiorno, ecco la modifica del tuo viaggio:',
+      reason: 'Motivo', before: 'Prima', after: 'Dopo',
+      cta: 'Vedi e accetta la modifica',
+      outro: 'La modifica si applica non appena la accetti dalla tua pagina di monitoraggio. La tua prima accettazione del preventivo resta il riferimento per le condizioni di cancellazione.',
+      bye: 'A presto,', team: 'Vonjy – ANABO Roadtrip',
+    },
+  }[lang]
+  const url = `${SITE_URL}/${lang}/devis/${encodeURIComponent(data.reference)}?token=${encodeURIComponent(data.token)}`
+  const html = `
+    <p>${T.hello} ${escapeHtml(data.firstName)},</p>
+    <p>${T.intro}</p>
+    <table style="border-collapse: collapse; margin: 16px 0; font-size: 14px;">
+      <tr><td style="padding: 6px 12px 6px 0; color: #6b7280;">${T.reason}</td><td style="padding: 6px 0;">${escapeHtml(data.reason)}</td></tr>
+      <tr><td style="padding: 6px 12px 6px 0; color: #6b7280;">${T.before}</td><td style="padding: 6px 0;">${escapeHtml(data.before)}</td></tr>
+      <tr><td style="padding: 6px 12px 6px 0; color: #6b7280;">${T.after}</td><td style="padding: 6px 0; font-weight: bold;">${escapeHtml(data.after)}</td></tr>
+      ${data.amountLine ? `<tr><td></td><td style="padding: 6px 0;">${escapeHtml(data.amountLine)}</td></tr>` : ''}
+    </table>
+    <p style="margin: 28px 0;">
+      <a href="${url}" style="background-color: #D2540F; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: bold; display: inline-block;">${T.cta}</a>
+    </p>
+    <p style="font-size: 13px; color: #374151;">${T.outro}</p>
+    <p>${T.bye}<br/>${T.team}</p>
+    ${contactFooterHtml(lang)}
+  `
+  await sendMail({ from: FROM_EMAIL, to: data.to, subject: T.subject, html })
+}

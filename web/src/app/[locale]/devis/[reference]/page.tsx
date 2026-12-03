@@ -62,6 +62,30 @@ async function confirm(formData: FormData) {
   redirect(`/${locale}/devis/${reference}?confirmed=1`)
 }
 
+/** Le client accepte une modification de son voyage (force majeure ou accord commun pendant le séjour). */
+async function acceptModification(formData: FormData) {
+  'use server'
+  const quoteId = String(formData.get('quoteId') || '')
+  const token = String(formData.get('token') || '')
+  const modificationId = String(formData.get('modificationId') || '')
+  const rawReference = String(formData.get('reference') || '')
+  const locale = safeLocale(String(formData.get('locale') || ''))
+  const reference = REFERENCE_PATTERN.test(rawReference) ? rawReference : ''
+  const { redirect } = await import('next/navigation')
+  if (!reference) redirect(`/${locale}`)
+  if (formData.get('acceptModification') !== 'on') redirect(`/${locale}/devis/${reference}?token=${encodeURIComponent(token)}`)
+  const { acceptTripModificationByClient } = await import('@/lib/trip-modification')
+  const result = await acceptTripModificationByClient(quoteId, token, modificationId)
+  if (!result.success) redirect(`/${locale}/devis/${reference}?error=${encodeURIComponent(result.error)}`)
+  redirect(`/${locale}/devis/${reference}?token=${encodeURIComponent(token)}`)
+}
+
+const MODIFICATION_COPY = {
+  fr: { title: 'Modification de votre voyage', forceMajeure: 'En raison d’un cas de force majeure, je vous propose la modification suivante.', duringTrip: 'Comme convenu ensemble pendant votre séjour, voici la modification de votre voyage.', reason: 'Motif', before: 'Avant', after: 'Après', amount: 'Montant total', accept: 'J’accepte cette modification de mon voyage.', button: 'Accepter la modification', accepted: 'Modification acceptée le', note: 'L’acompte déjà versé reste acquis ; la différence éventuelle est reportée sur le solde. Votre première acceptation du devis reste la référence pour les conditions d’annulation.' },
+  en: { title: 'Change to your trip', forceMajeure: 'Due to force majeure, I am proposing the following change.', duringTrip: 'As agreed together during your stay, here is the change to your trip.', reason: 'Reason', before: 'Before', after: 'After', amount: 'Total amount', accept: 'I accept this change to my trip.', button: 'Accept the change', accepted: 'Change accepted on', note: 'The deposit already paid is kept; any difference is carried over to the balance. Your first acceptance of the quote remains the reference for the cancellation terms.' },
+  it: { title: 'Modifica del tuo viaggio', forceMajeure: 'A causa di un caso di forza maggiore, ti propongo la seguente modifica.', duringTrip: 'Come concordato insieme durante il soggiorno, ecco la modifica del tuo viaggio.', reason: 'Motivo', before: 'Prima', after: 'Dopo', amount: 'Importo totale', accept: 'Accetto questa modifica del mio viaggio.', button: 'Accetta la modifica', accepted: 'Modifica accettata il', note: 'L’acconto già versato resta acquisito; l’eventuale differenza è riportata sul saldo. La tua prima accettazione del preventivo resta il riferimento per le condizioni di cancellazione.' },
+}
+
 export default async function DevisPage({ params, searchParams }: Props) {
   const { locale, reference } = await params
   const { token, error } = await searchParams
@@ -96,6 +120,12 @@ export default async function DevisPage({ params, searchParams }: Props) {
     }
   }
   const canConfirm = quote.status === 'DEVIS_ENVOYE' && hasValidToken
+  const lastModification = hasValidToken
+    ? await prisma.quoteModification
+        .findFirst({ where: { quoteId: quote.id, NOT: { kind: 'AVANT_ACCEPTATION' } }, orderBy: { createdAt: 'desc' } })
+        .catch(() => null)
+    : null
+  const mc = MODIFICATION_COPY[safeLocale(locale)]
   const daysUntilDeparture = quote.startDate ? calendarDaysBetween(new Date(), quote.startDate) : null
   const acceptance = getCancellationStatus(quote.clientAcceptedAt, quote.acceptedStartDate || quote.startDate)
   const intlLocale = locale === 'en' ? 'en-GB' : locale === 'it' ? 'it-IT' : 'fr-FR'
@@ -160,6 +190,38 @@ export default async function DevisPage({ params, searchParams }: Props) {
                 : tq('fuelManual')}
             </p>
           </div>
+        )}
+
+        {lastModification && (
+          <section className="mb-6 rounded-xl border border-accent/30 bg-accent/5 p-5 text-sm text-ink">
+            <h2 className="text-lg font-semibold">{mc.title}</h2>
+            <p className="mt-1 text-ink/75">{lastModification.kind === 'FORCE_MAJEURE' ? mc.forceMajeure : mc.duringTrip}</p>
+            <dl className="mt-3 space-y-1.5">
+              <div><dt className="inline text-ink/55">{mc.reason} : </dt><dd className="inline">{lastModification.reason}</dd></div>
+              <div><dt className="inline text-ink/55">{mc.before} : </dt><dd className="inline">{lastModification.previousCircuitTitle || '—'} · {lastModification.previousStartDate?.toLocaleDateString(intlLocale, { timeZone: 'UTC' })} → {lastModification.previousEndDate?.toLocaleDateString(intlLocale, { timeZone: 'UTC' })}</dd></div>
+              <div><dt className="inline text-ink/55">{mc.after} : </dt><dd className="inline font-semibold">{lastModification.newCircuitTitle || '—'} · {lastModification.newStartDate?.toLocaleDateString(intlLocale, { timeZone: 'UTC' })} → {lastModification.newEndDate?.toLocaleDateString(intlLocale, { timeZone: 'UTC' })}</dd></div>
+              {lastModification.newTotalAmount !== lastModification.previousTotalAmount && lastModification.newTotalAmount !== null && (
+                <div><dt className="inline text-ink/55">{mc.amount} : </dt><dd className="inline font-semibold">{lastModification.previousTotalAmount !== null ? `${formatAmount(lastModification.previousTotalAmount, lastModification.currency, intlLocale)} → ` : ''}{formatAmount(lastModification.newTotalAmount, lastModification.currency, intlLocale)}</dd></div>
+              )}
+            </dl>
+            <p className="mt-3 text-xs text-ink/60">{mc.note}</p>
+            {lastModification.clientAcceptedAt ? (
+              <p className="mt-3 font-medium text-green-800">✓ {mc.accepted} {lastModification.clientAcceptedAt.toLocaleDateString(intlLocale, { timeZone: 'Indian/Antananarivo' })}</p>
+            ) : (
+              <form action={acceptModification} className="mt-4 space-y-3">
+                <input type="hidden" name="quoteId" value={quote.id} />
+                <input type="hidden" name="token" value={token} />
+                <input type="hidden" name="modificationId" value={lastModification.id} />
+                <input type="hidden" name="reference" value={quote.reference} />
+                <input type="hidden" name="locale" value={locale} />
+                <label className="flex items-start gap-2">
+                  <input type="checkbox" name="acceptModification" required className="mt-0.5 h-4 w-4 accent-[#D2540F]" />
+                  {mc.accept}
+                </label>
+                <FormSubmitButton className="btn-accent" label={mc.button} pendingLabel={mc.button} />
+              </form>
+            )}
+          </section>
         )}
 
         {quote.status === 'CONFIRME' && (

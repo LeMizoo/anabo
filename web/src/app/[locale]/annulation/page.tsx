@@ -20,6 +20,9 @@ type Content = {
   noFlatFee: string
   earlyTitle: string
   early: string
+  modTitle: string
+  mod: [string, string][]
+  modNote: string
   traceTitle: string
   trace: string[]
   howTitle: string
@@ -55,6 +58,16 @@ const CONTENT: Record<Locale, Content> = {
       ['Acceptation à moins de 15 jours calendaires avant le départ :', 'si le devis est accepté moins de 15 jours calendaires avant le départ souhaité, la réservation ne peut pas être annulée dans le cadre de la procédure habituelle. Cette information vous est rappelée avant toute confirmation.'],
     ],
     noFlatFee: 'Aucun frais forfaitaire d’annulation n’est ajouté sans avoir été annoncé et accepté.',
+    modTitle: 'Modification de votre voyage',
+    mod: [
+      ['Avant l’acceptation du devis :', 'vous pouvez changer de circuit, de dates ou de véhicule librement : le devis est simplement mis à jour.'],
+      ['Après l’acceptation du devis et avant le départ :', 'un changement de circuit ou de dates n’est possible qu’en cas de force majeure (événement imprévisible et indépendant de votre volonté ou de la nôtre : catastrophe naturelle, route coupée, décision des autorités, problème de santé grave…).'],
+      ['Pendant le séjour :', 'un changement de circuit n’est possible que sur accord commun entre Vonjy et vous.'],
+      ['Qui valide :', 'seul Vonjy, responsable d’ANABO Roadtrip, peut accepter et valider une modification. Un chauffeur-guide ou un autre membre de l’équipe n’a pas ce droit.'],
+      ['Montant :', 'le montant dû peut être modifié selon le nouveau programme. L’acompte déjà versé reste acquis et la différence éventuelle est reportée sur le solde ; les frais déjà engagés auprès de prestataires tiers restent dus.'],
+      ['Confirmation :', 'toute modification vous est proposée par écrit et ne s’applique qu’après votre acceptation depuis votre lien de suivi personnel.'],
+    ],
+    modNote: 'Une modification ne change pas la date de votre première acceptation du devis, qui reste la référence du délai d’annulation de 15 jours.',
     earlyTitle: 'Départ anticipé',
     early: 'Si vous quittez le voyage avant la date de retour initialement convenue, aucun remboursement des jours non utilisés ne sera accordé.',
     traceTitle: 'Traçabilité de votre acceptation',
@@ -93,6 +106,16 @@ const CONTENT: Record<Locale, Content> = {
       ['Accepted less than 15 calendar days before departure:', 'if the quote is accepted less than 15 calendar days before the requested departure date, the booking cannot be cancelled under the usual procedure. You are reminded of this before confirming.'],
     ],
     noFlatFee: 'No flat cancellation fee is ever added without being announced and accepted.',
+    modTitle: 'Changes to your trip',
+    mod: [
+      ['Before the quote is accepted:', 'you can freely change the tour, dates or vehicle: the quote is simply updated.'],
+      ['After the quote is accepted and before departure:', 'a change of tour or dates is only possible in the event of force majeure (an unforeseeable event beyond your control or ours: natural disaster, road closure, decision by the authorities, serious health problem…).'],
+      ['During the stay:', 'a change of tour is only possible by mutual agreement between Vonjy and you.'],
+      ['Who approves:', 'only Vonjy, head of ANABO Roadtrip, can accept and approve a change. A driver-guide or any other team member does not have this right.'],
+      ['Amount:', 'the amount due may change according to the new programme. The deposit already paid is kept and any difference is carried over to the balance; costs already incurred with third-party providers remain due.'],
+      ['Confirmation:', 'every change is proposed to you in writing and only applies once you accept it from your personal tracking link.'],
+    ],
+    modNote: 'A change does not alter the date of your first acceptance of the quote, which remains the reference for the 15-day cancellation period.',
     earlyTitle: 'Early departure',
     early: 'If you leave the trip before the originally agreed return date, no refund will be given for unused days.',
     traceTitle: 'Record of your acceptance',
@@ -131,6 +154,16 @@ const CONTENT: Record<Locale, Content> = {
       ['Accettazione a meno di 15 giorni di calendario dalla partenza:', 'se il preventivo viene accettato a meno di 15 giorni di calendario dalla partenza richiesta, la prenotazione non può essere cancellata secondo la procedura abituale. Questa informazione ti viene ricordata prima di ogni conferma.'],
     ],
     noFlatFee: 'Nessuna penale forfettaria di cancellazione viene aggiunta senza essere stata comunicata e accettata.',
+    modTitle: 'Modifica del tuo viaggio',
+    mod: [
+      ['Prima dell’accettazione del preventivo:', 'puoi cambiare liberamente circuito, date o veicolo: il preventivo viene semplicemente aggiornato.'],
+      ['Dopo l’accettazione del preventivo e prima della partenza:', 'un cambio di circuito o di date è possibile solo in caso di forza maggiore (evento imprevedibile e indipendente dalla tua o dalla nostra volontà: calamità naturale, strada interrotta, decisione delle autorità, grave problema di salute…).'],
+      ['Durante il soggiorno:', 'un cambio di circuito è possibile solo con un accordo comune tra Vonjy e te.'],
+      ['Chi convalida:', 'solo Vonjy, responsabile di ANABO Roadtrip, può accettare e convalidare una modifica. Un autista-guida o un altro membro del team non ha questo diritto.'],
+      ['Importo:', 'l’importo dovuto può cambiare in base al nuovo programma. L’acconto già versato resta acquisito e l’eventuale differenza è riportata sul saldo; le spese già sostenute presso fornitori terzi restano dovute.'],
+      ['Conferma:', 'ogni modifica ti viene proposta per iscritto e si applica solo dopo la tua accettazione dal tuo link personale di monitoraggio.'],
+    ],
+    modNote: 'Una modifica non cambia la data della tua prima accettazione del preventivo, che resta il riferimento per il termine di cancellazione di 15 giorni.',
     earlyTitle: 'Partenza anticipata',
     early: 'Se lasci il viaggio prima della data di ritorno inizialmente concordata, non è previsto alcun rimborso per i giorni non utilizzati.',
     traceTitle: 'Tracciabilità della tua accettazione',
@@ -218,6 +251,18 @@ export default async function CancellationPage({ params }: Props) {
           ))}
         </ol>
         <p className="mt-4 text-sm leading-6 text-slate-600">{c.noFlatFee}</p>
+      </section>
+
+      <section className={card} id="modification">
+        <h2 className={h2}>{c.modTitle}</h2>
+        <ul className="mt-3 space-y-2 leading-7">
+          {c.mod.map(([label, text]) => (
+            <li key={label}>
+              <strong>{label}</strong> {text}
+            </li>
+          ))}
+        </ul>
+        <p className="mt-3 text-sm leading-6 opacity-80">{c.modNote}</p>
       </section>
 
       <section className={card}>

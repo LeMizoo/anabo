@@ -354,3 +354,31 @@ model SiteProtectionSettings {
   updatedBy         String?  @db.VarChar(191)
   updatedAt         DateTime @updatedAt
 }
+
+/// Modification d'un voyage (circuit, dates, montant) validée par le SUPER_ADMIN.
+/// Après acceptation du devis : force majeure, ou pendant le séjour sur accord commun avec le client.
+/// La première acceptation du devis reste la référence (QuoteRequest.clientAcceptedAt).
+model QuoteModification {
+  id                   String    @id @default(cuid()) @db.VarChar(30)
+  quoteId              String    @db.VarChar(30)
+  /// AVANT_ACCEPTATION | FORCE_MAJEURE | PENDANT_SEJOUR
+  kind                 String    @db.VarChar(20)
+  reason               String    @db.Text
+  previousCircuitSlug  String?   @db.VarChar(191)
+  previousCircuitTitle String?   @db.VarChar(191)
+  previousStartDate    DateTime? @db.Date
+  previousEndDate      DateTime? @db.Date
+  previousTotalAmount  Int?
+  newCircuitSlug       String?   @db.VarChar(191)
+  newCircuitTitle      String?   @db.VarChar(191)
+  newStartDate         DateTime? @db.Date
+  newEndDate           DateTime? @db.Date
+  newTotalAmount       Int?
+  currency             String?   @db.VarChar(3)
+  createdBy            String    @db.VarChar(191)
+  createdAt            DateTime  @default(now())
+  /// Acceptation de la modification par le client (lien signé) ; vide = en attente
+  clientAcceptedAt     DateTime?
+
+  @@index([quoteId, createdAt])
+}

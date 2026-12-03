@@ -24,6 +24,10 @@ import { shortageForTrip } from '@/lib/fleet-capacity'
 import { archiveQuotes, saveQuotePayment, toggleBalancePaid, toggleDepositPaid, toggleDriverPaid, unarchiveQuotes } from '@/app/admin/actions'
 import { estimateSplit } from '@/lib/accounting'
 import { getPaymentSettings, depositAmount, formatAmount } from '@/lib/payment-settings'
+import { TripModificationForm } from '@/components/admin/TripModificationForm'
+import { modificationKindFor } from '@/lib/trip-modification'
+import { sanityClient } from '@/lib/sanity'
+import { circuitsQuery } from '@/lib/queries'
 
 export const dynamic = 'force-dynamic'
 
@@ -171,6 +175,19 @@ export default async function AdminDemandeDetailPage({ params }: Props) {
   const deposit = depositAmount(quote.quoteTotalAmount, payment.depositPercent)
 
   const acceptance = getCancellationStatus(quote.clientAcceptedAt, quote.acceptedStartDate || quote.startDate)
+  // Modifications du voyage (historique visible par l'équipe ; modification réservée au SUPER_ADMIN).
+  const modifications = await prisma.quoteModification
+    .findMany({ where: { quoteId: quote.id }, orderBy: { createdAt: 'desc' } })
+    .catch(() => null) // table absente tant que la migration 0016 n'est pas passée
+  const modificationKind = await modificationKindFor(quote)
+  const circuitOptions = isSuperAdmin && quote.status !== 'PERDU'
+    ? await sanityClient
+        .fetch<{ slug: string; title: string }[]>(circuitsQuery, { locale: 'fr' })
+        .then((rows) => rows.filter((row) => row.slug && row.title))
+        .catch(() => [])
+    : []
+  const isoDay = (d: Date | null) => (d ? d.toISOString().slice(0, 10) : '')
+  const kindLabel: Record<string, string> = { AVANT_ACCEPTATION: 'Avant acceptation', FORCE_MAJEURE: 'Force majeure', PENDANT_SEJOUR: 'Pendant le séjour (accord commun)' }
   // Horodatages : heure de Madagascar (GMT+3) + équivalent GMT. Dates de voyage : UTC.
   const mgDateTime = (d: Date) => formatTimestamp(d, 'fr')
   const datesChanged =
@@ -1084,6 +1101,56 @@ export default async function AdminDemandeDetailPage({ params }: Props) {
                 </dl>
               ) : (
                 <p className="text-gray-500">En attente de confirmation en ligne par le client.</p>
+              )}
+            </section>
+          )}
+
+          {quote.status !== 'PERDU' && (
+            <section className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm text-sm print:hidden" aria-labelledby="trip-modification-title">
+              <h2 id="trip-modification-title" className="mb-1 text-lg font-semibold">Modifier le voyage</h2>
+              <p className="mb-4 text-xs text-gray-500">
+                Changement de circuit, de dates ou de montant. Réservé à Vonjy (super-admin) : un admin ou un chauffeur n’en a pas le droit.
+              </p>
+              {modifications === null ? (
+                <p className="rounded-lg bg-amber-50 p-3 text-amber-900">Exécutez d’abord le script <code>0016_quote_modifications_phpmyadmin.sql</code> pour activer les modifications.</p>
+              ) : isSuperAdmin ? (
+                <TripModificationForm
+                  quoteId={quote.id}
+                  kind={modificationKind}
+                  circuits={circuitOptions}
+                  current={{
+                    circuitSlug: quote.circuitSlug,
+                    startDate: isoDay(quote.startDate),
+                    endDate: isoDay(quote.endDate),
+                    totalAmount: quote.quoteTotalAmount,
+                    currency: quote.quoteCurrency || 'EUR',
+                  }}
+                />
+              ) : (
+                <p className="rounded-lg bg-gray-50 p-3 text-gray-700">Seul Vonjy (super-admin) peut modifier et valider un changement de voyage.</p>
+              )}
+              {modifications && modifications.length > 0 && (
+                <div className="mt-6 border-t border-gray-100 pt-4">
+                  <h3 className="mb-3 font-semibold text-gray-900">Historique des modifications</h3>
+                  <ol className="space-y-3">
+                    {modifications.map((m) => (
+                      <li key={m.id} className="rounded-lg border border-gray-100 bg-gray-50 p-3">
+                        <p className="flex flex-wrap items-center gap-2 text-xs text-gray-500">
+                          <span className="rounded bg-ink px-2 py-0.5 font-semibold text-white">{kindLabel[m.kind] || m.kind}</span>
+                          {mgDateTime(m.createdAt)} · par {m.createdBy}
+                          {m.kind !== 'AVANT_ACCEPTATION' && (
+                            m.clientAcceptedAt
+                              ? <span className="rounded bg-green-100 px-2 py-0.5 font-semibold text-green-800">Acceptée par le client le {mgDateTime(m.clientAcceptedAt)}</span>
+                              : <span className="rounded bg-amber-100 px-2 py-0.5 font-semibold text-amber-900">En attente du client</span>
+                          )}
+                        </p>
+                        <p className="mt-2 text-gray-800"><span className="text-gray-500">Avant :</span> {m.previousCircuitTitle || m.previousCircuitSlug || 'sur mesure'} · {formatTripDate(m.previousStartDate)} → {formatTripDate(m.previousEndDate)}{m.previousTotalAmount !== null ? ` · ${formatAmount(m.previousTotalAmount, m.currency)}` : ''}</p>
+                        <p className="text-gray-900"><span className="text-gray-500">Après :</span> <strong>{m.newCircuitTitle || m.newCircuitSlug || 'sur mesure'} · {formatTripDate(m.newStartDate)} → {formatTripDate(m.newEndDate)}{m.newTotalAmount !== null ? ` · ${formatAmount(m.newTotalAmount, m.currency)}` : ''}</strong></p>
+                        <p className="mt-1 text-gray-600"><span className="text-gray-500">Motif :</span> {m.reason}</p>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
               )}
             </section>
           )}
