@@ -5,6 +5,7 @@ import { getLocale, getTranslations } from 'next-intl/server'
 import type { SiteSettings } from '@/lib/types'
 import { titleCase } from '@/lib/typography'
 import { BRAND_SLOGAN, SITE_NAME } from '@/lib/site'
+import { ThemeToggle } from '@/components/ui/ThemeToggle'
 import { LinkIcon } from '@/components/ui/LinkIcon'
 
 const navigation = [
@@ -198,7 +199,14 @@ export async function Footer({ settings }: { settings?: SiteSettings | null }) {
               © {new Date().getFullYear()} {SITE_NAME}
             </p>
 
-            <p>{t('country')}</p>
+            <div className="flex items-center gap-4">
+              <p>{t('country')}</p>
+              {settings?.header?.showThemeToggle !== false && (
+                <div className="normal-case tracking-normal">
+                  <ThemeToggle />
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </div>

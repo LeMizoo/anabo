@@ -304,6 +304,7 @@ export const ANABO_CAROUSEL_ITEMS: CarouselItem[] = [
     },
     circuitSlugs: [
       "sud-et-rn7",
+      "train-manakara",
       "circuit-safari-en-voiture",
       "circuit-du-grand-sud",
       "birding-tour-madagascar",
@@ -1056,6 +1057,15 @@ export const ANABO_CAROUSEL_ITEMS: CarouselItem[] = [
   },
 ];
 
+/** Ancienne adresse d'un circuit (listes de ce fichier) → adresse de sa page Sanity. */
+export const CURATED_TO_SANITY_SLUG: Record<string, string> = {
+  "ampefy-et-la-cascade-lily": "ampefy-et-la-campagne",
+  "andasibe-et-ses-lemuriens": "lemuriens-et-circuit-vers-l-est",
+  "circuit-du-grand-sud": "voyage-hors-route-et-baobabs",
+  "birding-tour-madagascar": "birding-tour",
+  "voyage-sur-mesure-a-madagascar": "sur-mesure",
+};
+
 export function getCarouselItemsForCircuit(
   circuitSlug?: string,
   categoryFilter?: CarouselCategory | "all"
@@ -1071,6 +1081,6 @@ export function getCarouselItemsForCircuit(
       return false;
     }
     if (!circuitSlug) return true;
-    return item.circuitSlugs.includes(circuitSlug);
+    return item.circuitSlugs.some((slug) => slug === circuitSlug || CURATED_TO_SANITY_SLUG[slug] === circuitSlug);
   });
 }

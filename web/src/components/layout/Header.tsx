@@ -114,7 +114,7 @@ export function Header({ settings }: { settings?: SiteSettings | null }) {
       <div className="container-custom">
         <div className="flex min-h-16 items-center justify-between gap-3 py-2 sm:min-h-20">
           {/* Logo + langues : toujours visibles, sur tous les écrans */}
-          <div className="flex min-w-0 items-center gap-2 sm:gap-4">
+          <div className="flex min-w-0 items-center gap-2 sm:gap-4 lg:shrink-0">
             {showLogo && (
               <Link
                 href={getHref('')}
@@ -141,7 +141,7 @@ export function Header({ settings }: { settings?: SiteSettings | null }) {
 
           {/* Navigation (grand écran) */}
           {showNavigation && (
-            <nav className="hidden items-center gap-0.5 pl-3 lg:flex">
+            <nav className="hidden min-w-0 flex-1 items-center justify-center gap-0.5 px-2 lg:flex">
               {navigation.map((item) => {
                 const href = getHref(item.href)
                 const active = pathname.startsWith(href)
@@ -151,7 +151,7 @@ export function Header({ settings }: { settings?: SiteSettings | null }) {
                     href={href}
                     aria-current={active ? 'page' : undefined}
                     className={cn(
-                      'group relative inline-flex items-center gap-1 rounded-lg px-1.5 py-2 text-[0.9rem] font-normal tracking-wide transition-colors xl:whitespace-nowrap',
+                      'group relative inline-flex items-center gap-1 rounded-lg px-1.5 py-2 text-[0.9rem] font-normal leading-tight tracking-wide transition-colors',
                       active
                         ? 'text-accent dark:text-primary-400'
                         : 'text-ink/80 hover:text-accent dark:text-gray-300 dark:hover:text-primary-400',
@@ -186,11 +186,7 @@ export function Header({ settings }: { settings?: SiteSettings | null }) {
               <LinkIcon href="/devis" />
               {t('quote')}
             </Link>
-            {showThemeToggle && (
-              <div className="hidden lg:block">
-                <ThemeToggle />
-              </div>
-            )}
+            {/* Choix du thème : dans le pied de page sur grand écran (place pour le menu), dans le menu mobile sinon. */}
             {(showNavigation || showThemeToggle) && (
               <button
                 type="button"

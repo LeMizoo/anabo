@@ -14,20 +14,11 @@ import { ImagePlaceholder } from '@/components/pages/ImagePlaceholder'
 import { titleCase, titleSizeClass } from '@/lib/typography'
 import { pageAlternates } from '@/lib/seo'
 import { AccentTitle } from '@/components/ui/AccentTitle'
-import { ANABO_TOUR_IDEAS_I18N } from '@/lib/anabo-curated-content'
+import { ANABO_TOUR_IDEAS_I18N, CURATED_TO_SANITY_SLUG } from '@/lib/anabo-curated-content'
 import { LinkIcon } from '@/components/ui/LinkIcon'
 import { TripCard } from '@/components/ui/TripCard'
 import { getPublicCircuitDurations } from '@/lib/circuit-duration-actions'
 import { circuitDurationRange } from '@/lib/duration-range'
-
-/** Ancienne adresse de l'idée (liste du code) → page Sanity qui la remplace. */
-const CURATED_TO_SANITY_SLUG: Record<string, string> = {
-  'ampefy-et-la-cascade-lily': 'ampefy-et-la-campagne',
-  'andasibe-et-ses-lemuriens': 'lemuriens-et-circuit-vers-l-est',
-  'circuit-du-grand-sud': 'voyage-hors-route-et-baobabs',
-  'birding-tour-madagascar': 'birding-tour',
-  'voyage-sur-mesure-a-madagascar': 'sur-mesure',
-}
 
 type Props = {
   params: Promise<{ locale: string }>
