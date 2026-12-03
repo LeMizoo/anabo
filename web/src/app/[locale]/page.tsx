@@ -6,9 +6,9 @@ import { VonjyIntroduction } from '@/components/home/VonjyIntroduction'
 import { JotformWidget } from '@/components/pages/JotformWidget'
 import { PageRenderer } from '@/components/pages/PageRenderer'
 import { sanityClient, getImageUrl } from '@/lib/sanity'
-import { circuitsQuery, homePageQuery } from '@/lib/queries'
+import { circuitsQuery, homeIntroQuery, homePageQuery } from '@/lib/queries'
 import { locales, type Locale } from '@/lib/i18n'
-import type { HomePage, HeroBlock, Circuit } from '@/lib/types'
+import type { HomePage, HeroBlock, Circuit, HomeIntro } from '@/lib/types'
 import { titleCase, titleSizeClass } from '@/lib/typography'
 import { SITE_NAME, SITE_URL, SITE_DESCRIPTION } from '@/lib/site'
 import { LEGAL_IDENTITY } from '@/lib/contact'
@@ -70,7 +70,7 @@ export default async function HomePage({ params }: Props) {
 
   setRequestLocale(locale)
 
-  const [homePage, circuits, t] = await Promise.all([
+  const [homePage, circuits, t, homeIntro] = await Promise.all([
     sanityClient.fetch<HomePage | null>(
       homePageQuery,
       { locale },
@@ -80,6 +80,7 @@ export default async function HomePage({ params }: Props) {
       { locale },
     ),
     getTranslations('home'),
+    sanityClient.fetch<HomeIntro | null>(homeIntroQuery).catch(() => null),
   ])
 
   const hero = homePage?.modules?.find(
@@ -138,8 +139,8 @@ export default async function HomePage({ params }: Props) {
           __html: JSON.stringify(structuredData).replace(/</g, '\\u003c'),
         }}
       />
-      <HomeHero hero={hero} settings={hero.settings} locale={locale} />
-      <VonjyIntroduction locale={locale} />
+      <HomeHero hero={hero} settings={hero.settings} locale={locale} badge={homeIntro?.[locale]?.heroBadge} />
+      <VonjyIntroduction locale={locale} intro={homeIntro} />
 
       <PageRenderer
         modules={otherModules}

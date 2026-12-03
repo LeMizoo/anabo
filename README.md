@@ -168,3 +168,8 @@ Le compte rendu de la livraison de l’espace client My Way (archive, BUILD_ID e
 - Idées de circuits, parcs, réserves, hébergements et restaurants curatés : `web/src/lib/anabo-curated-content.ts`. Les lieux s’affichent sur les pages associées par `circuitSlugs` ; `alsoCategories` permet de signaler les hébergements qui proposent aussi un restaurant sans créer de fiche en doublon. Les images non renseignées utilisent les placeholders existants.
 - Chaque photo de galerie a une légende, qui sert aussi de texte alternatif.
 - Tarifs et règles commerciales : modifiés uniquement dans **Admin > Prix et véhicules**, puis répercutés dans la FAQ si nécessaire.
+- **Photo de Vonjy** : partout où Vonjy est présenté, c'est la même photo que sur l'accueil (`vonjy-accueil.jpeg`). Les photos d'étape utilisent de préférence une photo nommée d'après le lieu (`public/sary/`, ex. `Marojejy.jpg`, `mer-emeraude-…`).
+- **Présentation de Vonjy et badge de l'accueil** : Studio > Paramètres du site > onglet « Accueil – Vonjy » (photo avec point focal, textes FR/EN/IT). Un champ vide garde le texte du fichier de traduction (`messages/*.json`, clés `home.vonjy*`).
+- **Ce qui se modifie dans Sanity ou non** : `docs/sanity-modifiable.md`.
+- **Kilométrages** : `docs/referentiel-kilometrique.md`. Il contient le détail jour par jour, avec la mention programme ou estimation. Les totaux sont dans le champ « Distance totale (km) » de chaque circuit (FR) ; les retours à vide sont dans Admin > Prix.
+- **Liens et boutons** : une petite icône précède le libellé (`components/ui/LinkIcon.tsx`, choisie selon la destination puis le libellé). Exceptions : les liens au milieu d'une phrase, les pastilles « Sur cette page » et les boutons qui ne sont qu'une icône.

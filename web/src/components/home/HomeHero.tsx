@@ -17,9 +17,11 @@ type HomeHeroProps = {
   hero: HeroBlock
   settings?: BlockSettings
   locale: Locale
+  /** Badge réglé dans Sanity (Paramètres du site > Accueil – Vonjy) */
+  badge?: string
 }
 
-export async function HomeHero({ hero, settings, locale }: HomeHeroProps) {
+export async function HomeHero({ hero, settings, locale, badge }: HomeHeroProps) {
   // 👇 Si le bloc est masqué, on ne l'affiche pas du tout
   if (settings?.hidden) return null
 
@@ -58,7 +60,7 @@ export async function HomeHero({ hero, settings, locale }: HomeHeroProps) {
       {/* Mise en avant de l’équipe de chauffeurs-guides */}
       <p className="mt-7 inline-flex max-w-full items-center gap-2 rounded-full border border-white/30 bg-black/25 px-4 py-2 text-sm font-medium text-white backdrop-blur-sm lg:border-ink/10 lg:bg-white/70 lg:text-ink lg:backdrop-blur-none">
         <Star className="h-4 w-4 shrink-0 fill-accent text-accent" aria-hidden="true" />
-        <span>{t('vonjyBadge')}</span>
+        <span>{badge || t('vonjyBadge')}</span>
       </p>
 
         <div className="mt-9 flex flex-wrap gap-3">

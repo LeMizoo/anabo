@@ -12,6 +12,12 @@ export const siteSettingsQuery = `
       fr{siteName, tagline, description},
       it{siteName, tagline, description}
     },
+    homeIntro{
+      photo{ asset->{url, metadata{dimensions}}, hotspot },
+      fr{heroBadge, eyebrow, title, text, linkLabel, photoAlt},
+      en{heroBadge, eyebrow, title, text, linkLabel, photoAlt},
+      it{heroBadge, eyebrow, title, text, linkLabel, photoAlt}
+    },
     typography {
       globalHeadingFont,
       globalHeadingWeight,
@@ -420,5 +426,15 @@ export const circuitsQuery = `
       place,
       days
     }
+  }
+`
+
+/** Présentation de Vonjy sur l'accueil (photo + textes FR/EN/IT). */
+export const homeIntroQuery = `
+  *[_type == "siteSettings"][0].homeIntro{
+    photo{ asset->{url, metadata{dimensions}}, hotspot },
+    fr{heroBadge, eyebrow, title, text, linkLabel, photoAlt},
+    en{heroBadge, eyebrow, title, text, linkLabel, photoAlt},
+    it{heroBadge, eyebrow, title, text, linkLabel, photoAlt}
   }
 `

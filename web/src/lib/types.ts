@@ -6,8 +6,26 @@ export interface SiteTypography {
 
 export type BrandTextColor = 'navy' | 'gold' | 'charcoal' | 'white'
 
+export type HomeIntroTexts = {
+  heroBadge?: string
+  eyebrow?: string
+  title?: string
+  text?: string
+  linkLabel?: string
+  photoAlt?: string
+}
+
+/** Présentation de Vonjy (accueil), réglée dans Paramètres du site > Accueil – Vonjy. */
+export type HomeIntro = {
+  photo?: { asset?: { url?: string; metadata?: { dimensions?: { width: number; height: number } } }; hotspot?: { x: number; y: number } }
+  fr?: HomeIntroTexts
+  en?: HomeIntroTexts
+  it?: HomeIntroTexts
+}
+
 export interface SiteSettings {
   _id: string
+  homeIntro?: HomeIntro
   logo?: SanityImage
   siteName?: string
   tagline?: string

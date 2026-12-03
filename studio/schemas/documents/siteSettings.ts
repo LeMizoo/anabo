@@ -11,6 +11,7 @@ export default {
     { name: 'contact', title: 'Contact' },
     { name: 'social', title: 'Réseaux sociaux' },
     { name: 'discover', title: 'Vidéos « À découvrir »' },
+    { name: 'home', title: 'Accueil – Vonjy' },
   ],
   fields: [
     {
@@ -255,6 +256,64 @@ export default {
       ],
       group: 'social',
     },
+    defineField({
+      name: 'homeIntro',
+      type: 'object',
+      title: 'Présentation de Vonjy (page d’accueil)',
+      description: 'Laisser un champ vide garde le texte actuel du site. La photo est aussi reprise partout où Vonjy est présenté.',
+      group: 'home',
+      fields: [
+        {
+          name: 'photo',
+          type: 'image',
+          title: 'Photo de Vonjy',
+          description: 'Utilisez le point focal (hotspot) pour cadrer Vonjy. Vide : photo actuelle (vonjy-accueil.jpeg).',
+          options: { hotspot: true },
+        },
+        {
+          name: 'fr',
+          type: 'object',
+          title: 'Français',
+          options: { collapsible: true, collapsed: false },
+          fields: [
+            { name: 'heroBadge', type: 'string', title: 'Badge du hero', description: 'Ex. « Local & experienced. »' },
+            { name: 'eyebrow', type: 'string', title: 'Surtitre de la présentation', description: 'Ex. « Votre chauffeur-guide malgache »' },
+            { name: 'title', type: 'string', title: 'Titre de la présentation' },
+            { name: 'text', type: 'text', rows: 4, title: 'Texte de la présentation' },
+            { name: 'linkLabel', type: 'string', title: 'Libellé du bouton vers « À propos »' },
+            { name: 'photoAlt', type: 'string', title: 'Texte alternatif de la photo' },
+          ],
+        },
+        {
+          name: 'en',
+          type: 'object',
+          title: 'English',
+          options: { collapsible: true, collapsed: true },
+          fields: [
+            { name: 'heroBadge', type: 'string', title: 'Badge du hero', description: 'Ex. « Local & experienced. »' },
+            { name: 'eyebrow', type: 'string', title: 'Surtitre de la présentation', description: 'Ex. « Your Malagasy driver-guide »' },
+            { name: 'title', type: 'string', title: 'Titre de la présentation' },
+            { name: 'text', type: 'text', rows: 4, title: 'Texte de la présentation' },
+            { name: 'linkLabel', type: 'string', title: 'Libellé du bouton vers « À propos »' },
+            { name: 'photoAlt', type: 'string', title: 'Texte alternatif de la photo' },
+          ],
+        },
+        {
+          name: 'it',
+          type: 'object',
+          title: 'Italiano',
+          options: { collapsible: true, collapsed: true },
+          fields: [
+            { name: 'heroBadge', type: 'string', title: 'Badge du hero', description: 'Ex. « Local & experienced. »' },
+            { name: 'eyebrow', type: 'string', title: 'Surtitre de la présentation', description: 'Ex. « Il tuo autista-guida malgascio »' },
+            { name: 'title', type: 'string', title: 'Titre de la présentation' },
+            { name: 'text', type: 'text', rows: 4, title: 'Texte de la présentation' },
+            { name: 'linkLabel', type: 'string', title: 'Libellé du bouton vers « À propos »' },
+            { name: 'photoAlt', type: 'string', title: 'Texte alternatif de la photo' },
+          ],
+        },
+      ],
+    }),
     defineField({
       name: 'discoverVideos',
       type: 'array',

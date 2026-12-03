@@ -3,13 +3,21 @@ import Link from 'next/link'
 import { getTranslations } from 'next-intl/server'
 import { ContactMeButtons } from '@/components/ui/ContactMeButtons'
 import { LinkIcon } from '@/components/ui/LinkIcon'
+import { getImageUrl } from '@/lib/sanity'
+import type { HomeIntro } from '@/lib/types'
 
 type Props = {
   locale: 'fr' | 'en' | 'it'
+  intro?: HomeIntro | null
 }
 
-export async function VonjyIntroduction({ locale }: Props) {
+export async function VonjyIntroduction({ locale, intro }: Props) {
   const t = await getTranslations('home')
+  // Textes et photo modifiables dans Sanity ; un champ vide garde le texte du site.
+  const texts = intro?.[locale] || {}
+  const photoUrl = (intro?.photo?.asset?.url && getImageUrl(intro.photo.asset.url, 1200, 85)) || '/sary/vonjy-accueil.jpeg'
+  const hotspot = intro?.photo?.asset?.url ? intro.photo.hotspot : undefined
+  const objectPosition = hotspot ? `${Math.round(hotspot.x * 100)}% ${Math.round(hotspot.y * 100)}%` : '50% 68%'
 
   return (
     <section id="vonjy" className="container-custom py-14 md:py-20">
@@ -17,21 +25,21 @@ export async function VonjyIntroduction({ locale }: Props) {
         <div className="relative aspect-[4/5] min-h-64 bg-cream sm:aspect-[4/3] md:aspect-auto md:min-h-[28rem]">
           {/* Photo en portrait : cadrage sur Vonjy et son Prado (moitié basse de l’image). */}
           <Image
-            src="/sary/vonjy-accueil.jpeg"
-            alt={t('vonjyPhotoAlt')}
+            src={photoUrl}
+            alt={texts.photoAlt || t('vonjyPhotoAlt')}
             fill
             sizes="(min-width: 768px) 40vw, 100vw"
             className="object-cover"
-            style={{ objectPosition: '50% 68%' }}
+            style={{ objectPosition }}
           />
         </div>
         <div className="flex flex-col justify-center p-6 sm:p-9 md:p-12">
-          <p className="eyebrow">{t('vonjyEyebrow')}</p>
+          <p className="eyebrow">{texts.eyebrow || t('vonjyEyebrow')}</p>
           <h2 className="mt-3 font-caflisch text-3xl font-normal leading-tight text-[#13302A] sm:text-4xl">
-            {t('vonjyPresentationTitle')}
+            {texts.title || t('vonjyPresentationTitle')}
           </h2>
           <p className="mt-5 max-w-xl leading-7 text-ink/70">
-            {t('vonjyPresentationText')}
+            {texts.text || t('vonjyPresentationText')}
           </p>
           <div className="mt-7 flex flex-wrap items-center gap-3">
             <Link
@@ -39,7 +47,7 @@ export async function VonjyIntroduction({ locale }: Props) {
               className="btn-ink inline-flex w-fit"
             >
               <LinkIcon href="/about-us" />
-              {t('vonjyAboutLink')}
+              {texts.linkLabel || t('vonjyAboutLink')}
             </Link>
             <ContactMeButtons locale={locale} />
           </div>
