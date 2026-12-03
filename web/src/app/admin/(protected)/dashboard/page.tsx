@@ -8,6 +8,9 @@ import { ArrowRight, FileText, CheckCircle, Clock, TrendingUp, CalendarDays, Bel
 import DashboardCharts from './DashboardCharts'
 import { quoteStatusColor, quoteStatusLabel } from '@/lib/quote-status'
 import { getCapacityReport } from '@/lib/fleet-capacity'
+import { getCurrentAdmin } from '@/lib/admin-access'
+import { isRightClickDisabled } from '@/lib/site-protection'
+import { RightClickToggle } from './RightClickToggle'
 
 export const dynamic = 'force-dynamic'
 
@@ -56,6 +59,9 @@ export default async function AdminDashboardPage() {
   ])
 
   const capacity = await getCapacityReport()
+  const currentAdmin = await getCurrentAdmin()
+  const isSuperAdmin = currentAdmin?.role === 'SUPER_ADMIN'
+  const rightClickDisabled = isSuperAdmin ? await isRightClickDisabled() : false
 
   // 12 derniers mois, dans l'ordre chronologique (mois + année).
   const chartData = Array.from({ length: 12 }, (_, i) => {
@@ -103,6 +109,9 @@ export default async function AdminDashboardPage() {
           </Link>
         </div>
       </div>
+
+      {/* Réglage réservé au SUPER_ADMIN : protection du clic droit sur le site public */}
+      {isSuperAdmin && <RightClickToggle initial={rightClickDisabled} />}
 
       {capacity.shortages.length > 0 && (
         <div role="alert" className="flex flex-col gap-3 rounded-xl border border-red-200 bg-red-50 p-5 text-sm text-red-950 lg:flex-row lg:items-center lg:justify-between">

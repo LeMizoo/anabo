@@ -18,6 +18,7 @@ import { siteSettingsQuery } from '@/lib/queries'
 import type { SiteSettings } from '@/lib/types'
 import { SITE_NAME, SITE_URL } from '@/lib/site'
 import { fontVariables } from '@/lib/fonts'
+import { RightClickGuard } from '@/components/layout/RightClickGuard'
 
 type Props = {
   children: React.ReactNode
@@ -95,6 +96,7 @@ export default async function LocaleLayout({ children, params }: Props) {
               <Header settings={settings} />
               <main className="flex-1">{children}</main>
               <Footer settings={settings} />
+              <RightClickGuard />
               <FloatingWhatsApp
                 phone={settings?.whatsappNumber || OFFICIAL_CONTACT.whatsapp}
                 callPhone={settings?.contactPhone || OFFICIAL_CONTACT.driverGuidePhone}
