@@ -44,22 +44,31 @@ export function getPortableTextComponents(
   return {
     list: {
       bullet: ({ children }: { children?: ReactNode }) => (
-        <ul className="list-disc pl-6 my-4 space-y-2 text-gray-700 dark:text-gray-300">{children}</ul>
+        <ul className="my-5 space-y-2.5 text-ink/75 dark:text-gray-300">{children}</ul>
       ),
       number: ({ children }: { children?: ReactNode }) => (
-        <ol className="list-decimal pl-6 my-4 space-y-2 text-gray-700 dark:text-gray-300">{children}</ol>
+        <ol className="my-5 space-y-2.5 text-ink/75 [counter-reset:item] dark:text-gray-300">{children}</ol>
       ),
       checkmarks: ({ children }: { children?: ReactNode }) => (
-        <ul className="list-none pl-0 my-4 space-y-2 text-gray-700 dark:text-gray-300">{children}</ul>
+        <ul className="my-5 space-y-2.5 text-ink/75 dark:text-gray-300">{children}</ul>
       ),
     },
     listItem: {
-      bullet: ({ children }: { children?: ReactNode }) => <li>{children}</li>,
-      number: ({ children }: { children?: ReactNode }) => <li>{children}</li>,
+      bullet: ({ children }: { children?: ReactNode }) => (
+        <li className="flex items-start gap-3">
+          <span aria-hidden="true" className="mt-[0.6em] h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
+          <span>{children}</span>
+        </li>
+      ),
+      number: ({ children }: { children?: ReactNode }) => (
+        <li className="flex items-start gap-3 [counter-increment:item] before:mt-0.5 before:font-accent before:text-sm before:italic before:text-accent before:content-[counter(item,decimal-leading-zero)]">
+          <span>{children}</span>
+        </li>
+      ),
       checkmarks: ({ children }: { children?: ReactNode }) => (
         <li className="flex items-start gap-3">
-          <span className="text-green-600 mt-1 flex-shrink-0">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+          <span className="mt-0.5 flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-accent/10 text-accent">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
               <polyline points="20 6 9 17 4 12"></polyline>
             </svg>
           </span>
@@ -73,7 +82,7 @@ export function getPortableTextComponents(
         const fontClass = headingFont(globalHeadingFont, text)
 
         return (
-          <h3 className={`text-[clamp(1.25rem,3vw,1.875rem)] font-bold text-[#13302A] mt-8 mb-4 ${fontClass}`}>
+          <h3 className={`text-[clamp(1.25rem,3vw,1.75rem)] font-normal text-ink mt-8 mb-4 ${fontClass}`}>
             {children}
           </h3>
         )
@@ -83,13 +92,13 @@ export function getPortableTextComponents(
         const fontClass = headingFont(globalHeadingFont, text)
 
         return (
-          <h4 className={`text-[clamp(1.125rem,2.5vw,1.5rem)] font-bold text-[#13302A] mt-6 mb-3 ${fontClass}`}>
+          <h4 className={`text-[clamp(1.1rem,2.4vw,1.35rem)] font-medium text-ink mt-6 mb-3 ${fontClass}`}>
             {children}
           </h4>
         )
       },
       blockquote: ({ children }: { children?: ReactNode }) => (
-        <blockquote className="border-l-4 border-[#D2540F] pl-4 italic text-gray-600 my-6 dark:text-gray-300">
+        <blockquote className="my-7 border-l-2 border-accent pl-5 font-accent text-xl italic leading-relaxed text-ink/80 dark:text-gray-300">
           {children}
         </blockquote>
       ),
@@ -105,7 +114,7 @@ export function getPortableTextComponents(
             href={href}
             target={value?.blank ? '_blank' : undefined}
             rel={value?.blank ? 'noopener noreferrer' : undefined}
-            className="text-[#13302A] underline hover:text-[#D2540F] transition-colors"
+            className="text-ink underline decoration-accent/40 underline-offset-4 transition-colors hover:text-accent hover:decoration-accent"
           >
             {children}
           </a>
@@ -113,6 +122,11 @@ export function getPortableTextComponents(
       },
     },
   }
+}
+
+/** Bouton principal (orange) pour une demande de devis ou de contact ; bouton contour pour les autres liens. */
+function ctaClass(link?: string) {
+  return /\/contact|wa\.me|mailto:|tel:/.test(link || '') ? 'btn-accent' : 'btn-outline'
 }
 
 export function TextMediaSection({ block, locale, globalHeadingFont }: Props) {
@@ -180,7 +194,7 @@ export function TextMediaSection({ block, locale, globalHeadingFont }: Props) {
             {block.cta?.label && block.cta.link && (
               <Link
                 href={localizeInternalPath(block.cta.link, locale)}
-                className="btn-accent mt-7"
+                className={`${ctaClass(block.cta.link)} mt-7`}
               >
                 <LinkIcon href={block.cta.link} label={block.cta.label} />
                 {block.cta.label}
@@ -247,7 +261,7 @@ export function TextMediaSection({ block, locale, globalHeadingFont }: Props) {
           {block.cta?.label && block.cta.link && (
             <Link
               href={localizeInternalPath(block.cta.link, locale)}
-              className="btn-accent mt-7"
+              className={`${ctaClass(block.cta.link)} mt-7`}
             >
               <LinkIcon href={block.cta.link} label={block.cta.label} />
               {block.cta.label}
@@ -262,10 +276,12 @@ export function TextMediaSection({ block, locale, globalHeadingFont }: Props) {
           transition={{ duration: 0.7, ease: "easeOut", delay: 0.2 }}
           className={imageFirst ? 'md:order-1' : 'md:order-2'}
         >
+          <div className="relative mx-auto w-full" style={{ maxWidth: imageWidth }}>
+          {/* Cadre décalé, discret, derrière la photo */}
+          <span aria-hidden="true" className={`pointer-events-none absolute -bottom-4 h-full w-full rounded-[2rem] border border-accent/30 ${imageFirst ? '-left-4' : '-right-4'}`} />
           <ImageFrame
             className="relative mx-auto aspect-[4/3] w-full"
             presentation={block.image?.presentation}
-            style={{ maxWidth: imageWidth }}
           >
             {imageUrl ? (
               <Image
@@ -280,6 +296,7 @@ export function TextMediaSection({ block, locale, globalHeadingFont }: Props) {
               <ImagePlaceholder locale={locale} />
             )}
           </ImageFrame>
+          </div>
         </motion.div>
       </div>
     </section>

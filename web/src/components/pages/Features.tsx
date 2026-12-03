@@ -40,7 +40,7 @@ export function Features({ block, locale, globalHeadingFont, globalHeadingWeight
           </h2>
         )}
         {block.content && (
-          <p className="mx-auto mt-4 max-w-3xl text-center text-gray-600 dark:text-gray-300">
+          <p className="mx-auto mt-4 max-w-3xl text-center text-ink/65 dark:text-gray-300">
             {block.content}
           </p>
         )}
@@ -52,7 +52,7 @@ export function Features({ block, locale, globalHeadingFont, globalHeadingWeight
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.5, delay: Math.min(i, 6) * 0.08 }}
-              className="group rounded-xl bg-white p-6 shadow-sm ring-1 ring-black/5 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:ring-[#D2540F]/40 dark:bg-gray-900"
+              className="group rounded-[2rem] bg-white p-7 shadow-[0_24px_50px_-36px_rgba(19,48,42,0.5)] ring-1 ring-ink/10 transition-all duration-300 hover:-translate-y-1 hover:ring-accent/40 dark:bg-gray-900"
             >
               <span className="mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-[#D2540F] text-sm font-semibold text-white transition-transform duration-300 group-hover:scale-110">
                 {i + 1}
@@ -60,7 +60,7 @@ export function Features({ block, locale, globalHeadingFont, globalHeadingWeight
               <h3 className={`text-[clamp(1rem,2vw,1.25rem)] text-[#13302A] dark:text-white ${titleFont} ${titleWeight}`}>
                 {titleCase(f.title, locale)}
               </h3>
-              <p className="mt-2 text-sm leading-6 text-gray-600 dark:text-gray-400">
+              <p className="mt-2 text-sm leading-6 text-ink/65 dark:text-gray-400">
                 {f.description}
               </p>
             </motion.div>

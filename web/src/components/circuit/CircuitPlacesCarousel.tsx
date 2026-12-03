@@ -172,7 +172,7 @@ export function CircuitPlacesCarousel({ circuitSlug, locale, videos = [] }: Prop
                   alt={item.media.alt[locale]}
                   fill
                   sizes="(max-width: 768px) 84vw, 21rem"
-                  unoptimized
+                  unoptimized={!imageUrl.startsWith('/')}
                   className="object-cover"
                 />
               ) : (

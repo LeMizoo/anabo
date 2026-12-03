@@ -213,7 +213,7 @@ export const ANABO_CAROUSEL_ITEMS: CarouselItem[] = [
     },
     media: {
       logoUrl: "",
-      imageUrl: "",
+      imageUrl: "/sary/3-Analamazaotra.jpg",
       alt: {
         fr: "Forêt tropicale et faune du parc national d'Andasibe",
         en: "Rainforest and wildlife in Andasibe National Park",
@@ -254,7 +254,7 @@ export const ANABO_CAROUSEL_ITEMS: CarouselItem[] = [
     },
     media: {
       logoUrl: "",
-      imageUrl: "",
+      imageUrl: "/sary/2-Chute-de-Iaroka-a-Andasibe.jpg",
       alt: {
         fr: "Paysage forestier du parc national de Mantadia",
         en: "Forest landscape of Mantadia National Park",
@@ -295,7 +295,7 @@ export const ANABO_CAROUSEL_ITEMS: CarouselItem[] = [
     },
     media: {
       logoUrl: "",
-      imageUrl: "",
+      imageUrl: "/sary/31ranomafananp-2.jpg",
       alt: {
         fr: "Forêt tropicale humide du parc national de Ranomafana",
         en: "Humid rainforest of Ranomafana National Park",
@@ -336,7 +336,7 @@ export const ANABO_CAROUSEL_ITEMS: CarouselItem[] = [
     },
     media: {
       logoUrl: "",
-      imageUrl: "",
+      imageUrl: "/sary/isalo-national-park.jpg",
       alt: {
         fr: "Massif gréseux et canyons du parc national de l'Isalo",
         en: "Sandstone formations and canyons of Isalo National Park",
@@ -376,7 +376,7 @@ export const ANABO_CAROUSEL_ITEMS: CarouselItem[] = [
     },
     media: {
       logoUrl: "",
-      imageUrl: "",
+      imageUrl: "/sary/zombitseowl.jpg",
       alt: {
         fr: "Forêt sèche et faune du parc national de Zombitse-Vohibasia",
         en: "Dry forest and wildlife of Zombitse-Vohibasia National Park",
@@ -417,7 +417,7 @@ export const ANABO_CAROUSEL_ITEMS: CarouselItem[] = [
     },
     media: {
       logoUrl: "",
-      imageUrl: "",
+      imageUrl: "/sary/25ankarafantsika.jpg",
       alt: {
         fr: "Forêt sèche et faune du parc national d'Ankarafantsika",
         en: "Dry forest and wildlife of Ankarafantsika National Park",
@@ -457,7 +457,7 @@ export const ANABO_CAROUSEL_ITEMS: CarouselItem[] = [
     },
     media: {
       logoUrl: "",
-      imageUrl: "",
+      imageUrl: "/sary/suspension-bridges-of-tsingy-de-bemaraha.jpg",
       alt: {
         fr: "Pics calcaires et pont suspendu des Tsingy de Bemaraha",
         en: "Limestone pinnacles and suspension bridge at Tsingy de Bemaraha",
@@ -496,7 +496,7 @@ export const ANABO_CAROUSEL_ITEMS: CarouselItem[] = [
     },
     media: {
       logoUrl: "",
-      imageUrl: "",
+      imageUrl: "/sary/catta2500.jpg",
       alt: {
         fr: "Lémuriens catta et paysages granitiques de la réserve d'Anja",
         en: "Ring-tailed lemurs and granite scenery in Anja Reserve",
@@ -537,11 +537,11 @@ export const ANABO_CAROUSEL_ITEMS: CarouselItem[] = [
     },
     media: {
       logoUrl: "",
-      imageUrl: "",
+      imageUrl: "/sary/9-Andasibe.jpg",
       alt: {
-        fr: "Relais de Mantadia à Andasibe",
-        en: "Relais de Mantadia in Andasibe",
-        it: "Relais de Mantadia ad Andasibe",
+        fr: "Photo d’illustration : la forêt d’Andasibe et sa faune",
+        en: "Illustrative photo: the Andasibe forest and its wildlife",
+        it: "Foto illustrativa: la foresta di Andasibe e la sua fauna",
       },
     },
     circuitSlugs: [
@@ -579,11 +579,11 @@ export const ANABO_CAROUSEL_ITEMS: CarouselItem[] = [
     },
     media: {
       logoUrl: "",
-      imageUrl: "",
+      imageUrl: "/sary/4-ruffed-lemur.jpg",
       alt: {
-        fr: "Mantadia Lodge à Andasibe",
-        en: "Mantadia Lodge in Andasibe",
-        it: "Mantadia Lodge ad Andasibe",
+        fr: "Photo d’illustration : le parc de Mantadia et ses lémuriens",
+        en: "Illustrative photo: Mantadia National Park and its lemurs",
+        it: "Foto illustrativa: il parco di Mantadia e i suoi lemuri",
       },
     },
     circuitSlugs: [
@@ -621,11 +621,11 @@ export const ANABO_CAROUSEL_ITEMS: CarouselItem[] = [
     },
     media: {
       logoUrl: "",
-      imageUrl: "",
+      imageUrl: "/sary/lemur-catta.jpg",
       alt: {
-        fr: "The Anja Reserve Lodge & Restaurant près d'Ambalavao",
-        en: "The Anja Reserve Lodge & Restaurant near Ambalavao",
-        it: "The Anja Reserve Lodge & Restaurant vicino ad Ambalavao",
+        fr: "Photo d’illustration : les makis de la réserve d’Anja",
+        en: "Illustrative photo: the ring-tailed lemurs of the Anja reserve",
+        it: "Foto illustrativa: i lemuri catta della riserva di Anja",
       },
     },
     circuitSlugs: [
@@ -662,11 +662,11 @@ export const ANABO_CAROUSEL_ITEMS: CarouselItem[] = [
     },
     media: {
       logoUrl: "",
-      imageUrl: "",
+      imageUrl: "/sary/isalo2.jpg",
       alt: {
-        fr: "Le Relais de la Reine de l'Isalo à Ranohira",
-        en: "Le Relais de la Reine de l'Isalo in Ranohira",
-        it: "Le Relais de la Reine de l'Isalo a Ranohira",
+        fr: "Photo d’illustration : une piscine naturelle de l’Isalo",
+        en: "Illustrative photo: a natural pool in Isalo",
+        it: "Foto illustrativa: una piscina naturale dell’Isalo",
       },
     },
     circuitSlugs: [
@@ -703,11 +703,11 @@ export const ANABO_CAROUSEL_ITEMS: CarouselItem[] = [
     },
     media: {
       logoUrl: "",
-      imageUrl: "",
+      imageUrl: "/sary/isaloland.jpg",
       alt: {
-        fr: "Isalo Ranch à Ranohira",
-        en: "Isalo Ranch in Ranohira",
-        it: "Isalo Ranch a Ranohira",
+        fr: "Photo d’illustration : les plaines et falaises de l’Isalo",
+        en: "Illustrative photo: the plains and cliffs of Isalo",
+        it: "Foto illustrativa: le pianure e le falesie dell’Isalo",
       },
     },
     circuitSlugs: [
@@ -745,11 +745,11 @@ export const ANABO_CAROUSEL_ITEMS: CarouselItem[] = [
     },
     media: {
       logoUrl: "",
-      imageUrl: "",
+      imageUrl: "/sary/tsingy.jpg",
       alt: {
-        fr: "Soleil des Tsingy à Bekopaka",
-        en: "Soleil des Tsingy in Bekopaka",
-        it: "Soleil des Tsingy a Bekopaka",
+        fr: "Photo d’illustration : les Tsingy de Bemaraha",
+        en: "Illustrative photo: the Tsingy de Bemaraha",
+        it: "Foto illustrativa: gli Tsingy de Bemaraha",
       },
     },
     circuitSlugs: [
@@ -785,11 +785,11 @@ export const ANABO_CAROUSEL_ITEMS: CarouselItem[] = [
     },
     media: {
       logoUrl: "",
-      imageUrl: "",
+      imageUrl: "/sary/23parc-tsingy.jpg",
       alt: {
-        fr: "Orchidée du Bemaraha à Bekopaka",
-        en: "Orchidée du Bemaraha in Bekopaka",
-        it: "Orchidée du Bemaraha a Bekopaka",
+        fr: "Photo d’illustration : le parc des Tsingy de Bemaraha",
+        en: "Illustrative photo: Tsingy de Bemaraha National Park",
+        it: "Foto illustrativa: il parco degli Tsingy de Bemaraha",
       },
     },
     circuitSlugs: [
@@ -821,11 +821,11 @@ export const ANABO_CAROUSEL_ITEMS: CarouselItem[] = [
     },
     media: {
       logoUrl: "",
-      imageUrl: "",
+      imageUrl: "/sary/11-Ampefy.jpg",
       alt: {
-        fr: "Hôtel-restaurant L'Eucalyptus à Ampefy",
-        en: "L'Eucalyptus Hotel & Restaurant in Ampefy",
-        it: "Hotel-ristorante L'Eucalyptus ad Ampefy",
+        fr: "Photo d’illustration : les rapides et collines d’Ampefy",
+        en: "Illustrative photo: the rapids and hills of Ampefy",
+        it: "Foto illustrativa: le rapide e le colline di Ampefy",
       },
     },
     circuitSlugs: ["ampefy-et-la-cascade-lily", "voyage-sur-mesure-a-madagascar"],
@@ -852,11 +852,11 @@ export const ANABO_CAROUSEL_ITEMS: CarouselItem[] = [
     },
     media: {
       logoUrl: "",
-      imageUrl: "",
+      imageUrl: "/sary/9-manakara.jpg",
       alt: {
-        fr: "Hôtel et restaurant La Vanille à Manakara",
-        en: "La Vanille Hotel & Restaurant in Manakara",
-        it: "Hotel e ristorante La Vanille a Manakara",
+        fr: "Photo d’illustration : le canal des Pangalanes à Manakara",
+        en: "Illustrative photo: the Pangalanes canal in Manakara",
+        it: "Foto illustrativa: il canale dei Pangalanes a Manakara",
       },
     },
     circuitSlugs: ["train-manakara", "cote-est-et-lemuriens", "voyage-sur-mesure-a-madagascar"],
@@ -883,11 +883,11 @@ export const ANABO_CAROUSEL_ITEMS: CarouselItem[] = [
     },
     media: {
       logoUrl: "",
-      imageUrl: "",
+      imageUrl: "/sary/9-Ile-Sainte-Marie-Madagascar.jpg",
       alt: {
-        fr: "Princesse Bora Lodge & Spa sur l'île Sainte-Marie",
-        en: "Princesse Bora Lodge & Spa on Sainte-Marie Island",
-        it: "Princesse Bora Lodge & Spa sull'isola di Sainte-Marie",
+        fr: "Photo d’illustration : une plage de l’île Sainte-Marie",
+        en: "Illustrative photo: a beach on Île Sainte-Marie",
+        it: "Foto illustrativa: una spiaggia dell’isola di Sainte-Marie",
       },
     },
     circuitSlugs: ["cote-est-et-lemuriens", "voyage-sur-mesure-a-madagascar"],
@@ -913,11 +913,11 @@ export const ANABO_CAROUSEL_ITEMS: CarouselItem[] = [
     },
     media: {
       logoUrl: "",
-      imageUrl: "",
+      imageUrl: "/sary/7-nosy-be-madagascar.jpg",
       alt: {
-        fr: "Anjiamarango Beach Resort à Nosy Be",
-        en: "Anjiamarango Beach Resort in Nosy Be",
-        it: "Anjiamarango Beach Resort a Nosy Be",
+        fr: "Photo d’illustration : les plages de Nosy Be",
+        en: "Illustrative photo: the beaches of Nosy Be",
+        it: "Foto illustrativa: le spiagge di Nosy Be",
       },
     },
     circuitSlugs: ["circuit-nord-et-nosibe", "voyage-sur-mesure-a-madagascar"],
@@ -944,11 +944,11 @@ export const ANABO_CAROUSEL_ITEMS: CarouselItem[] = [
     },
     media: {
       logoUrl: "",
-      imageUrl: "",
+      imageUrl: "/sary/lemurs-of-andasibe.jpg",
       alt: {
-        fr: "Andasibe Lemurs Lodge",
-        en: "Andasibe Lemurs Lodge",
-        it: "Andasibe Lemurs Lodge",
+        fr: "Photo d’illustration : un vari noir et blanc d’Andasibe",
+        en: "Illustrative photo: a black-and-white ruffed lemur in Andasibe",
+        it: "Foto illustrativa: un vari bianco e nero ad Andasibe",
       },
     },
     circuitSlugs: [
@@ -980,11 +980,11 @@ export const ANABO_CAROUSEL_ITEMS: CarouselItem[] = [
     },
     media: {
       logoUrl: "",
-      imageUrl: "",
+      imageUrl: "/sary/7baobabsunset.jpg",
       alt: {
-        fr: "Restaurant La Capannina à Morondava",
-        en: "La Capannina restaurant in Morondava",
-        it: "Ristorante La Capannina a Morondava",
+        fr: "Photo d’illustration : les baobabs de Morondava au coucher du soleil",
+        en: "Illustrative photo: the baobabs of Morondava at sunset",
+        it: "Foto illustrativa: i baobab di Morondava al tramonto",
       },
     },
     circuitSlugs: [
@@ -1014,11 +1014,11 @@ export const ANABO_CAROUSEL_ITEMS: CarouselItem[] = [
     },
     media: {
       logoUrl: "",
-      imageUrl: "",
+      imageUrl: "/sary/16nosibebeach.jpg",
       alt: {
-        fr: "Alta Marea Restaurant à Nosy Be",
-        en: "Alta Marea Restaurant in Nosy Be",
-        it: "Alta Marea Restaurant a Nosy Be",
+        fr: "Photo d’illustration : une plage de Nosy Be",
+        en: "Illustrative photo: a beach on Nosy Be",
+        it: "Foto illustrativa: una spiaggia di Nosy Be",
       },
     },
     circuitSlugs: ["circuit-nord-et-nosibe", "voyage-sur-mesure-a-madagascar"],
@@ -1044,11 +1044,11 @@ export const ANABO_CAROUSEL_ITEMS: CarouselItem[] = [
     },
     media: {
       logoUrl: "",
-      imageUrl: "",
+      imageUrl: "/sary/5-Nosibe-Archipelago.jpg",
       alt: {
-        fr: "Restaurant Chez Grégoire à Andilana",
-        en: "Chez Grégoire Restaurant in Andilana",
-        it: "Ristorante Chez Grégoire ad Andilana",
+        fr: "Photo d’illustration : l’archipel de Nosy Be",
+        en: "Illustrative photo: the Nosy Be archipelago",
+        it: "Foto illustrativa: l’arcipelago di Nosy Be",
       },
     },
     circuitSlugs: ["circuit-nord-et-nosibe", "voyage-sur-mesure-a-madagascar"],

@@ -161,8 +161,13 @@ export function PageRenderer({ modules, circuits = [], globalHeadingFont, global
           )
         }
 
+        // Rythme : un bloc texte + image sur deux passe sur fond crème (sauf fond choisi dans Studio).
+        const textMediaIndex = module._type === 'textMediaBlock'
+          ? safeModules.slice(0, index + 1).filter((item) => item._type === 'textMediaBlock' && !item.settings?.hidden).length
+          : 0
+        const banded = textMediaIndex > 0 && textMediaIndex % 2 === 0 && !settings?.background
         return (
-          <BlockWrapper key={index} settings={settings}>
+          <BlockWrapper key={index} settings={banded ? { ...settings, background: 'cream' } : settings}>
             {content}
           </BlockWrapper>
         )

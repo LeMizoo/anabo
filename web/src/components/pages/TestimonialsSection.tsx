@@ -50,7 +50,7 @@ export function TestimonialsSection({ block, locale }: Props) {
       {[...Array(5)].map((_, i) => (
         <Star
           key={i}
-          className={`w-4 h-4 ${i < rating ? 'fill-yellow-400 text-yellow-400' : 'text-gray-300'}`}
+          className={`w-4 h-4 ${i < rating ? 'fill-accent text-accent' : 'text-current opacity-25'}`}
         />
       ))}
     </div>
@@ -73,13 +73,13 @@ export function TestimonialsSection({ block, locale }: Props) {
             />
           </div>
         ) : (
-          <div className="w-12 h-12 rounded-full bg-[#13302A] text-white flex items-center justify-center font-bold">
+          <div className="w-12 h-12 rounded-full bg-accent text-white flex items-center justify-center font-bold">
             {t.authorName.charAt(0)}
           </div>
         )}
         <div>
-          <p className="font-semibold text-gray-900">{t.authorName}</p>
-          {t.authorCountry && <p className="text-xs text-gray-500">{t.authorCountry}</p>}
+          <p className="font-semibold">{t.authorName}</p>
+          {t.authorCountry && <p className="text-xs opacity-60">{t.authorCountry}</p>}
         </div>
       </div>
     )
@@ -92,7 +92,7 @@ export function TestimonialsSection({ block, locale }: Props) {
     if (!t.testimonialImage) return null
 
     return (
-      <div className="relative mb-5 aspect-[16/9] w-full overflow-hidden rounded-xl bg-gray-100">
+      <div className="relative mb-5 aspect-[16/9] w-full overflow-hidden rounded-2xl bg-cream">
         {imageUrl ? (
           <Image
             src={imageUrl}
@@ -111,7 +111,7 @@ export function TestimonialsSection({ block, locale }: Props) {
   // --- AFFICHAGE EN GRILLE ---
   if (block.layout === 'grid') {
     return (
-      <section className="bg-gray-50">
+      <section>
         <div className="container-custom">
           <h2
             className={`text-center text-[#13302A] mb-8 ${headingFont(block.titleFont, block.title)} ${block.titleWeight || 'font-normal'} ${titleSizeClass(block.titleSize)}`}
@@ -121,10 +121,10 @@ export function TestimonialsSection({ block, locale }: Props) {
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {testimonials.map((t) => (
-              <div key={t._id} className="flex h-full flex-col rounded-2xl border border-gray-100 bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg sm:p-8">
+              <div key={t._id} className="flex h-full flex-col rounded-[2rem] border border-ink/10 bg-white p-6 shadow-[0_24px_50px_-36px_rgba(19,48,42,0.5)] transition-all duration-300 hover:-translate-y-1 sm:p-8">
                 {renderTestimonialImage(t)}
                 {renderStars(t.rating)}
-                <p className="text-gray-700 italic flex-1 leading-relaxed">&ldquo;{t.content}&rdquo;</p>
+                <p className="flex-1 font-accent text-lg italic leading-relaxed text-ink/80">&ldquo;{t.content}&rdquo;</p>
                 {renderAuthor(t)}
               </div>
             ))}
@@ -136,7 +136,7 @@ export function TestimonialsSection({ block, locale }: Props) {
 
   // --- AFFICHAGE EN CAROUSEL (Par défaut) ---
   return (
-    <section className="bg-gray-50 overflow-hidden">
+    <section className="overflow-hidden">
       <div className="container-custom">
         <h2
           className={`text-center text-[#13302A] mb-8 ${headingFont(block.titleFont, block.title)} ${block.titleWeight || 'font-normal'} ${titleSizeClass(block.titleSize)}`}
@@ -146,7 +146,7 @@ export function TestimonialsSection({ block, locale }: Props) {
         </h2>
 
         <div className="relative max-w-4xl mx-auto">
-          <div className="bg-white p-8 md:p-12 rounded-3xl shadow-lg border border-gray-100 min-h-[300px] flex flex-col justify-center">
+          <div className="relative flex min-h-[300px] flex-col justify-center rounded-[2rem] bg-ink p-8 text-white md:p-14">
             <AnimatePresence mode="wait">
               <motion.div
                 key={currentIndex}
@@ -158,7 +158,7 @@ export function TestimonialsSection({ block, locale }: Props) {
               >
                 {renderTestimonialImage(testimonials[currentIndex])}
                 <div className="flex justify-center">{renderStars(testimonials[currentIndex].rating)}</div>
-                <p className="text-xl md:text-2xl text-gray-700 italic leading-relaxed mb-8">
+                <p className="mb-8 font-accent text-xl italic leading-relaxed text-white/90 md:text-2xl">
                   &ldquo;{testimonials[currentIndex].content}&rdquo;
                 </p>
                 <div className="flex justify-center">
@@ -173,14 +173,14 @@ export function TestimonialsSection({ block, locale }: Props) {
             <>
               <button
                 onClick={prev}
-                className="absolute top-1/2 left-1 md:-left-12 -translate-y-1/2 bg-white p-3 rounded-full shadow-md text-gray-600 hover:text-[#13302A] transition-colors"
+                className="absolute top-1/2 left-1 md:-left-12 -translate-y-1/2 rounded-full border border-ink/10 bg-white p-3 text-ink shadow-md transition-colors hover:bg-accent hover:text-white"
                 aria-label={translate('previous')}
               >
                 <ChevronLeft className="w-6 h-6" />
               </button>
               <button
                 onClick={next}
-                className="absolute top-1/2 right-1 md:-right-12 -translate-y-1/2 bg-white p-3 rounded-full shadow-md text-gray-600 hover:text-[#13302A] transition-colors"
+                className="absolute top-1/2 right-1 md:-right-12 -translate-y-1/2 rounded-full border border-ink/10 bg-white p-3 text-ink shadow-md transition-colors hover:bg-accent hover:text-white"
                 aria-label={translate('next')}
               >
                 <ChevronRight className="w-6 h-6" />
@@ -197,7 +197,7 @@ export function TestimonialsSection({ block, locale }: Props) {
                 key={i}
                 onClick={() => setCurrentIndex(i)}
                 className={`w-2.5 h-2.5 rounded-full transition-colors ${
-                  i === currentIndex ? 'bg-[#13302A]' : 'bg-gray-300 hover:bg-gray-400'
+                  i === currentIndex ? 'w-6 bg-accent' : 'bg-ink/20 hover:bg-ink/40'
                 }`}
                 aria-label={translate('goToTestimonial', { number: i + 1 })}
               />

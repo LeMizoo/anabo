@@ -45,7 +45,7 @@ export function AlternatingSection({
   const bgClass =
     block.backgroundColor === 'cream'
       ? 'bg-[#F6F1E9] dark:bg-gray-800'
-      : 'bg-white dark:bg-gray-900'
+      : 'bg-cream-light dark:bg-gray-900'
 
   const imageFirst = block.imagePosition === 'left'
   const imageUrl = block.image ? getImageUrl(block.image, 800, 85) : null
@@ -92,7 +92,7 @@ export function AlternatingSection({
             </h2>
 
             {block.content && (
-              <div className="prose max-w-none leading-relaxed text-gray-700 dark:text-gray-300">
+              <div className="prose max-w-none leading-relaxed text-ink/75 dark:text-gray-300">
                 <PortableText value={block.content as never} />
               </div>
             )}
