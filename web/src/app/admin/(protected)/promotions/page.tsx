@@ -6,6 +6,12 @@ import { getPromotionRates, promotionsQuery, PROMOTION_MAX_PERCENT, PROMOTION_MI
 import { formatTimestamp } from '@/lib/datetime'
 import { prisma } from '@/lib/prisma'
 import { savePromotionRate } from './actions'
+import { fromSpecialPrice } from '@/lib/promo-pricing'
+import { formatAmount } from '@/lib/payment-settings'
+
+const CIRCUIT_NAMES: Record<string, string> = {
+  'sud-et-rn7': 'Sud et RN7', 'circuit-safari-en-voiture': 'Nature et faune', 'baobab-et-tsingy': 'Baobab et Tsingy', 'voyage-hors-route-et-baobabs': 'Grand Sud', 'circuit-nord-et-nosibe': 'Nord et Nosy Be', 'birding-tour': 'Observation des oiseaux', 'cote-est-et-lemuriens': 'Côte Est', 'lemuriens-et-circuit-vers-l-est': 'Andasibe', 'train-manakara': 'Train Manakara', 'ampefy-et-la-campagne': 'Ampefy',
+}
 
 export const dynamic = 'force-dynamic'
 
@@ -24,8 +30,25 @@ export default async function PromotionsAdminPage({ searchParams }: Props) {
     getPromotionRates(),
     prisma.promotionRate.count().then(() => true).catch(() => false),
   ])
-  const rows = tableReady ? await prisma.promotionRate.findMany() : []
+  // Métadonnées en lecture brute : fonctionne avant comme après la migration 0018.
+  const rows = tableReady
+    ? await prisma.$queryRawUnsafe<{ promotionId: string; updatedBy: string | null; updatedAt: Date }[]>('SELECT `promotionId`, `updatedBy`, `updatedAt` FROM `PromotionRate`').catch(() => [])
+    : []
   const updated = new Map(rows.map((r) => [r.promotionId, r]))
+  const vehicles = await prisma.vehicleType.findMany({ where: { active: true, pricePerDay: { gt: 0 } }, orderBy: { pricePerDay: 'asc' }, select: { code: true, name: true, pricePerDay: true, currency: true } }).catch(() => [])
+  // Aperçu du tarif spécial par circuit (durée de programme la plus courte, véhicule le moins cher)
+  const previews = new Map<string, { slug: string; normal: number; special: number; days: number; vehicleName: string; currency: string }[]>()
+  for (const promotion of promotions) {
+    const rate = rates.get(promotion._id)
+    const settings = { percent: rate?.percent ?? 10, specialRates: rate?.specialRates ?? {} }
+    const slugs = (promotion.circuits || []).slice(0, 4)
+    const items = []
+    for (const slug of slugs) {
+      const preview = await fromSpecialPrice(settings, slug)
+      if (preview) items.push({ slug, ...preview })
+    }
+    previews.set(promotion._id, items)
+  }
   const today = new Date().toISOString().slice(0, 10)
 
   return (
@@ -34,7 +57,7 @@ export default async function PromotionsAdminPage({ searchParams }: Props) {
         <h1 className="text-2xl font-bold text-gray-900">Promotions</h1>
         <p className="mt-1 text-sm text-gray-500">
           Le contenu des offres (titre, texte, visuel, circuits, dates) se rédige dans Sanity Studio, rubrique « Promotion ».
-          Ici, vous réglez la réduction ({PROMOTION_MIN_PERCENT} à {PROMOTION_MAX_PERCENT} %) et l’activation. Une offre n’apparaît sur le site
+          Ici, vous réglez la réduction ({PROMOTION_MIN_PERCENT} à {PROMOTION_MAX_PERCENT} %) ou des tarifs promotionnels par véhicule, l’affichage « dès X € » et l’activation. Le tarif spécial est calculé automatiquement dans l’estimation des devis pour les circuits de l’offre. Une offre n’apparaît sur le site
           que si elle est publiée dans Sanity, active ici et dans ses dates.
         </p>
       </div>
@@ -93,8 +116,38 @@ export default async function PromotionsAdminPage({ searchParams }: Props) {
                     <input type="checkbox" name="active" defaultChecked={rate?.active ?? false} disabled={!tableReady} className="h-4 w-4 accent-[#D2540F]" />
                     Active sur le site
                   </label>
+                  <fieldset className="w-full rounded-lg border border-gray-200 p-3">
+                    <legend className="px-1 text-xs font-semibold uppercase tracking-wide text-gray-500">Tarifs promotionnels par jour (facultatif)</legend>
+                    <p className="mb-2 text-xs text-gray-500">Remplace le prix journalier du véhicule (voyage et retour à vide). Laisser vide pour appliquer la réduction en pourcentage. L’indemnité du chauffeur ne change pas.</p>
+                    <div className="grid gap-3 sm:grid-cols-3">
+                      {vehicles.map((vehicle) => (
+                        <label key={vehicle.code} className="text-sm text-gray-700">
+                          {vehicle.name} <span className="text-xs text-gray-400">(normal {vehicle.pricePerDay} {vehicle.currency}/j)</span>
+                          <input type="number" name={`rate:${vehicle.code}`} min={1} max={vehicle.pricePerDay - 1} step={1} defaultValue={rate?.specialRates[vehicle.code] ?? ''} disabled={!tableReady} placeholder="—" className="mt-1 block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm" />
+                        </label>
+                      ))}
+                    </div>
+                    <label className="mt-3 flex items-center gap-2 text-sm text-gray-800">
+                      <input type="checkbox" name="showSpecialPrice" defaultChecked={rate?.showSpecialPrice ?? false} disabled={!tableReady} className="h-4 w-4 accent-[#D2540F]" />
+                      Afficher « Tarif spécial dès X € » sur le site
+                    </label>
+                  </fieldset>
                   <FormSubmitButton label="Enregistrer" pendingLabel="Enregistrement…" className="rounded-lg bg-ink px-4 py-2 text-sm font-semibold text-white hover:bg-ink-soft disabled:opacity-60" />
                 </form>
+                {(previews.get(promotion._id) || []).length > 0 && (
+                  <div className="mt-4 rounded-lg bg-gray-50 p-3 text-sm">
+                    <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-gray-500">Aperçu du tarif spécial (réglages enregistrés)</p>
+                    <ul className="space-y-1">
+                      {(previews.get(promotion._id) || []).map((p) => (
+                        <li key={p.slug} className="text-gray-700">
+                          {CIRCUIT_NAMES[p.slug] || p.slug} · {p.days} j · {p.vehicleName} :{' '}
+                          <strong className="text-accent">{formatAmount(p.special, p.currency)}</strong>{' '}
+                          <span className="text-gray-400 line-through">{formatAmount(p.normal, p.currency)}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
                 {row && <p className="mt-2 text-xs text-gray-400">Modifié le {formatTimestamp(row.updatedAt, 'fr')}{row.updatedBy ? ` par ${row.updatedBy}` : ''}</p>}
               </li>
             )

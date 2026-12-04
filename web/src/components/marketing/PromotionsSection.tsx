@@ -5,11 +5,13 @@ import type { Locale } from '@/lib/i18n'
 import { getActivePromotions, promotionBadge, type ActivePromotion } from '@/lib/marketing'
 import { getImageUrl } from '@/lib/sanity'
 import { AccentTitle } from '@/components/ui/AccentTitle'
+import { fromSpecialPrice } from '@/lib/promo-pricing'
+import { formatAmount } from '@/lib/payment-settings'
 
 const COPY = {
-  fr: { title: 'Nos offres du moment', cta: 'Demander un devis', until: 'Jusqu’au', all: 'Tous les circuits', empty: 'Aucune offre en cours pour le moment : écrivez-moi, je vous propose le meilleur tarif pour vos dates.', kinds: { special: 'Offre spéciale', discount: 'Réduction', package: 'Forfait', seasonal: 'Promotion saisonnière' }, note: 'Réduction appliquée par Vonjy dans votre devis personnalisé.', noteSpecial: 'Tarif spécial communiqué dans votre devis personnalisé.' },
-  en: { title: 'Our current offers', cta: 'Request a quote', until: 'Until', all: 'All tours', empty: 'No offer running right now: write to me and I will suggest the best price for your dates.', kinds: { special: 'Special offer', discount: 'Discount', package: 'Package', seasonal: 'Seasonal offer' }, note: 'Discount applied by Vonjy in your personalised quote.', noteSpecial: 'Special rate given in your personalised quote.' },
-  it: { title: 'Le nostre offerte del momento', cta: 'Richiedi un preventivo', until: 'Fino al', all: 'Tutti i circuiti', empty: 'Nessuna offerta in corso al momento: scrivimi e ti propongo la tariffa migliore per le tue date.', kinds: { special: 'Offerta speciale', discount: 'Sconto', package: 'Pacchetto', seasonal: 'Offerta stagionale' }, note: 'Sconto applicato da Vonjy nel tuo preventivo personalizzato.', noteSpecial: 'Tariffa speciale comunicata nel tuo preventivo personalizzato.' },
+  fr: { title: 'Nos offres du moment', from: 'Tarif spécial dès', fromNote: (d: number) => `par véhicule, chauffeur-guide compris, pour ${d} jours (carburant en sus)`, cta: 'Demander un devis', until: 'Jusqu’au', all: 'Tous les circuits', empty: 'Aucune offre en cours pour le moment : écrivez-moi, je vous propose le meilleur tarif pour vos dates.', kinds: { special: 'Offre spéciale', discount: 'Réduction', package: 'Forfait', seasonal: 'Promotion saisonnière' }, note: 'Réduction appliquée par Vonjy dans votre devis personnalisé.', noteSpecial: 'Tarif spécial communiqué dans votre devis personnalisé.' },
+  en: { title: 'Our current offers', from: 'Special rate from', fromNote: (d: number) => `per vehicle, driver-guide included, for ${d} days (fuel extra)`, cta: 'Request a quote', until: 'Until', all: 'All tours', empty: 'No offer running right now: write to me and I will suggest the best price for your dates.', kinds: { special: 'Special offer', discount: 'Discount', package: 'Package', seasonal: 'Seasonal offer' }, note: 'Discount applied by Vonjy in your personalised quote.', noteSpecial: 'Special rate given in your personalised quote.' },
+  it: { title: 'Le nostre offerte del momento', from: 'Tariffa speciale da', fromNote: (d: number) => `per veicolo, autista-guida incluso, per ${d} giorni (carburante escluso)`, cta: 'Richiedi un preventivo', until: 'Fino al', all: 'Tutti i circuiti', empty: 'Nessuna offerta in corso al momento: scrivimi e ti propongo la tariffa migliore per le tue date.', kinds: { special: 'Offerta speciale', discount: 'Sconto', package: 'Pacchetto', seasonal: 'Offerta stagionale' }, note: 'Sconto applicato da Vonjy nel tuo preventivo personalizzato.', noteSpecial: 'Tariffa speciale comunicata nel tuo preventivo personalizzato.' },
 }
 
 const formatDay = (iso: string, locale: Locale) =>
@@ -23,7 +25,7 @@ export function promotionQuoteHref(locale: Locale, promotion: ActivePromotion) {
   return `/${locale}/contact?${params.toString()}`
 }
 
-export function PromotionCard({ promotion, locale, full = false }: { promotion: ActivePromotion; locale: Locale; full?: boolean }) {
+export function PromotionCard({ promotion, locale, full = false, fromPrice }: { promotion: ActivePromotion; locale: Locale; full?: boolean; fromPrice?: { special: number; normal: number; days: number; currency: string } | null }) {
   const t = COPY[locale]
   const image = promotion.imageUrl ? getImageUrl(promotion.imageUrl, 900, 80) : null
   return (
@@ -38,6 +40,14 @@ export function PromotionCard({ promotion, locale, full = false }: { promotion: 
       <div className="flex flex-1 flex-col p-6">
         <h3 className="text-[clamp(1.25rem,2vw,1.6rem)] font-normal leading-tight text-ink"><AccentTitle text={promotion.title} /></h3>
         {promotion.teaser && <p className="mt-2 font-medium text-ink/80">{promotion.teaser}</p>}
+        {fromPrice && (
+          <p className="mt-3 flex flex-wrap items-baseline gap-x-2 text-ink">
+            <span className="text-sm text-ink/60">{t.from}</span>
+            <span className="font-accent text-3xl italic text-accent">{formatAmount(fromPrice.special, fromPrice.currency, locale === 'en' ? 'en-GB' : locale === 'it' ? 'it-IT' : 'fr-FR')}</span>
+            <span className="text-sm text-ink/45 line-through">{formatAmount(fromPrice.normal, fromPrice.currency, locale === 'en' ? 'en-GB' : locale === 'it' ? 'it-IT' : 'fr-FR')}</span>
+            <span className="w-full text-xs text-ink/55">{t.fromNote(fromPrice.days)}</span>
+          </p>
+        )}
         {promotion.description && <p className={`mt-3 whitespace-pre-line leading-7 text-ink/70 ${full ? '' : 'line-clamp-4'}`}>{promotion.description}</p>}
         <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-sm text-ink/60">
           {promotion.endDate && (
@@ -79,6 +89,12 @@ export async function PromotionsSection({
 }) {
   const t = COPY[locale]
   const promotions = (await getActivePromotions(locale, { circuitSlug })).slice(0, limit || 12)
+  // « Tarif spécial dès X € » : uniquement si Vonjy l’a activé dans l’Admin
+  const fromPrices = new Map(
+    await Promise.all(
+      promotions.map(async (promotion) => [promotion.id, promotion.showSpecialPrice && promotion.circuits[0] ? await fromSpecialPrice(promotion, circuitSlug && promotion.circuits.includes(circuitSlug) ? circuitSlug : promotion.circuits[0]) : null] as const),
+    ),
+  )
   if (promotions.length === 0 && !showEmpty) return null
   return (
     <section className="container-custom">
@@ -90,7 +106,7 @@ export async function PromotionsSection({
         <p className="mx-auto max-w-xl rounded-2xl border border-dashed border-ink/15 bg-white p-6 text-center text-ink/70">{t.empty}</p>
       ) : (
         <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
-          {promotions.map((promotion) => <PromotionCard key={promotion.id} promotion={promotion} locale={locale} full={full} />)}
+          {promotions.map((promotion) => <PromotionCard key={promotion.id} promotion={promotion} locale={locale} full={full} fromPrice={fromPrices.get(promotion.id)} />)}
         </div>
       )}
     </section>

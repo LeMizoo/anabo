@@ -76,6 +76,13 @@ export default {
     }),
     defineField({ name: 'startDate', type: 'date', title: 'Début de l’offre' }),
     defineField({ name: 'endDate', type: 'date', title: 'Fin de l’offre', description: 'L’offre disparaît du site après cette date.' }),
+    defineField({
+      name: 'travelStart',
+      type: 'date',
+      title: 'Départs éligibles à partir du',
+      description: 'Le tarif spécial ne s’applique dans l’estimation du devis que pour un départ dans cette période. Vide = sans limite.',
+    }),
+    defineField({ name: 'travelEnd', type: 'date', title: 'Départs éligibles jusqu’au' }),
     defineField({ name: 'sortOrder', type: 'number', title: 'Ordre d’affichage', initialValue: 0 }),
     defineField(localized('fr', 'Français') as never),
     defineField(localized('en', 'English') as never),

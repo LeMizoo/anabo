@@ -669,6 +669,23 @@ export default async function AdminDemandeDetailPage({ params }: Props) {
                 </p>
               </div>
 
+              {vehicleEstimate.promotion && (
+                <div className="mt-3 rounded-lg border border-accent/30 bg-white p-3 text-sm">
+                  <p className="font-semibold text-accent">
+                    Tarif spécial « {vehicleEstimate.promotion.title} » : {formatMoney(vehicleEstimate.promotion.specialTotal, vehicleEstimate.currency)}
+                    <span className="ml-2 font-normal text-gray-500 line-through">{formatMoney(vehicleEstimate.promotion.normalTotal, vehicleEstimate.currency)}</span>
+                  </p>
+                  <p className="mt-1 text-xs text-gray-600">
+                    {vehicleEstimate.promotion.basis === 'rate' ? 'Calculé avec le tarif promotionnel par jour du véhicule.' : 'Calculé avec le pourcentage interne de la promotion.'}{' '}
+                    {vehicleEstimate.promotion.eligible === true
+                      ? 'Départ dans la période de l’offre.'
+                      : vehicleEstimate.promotion.eligible === false
+                        ? 'Départ hors période de l’offre : tarif normal sauf geste commercial.'
+                        : 'Pas de date de départ : éligibilité à vérifier.'}
+                  </p>
+                </div>
+              )}
+
               <dl className="mt-4 grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
                 <div>
                   <dt className="text-green-800">Véhicule</dt>

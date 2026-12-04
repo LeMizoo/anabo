@@ -94,6 +94,17 @@ export type VehicleEstimateSnapshot = TripVehiclePriceSnapshot & {
   /** Fourchette de durée des circuits choisis (saison et état des routes) et montant pour la durée maximale. */
   durationRange?: { min: number; max: number }
   totalMax?: number
+  /** Promotion appliquée (tarif spécial) au moment de la demande */
+  promotion?: {
+    id: string
+    title: string
+    normalTotal: number
+    specialTotal: number
+    basis: 'rate' | 'percent'
+    eligible: boolean | null
+    travelStart?: string
+    travelEnd?: string
+  }
 }
 
 export function parseVehicleEstimateSnapshot(

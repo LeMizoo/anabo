@@ -33,6 +33,8 @@ export type QuoteEstimate = {
   nosyBeOption: NosyBeOption | null
   vehicleFerryNotIncluded: boolean
   fuelEstimate: PublicFuelEstimate | null
+  /** Tarif spécial d’une promotion active pour ce voyage */
+  promotion?: { title: string; specialTotal: number; eligible: boolean | null; travelStart?: string; travelEnd?: string } | null
 }
 
 type Props = {
@@ -52,12 +54,23 @@ type Props = {
   circuitTitle?: string | null
   regions?: string[] | null
   nosyBeOption?: NosyBeOption
+  /** Date de départ (AAAA-MM-JJ) : éligibilité au tarif spécial */
+  startDate?: string | null
   onNosyBeOptionChangeAction?: (option: NosyBeOption) => void
   /** Signale au formulaire si l'option « véhicule embarqué » s'applique au voyage. */
   onShippingApplicableChangeAction?: (applicable: boolean) => void
   onVehicleChangeAction?: (code: string, label: string) => void
   onVehicleCountChangeAction?: (count: number) => void
   onEstimateChangeAction?: (estimate: QuoteEstimate | null) => void
+}
+
+const fmtDay = (iso: string | undefined, lang: 'fr' | 'en' | 'it') =>
+  iso ? new Date(`${iso}T00:00:00Z`).toLocaleDateString(lang === 'en' ? 'en-GB' : lang === 'it' ? 'it-IT' : 'fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : '…'
+
+const PROMO_COPY = {
+  fr: { label: 'Tarif spécial', applied: 'Tarif promotionnel indicatif, confirmé par Vonjy dans votre devis.', window: (a?: string, b?: string) => `Pour un départ entre le ${fmtDay(a, 'fr')} et le ${fmtDay(b, 'fr')} : indiquez vos dates pour le confirmer.`, notEligible: (a?: string, b?: string) => `Vos dates sont hors période de l’offre (départs du ${fmtDay(a, 'fr')} au ${fmtDay(b, 'fr')}).` },
+  en: { label: 'Special rate', applied: 'Indicative promotional rate, confirmed by Vonjy in your quote.', window: (a?: string, b?: string) => `For a departure between ${fmtDay(a, 'en')} and ${fmtDay(b, 'en')}: enter your dates to confirm it.`, notEligible: (a?: string, b?: string) => `Your dates are outside the offer period (departures from ${fmtDay(a, 'en')} to ${fmtDay(b, 'en')}).` },
+  it: { label: 'Tariffa speciale', applied: 'Tariffa promozionale indicativa, confermata da Vonjy nel tuo preventivo.', window: (a?: string, b?: string) => `Per una partenza tra il ${fmtDay(a, 'it')} e il ${fmtDay(b, 'it')}: indica le tue date per confermarla.`, notEligible: (a?: string, b?: string) => `Le tue date sono fuori dal periodo dell’offerta (partenze dal ${fmtDay(a, 'it')} al ${fmtDay(b, 'it')}).` },
 }
 
 function formatMoney(amount: number, currency: string, locale: string): string {
@@ -99,6 +112,7 @@ export function QuoteEstimatePanel({
   circuitTitle = null,
   regions = null,
   nosyBeOption = NOSY_BE_DEFAULT_OPTION,
+  startDate = null,
   onNosyBeOptionChangeAction,
   onShippingApplicableChangeAction,
   onVehicleChangeAction,
@@ -174,6 +188,8 @@ export function QuoteEstimatePanel({
         circuitTitle,
         regions: normalizedRegions,
         nosyBeOption: effectiveNosyBe,
+        startDate,
+        locale,
       })
 
     const hasExactDays = typeof days === 'number' && Number.isInteger(days) && days >= 1
@@ -222,6 +238,7 @@ export function QuoteEstimatePanel({
             nosyBeOption: effectiveNosyBe,
             vehicleFerryNotIncluded: res.vehicleFerryNotIncluded,
             fuelEstimate: res.fuelEstimate,
+            promotion: res.promotion,
           })
           return
         }
@@ -256,6 +273,7 @@ export function QuoteEstimatePanel({
           nosyBeOption: effectiveNosyBe,
           vehicleFerryNotIncluded: low.vehicleFerryNotIncluded || high.vehicleFerryNotIncluded,
           fuelEstimate: low.fuelEstimate,
+          promotion: low.promotion,
         })
       } catch {
         if (!active) return
@@ -281,10 +299,12 @@ export function QuoteEstimatePanel({
     circuitTitle,
     regionsKey,
     effectiveNosyBe,
+    startDate,
     depositInfo.percent,
     depositInfo.method,
   ])
 
+  const promoLang: 'fr' | 'en' | 'it' = locale === 'en' || locale === 'it' ? locale : 'fr'
   const totalText = estimate ? formatMoney(estimate.referenceTotal, estimate.currency, locale) : null
   const rangeText = estimate && estimate.rangeDays && estimate.totalMax > estimate.totalMin
     ? formatRange(estimate.totalMin, estimate.totalMax, estimate.currency, locale)
@@ -433,6 +453,21 @@ export function QuoteEstimatePanel({
             <p className="text-xs text-slate-600" data-testid="estimate-range">
               {t('rangeNote', { range: rangeText, min: estimate.rangeDays.min, max: estimate.rangeDays.max })}
             </p>
+          )}
+          {estimate.promotion && (
+            <div className="rounded-lg border border-accent/25 bg-accent/5 p-3" data-testid="estimate-promotion">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <span className="text-sm font-semibold text-accent">{PROMO_COPY[promoLang].label} · {estimate.promotion.title}</span>
+                {estimate.promotion.eligible !== false && <strong className="text-lg font-bold text-accent">{formatMoney(estimate.promotion.specialTotal, estimate.currency, locale)}</strong>}
+              </div>
+              <p className="mt-1 text-xs text-slate-600">
+                {estimate.promotion.eligible === false
+                  ? PROMO_COPY[promoLang].notEligible(estimate.promotion.travelStart, estimate.promotion.travelEnd)
+                  : estimate.promotion.eligible === null && (estimate.promotion.travelStart || estimate.promotion.travelEnd)
+                    ? PROMO_COPY[promoLang].window(estimate.promotion.travelStart, estimate.promotion.travelEnd)
+                    : PROMO_COPY[promoLang].applied}
+              </p>
+            </div>
           )}
           {shortDates && (
             <p className="rounded-lg bg-amber-50 p-2 text-xs font-medium text-amber-900" data-testid="estimate-short-dates">

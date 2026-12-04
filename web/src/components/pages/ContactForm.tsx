@@ -779,6 +779,7 @@ export function ContactForm({
               circuitTitle={activeCircuitTitle || null}
               regions={extraCircuits.length > 0 ? extraCircuits : null}
               nosyBeOption={nosyBeOption}
+              startDate={startDate || null}
               onNosyBeOptionChangeAction={setNosyBeOption}
               onShippingApplicableChangeAction={setShippingApplicable}
               onVehicleChangeAction={(code, label) => {

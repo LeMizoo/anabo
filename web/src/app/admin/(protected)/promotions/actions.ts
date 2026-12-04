@@ -21,14 +21,40 @@ export async function savePromotionRate(formData: FormData) {
     back(`La réduction doit être un nombre entier entre ${PROMOTION_MIN_PERCENT} et ${PROMOTION_MAX_PERCENT} %.`, true)
   }
   const active = formData.get('active') === 'on'
+  const showSpecialPrice = formData.get('showSpecialPrice') === 'on'
+  // Tarifs promotionnels par jour : champs « rate:<codeVéhicule> » (vide = pourcentage)
+  const specialRates: Record<string, number> = {}
+  for (const [key, raw] of formData.entries()) {
+    if (!key.startsWith('rate:')) continue
+    const code = key.slice(5)
+    const text = String(raw).trim()
+    if (!text) continue
+    const value = Number(text)
+    if (!/^[a-z0-9_-]{1,120}$/i.test(code) || !Number.isInteger(value) || value <= 0 || value > 100000) back(`Tarif promotionnel invalide pour ${code}.`, true)
+    specialRates[code] = value
+  }
+  const ratesJson = Object.keys(specialRates).length ? JSON.stringify(specialRates) : null
+  let partial = false
   try {
     await prisma.promotionRate.upsert({
       where: { promotionId },
-      create: { promotionId, percent, active, updatedBy: user?.email || null },
-      update: { percent, active, updatedBy: user?.email || null },
+      create: { promotionId, percent, active, specialRates: ratesJson, showSpecialPrice, updatedBy: user?.email || null },
+      update: { percent, active, specialRates: ratesJson, showSpecialPrice, updatedBy: user?.email || null },
     })
   } catch {
-    back('Réglage indisponible : exécutez d’abord le script 0017_promotion_rates_phpmyadmin.sql.', true)
+    // Colonnes de la migration 0018 absentes : on enregistre au moins pourcentage et activation.
+    try {
+      await prisma.$executeRawUnsafe(
+        'INSERT INTO `PromotionRate` (`promotionId`, `percent`, `active`, `updatedBy`, `updatedAt`) VALUES (?, ?, ?, ?, NOW(3)) ON DUPLICATE KEY UPDATE `percent` = VALUES(`percent`), `active` = VALUES(`active`), `updatedBy` = VALUES(`updatedBy`), `updatedAt` = NOW(3)',
+        promotionId, percent, active, user?.email || null,
+      )
+      partial = true
+    } catch {
+      back('Réglage indisponible : exécutez d’abord le script 0017_promotion_rates_phpmyadmin.sql.', true)
+    }
+  }
+  if (partial && (ratesJson || showSpecialPrice)) {
+    back('Pourcentage et activation enregistrés. Pour les tarifs par véhicule et « dès X € », exécutez le script 0018_promotion_special_rates_phpmyadmin.sql.', true)
   }
   for (const locale of ['fr', 'en', 'it']) {
     revalidatePath(`/${locale}`)

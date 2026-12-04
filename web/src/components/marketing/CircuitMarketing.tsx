@@ -4,6 +4,8 @@ import type { Locale } from '@/lib/i18n'
 import { sanityClient } from '@/lib/sanity'
 import { bestPromotionFor, getActivePromotions, getMarketingSettings, promotionBadge } from '@/lib/marketing'
 import { AccentTitle } from '@/components/ui/AccentTitle'
+import { fromSpecialPrice } from '@/lib/promo-pricing'
+import { formatAmount } from '@/lib/payment-settings'
 
 const COPY = {
   fr: { year: (y: number | string) => `Circuit de l’année ${y}`, promo: (badge: string, title: string) => `${badge} : ${title}`, promoCta: 'Découvrir l’offre', reviews: 'Ils ont fait ce circuit' },
@@ -18,6 +20,12 @@ export async function CircuitMarketingStrip({ slug, locale }: { slug: string; lo
   const promo = bestPromotionFor(promotions, slug)
   if (!isYear && !promo) return null
   const t = COPY[locale]
+  const from = promo?.showSpecialPrice ? await fromSpecialPrice(promo, slug) : null
+  const badge = promo
+    ? from
+      ? `${promotionBadge(promo, locale)} ${{ fr: 'dès', en: 'from', it: 'da' }[locale]} ${formatAmount(from.special, from.currency, locale === 'en' ? 'en-GB' : locale === 'it' ? 'it-IT' : 'fr-FR')}`
+      : promotionBadge(promo, locale)
+    : ''
   return (
     <div className="container-custom flex flex-wrap items-center gap-3 pt-4">
       {isYear && (
@@ -29,7 +37,7 @@ export async function CircuitMarketingStrip({ slug, locale }: { slug: string; lo
       {promo && (
         <Link href={`/${locale}/promotions`} className="inline-flex items-center gap-2 rounded-full bg-accent px-4 py-2 text-sm font-semibold text-white shadow transition hover:-translate-y-0.5">
           <BadgePercent className="h-4 w-4" aria-hidden="true" />
-          {t.promo(promotionBadge(promo, locale), promo.title)} · {t.promoCta}
+          {t.promo(badge, promo.title)} · {t.promoCta}
         </Link>
       )}
     </div>

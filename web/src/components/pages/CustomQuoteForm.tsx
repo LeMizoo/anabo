@@ -482,6 +482,7 @@ export function CustomQuoteForm({ block, locale, circuits = [] }: Props) {
                 circuitTitle={labels.trip}
                 regions={[...regions, ...selectedCircuits]}
                 nosyBeOption={nosyBeOption}
+                startDate={startDate || null}
                 onNosyBeOptionChangeAction={setNosyBeOption}
                 onShippingApplicableChangeAction={setShippingApplicable}
                 onVehicleCountChangeAction={setVehicleCount}

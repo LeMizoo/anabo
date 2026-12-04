@@ -169,10 +169,17 @@ export async function POST(request: Request) {
         if (rentalDays === 0 && programmeRange && programmeRange.max > programmeRange.min) {
           totalMax = (await calculateTripVehiclePrice({ ...priceInput, days: programmeRange.max }))?.total
         }
+        // Tarif spécial d’une promotion active (recalculé côté serveur, jamais repris du navigateur).
+        const { applyPromotionToEstimate } = await import('@/lib/promo-pricing')
+        const promotion = await applyPromotionToEstimate(estimate, {
+          circuitSlugs: circuitSlugs.length ? circuitSlugs : data.circuitSlug ? [data.circuitSlug] : [],
+          startDate: startDate ? startDate.toISOString().slice(0, 10) : null,
+        }).catch(() => null)
         estimateSnapshot = {
           version: 3,
           calculatedAt: new Date().toISOString(),
           ...estimate,
+          ...(promotion ? { promotion } : {}),
           durationBasis: rentalDays > 0 ? 'dates' : 'programme',
           ...(rentalDays === 0 && programmeRange ? { durationRange: programmeRange, totalMax: totalMax ?? estimate.total } : {}),
         }

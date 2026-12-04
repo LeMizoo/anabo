@@ -84,6 +84,8 @@ Objectif : faire d’ANABO une véritable entreprise touristique et de location 
 
 **Phase 2 réalisée (marketing)** :
 - **Promotions** : document Sanity « Promotion » (type d’offre, visuel, circuits, dates, textes FR/EN/IT, conditions) ; réduction **10 à 20 %** et activation dans **Admin > Promotions** (super-admin, table `PromotionRate`, migration 0017). Une offre s’affiche si elle est publiée, active et dans ses dates (`web/src/lib/marketing.ts`). Affichage : page `/[locale]/promotions` (sitemap, données structurées Offer), accueil, pastille sur les cartes, bandeau sur les circuits, module Studio « Promotions » ; le devis s’ouvre avec l’offre rappelée dans le message (`?promo=`). Réductions appliquées par Vonjy dans le devis (calcul automatique prévu en phase 3).
+- **Tarif spécial** (`web/src/lib/promo-pricing.ts`) : calculé automatiquement dans l’estimation du devis (formulaire et recalcul serveur enregistré dans `estimateDetails.promotion`, affiché dans la fiche Admin) quand tous les circuits choisis sont couverts par une promotion active. Base : **tarif promotionnel par jour du véhicule** saisi dans Admin > Promotions (remplace le prix journalier du voyage et du retour à vide ; indemnité chauffeur inchangée), sinon le pourcentage interne. **Départs éligibles** (Sanity : « Départs éligibles à partir du / jusqu’au ») : hors période, le formulaire le signale sans afficher le montant. Par défaut aucun pourcentage n’est annoncé (« Tarif spécial ») ; l’affichage « Tarif spécial dès X € » (durée de programme la plus courte, véhicule le moins cher, 1 véhicule) s’active par promotion dans l’Admin. Colonnes `specialRates` et `showSpecialPrice` : migration 0018 (le site fonctionne avant le script, avec le pourcentage).
+- **Promotions publiées** (04/12/2026) : « Saison verte : partez au Sud » (Sud et RN7, départs 15/01–31/03/2027), « Lacs et cascades : escapade à Ampefy » (départs 01/04–30/06/2027), « La saison des oiseaux » (Birding, départs 01/09–15/12/2027), en FR / EN / IT.
 - **Circuit de l’année** : Studio > Paramètres du site > Marketing ; 2027 = Circuit du Grand Sud. Section d’accueil (diaporama de la galerie, durée de l’Admin, itinéraire, points forts, devis) et badge sur cartes et page (`components/marketing/CircuitOfYearSection.tsx`).
 - **Diaporama des cartes** (`components/ui/CardSlideshow.tsx`) : photos de la galerie « Photos du circuit », boucle automatique, flèches et points réglables dans Studio, glissement tactile, pause au survol, désactivé si l’utilisateur réduit les animations.
 - **Avis** : Témoignage avec « Circuit(s) concerné(s) » et « Afficher sur le site » ; section « Ils ont fait ce circuit » sur les pages concernées. Aucun avis fictif.
@@ -150,7 +152,7 @@ npm run build
 
 ## Base de données
 
-Les migrations Prisma sont dans `web/prisma/migrations/` (0001 à 0017) et les scripts de production correspondants dans `web/prisma/deploy/` (0009 à 0017). En production, la base est modifiée **uniquement** en exécutant dans phpMyAdmin, après sauvegarde, le script correspondant (tables préfixées `anabomg1_anabo_roadtrip`), **avant** de déployer la version qui l’utilise.
+Les migrations Prisma sont dans `web/prisma/migrations/` (0001 à 0018) et les scripts de production correspondants dans `web/prisma/deploy/` (0009 à 0018). En production, la base est modifiée **uniquement** en exécutant dans phpMyAdmin, après sauvegarde, le script correspondant (tables préfixées `anabomg1_anabo_roadtrip`), **avant** de déployer la version qui l’utilise.
 
 - 0009 (règles de retour à vide paramétrables) : appliquée.
 - 0010 (rôle Chauffeur, `AdminUser.driverId`, `QuoteRequest.balancePaidAt`) : appliquée le 27/11/2026.
@@ -161,6 +163,7 @@ Les migrations Prisma sont dans `web/prisma/migrations/` (0001 à 0017) et les s
 - 0015 (protection du clic droit, table `SiteProtectionSettings`) : `web/prisma/deploy/0015_site_protection_phpmyadmin.sql`, à exécuter avant d’activer l’interrupteur du tableau de bord ; sans la table, la protection reste désactivée.
 - 0016 (historique des modifications de voyage, table `QuoteModification`) : `web/prisma/deploy/0016_quote_modifications_phpmyadmin.sql` ; table présente en production (vérifiée le 03/12/2026).
 - 0017 (réductions des promotions, table `PromotionRate`) : `web/prisma/deploy/0017_promotion_rates_phpmyadmin.sql` ; table présente en production (vérifiée le 04/12/2026).
+- 0018 (tarifs promotionnels par véhicule et affichage « dès X € », colonnes `specialRates` et `showSpecialPrice` de `PromotionRate`) : `web/prisma/deploy/0018_promotion_special_rates_phpmyadmin.sql` ; **à exécuter** (sans lui, seul le pourcentage est utilisé).
 
 ## Déploiement (production)
 

@@ -8,6 +8,8 @@ import {
 } from '@/lib/trip-pricing'
 import { getPaymentSettings } from '@/lib/payment-settings'
 import { isNosyBeOption, type NosyBeOption, type VehicleShippingContext } from '@/lib/nosy-be-option'
+import { applyPromotionToEstimate } from '@/lib/promo-pricing'
+import { locales, type Locale } from '@/lib/i18n'
 
 type CalculateTripVehiclePriceInput = {
   vehicleCode: string
@@ -19,6 +21,18 @@ type CalculateTripVehiclePriceInput = {
   circuitTitle?: string | null
   regions?: string[] | null
   nosyBeOption?: NosyBeOption | null
+  /** Date de départ (AAAA-MM-JJ) : éligibilité au tarif spécial d’une promotion */
+  startDate?: string | null
+  locale?: string | null
+}
+
+/** Tarif spécial d’une promotion active pour ce voyage (sans détail interne). */
+export type PublicPromotionEstimate = {
+  title: string
+  specialTotal: number
+  eligible: boolean | null
+  travelStart?: string
+  travelEnd?: string
 }
 
 export type PublicTripVehicleEstimate = {
@@ -31,6 +45,7 @@ export type PublicTripVehicleEstimate = {
   vehicleFerryNotIncluded: boolean
   /** Estimation indicative distincte du prix de location. */
   fuelEstimate: PublicFuelEstimate | null
+  promotion: PublicPromotionEstimate | null
 }
 
 /**
@@ -94,6 +109,14 @@ export async function calculateTripVehiclePriceAction(
 
   if (!result) return null
 
+  const promotionSlugs = safeCircuitSlugs?.length ? safeCircuitSlugs : typeof input.circuitSlug === 'string' && input.circuitSlug ? [input.circuitSlug.trim().slice(0, 191)] : []
+  const locale = locales.includes(input.locale as Locale) ? (input.locale as Locale) : 'fr'
+  const applied = await applyPromotionToEstimate(result, {
+    circuitSlugs: promotionSlugs,
+    startDate: typeof input.startDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(input.startDate) ? input.startDate : null,
+    locale,
+  }).catch(() => null)
+
   return {
     total: result.total,
     currency: result.currency,
@@ -108,6 +131,9 @@ export async function calculateTripVehiclePriceAction(
           vehicleCount: result.fuelEstimate.vehicleCount,
           totalCostMGA: result.fuelEstimate.totalCostMGA,
         }
+      : null,
+    promotion: applied
+      ? { title: applied.title, specialTotal: applied.specialTotal, eligible: applied.eligible, travelStart: applied.travelStart, travelEnd: applied.travelEnd }
       : null,
   }
 }

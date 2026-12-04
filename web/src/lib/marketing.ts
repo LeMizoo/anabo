@@ -17,6 +17,8 @@ export type SanityPromotion = {
   circuits?: string[]
   startDate?: string
   endDate?: string
+  travelStart?: string
+  travelEnd?: string
   sortOrder?: number
   fr?: LocalizedPromotion
   en?: LocalizedPromotion
@@ -39,11 +41,15 @@ export type ActivePromotion = {
   /** Pourcentage annoncé sur le site ? Sinon « Tarif spécial ». */
   showPercent: boolean
   endDate?: string
+  travelStart?: string
+  travelEnd?: string
+  specialRates: Record<string, number>
+  showSpecialPrice: boolean
 }
 
 export const promotionsQuery = `
   *[_type == "promotion" && !(_id in path("drafts.**"))] | order(sortOrder asc, _createdAt desc) {
-    _id, internalName, kind, showPercent, circuits, startDate, endDate, sortOrder,
+    _id, internalName, kind, showPercent, circuits, startDate, endDate, travelStart, travelEnd, sortOrder,
     image{ asset->{url}, alt, hotspot },
     fr, en, it
   }
@@ -66,13 +72,41 @@ export const marketingSettingsQuery = `
 
 const todayIso = () => new Date().toISOString().slice(0, 10)
 
-/** Réductions réglées dans l’Admin ; table absente (migration 0017 non passée) = aucune promotion active. */
-export async function getPromotionRates(): Promise<Map<string, { percent: number; active: boolean }>> {
+export type PromotionRateSettings = {
+  percent: number
+  active: boolean
+  /** Tarifs promotionnels par jour et par véhicule (code → euros) */
+  specialRates: Record<string, number>
+  showSpecialPrice: boolean
+}
+
+export function parseSpecialRates(value: unknown): Record<string, number> {
+  if (typeof value !== 'string' || !value.trim()) return {}
+  try {
+    const parsed = JSON.parse(value) as Record<string, unknown>
+    return Object.fromEntries(
+      Object.entries(parsed).filter(([code, rate]) => /^[a-z0-9_-]{1,120}$/i.test(code) && Number.isInteger(rate) && (rate as number) > 0 && (rate as number) < 100000),
+    ) as Record<string, number>
+  } catch {
+    return {}
+  }
+}
+
+/**
+ * Réglages des promotions dans l’Admin. Si les colonnes de la migration 0018 manquent encore,
+ * on relit seulement pourcentage et activation ; table absente (0017) = aucune promotion active.
+ */
+export async function getPromotionRates(): Promise<Map<string, PromotionRateSettings>> {
   try {
     const rows = await prisma.promotionRate.findMany()
-    return new Map(rows.map((row) => [row.promotionId, { percent: row.percent, active: row.active }]))
+    return new Map(rows.map((row) => [row.promotionId, { percent: row.percent, active: row.active, specialRates: parseSpecialRates(row.specialRates), showSpecialPrice: row.showSpecialPrice }]))
   } catch {
-    return new Map()
+    try {
+      const rows = await prisma.$queryRawUnsafe<{ promotionId: string; percent: number; active: number | boolean }[]>('SELECT `promotionId`, `percent`, `active` FROM `PromotionRate`')
+      return new Map(rows.map((row) => [row.promotionId, { percent: Number(row.percent), active: Boolean(row.active), specialRates: {}, showSpecialPrice: false }]))
+    } catch {
+      return new Map()
+    }
   }
 }
 
@@ -110,6 +144,10 @@ export async function getActivePromotions(locale: Locale, options: { circuitSlug
       percent: rate.percent,
       showPercent: promotion.showPercent === true,
       endDate: promotion.endDate,
+      travelStart: promotion.travelStart,
+      travelEnd: promotion.travelEnd,
+      specialRates: rate.specialRates,
+      showSpecialPrice: rate.showSpecialPrice,
     }]
   })
 }
