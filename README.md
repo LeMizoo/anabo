@@ -109,6 +109,10 @@ Objectif : faire d’ANABO une véritable entreprise touristique et de location 
   - **Paiements multiples** sur chaque demande (bloc « Paiements et reçus ») : nature (acompte, solde, autre), montant dans la devise du devis, montant réellement encaissé facultatif (ex. Ariary), date, référence Mobile Money, note. Reçu numéroté par année (`RC-2026-0001`). « Acompte reçu » et « Solde reçu » se cochent automatiquement quand les montants sont atteints (jamais décochés automatiquement). Un paiement saisi par erreur est **annulé** par le super admin avec un motif, jamais supprimé.
   - Acompte coché avant cette version : compté comme payé (sans reçu numéroté).
   - **PDF** aux couleurs d’ANABO, dans la langue du client (FR / EN / IT) : devis (joint à l’e-mail « Devis envoyé »), reçu de paiement (joint à l’e-mail envoyé au client à chaque paiement, case à cocher), confirmation de réservation (jointe quand l’acompte est atteint). Boutons « Devis PDF » et « Réservation PDF » en haut de la fiche ; bloc « Mes documents » sur la page de suivi du client (lien signé). Bibliothèque `pdf-lib` (JavaScript pur, intégrée à l’archive, rien à installer sur le serveur).
+- **Phase 5, étape 2 (documents)** (`web/src/lib/documents.ts`, `document-actions.ts`) :
+  - **Bloc « Documents »** sur chaque demande : l’équipe ajoute un fichier (preuve de paiement, passeport, billet, facture, autre ; PDF, JPG, PNG, WEBP ou HEIC, 8 Mo maximum), peut le rendre **visible par le client**, et le consulte en un clic. Seul le super admin peut **retirer** un document (masqué, jamais effacé).
+  - **Dépôt par le client** depuis sa page de suivi (lien signé) : preuve de paiement, passeport, billet ou autre, avec un message. Garde-fous : 20 documents par demande, 10 envois par heure. L’équipe est prévenue (notification, e-mail, cloche « Documents reçus des clients » → `/admin/demandes?suivi=documents`) ; un document est marqué « vu » dès qu’il est ouvert. Lien « Enregistrer le paiement » à côté d’une preuve de paiement.
+  - **Stockage** : dossier privé `~/anabo-documents` du serveur (en dehors du site, jamais accessible par une adresse web, conservé lors des déploiements, inclus dans les sauvegardes du compte cPanel ; modifiable avec la variable `DOCUMENTS_DIR`). Le type réel du fichier est vérifié d’après son contenu, pas son extension.
 - **Clients sans e-mail** : aucun e-mail automatique n’est tenté (statut, acompte, modification de voyage) ; l’Admin rappelle de partager le lien de devis par WhatsApp.
 
 Règles : préserver l’existant (My Way, connexion Google, formulaires, base), FR / EN / IT, contenus et médias conservés ; aucune modification, migration, validation Git ou mise en production sans accord.
@@ -172,7 +176,7 @@ npm run build
 
 ## Base de données
 
-Les migrations Prisma sont dans `web/prisma/migrations/` (0001 à 0021) et les scripts de production correspondants dans `web/prisma/deploy/` (0009 à 0021). En production, la base est modifiée **uniquement** en exécutant dans phpMyAdmin, après sauvegarde, le script correspondant (tables préfixées `anabomg1_anabo_roadtrip`), **avant** de déployer la version qui l’utilise.
+Les migrations Prisma sont dans `web/prisma/migrations/` (0001 à 0022) et les scripts de production correspondants dans `web/prisma/deploy/` (0009 à 0022). En production, la base est modifiée **uniquement** en exécutant dans phpMyAdmin, après sauvegarde, le script correspondant (tables préfixées `anabomg1_anabo_roadtrip`), **avant** de déployer la version qui l’utilise.
 
 - 0009 (règles de retour à vide paramétrables) : appliquée.
 - 0010 (rôle Chauffeur, `AdminUser.driverId`, `QuoteRequest.balancePaidAt`) : appliquée le 27/11/2026.
@@ -187,6 +191,7 @@ Les migrations Prisma sont dans `web/prisma/migrations/` (0001 à 0021) et les s
 - 0019 (type de prestation et origine du contact : colonnes `serviceType`, `contactSource`, `sourceDetail` de `QuoteRequest`) : `web/prisma/deploy/0019_quote_service_source_phpmyadmin.sql` ; appliquée (colonnes vérifiées en production le 04/12/2026).
 - 0020 (journal des échanges et négociation : table `QuoteInteraction`, colonnes `proposedAmount`, `discountAmount`, `discountReason` de `QuoteRequest`) : `web/prisma/deploy/0020_quote_interactions_negotiation_phpmyadmin.sql` ; table et colonnes présentes en production (vérifiées le 04/12/2026).
 - 0021 (paiements multiples et reçus : table `QuotePayment`) : `web/prisma/deploy/0021_quote_payments_phpmyadmin.sql` ; table présente en production (vérifiée le 04/12/2026).
+- 0022 (documents des demandes : table `QuoteDocument`) : `web/prisma/deploy/0022_quote_documents_phpmyadmin.sql` ; table présente en production (vérifiée le 04/12/2026).
 
 ## Déploiement (production)
 
