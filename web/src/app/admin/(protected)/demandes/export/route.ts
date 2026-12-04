@@ -3,6 +3,7 @@ import { getCurrentAdmin, isStaff } from '@/lib/admin-access'
 import { prisma } from '@/lib/prisma'
 import type { Prisma } from '@/generated/prisma/client'
 import { isQuoteStatus, quoteStatusLabel } from '@/lib/quote-status'
+import { CONTACT_SOURCE_LABELS, SERVICE_TYPE_LABELS, effectiveContactSource, effectiveServiceType } from '@/lib/commercial'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
@@ -50,18 +51,20 @@ export async function GET(request: Request) {
       circuitTitle: true, circuitSlug: true, startDate: true, endDate: true,
       adults: true, children: true, vehicleLabel: true, vehicleCount: true,
       selectedDurationDays: true, message: true,
+      serviceType: true, contactSource: true, sourceDetail: true, vehicleCode: true,
     },
   })
 
   const header = [
     'Référence', 'Date', 'Statut', 'Langue', 'Prénom', 'Nom', 'E-mail', 'Téléphone', 'Pays',
     'Circuit', 'Départ', 'Retour', 'Adultes', 'Enfants', 'Véhicule', 'Nb véhicules',
-    'Durée retenue (j)', 'Message',
+    'Durée retenue (j)', 'Prestation', 'Origine', 'Précision origine', 'Message',
   ]
   const rows = quotes.map((q) => [
     q.reference, q.createdAt, quoteStatusLabel(q.status), q.locale, q.firstName, q.lastName,
     q.email, q.phone, q.country, q.circuitTitle || q.circuitSlug, q.startDate, q.endDate,
-    q.adults, q.children, q.vehicleLabel, q.vehicleCount, q.selectedDurationDays, q.message,
+    q.adults, q.children, q.vehicleLabel, q.vehicleCount, q.selectedDurationDays,
+    SERVICE_TYPE_LABELS[effectiveServiceType(q)].fr, CONTACT_SOURCE_LABELS[effectiveContactSource(q)], q.sourceDetail, q.message,
   ])
 
   // BOM UTF-8 + point-virgule : ouverture directe et correcte dans Excel (FR).

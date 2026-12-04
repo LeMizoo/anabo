@@ -25,6 +25,8 @@ import { archiveQuotes, saveQuotePayment, toggleBalancePaid, toggleDepositPaid, 
 import { estimateSplit } from '@/lib/accounting'
 import { getPaymentSettings, depositAmount, formatAmount } from '@/lib/payment-settings'
 import { TripModificationForm } from '@/components/admin/TripModificationForm'
+import { QuoteCommercialForm } from '@/components/admin/QuoteCommercialForm'
+import { effectiveContactSource, effectiveServiceType } from '@/lib/commercial'
 import { modificationKindFor } from '@/lib/trip-modification'
 import { sanityClient } from '@/lib/sanity'
 import { circuitsQuery } from '@/lib/queries'
@@ -1121,6 +1123,17 @@ export default async function AdminDemandeDetailPage({ params }: Props) {
               )}
             </section>
           )}
+
+          <section className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm text-sm print:hidden" aria-labelledby="commercial-title">
+            <h2 id="commercial-title" className="mb-1 text-lg font-semibold">Prestation et origine</h2>
+            <p className="mb-4 text-xs text-gray-500">Type de prestation demandé et canal par lequel le client est arrivé.</p>
+            <QuoteCommercialForm
+              quoteId={quote.id}
+              serviceType={effectiveServiceType(quote)}
+              contactSource={effectiveContactSource(quote)}
+              sourceDetail={quote.sourceDetail}
+            />
+          </section>
 
           {quote.status !== 'PERDU' && (
             <section className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm text-sm print:hidden" aria-labelledby="trip-modification-title">

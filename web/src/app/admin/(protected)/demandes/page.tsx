@@ -9,6 +9,7 @@ import { QuoteFilters } from '@/components/admin/QuoteFilters'
 import { BulkSubmitButton, ConfirmSubmitButton, SelectAllCheckbox } from '@/components/admin/BulkSelection'
 import { Prisma } from '@/generated/prisma/client'
 import { QUOTE_STATUSES, isQuoteStatus, quoteStatusLabel } from '@/lib/quote-status'
+import { CONTACT_SOURCES, CONTACT_SOURCE_LABELS, SERVICE_TYPES, SERVICE_TYPE_LABELS, contactSourceWhere, effectiveContactSource, effectiveServiceType, isContactSource, isServiceType, serviceTypeWhere } from '@/lib/commercial'
 import { ARCHIVE_RULES, NOT_ARCHIVED, archiveRuleWhere } from '@/lib/quote-archive'
 import { archiveQuotes, unarchiveQuotes } from '@/app/admin/actions'
 
@@ -19,7 +20,7 @@ const FOLLOW_UP_DAYS = 7
 const BULK_FORM_ID = 'bulk-archive-form'
 
 type Props = {
-  searchParams: Promise<{ page?: string; q?: string; status?: string; sort?: string; suivi?: string; vue?: string }>
+  searchParams: Promise<{ page?: string; q?: string; status?: string; sort?: string; suivi?: string; vue?: string; type?: string; source?: string }>
 }
 
 /** Numéros de pages à afficher : 1 … 4 5 6 … 12 */
@@ -38,7 +39,9 @@ export default async function AdminDemandesPage({ searchParams }: Props) {
   const session = await auth()
   if (!session) redirect('/admin/login')
 
-  const { page, q, status, sort, suivi, vue } = await searchParams
+  const { page, q, status, sort, suivi, vue, type, source } = await searchParams
+  const typeFilter = isServiceType(type) ? type : null
+  const sourceFilter = isContactSource(source) ? source : null
   const archivesView = vue === 'archives'
   const requestedPage = Math.max(1, Number(page) || 1)
   const search = (q || '').trim().slice(0, 100)
@@ -60,7 +63,14 @@ export default async function AdminDemandesPage({ searchParams }: Props) {
       }
     : {}
   const scopeWhere: Prisma.QuoteRequestWhereInput = archivesView ? { archivedAt: { not: null } } : NOT_ARCHIVED
-  const baseWhere: Prisma.QuoteRequestWhereInput = { ...searchWhere, ...scopeWhere }
+  // Filtres prestation / origine (phase 3)
+  const commercialWhere: Prisma.QuoteRequestWhereInput = {
+    AND: [
+      ...(typeFilter ? [serviceTypeWhere(typeFilter) as Prisma.QuoteRequestWhereInput] : []),
+      ...(sourceFilter ? [contactSourceWhere(sourceFilter) as Prisma.QuoteRequestWhereInput] : []),
+    ],
+  }
+  const baseWhere: Prisma.QuoteRequestWhereInput = { ...searchWhere, ...scopeWhere, ...commercialWhere }
 
   const followUpWhere: Prisma.QuoteRequestWhereInput = { status: 'DEVIS_ENVOYE', quoteSentAt: { lt: followUpLimit } }
   const depositWhere: Prisma.QuoteRequestWhereInput = { status: 'CONFIRME', depositPaidAt: null }
@@ -106,6 +116,8 @@ export default async function AdminDemandesPage({ searchParams }: Props) {
       sort: sortMode === 'depart' ? 'depart' : undefined,
       suivi: followUp ? 'relance' : depositView ? 'acompte' : undefined,
       page: currentPage > 1 ? String(currentPage) : undefined,
+      type: typeFilter || undefined,
+      source: sourceFilter || undefined,
     }
     for (const [key, value] of Object.entries({ ...current, ...changes })) {
       if (value && !(key === 'page' && value === '1')) params.set(key, value)
@@ -144,6 +156,9 @@ export default async function AdminDemandesPage({ searchParams }: Props) {
 
   const badges = (quote: (typeof quotes)[number]) => {
     const out: { label: string; cls: string }[] = []
+    out.push({ label: SERVICE_TYPE_LABELS[effectiveServiceType(quote)].fr, cls: 'bg-slate-100 text-slate-700' })
+    const origin = effectiveContactSource(quote)
+    if (origin !== 'SITE') out.push({ label: CONTACT_SOURCE_LABELS[origin], cls: 'bg-violet-100 text-violet-800' })
     if (quote.status === 'DEVIS_ENVOYE' && quote.quoteSentAt && quote.quoteSentAt < followUpLimit)
       out.push({ label: 'À relancer', cls: 'bg-orange-100 text-orange-800' })
     if (quote.status === 'CONFIRME' && !quote.depositPaidAt) out.push({ label: 'Acompte en attente', cls: 'bg-blue-100 text-blue-800' })
@@ -227,6 +242,25 @@ export default async function AdminDemandesPage({ searchParams }: Props) {
       <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
         <div className="flex-1">
           <QuoteFilters />
+          <form method="get" className="-mt-3 mb-2 flex flex-wrap items-end gap-3 rounded-xl border border-gray-200 bg-white p-3 text-sm shadow-sm">
+            {archivesView && <input type="hidden" name="vue" value="archives" />}
+            {search && <input type="hidden" name="q" value={search} />}
+            {isQuoteStatus(status) && <input type="hidden" name="status" value={status} />}
+            <label className="text-gray-600">Prestation
+              <select name="type" defaultValue={typeFilter || ''} className="ml-2 rounded-lg border border-gray-300 px-2 py-1.5">
+                <option value="">Toutes</option>
+                {SERVICE_TYPES.map((value) => <option key={value} value={value}>{SERVICE_TYPE_LABELS[value].fr}</option>)}
+              </select>
+            </label>
+            <label className="text-gray-600">Origine
+              <select name="source" defaultValue={sourceFilter || ''} className="ml-2 rounded-lg border border-gray-300 px-2 py-1.5">
+                <option value="">Toutes</option>
+                {CONTACT_SOURCES.map((value) => <option key={value} value={value}>{CONTACT_SOURCE_LABELS[value]}</option>)}
+              </select>
+            </label>
+            <button type="submit" className="rounded-lg bg-ink px-3 py-1.5 font-semibold text-white hover:bg-ink-soft">Filtrer</button>
+            {(typeFilter || sourceFilter) && <a href={buildUrl({ type: null, source: null, page: null })} className="text-gray-500 underline">Effacer</a>}
+          </form>
         </div>
         {!archivesView && (
           <div className="flex flex-wrap items-center gap-2 text-sm">

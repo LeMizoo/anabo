@@ -94,6 +94,12 @@ function getRoadConditionLabel(condition: RoadCondition, locale: string): string
   return 'Difficile'
 }
 
+const SERVICE_COPY = {
+  fr: { legend: 'Type de prestation', CIRCUIT: { title: 'Circuit', hint: 'Un de mes circuits ou une combinaison' }, LOCATION_CHAUFFEUR: { title: 'Location avec chauffeur', hint: 'Voiture et chauffeur-guide, à vos dates' }, TRANSFERT: { title: 'Transfert', hint: 'Aéroport, hôtel, gare…' }, pickup: 'Lieu de prise en charge', pickupPlaceholder: 'Ex. aéroport d’Ivato', dropoff: 'Destination', dropoffPlaceholder: 'Ex. hôtel à Antananarivo', transferNote: 'Le tarif du transfert vous est communiqué dans votre devis personnalisé.' },
+  en: { legend: 'Type of service', CIRCUIT: { title: 'Tour', hint: 'One of my tours or a combination' }, LOCATION_CHAUFFEUR: { title: 'Car with driver', hint: 'Car and driver-guide, on your dates' }, TRANSFERT: { title: 'Transfer', hint: 'Airport, hotel, station…' }, pickup: 'Pick-up place', pickupPlaceholder: 'e.g. Ivato airport', dropoff: 'Destination', dropoffPlaceholder: 'e.g. hotel in Antananarivo', transferNote: 'The transfer rate is given in your personalised quote.' },
+  it: { legend: 'Tipo di servizio', CIRCUIT: { title: 'Circuito', hint: 'Uno dei miei circuiti o una combinazione' }, LOCATION_CHAUFFEUR: { title: 'Auto con autista', hint: 'Auto e autista-guida, nelle tue date' }, TRANSFERT: { title: 'Transfer', hint: 'Aeroporto, hotel, stazione…' }, pickup: 'Luogo di partenza', pickupPlaceholder: 'Es. aeroporto di Ivato', dropoff: 'Destinazione', dropoffPlaceholder: 'Es. hotel ad Antananarivo', transferNote: 'La tariffa del transfer ti viene comunicata nel preventivo personalizzato.' },
+}
+
 export function ContactForm({
   block,
   circuits = [],
@@ -159,6 +165,10 @@ export function ContactForm({
   const [selectedCircuit, setSelectedCircuit] = useState(initialCircuitSlug)
   const [extraCircuits, setExtraCircuits] = useState<string[]>([])
   const [startDate, setStartDate] = useState('')
+  // Type de prestation (phase 3) : circuit, location de voiture avec chauffeur ou transfert
+  const [serviceType, setServiceType] = useState<'CIRCUIT' | 'LOCATION_CHAUFFEUR' | 'TRANSFERT'>('CIRCUIT')
+  const isCircuitService = serviceType === 'CIRCUIT'
+  const serviceLang: 'fr' | 'en' | 'it' = locale === 'en' || locale === 'it' ? locale : 'fr'
   const [endDate, setEndDate] = useState('')
   const [vehicleCode, setVehicleCode] = useState('')
   const [vehicleLabel, setVehicleLabel] = useState('')
@@ -357,10 +367,10 @@ export function ContactForm({
 
     const form = new FormData(formElement)
 
-    const circuitSlug = String(form.get('circuitSlug') || '')
+    const circuitSlug = isCircuitService ? String(form.get('circuitSlug') || '') : ''
     let circuitTitle = circuitOptions.find(c => c.slug === circuitSlug)?.title || ''
 
-    if (extraCircuits.length > 0) {
+    if (isCircuitService && extraCircuits.length > 0) {
       const extraTitles = extraCircuits
         .map(slug => circuitOptions.find(c => c.slug === slug)?.title)
         .filter(Boolean)
@@ -374,7 +384,9 @@ export function ContactForm({
 
     const payload = {
       locale,
-      circuitSlug: circuitSlug || (extraCircuits.length > 0 ? 'extensions' : ''),
+      circuitSlug: circuitSlug || (isCircuitService && extraCircuits.length > 0 ? 'extensions' : ''),
+      ...(isQuote ? { serviceType } : {}),
+      ...(isQuote && serviceType === 'TRANSFERT' ? { pickupPlace: String(form.get('pickupPlace') || '').trim(), dropoffPlace: String(form.get('dropoffPlace') || '').trim() } : {}),
       circuitTitle,
       firstName: String(form.get('firstName') || '').trim(),
       lastName: String(form.get('lastName') || '').trim(),
@@ -387,9 +399,9 @@ export function ContactForm({
       children: Number(form.get('children') || 0),
       message: String(form.get('message') || '').trim(),
       website: String(form.get('website') || ''),
-      ...(isQuote && vehicleCode ? { vehicleCode, vehicleLabel, vehicleCount } : {}),
+      ...(isQuote && vehicleCode && serviceType !== 'TRANSFERT' ? { vehicleCode, vehicleLabel, vehicleCount } : {}),
       // Circuits choisis (principal + extensions) : le serveur recalcule la même durée de référence.
-      ...(isQuote && selectedCircuitSlugs.length > 0 ? { circuitSlugs: selectedCircuitSlugs } : {}),
+      ...(isQuote && isCircuitService && selectedCircuitSlugs.length > 0 ? { circuitSlugs: selectedCircuitSlugs } : {}),
       ...(isQuote && shippingApplicable ? { nosyBeOption } : {}),
     }
 
@@ -474,6 +486,38 @@ export function ContactForm({
             <input id="website" name="website" type="text" tabIndex={-1} autoComplete="off" />
           </div>
 
+          {isQuote && (
+            <fieldset>
+              <legend className={labelClass}>{SERVICE_COPY[serviceLang].legend}</legend>
+              <div className="mt-1 grid gap-2 sm:grid-cols-3" role="radiogroup">
+                {(['CIRCUIT', 'LOCATION_CHAUFFEUR', 'TRANSFERT'] as const).map((value) => (
+                  <label
+                    key={value}
+                    className={`flex cursor-pointer flex-col rounded-xl border px-3.5 py-2.5 text-sm transition ${serviceType === value ? 'border-[#13302A] bg-[#13302A] text-white' : 'border-gray-200 bg-white text-gray-700 hover:border-[#13302A]/40'}`}
+                  >
+                    <input type="radio" name="serviceType" value={value} checked={serviceType === value} onChange={() => setServiceType(value)} className="sr-only" />
+                    <span className="font-semibold">{SERVICE_COPY[serviceLang][value].title}</span>
+                    <span className={`text-xs ${serviceType === value ? 'text-white/75' : 'text-gray-500'}`}>{SERVICE_COPY[serviceLang][value].hint}</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          )}
+
+          {isQuote && serviceType === 'TRANSFERT' && (
+            <div className="grid gap-5 sm:grid-cols-2">
+              <div>
+                <label htmlFor="pickupPlace" className={labelClass}>{SERVICE_COPY[serviceLang].pickup}</label>
+                <input id="pickupPlace" name="pickupPlace" type="text" maxLength={191} placeholder={SERVICE_COPY[serviceLang].pickupPlaceholder} className={inputClass} />
+              </div>
+              <div>
+                <label htmlFor="dropoffPlace" className={labelClass}>{SERVICE_COPY[serviceLang].dropoff}</label>
+                <input id="dropoffPlace" name="dropoffPlace" type="text" maxLength={191} placeholder={SERVICE_COPY[serviceLang].dropoffPlaceholder} className={inputClass} />
+              </div>
+              <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900 sm:col-span-2">{SERVICE_COPY[serviceLang].transferNote}</p>
+            </div>
+          )}
+
           <div className="grid gap-5 sm:grid-cols-2">
             <div>
               <label htmlFor="firstName" className={labelClass}>
@@ -548,7 +592,7 @@ export function ContactForm({
               />
             </div>
 
-            {isQuote && circuitOptions.length > 0 && (
+            {isQuote && isCircuitService && circuitOptions.length > 0 && (
               <div>
                 <label htmlFor="circuitSlug" className={labelClass}>
                   {t('circuit')}
@@ -575,7 +619,7 @@ export function ContactForm({
             )}
           </div>
 
-          {isQuote && circuitOptions.length > 1 && (
+          {isQuote && isCircuitService && circuitOptions.length > 1 && (
             <div className="rounded-2xl border border-gray-200 bg-white/70 p-4">
               <p className="mb-2.5 text-sm font-medium text-[#13302A]">
                 {t('extraCircuits')}
@@ -605,7 +649,7 @@ export function ContactForm({
             </div>
           )}
 
-          {isQuote && selectedCircuitSlugs.length > 0 && (
+          {isQuote && isCircuitService && selectedCircuitSlugs.length > 0 && (
             <div className="rounded-2xl border border-[#13302A]/15 bg-white/80 p-4 text-sm text-gray-700">
               <p className="font-semibold text-[#13302A]">{durationEstimateTitle}</p>
 
@@ -764,18 +808,18 @@ export function ContactForm({
             </div>
           )}
 
-          {isQuote && (
+          {isQuote && serviceType !== 'TRANSFERT' && (
             <QuoteEstimatePanel
               locale={locale}
               days={tripDays}
-              minDays={tripDays ? null : combinedRange?.minDays ?? null}
-              maxDays={tripDays ? null : combinedRange?.maxDays ?? null}
-              programMinDays={combinedRange?.minDays ?? null}
+              minDays={tripDays || !isCircuitService ? null : combinedRange?.minDays ?? null}
+              maxDays={tripDays || !isCircuitService ? null : combinedRange?.maxDays ?? null}
+              programMinDays={isCircuitService ? combinedRange?.minDays ?? null : null}
               vehicleCode={vehicleCode}
               vehicleLabel={vehicleLabel}
               vehicleCount={vehicleCount}
-              circuitSlug={selectedCircuit || null}
-              circuitSlugs={selectedCircuitSlugs}
+              circuitSlug={isCircuitService ? selectedCircuit || null : null}
+              circuitSlugs={isCircuitService ? selectedCircuitSlugs : []}
               circuitTitle={activeCircuitTitle || null}
               regions={extraCircuits.length > 0 ? extraCircuits : null}
               nosyBeOption={nosyBeOption}

@@ -43,6 +43,11 @@ const quoteSchema = z.object({
   // Nord et Nosy Be : véhicule embarqué vers Nosy Be (« ferry ») ou formule standard (« diego »).
   nosyBeOption: z.enum(['ferry', 'diego']).optional(),
   message: z.string().trim().max(5000).optional().or(z.literal('')),
+  // Type de prestation choisi dans le formulaire (phase 3)
+  serviceType: z.enum(['CIRCUIT', 'SUR_MESURE', 'LOCATION_CHAUFFEUR', 'TRANSFERT', 'AUTRE']).optional(),
+  // Transfert : lieux de prise en charge et de dépose
+  pickupPlace: z.string().trim().max(191).optional().or(z.literal('')),
+  dropoffPlace: z.string().trim().max(191).optional().or(z.literal('')),
   // Champ piège anti-spam : invisible pour les humains, rempli par les robots.
   website: z.string().max(500).optional(),
 })
@@ -218,7 +223,13 @@ export async function POST(request: Request) {
       : data.nosyBeOption === 'diego'
         ? 'Formule Nosy Be : sans embarquer le véhicule (retour à vide 3 jours depuis Diego-Suarez).'
         : ''
-  const fullMessage = [data.message || '', nosyBeNote].filter(Boolean).join('\n\n') || null
+  const transferNote = data.serviceType === 'TRANSFERT' && (data.pickupPlace || data.dropoffPlace)
+    ? `Transfert : ${data.pickupPlace || '?'} → ${data.dropoffPlace || '?'}`
+    : ''
+  const fullMessage = [transferNote, data.message || '', nosyBeNote].filter(Boolean).join('\n\n') || null
+  // Type de prestation : choix du formulaire, sinon déduit (circuit, sur mesure, location, autre)
+  const serviceType = data.serviceType
+    ?? (data.circuitSlug === 'sur-mesure' ? 'SUR_MESURE' : data.circuitSlug ? 'CIRCUIT' : data.vehicleCode ? 'LOCATION_CHAUFFEUR' : 'AUTRE')
 
   const reference =
     `AR-${Date.now().toString(36).toUpperCase()}-` +
@@ -236,6 +247,8 @@ export async function POST(request: Request) {
         country: data.country || null,
         circuitSlug: data.circuitSlug || null,
         circuitTitle: data.circuitTitle || null,
+        serviceType,
+        contactSource: 'SITE',
         startDate,
         endDate,
         adults: data.adults,

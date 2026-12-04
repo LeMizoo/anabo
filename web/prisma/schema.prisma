@@ -67,6 +67,12 @@ model QuoteRequest {
 
   circuitSlug  String?   @db.VarChar(191)
   circuitTitle String?   @db.VarChar(191)
+  /// Type de prestation : CIRCUIT, SUR_MESURE, LOCATION_CHAUFFEUR, TRANSFERT, AUTRE (vide = déduit)
+  serviceType   String?  @db.VarChar(30)
+  /// Origine du contact : SITE, WHATSAPP, TELEPHONE, EMAIL, DIRECT, RECOMMANDATION, AUTRE (vide = SITE)
+  contactSource String?  @db.VarChar(30)
+  /// Précision sur l'origine (ex. « recommandé par M. Rakoto »)
+  sourceDetail  String?  @db.VarChar(191)
   startDate    DateTime? @db.Date
   endDate      DateTime? @db.Date
   adults       Int       @default(2)
@@ -132,6 +138,8 @@ model QuoteRequest {
   @@index([circuitSlug])
   @@index([assignedDriverId])
   @@index([archivedAt])
+  @@index([serviceType])
+  @@index([contactSource])
 }
 
 model CustomerAccount {

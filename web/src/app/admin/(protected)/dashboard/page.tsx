@@ -11,6 +11,7 @@ import { getCapacityReport } from '@/lib/fleet-capacity'
 import { getCurrentAdmin } from '@/lib/admin-access'
 import { isRightClickDisabled } from '@/lib/site-protection'
 import { RightClickToggle } from './RightClickToggle'
+import { CONTACT_SOURCES, CONTACT_SOURCE_LABELS, SERVICE_TYPES, SERVICE_TYPE_LABELS, effectiveContactSource, effectiveServiceType } from '@/lib/commercial'
 
 export const dynamic = 'force-dynamic'
 
@@ -54,7 +55,7 @@ export default async function AdminDashboardPage() {
       select: { id: true, reference: true, firstName: true, lastName: true, startDate: true, status: true, circuitTitle: true, adults: true, children: true },
     }),
     prisma.quoteRequest.findMany({ where: NOT_ARCHIVED, take: 5, orderBy: { createdAt: 'desc' } }),
-    prisma.quoteRequest.findMany({ where: { createdAt: { gte: twelveMonthsAgo } }, select: { createdAt: true } }),
+    prisma.quoteRequest.findMany({ where: { createdAt: { gte: twelveMonthsAgo } }, select: { createdAt: true, serviceType: true, contactSource: true, circuitSlug: true, vehicleCode: true } }),
     prisma.quoteRequest.groupBy({ by: ['status'], _count: { status: true } }),
   ])
 
@@ -220,6 +221,29 @@ export default async function AdminDashboardPage() {
       </div>
 
       <DashboardCharts data={chartData} statusData={statusData} />
+
+      {/* Phase 3 : répartition des demandes des 12 derniers mois par prestation et par origine */}
+      <section className="grid gap-6 md:grid-cols-2">
+        {[
+          { title: 'Demandes par prestation (12 mois)', rows: SERVICE_TYPES.map((value) => ({ label: SERVICE_TYPE_LABELS[value].fr, count: lastYear.filter((q) => effectiveServiceType(q) === value).length })) },
+          { title: 'Demandes par origine (12 mois)', rows: CONTACT_SOURCES.map((value) => ({ label: CONTACT_SOURCE_LABELS[value], count: lastYear.filter((q) => effectiveContactSource(q) === value).length })) },
+        ].map((card) => {
+          const max = Math.max(1, ...card.rows.map((row) => row.count))
+          return (
+            <div key={card.title} className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+              <h2 className="mb-4 font-semibold text-gray-900">{card.title}</h2>
+              <ul className="space-y-2">
+                {card.rows.map((row) => (
+                  <li key={row.label} className="text-sm">
+                    <div className="flex justify-between text-gray-700"><span>{row.label}</span><span className="font-semibold">{row.count}</span></div>
+                    <div className="mt-1 h-1.5 rounded-full bg-gray-100"><div className="h-1.5 rounded-full bg-accent" style={{ width: `${(row.count / max) * 100}%` }} /></div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )
+        })}
+      </section>
 
       <div className="overflow-hidden rounded-xl border border-gray-100 bg-white shadow-sm">
         <div className="flex items-center justify-between gap-3 border-b border-gray-100 p-4 md:p-6">

@@ -76,7 +76,7 @@ Objectif : faire d’ANABO une véritable entreprise touristique et de location 
 
 1. Audit en lecture seule — **fait le 04/12/2026** (chapitre 9 du document de livraison complet).
 2. Marketing — **réalisée le 04/12/2026** (voir ci-dessous) : promotions (offres, réductions, forfaits, saisonnières), circuit de l’année, diaporama des cartes à partir de la galerie du circuit (défilement automatique, commandes affichables ou non depuis Studio), avis clients, données structurées TouristTrip / Offer, harmonisation FR / EN / IT.
-3. Architecture commerciale : types de prestation et origine du contact (colonnes facultatives ajoutées).
+3. Architecture commerciale — **réalisée le 04/12/2026** : types de prestation et origine du contact (voir ci-dessous).
 4. Demandes externes (WhatsApp, téléphone, e-mail, direct, recommandation) et négociations : création de dossier dans l’Admin, fiche client unique, journal des échanges, remises et prix négociés.
 5. Devis, réservations, paiements multiples et documents.
 6. Parc automobile véhicule par véhicule, disponibilités, affectations, calendrier.
@@ -90,6 +90,12 @@ Objectif : faire d’ANABO une véritable entreprise touristique et de location 
 - **Diaporama des cartes** (`components/ui/CardSlideshow.tsx`) : photos de la galerie « Photos du circuit », boucle automatique, flèches et points réglables dans Studio, glissement tactile, pause au survol, désactivé si l’utilisateur réduit les animations.
 - **Avis** : Témoignage avec « Circuit(s) concerné(s) » et « Afficher sur le site » ; section « Ils ont fait ce circuit » sur les pages concernées. Aucun avis fictif.
 - **SEO** : données structurées TouristTrip sur chaque circuit.
+
+**Phase 3 réalisée (architecture commerciale)** (`web/src/lib/commercial.ts`) :
+- **Types de prestation** : Circuit, Voyage sur mesure, Location de voiture avec chauffeur, Transfert, Autre. Le formulaire de devis propose Circuit / Location avec chauffeur (estimation sur les dates, sans circuit) / Transfert (lieux de prise en charge et de dépose, tarif communiqué sur devis) ; la page Sur mesure marque ses demandes « Voyage sur mesure ».
+- **Origine du contact** : Site internet, WhatsApp, Téléphone, E-mail, Contact direct, Recommandation, Autre (+ précision). Les demandes du site sont enregistrées « Site internet ».
+- **Admin** : encadré « Prestation et origine » modifiable sur chaque demande (équipe), pastilles et filtres Prestation / Origine dans la liste, répartition sur 12 mois au tableau de bord, colonnes dans l’export CSV.
+- Demandes antérieures : colonnes vides interprétées (type déduit du circuit ou du véhicule, origine = site).
 
 Règles : préserver l’existant (My Way, connexion Google, formulaires, base), FR / EN / IT, contenus et médias conservés ; aucune modification, migration, validation Git ou mise en production sans accord.
 
@@ -152,7 +158,7 @@ npm run build
 
 ## Base de données
 
-Les migrations Prisma sont dans `web/prisma/migrations/` (0001 à 0018) et les scripts de production correspondants dans `web/prisma/deploy/` (0009 à 0018). En production, la base est modifiée **uniquement** en exécutant dans phpMyAdmin, après sauvegarde, le script correspondant (tables préfixées `anabomg1_anabo_roadtrip`), **avant** de déployer la version qui l’utilise.
+Les migrations Prisma sont dans `web/prisma/migrations/` (0001 à 0019) et les scripts de production correspondants dans `web/prisma/deploy/` (0009 à 0019). En production, la base est modifiée **uniquement** en exécutant dans phpMyAdmin, après sauvegarde, le script correspondant (tables préfixées `anabomg1_anabo_roadtrip`), **avant** de déployer la version qui l’utilise.
 
 - 0009 (règles de retour à vide paramétrables) : appliquée.
 - 0010 (rôle Chauffeur, `AdminUser.driverId`, `QuoteRequest.balancePaidAt`) : appliquée le 27/11/2026.
@@ -163,7 +169,8 @@ Les migrations Prisma sont dans `web/prisma/migrations/` (0001 à 0018) et les s
 - 0015 (protection du clic droit, table `SiteProtectionSettings`) : `web/prisma/deploy/0015_site_protection_phpmyadmin.sql`, à exécuter avant d’activer l’interrupteur du tableau de bord ; sans la table, la protection reste désactivée.
 - 0016 (historique des modifications de voyage, table `QuoteModification`) : `web/prisma/deploy/0016_quote_modifications_phpmyadmin.sql` ; table présente en production (vérifiée le 03/12/2026).
 - 0017 (réductions des promotions, table `PromotionRate`) : `web/prisma/deploy/0017_promotion_rates_phpmyadmin.sql` ; table présente en production (vérifiée le 04/12/2026).
-- 0018 (tarifs promotionnels par véhicule et affichage « dès X € », colonnes `specialRates` et `showSpecialPrice` de `PromotionRate`) : `web/prisma/deploy/0018_promotion_special_rates_phpmyadmin.sql` ; **à exécuter** (sans lui, seul le pourcentage est utilisé).
+- 0018 (tarifs promotionnels par véhicule et affichage « dès X € », colonnes `specialRates` et `showSpecialPrice` de `PromotionRate`) : `web/prisma/deploy/0018_promotion_special_rates_phpmyadmin.sql` ; appliquée (vérifiée le 04/12/2026).
+- 0019 (type de prestation et origine du contact : colonnes `serviceType`, `contactSource`, `sourceDetail` de `QuoteRequest`) : `web/prisma/deploy/0019_quote_service_source_phpmyadmin.sql` ; **à exécuter avant de déployer** la version qui l’utilise (sinon l’Admin et l’envoi des demandes échouent).
 
 ## Déploiement (production)
 

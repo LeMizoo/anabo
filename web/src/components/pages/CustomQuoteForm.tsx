@@ -179,6 +179,7 @@ export function CustomQuoteForm({ block, locale, circuits = [] }: Props) {
         body: JSON.stringify({
           locale,
           circuitSlug: 'sur-mesure',
+          serviceType: 'SUR_MESURE',
           circuitTitle: selectedCircuits.length ? `${labels.trip} : ${selectedCircuits.map(circuitTitle).join(' + ')}` : labels.trip,
           regions,
           ...(selectedCircuits.length ? { circuitSlugs: selectedCircuits } : {}),
