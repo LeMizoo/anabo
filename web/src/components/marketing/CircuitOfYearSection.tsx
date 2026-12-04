@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { Check, Clock, MapPinned, Route, Star } from 'lucide-react'
 import type { Locale } from '@/lib/i18n'
 import { sanityClient, getImageUrl } from '@/lib/sanity'
-import { getMarketingSettings, getActivePromotions, bestPromotionFor } from '@/lib/marketing'
+import { getMarketingSettings, getActivePromotions, bestPromotionFor, promotionBadge } from '@/lib/marketing'
 import { getPublicCircuitDurations } from '@/lib/circuit-duration-actions'
 import { circuitDurationRange } from '@/lib/duration-range'
 import { titleCase } from '@/lib/typography'
@@ -30,9 +30,9 @@ const query = `
 `
 
 const COPY = {
-  fr: { eyebrow: (y: number | string) => `Circuit de l’année ${y}`, duration: 'Durée', days: (a: number, b: number) => (a === b ? `${a} jours` : `${a} à ${b} jours`), route: 'Itinéraire', loop: 'Départ et retour', highlights: 'Points forts', cta: 'Demander un devis', see: 'Voir le programme', promo: (p: number) => `−${p} % en ce moment`, previous: 'Photo précédente', next: 'Photo suivante', goTo: 'Photo' },
-  en: { eyebrow: (y: number | string) => `Tour of the year ${y}`, duration: 'Duration', days: (a: number, b: number) => (a === b ? `${a} days` : `${a} to ${b} days`), route: 'Itinerary', loop: 'Start and finish', highlights: 'Highlights', cta: 'Request a quote', see: 'See the programme', promo: (p: number) => `−${p}% right now`, previous: 'Previous photo', next: 'Next photo', goTo: 'Photo' },
-  it: { eyebrow: (y: number | string) => `Circuito dell’anno ${y}`, duration: 'Durata', days: (a: number, b: number) => (a === b ? `${a} giorni` : `da ${a} a ${b} giorni`), route: 'Itinerario', loop: 'Partenza e ritorno', highlights: 'Punti salienti', cta: 'Richiedi un preventivo', see: 'Vedi il programma', promo: (p: number) => `−${p}% in questo momento`, previous: 'Foto precedente', next: 'Foto successiva', goTo: 'Foto' },
+  fr: { eyebrow: (y: number | string) => `Circuit de l’année ${y}`, duration: 'Durée', days: (a: number, b: number) => (a === b ? `${a} jours` : `${a} à ${b} jours`), route: 'Itinéraire', loop: 'Départ et retour', highlights: 'Points forts', cta: 'Demander un devis', see: 'Voir le programme', promo: (badge: string) => `${badge} en ce moment`, previous: 'Photo précédente', next: 'Photo suivante', goTo: 'Photo' },
+  en: { eyebrow: (y: number | string) => `Tour of the year ${y}`, duration: 'Duration', days: (a: number, b: number) => (a === b ? `${a} days` : `${a} to ${b} days`), route: 'Itinerary', loop: 'Start and finish', highlights: 'Highlights', cta: 'Request a quote', see: 'See the programme', promo: (badge: string) => `${badge} right now`, previous: 'Previous photo', next: 'Next photo', goTo: 'Photo' },
+  it: { eyebrow: (y: number | string) => `Circuito dell’anno ${y}`, duration: 'Durata', days: (a: number, b: number) => (a === b ? `${a} giorni` : `da ${a} a ${b} giorni`), route: 'Itinerario', loop: 'Partenza e ritorno', highlights: 'Punti salienti', cta: 'Richiedi un preventivo', see: 'Vedi il programma', promo: (badge: string) => `${badge} in questo momento`, previous: 'Foto precedente', next: 'Foto successiva', goTo: 'Foto' },
 }
 
 /** Mise en avant du circuit de l’année (réglé dans Studio > Paramètres du site > Marketing). */
@@ -70,7 +70,7 @@ export async function CircuitOfYearSection({ locale }: { locale: Locale }) {
             <Star className="h-4 w-4 fill-white" aria-hidden="true" />
             {t.eyebrow(circuitOfYear.year || new Date().getFullYear())}
           </span>
-          {promo && <span className="absolute bottom-5 left-5 z-[4] rounded-full bg-white px-4 py-1.5 text-sm font-bold text-accent shadow">{t.promo(promo.percent)}</span>}
+          {promo && <span className="absolute bottom-5 left-5 z-[4] rounded-full bg-white px-4 py-1.5 text-sm font-bold text-accent shadow">{t.promo(promotionBadge(promo, locale))}</span>}
         </div>
         <div className="flex flex-col justify-center p-7 sm:p-10 lg:p-12">
           <p className="eyebrow !text-accent-light">{t.eyebrow(circuitOfYear.year || new Date().getFullYear())}</p>

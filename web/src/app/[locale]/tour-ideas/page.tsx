@@ -18,7 +18,7 @@ import { LinkIcon } from '@/components/ui/LinkIcon'
 import { TripCard } from '@/components/ui/TripCard'
 import { getPublicCircuitDurations } from '@/lib/circuit-duration-actions'
 import { circuitDurationRange } from '@/lib/duration-range'
-import { bestPromotionFor, getActivePromotions, getMarketingSettings } from '@/lib/marketing'
+import { bestPromotionFor, getActivePromotions, getMarketingSettings, promotionBadge } from '@/lib/marketing'
 
 type Props = {
   params: Promise<{ locale: string }>
@@ -189,7 +189,7 @@ export default async function TourIdeasPage({ params }: Props) {
               badges={[durationBadge]}
               slides={slides}
               slideshow={{ interval: slideshow.interval || 4, showArrows: !!slideshow.showArrows, showDots: slideshow.showDots !== false, labels: slideLabels }}
-              promoBadge={promo ? `−${promo.percent} %` : null}
+              promoBadge={promo ? promotionBadge(promo, locale) : null}
               highlightBadge={ofYear?.circuitSlug === tour.slug ? yearLabel : null}
               tagline={tour.cardTagline}
               index={index}

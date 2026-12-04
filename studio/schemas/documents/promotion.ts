@@ -58,6 +58,13 @@ export default {
       },
       initialValue: 'discount',
     }),
+    defineField({
+      name: 'showPercent',
+      type: 'boolean',
+      title: 'Afficher le pourcentage de réduction sur le site',
+      description: 'Désactivé : le site affiche « Tarif spécial » sans annoncer de pourcentage (recommandé tant que les tarifs promotionnels ne sont pas fixés). Le pourcentage réglé dans l’Admin reste interne.',
+      initialValue: false,
+    }),
     defineField({ name: 'image', type: 'image', title: 'Visuel', options: { hotspot: true }, fields: [{ name: 'alt', type: 'string', title: 'Texte alternatif' }] }),
     defineField({
       name: 'circuits',

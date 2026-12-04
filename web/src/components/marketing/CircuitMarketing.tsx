@@ -2,14 +2,13 @@ import Link from 'next/link'
 import { BadgePercent, Quote, Star } from 'lucide-react'
 import type { Locale } from '@/lib/i18n'
 import { sanityClient } from '@/lib/sanity'
-import { bestPromotionFor, getActivePromotions, getMarketingSettings } from '@/lib/marketing'
-import { promotionQuoteHref } from '@/components/marketing/PromotionsSection'
+import { bestPromotionFor, getActivePromotions, getMarketingSettings, promotionBadge } from '@/lib/marketing'
 import { AccentTitle } from '@/components/ui/AccentTitle'
 
 const COPY = {
-  fr: { year: (y: number | string) => `Circuit de l’année ${y}`, promo: (p: number, title: string) => `−${p} % : ${title}`, promoCta: 'Profiter de l’offre', reviews: 'Ils ont fait ce circuit' },
-  en: { year: (y: number | string) => `Tour of the year ${y}`, promo: (p: number, title: string) => `−${p}%: ${title}`, promoCta: 'Get the offer', reviews: 'They did this tour' },
-  it: { year: (y: number | string) => `Circuito dell’anno ${y}`, promo: (p: number, title: string) => `−${p}%: ${title}`, promoCta: 'Approfitta dell’offerta', reviews: 'Hanno fatto questo circuito' },
+  fr: { year: (y: number | string) => `Circuit de l’année ${y}`, promo: (badge: string, title: string) => `${badge} : ${title}`, promoCta: 'Découvrir l’offre', reviews: 'Ils ont fait ce circuit' },
+  en: { year: (y: number | string) => `Tour of the year ${y}`, promo: (badge: string, title: string) => `${badge}: ${title}`, promoCta: 'Discover the offer', reviews: 'They did this tour' },
+  it: { year: (y: number | string) => `Circuito dell’anno ${y}`, promo: (badge: string, title: string) => `${badge}: ${title}`, promoCta: 'Scopri l’offerta', reviews: 'Hanno fatto questo circuito' },
 }
 
 /** Pastille « Circuit de l’année » et offre en cours, sous les repères du circuit. */
@@ -28,9 +27,9 @@ export async function CircuitMarketingStrip({ slug, locale }: { slug: string; lo
         </span>
       )}
       {promo && (
-        <Link href={promotionQuoteHref(locale, promo)} className="inline-flex items-center gap-2 rounded-full bg-accent px-4 py-2 text-sm font-semibold text-white shadow transition hover:-translate-y-0.5">
+        <Link href={`/${locale}/promotions`} className="inline-flex items-center gap-2 rounded-full bg-accent px-4 py-2 text-sm font-semibold text-white shadow transition hover:-translate-y-0.5">
           <BadgePercent className="h-4 w-4" aria-hidden="true" />
-          {t.promo(promo.percent, promo.title)} · {t.promoCta}
+          {t.promo(promotionBadge(promo, locale), promo.title)} · {t.promoCta}
         </Link>
       )}
     </div>

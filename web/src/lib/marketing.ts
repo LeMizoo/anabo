@@ -12,6 +12,7 @@ export type SanityPromotion = {
   _id: string
   internalName?: string
   kind?: 'special' | 'discount' | 'package' | 'seasonal'
+  showPercent?: boolean
   image?: { asset?: { url?: string }; alt?: string; hotspot?: { x: number; y: number } }
   circuits?: string[]
   startDate?: string
@@ -35,12 +36,14 @@ export type ActivePromotion = {
   objectPosition?: string
   circuits: string[]
   percent: number
+  /** Pourcentage annoncé sur le site ? Sinon « Tarif spécial ». */
+  showPercent: boolean
   endDate?: string
 }
 
 export const promotionsQuery = `
   *[_type == "promotion" && !(_id in path("drafts.**"))] | order(sortOrder asc, _createdAt desc) {
-    _id, internalName, kind, circuits, startDate, endDate, sortOrder,
+    _id, internalName, kind, showPercent, circuits, startDate, endDate, sortOrder,
     image{ asset->{url}, alt, hotspot },
     fr, en, it
   }
@@ -105,6 +108,7 @@ export async function getActivePromotions(locale: Locale, options: { circuitSlug
       objectPosition: hotspot ? `${Math.round(hotspot.x * 100)}% ${Math.round(hotspot.y * 100)}%` : undefined,
       circuits,
       percent: rate.percent,
+      showPercent: promotion.showPercent === true,
       endDate: promotion.endDate,
     }]
   })
@@ -122,4 +126,10 @@ export async function getMarketingSettings(): Promise<{ circuitOfYear?: CircuitO
     .fetch<{ circuitOfYear?: CircuitOfYear; cardSlideshow?: CardSlideshowSettings } | null>(marketingSettingsQuery, {}, { next: { revalidate: 300 } })
     .then((value) => value || {})
     .catch(() => ({}))
+}
+
+/** Libellé court de l’avantage : « −15 % » si le pourcentage est annoncé, sinon « Tarif spécial ». */
+export function promotionBadge(promotion: Pick<ActivePromotion, 'percent' | 'showPercent'>, locale: Locale) {
+  if (promotion.showPercent) return `−${promotion.percent} %`
+  return { fr: 'Tarif spécial', en: 'Special rate', it: 'Tariffa speciale' }[locale]
 }

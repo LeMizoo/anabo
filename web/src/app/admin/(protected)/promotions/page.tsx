@@ -66,6 +66,7 @@ export default async function PromotionsAdminPage({ searchParams }: Props) {
                     <p className="mt-1 text-xs text-gray-500">
                       {KIND[promotion.kind || 'discount']} · {promotion.circuits?.length ? `${promotion.circuits.length} circuit(s)` : 'tous les circuits'}
                       {promotion.startDate || promotion.endDate ? ` · du ${promotion.startDate || '…'} au ${promotion.endDate || '…'}` : ' · sans date limite'}
+                      {promotion.showPercent ? ' · pourcentage affiché sur le site' : ' · affiché « Tarif spécial » (pourcentage interne)'}
                     </p>
                   </div>
                   <span className={`rounded-full px-3 py-1 text-xs font-semibold ${live ? 'bg-green-100 text-green-800' : expired ? 'bg-gray-100 text-gray-600' : 'bg-amber-100 text-amber-900'}`}>
