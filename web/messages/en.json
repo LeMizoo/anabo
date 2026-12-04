@@ -23,7 +23,17 @@
     "vonjyEyebrow": "Your Malagasy driver-guide",
     "vonjyPresentationTitle": "I’m Vonjy, your guide in Madagascar",
     "vonjyPresentationText": "A certified driver-guide since 2017, I’ll help you discover Madagascar and plan an itinerary around the way you want to travel.",
-    "vonjyAboutLink": "Meet me"
+    "vonjyAboutLink": "Meet me",
+    "localGuideHighlight": "A local driver-guide who knows the country inside out.",
+    "allInOneHighlight": "My all-in-one offer, at a very competitive price.",
+    "faqTitle": "Frequently asked questions",
+    "faqLink": "View the full FAQ",
+    "faqDriverGuideQuestion": "Why is a private car with a driver-guide a good choice for discovering Madagascar?",
+    "faqDriverGuideAnswer": "A private 4x4 lets you travel at your own pace; your local driver-guide can adapt the route to road conditions and share first-hand knowledge of the country. You can shape the itinerary around your interests.",
+    "faqSafetyQuestion": "Is Madagascar safe for a road trip?",
+    "faqSafetyAnswer": "A road trip should be planned around the season, road conditions and current official travel advice. Your driver-guide can adapt the route and timing; check guidance before departure and follow their recommendations.",
+    "faqPlacesQuestion": "Where are the best places to explore with your private 4x4 and personal driver-guide?",
+    "faqPlacesAnswer": "Popular options include the RN7 and the Grand South, the western landscapes and baobabs, and the Highlands. The best itinerary depends on the season, trip length and road conditions."
   },
   "footer": {
     "navigation": "Navigation",

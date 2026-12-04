@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { HomeHero } from '@/components/home/HomeHero'
 import { VonjyIntroduction } from '@/components/home/VonjyIntroduction'
+import { HomeFaqSection } from '@/components/home/HomeFaqSection'
 import { CircuitOfYearSection } from '@/components/marketing/CircuitOfYearSection'
 import { PromotionsSection } from '@/components/marketing/PromotionsSection'
 import { JotformWidget } from '@/components/pages/JotformWidget'
@@ -152,6 +153,8 @@ export default async function HomePage({ params }: Props) {
         circuits={circuits}
         locale={locale}
       />
+
+      <HomeFaqSection locale={locale} />
 
       {!hasTripadvisorBlock && <JotformWidget />}
     </>

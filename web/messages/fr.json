@@ -23,7 +23,17 @@
     "vonjyEyebrow": "Votre chauffeur-guide malgache",
     "vonjyPresentationTitle": "Je suis Vonjy, votre guide à Madagascar",
     "vonjyPresentationText": "Chauffeur-guide certifié depuis 2017, je vous accompagne pour découvrir Madagascar et préparer un itinéraire adapté à votre façon de voyager.",
-    "vonjyAboutLink": "Découvrir mon parcours"
+    "vonjyAboutLink": "Découvrir mon parcours",
+    "localGuideHighlight": "Un chauffeur-guide local qui connaît parfaitement son pays.",
+    "allInOneHighlight": "Mon offre tout-en-un, à un prix très compétitif.",
+    "faqTitle": "Questions fréquentes",
+    "faqLink": "Voir toute la FAQ",
+    "faqDriverGuideQuestion": "Pourquoi choisir une voiture privée avec chauffeur-guide pour découvrir Madagascar ?",
+    "faqDriverGuideAnswer": "Un 4x4 privé vous permet de voyager à votre rythme ; votre chauffeur-guide local adapte le parcours à l’état des routes et partage sa connaissance du pays. L’itinéraire se construit selon vos envies.",
+    "faqSafetyQuestion": "Madagascar est-il sûr pour un road trip ?",
+    "faqSafetyAnswer": "Un road trip se prépare selon la saison, l’état des routes et les consignes officielles à jour. Votre chauffeur-guide peut adapter l’itinéraire et les horaires ; renseignez-vous avant le départ et suivez ses recommandations.",
+    "faqPlacesQuestion": "Quels sont les meilleurs endroits à découvrir avec votre 4x4 privé et votre chauffeur-guide ?",
+    "faqPlacesAnswer": "Parmi les grands incontournables : la RN7 et le Grand Sud, les paysages de l’Ouest et ses baobabs, ainsi que les Hautes Terres. Le meilleur itinéraire dépend de la saison, de la durée du séjour et de l’état des routes."
   },
   "footer": {
     "navigation": "Navigation",

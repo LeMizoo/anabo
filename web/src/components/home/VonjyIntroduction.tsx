@@ -41,6 +41,16 @@ export async function VonjyIntroduction({ locale, intro }: Props) {
           <p className="mt-5 max-w-xl leading-7 text-ink/70">
             {texts.text || t('vonjyPresentationText')}
           </p>
+          <ul className="mt-5 grid gap-2 sm:grid-cols-2">
+            {[t('localGuideHighlight'), t('allInOneHighlight')].map((highlight) => (
+              <li
+                key={highlight}
+                className="rounded-xl border border-ink/10 bg-cream/60 px-4 py-3 text-sm font-medium leading-6 text-ink"
+              >
+                {highlight}
+              </li>
+            ))}
+          </ul>
           <div className="mt-7 flex flex-wrap items-center gap-3">
             <Link
               href={`/${locale}/about-us`}
