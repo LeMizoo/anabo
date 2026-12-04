@@ -52,19 +52,21 @@ export async function GET(request: Request) {
       adults: true, children: true, vehicleLabel: true, vehicleCount: true,
       selectedDurationDays: true, message: true,
       serviceType: true, contactSource: true, sourceDetail: true, vehicleCode: true,
+      proposedAmount: true, discountAmount: true, discountReason: true, quoteTotalAmount: true, quoteCurrency: true,
     },
   })
 
   const header = [
     'Référence', 'Date', 'Statut', 'Langue', 'Prénom', 'Nom', 'E-mail', 'Téléphone', 'Pays',
     'Circuit', 'Départ', 'Retour', 'Adultes', 'Enfants', 'Véhicule', 'Nb véhicules',
-    'Durée retenue (j)', 'Prestation', 'Origine', 'Précision origine', 'Message',
+    'Durée retenue (j)', 'Prestation', 'Origine', 'Précision origine', 'Prix proposé', 'Remise', 'Motif remise', 'Montant total', 'Devise', 'Message',
   ]
   const rows = quotes.map((q) => [
     q.reference, q.createdAt, quoteStatusLabel(q.status), q.locale, q.firstName, q.lastName,
     q.email, q.phone, q.country, q.circuitTitle || q.circuitSlug, q.startDate, q.endDate,
     q.adults, q.children, q.vehicleLabel, q.vehicleCount, q.selectedDurationDays,
-    SERVICE_TYPE_LABELS[effectiveServiceType(q)].fr, CONTACT_SOURCE_LABELS[effectiveContactSource(q)], q.sourceDetail, q.message,
+    SERVICE_TYPE_LABELS[effectiveServiceType(q)].fr, CONTACT_SOURCE_LABELS[effectiveContactSource(q)], q.sourceDetail,
+    q.proposedAmount, q.discountAmount, q.discountReason, q.quoteTotalAmount, q.quoteCurrency, q.message,
   ])
 
   // BOM UTF-8 + point-virgule : ouverture directe et correcte dans Excel (FR).

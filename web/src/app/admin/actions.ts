@@ -89,7 +89,10 @@ export async function updateQuoteStatus(
   let emailSent = false
   let emailError: string | null = null
 
-  if (
+  // Dossier saisi sans e-mail (client WhatsApp ou téléphone) : rien à envoyer, le lien se partage à la main.
+  if (statusHasChanged && (newStatus === 'DEVIS_ENVOYE' || newStatus === 'CONFIRME') && !updatedQuote.email) {
+    emailError = 'Statut mis à jour. Ce client n’a pas d’e-mail : partagez-lui son lien de devis par WhatsApp.'
+  } else if (
     statusHasChanged &&
     (newStatus === 'DEVIS_ENVOYE' || newStatus === 'CONFIRME')
   ) {
@@ -650,7 +653,7 @@ export async function toggleDepositPaid(formData: FormData) {
     data: { depositPaidAt: quote.depositPaidAt ? null : new Date() },
   })
   // Acompte reçu : le client est prévenu que sa réservation est définitive.
-  if (!quote.depositPaidAt) {
+  if (!quote.depositPaidAt && quote.email) {
     await sendDepositReceivedEmail(quote.email, quote.firstName, quote.reference, quote.locale).catch((error) =>
       console.error('[acompte] E-mail de confirmation impossible :', error),
     )

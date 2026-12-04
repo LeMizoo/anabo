@@ -3,7 +3,7 @@ import { auth } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
-import { Archive, ArchiveRestore, ChevronLeft, ChevronRight } from 'lucide-react'
+import { Archive, ArchiveRestore, ChevronLeft, ChevronRight, FolderPlus } from 'lucide-react'
 import { StatusSelect } from '@/components/admin/StatusSelect'
 import { QuoteFilters } from '@/components/admin/QuoteFilters'
 import { BulkSubmitButton, ConfirmSubmitButton, SelectAllCheckbox } from '@/components/admin/BulkSelection'
@@ -210,12 +210,21 @@ export default async function AdminDemandesPage({ searchParams }: Props) {
             Connecté en tant que <strong>{session.user?.name}</strong> ({session.user?.email})
           </p>
         </div>
+        <div className="flex flex-wrap gap-2">
+        <Link
+          href="/admin/demandes/nouvelle"
+          className="inline-flex items-center justify-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-accent-hover"
+        >
+          <FolderPlus className="h-4 w-4" aria-hidden="true" />
+          Nouveau dossier
+        </Link>
         <a
           href={`/admin/demandes/export${exportParams ? `?${exportParams}` : ''}`}
           className="inline-flex items-center justify-center rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 shadow-sm hover:bg-gray-50"
         >
           Exporter en CSV ({totalQuotes})
         </a>
+        </div>
       </div>
 
       <nav aria-label="Filtrer les demandes" className="mb-4 flex flex-wrap gap-2">

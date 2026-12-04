@@ -26,6 +26,9 @@ import { estimateSplit } from '@/lib/accounting'
 import { getPaymentSettings, depositAmount, formatAmount } from '@/lib/payment-settings'
 import { TripModificationForm } from '@/components/admin/TripModificationForm'
 import { QuoteCommercialForm } from '@/components/admin/QuoteCommercialForm'
+import { QuoteInteractionForm } from '@/components/admin/QuoteInteractionForm'
+import { QuoteNegotiationForm } from '@/components/admin/QuoteNegotiationForm'
+import { INTERACTION_CHANNEL_LABELS, INTERACTION_DIRECTION_LABELS, channelForSource, clientKey, isInteractionChannel, isInteractionDirection } from '@/lib/crm'
 import { effectiveContactSource, effectiveServiceType } from '@/lib/commercial'
 import { modificationKindFor } from '@/lib/trip-modification'
 import { sanityClient } from '@/lib/sanity'
@@ -138,7 +141,8 @@ export default async function AdminDemandeDetailPage({ params }: Props) {
   if (!quote) notFound()
 
   const isSuperAdmin = (session.user as { role?: string })?.role === 'SUPER_ADMIN'
-  const otherQuotes = await prisma.quoteRequest.findMany({
+  // Sans e-mail (dossier WhatsApp/téléphone), pas de regroupement ici : voir la fiche client.
+  const otherQuotes = !quote.email ? [] : await prisma.quoteRequest.findMany({
     where: { email: quote.email, NOT: { id: quote.id } },
     orderBy: { createdAt: 'desc' },
     take: 5,
@@ -182,6 +186,11 @@ export default async function AdminDemandeDetailPage({ params }: Props) {
     .findMany({ where: { quoteId: quote.id }, orderBy: { createdAt: 'desc' } })
     .catch(() => null) // table absente tant que la migration 0016 n'est pas passée
   const modificationKind = await modificationKindFor(quote)
+  // Journal des échanges (null = table absente tant que la migration 0020 n'est pas passée)
+  const interactions = await prisma.quoteInteraction
+    .findMany({ where: { quoteId: quote.id }, orderBy: { occurredAt: 'desc' } })
+    .catch(() => null)
+  const customerKey = clientKey(quote)
   const circuitOptions = isSuperAdmin && quote.status !== 'PERDU'
     ? await sanityClient
         .fetch<{ slug: string; title: string }[]>(circuitsQuery, { locale: 'fr' })
@@ -287,18 +296,18 @@ export default async function AdminDemandeDetailPage({ params }: Props) {
             Demande {quote.reference}
           </h1>
           <p className="mt-1 text-sm text-gray-500">
-            {quote.firstName} {quote.lastName} — {quote.email}
+            {quote.firstName} {quote.lastName} — {quote.email || quote.phone || 'sans coordonnées'}
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2 print:hidden">
           <PrintButton />
-          <a
+          {quote.email && <a
             href={`mailto:${quote.email}?subject=${encodeURIComponent(`Votre demande ${quote.reference}`)}`}
             className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50"
           >
             E-mail
-          </a>
+          </a>}
           <a
             href={`https://wa.me/${whatsappDigits(quote.phone)}?text=${encodeURIComponent(`Bonjour ${quote.firstName}, je reviens vers vous concernant votre demande ${quote.reference}.`)}`}
             target="_blank"
@@ -972,6 +981,39 @@ export default async function AdminDemandeDetailPage({ params }: Props) {
               currentStatus={quote.status}
             />
           </section>
+
+          <section className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm text-sm print:hidden" aria-labelledby="journal-title">
+            <div className="mb-1 flex flex-wrap items-baseline justify-between gap-2">
+              <h2 id="journal-title" className="text-lg font-semibold">Journal des échanges</h2>
+              {customerKey && (
+                <Link href={`/admin/clients/${encodeURIComponent(customerKey)}`} className="text-xs font-medium text-blue-700 hover:underline">
+                  Fiche client
+                </Link>
+              )}
+            </div>
+            <p className="mb-4 text-xs text-gray-500">Notez chaque échange avec le client (WhatsApp, téléphone, e-mail, rencontre) pour garder l’historique de la négociation.</p>
+            {interactions === null ? (
+              <p className="rounded-lg bg-amber-50 p-3 text-amber-900">Journal indisponible : exécutez le script 0020_quote_interactions_negotiation_phpmyadmin.sql.</p>
+            ) : (
+              <>
+                {interactions.length > 0 && (
+                  <ol className="mb-5 space-y-4">
+                    {interactions.map((i) => (
+                      <li key={i.id} className="border-l-2 border-accent/40 pl-3">
+                        <p className="text-xs text-gray-500">
+                          {mgDateTime(i.occurredAt)} · {isInteractionChannel(i.channel) ? INTERACTION_CHANNEL_LABELS[i.channel] : i.channel}
+                          {isInteractionDirection(i.direction) ? ` · ${INTERACTION_DIRECTION_LABELS[i.direction].toLowerCase()}` : ''}
+                        </p>
+                        <p className="mt-1 whitespace-pre-line text-gray-800">{i.summary}</p>
+                        <p className="text-xs text-gray-400">{i.author}</p>
+                      </li>
+                    ))}
+                  </ol>
+                )}
+                <QuoteInteractionForm quoteId={quote.id} defaultChannel={channelForSource(effectiveContactSource(quote)) === 'AUTRE' ? 'WHATSAPP' : channelForSource(effectiveContactSource(quote))} />
+              </>
+            )}
+          </section>
         </div>
 
         <aside className="space-y-4">
@@ -1123,6 +1165,19 @@ export default async function AdminDemandeDetailPage({ params }: Props) {
               )}
             </section>
           )}
+
+          <section className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm text-sm print:hidden" aria-labelledby="negotiation-title">
+            <h2 id="negotiation-title" className="mb-1 text-lg font-semibold">Négociation</h2>
+            <p className="mb-4 text-xs text-gray-500">Prix proposé au client et remise éventuelle, avec son motif. Le montant final reste le « montant total » du devis.</p>
+            <QuoteNegotiationForm
+              quoteId={quote.id}
+              currency={(quote.quoteCurrency || 'EUR').toUpperCase()}
+              proposedAmount={quote.proposedAmount}
+              discountAmount={quote.discountAmount}
+              discountReason={quote.discountReason}
+              quoteTotalAmount={quote.quoteTotalAmount}
+            />
+          </section>
 
           <section className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm text-sm print:hidden" aria-labelledby="commercial-title">
             <h2 id="commercial-title" className="mb-1 text-lg font-semibold">Prestation et origine</h2>

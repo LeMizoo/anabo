@@ -73,6 +73,10 @@ model QuoteRequest {
   contactSource String?  @db.VarChar(30)
   /// Précision sur l'origine (ex. « recommandé par M. Rakoto »)
   sourceDetail  String?  @db.VarChar(191)
+  // Négociation : prix proposé au client, remise accordée et motif (le prix final reste quoteTotalAmount)
+  proposedAmount Int?
+  discountAmount Int?
+  discountReason String?  @db.VarChar(191)
   startDate    DateTime? @db.Date
   endDate      DateTime? @db.Date
   adults       Int       @default(2)
@@ -403,4 +407,20 @@ model PromotionRate {
   showSpecialPrice Boolean  @default(false)
   updatedBy   String?  @db.VarChar(191)
   updatedAt   DateTime @updatedAt
+}
+
+/// Journal des échanges avec le client (WhatsApp, téléphone, e-mail, rencontre…), saisi par l'équipe.
+model QuoteInteraction {
+  id         String   @id @default(cuid()) @db.VarChar(30)
+  quoteId    String   @db.VarChar(30)
+  occurredAt DateTime
+  /// WHATSAPP | TELEPHONE | EMAIL | RENCONTRE | AUTRE
+  channel    String   @db.VarChar(20)
+  /// ENTRANT (le client nous contacte) | SORTANT (nous le contactons)
+  direction  String   @db.VarChar(10)
+  summary    String   @db.Text
+  author     String   @db.VarChar(191)
+  createdAt  DateTime @default(now())
+
+  @@index([quoteId, occurredAt])
 }

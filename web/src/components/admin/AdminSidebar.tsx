@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { LayoutDashboard, FileText, LogOut, Home, Server, Database, ExternalLink, Users, Mail, Menu, X, UserCircle, CircleDollarSign, CalendarDays, Car, Wallet, Calculator, BadgePercent, type LucideIcon } from 'lucide-react'
+import { LayoutDashboard, FileText, LogOut, Home, Server, Database, ExternalLink, Users, Mail, Menu, X, UserCircle, CircleDollarSign, CalendarDays, Car, Wallet, Calculator, BadgePercent, Contact, type LucideIcon } from 'lucide-react'
 import { signOut } from 'next-auth/react'
 import { AlertBell } from './AlertBell'
 import type { AdminAlerts } from '@/lib/admin-alerts'
@@ -19,6 +19,7 @@ export function AdminSidebar({ userRole, alerts }: { userRole: string; alerts: A
     : [
         { label: 'Tableau de bord', href: '/admin/dashboard', icon: LayoutDashboard },
         { label: 'Demandes de devis', href: '/admin/demandes', icon: FileText },
+        { label: 'Clients', href: '/admin/clients', icon: Contact },
         { label: 'Planning', href: '/admin/planning', icon: CalendarDays },
         { label: 'Chauffeurs', href: '/admin/chauffeurs', icon: Car },
       ]

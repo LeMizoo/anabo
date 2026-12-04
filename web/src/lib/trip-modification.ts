@@ -112,7 +112,7 @@ export async function modifyTripAction(_prev: TripModificationState, formData: F
   })
 
   let mailNote = ''
-  if (kind !== 'AVANT_ACCEPTATION') {
+  if (kind !== 'AVANT_ACCEPTATION' && quote.email) {
     try {
       const { sendTripModificationEmail } = await import('@/lib/email')
       const currency = quote.quoteCurrency || 'EUR'
@@ -135,6 +135,7 @@ export async function modifyTripAction(_prev: TripModificationState, formData: F
       mailNote = ' E-mail non envoyé : transmettez le lien client.'
     }
   }
+  if (kind !== 'AVANT_ACCEPTATION' && !quote.email) mailNote = ' Client sans e-mail : transmettez-lui le lien client par WhatsApp.'
 
   revalidatePath(`/admin/demandes/${quote.id}`)
   revalidatePath('/admin/demandes')
