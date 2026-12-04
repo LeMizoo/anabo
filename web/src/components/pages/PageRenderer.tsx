@@ -1,6 +1,7 @@
 import type { PageModule, Circuit } from '@/lib/types'
 import type { Locale } from '@/lib/i18n'
 import { BlockWrapper } from './BlockWrapper'
+import { PromotionsSection } from '@/components/marketing/PromotionsSection'
 import { CircuitSectionNav } from '@/components/circuit/CircuitSectionNav'
 import { HeroSection } from './HeroSection'
 import { TextMediaSection } from './TextMediaSection'
@@ -123,6 +124,8 @@ export function PageRenderer({ modules, circuits = [], globalHeadingFont, global
               return <GallerySection block={module} locale={locale} />
             case 'imageBlock':
               return <ImageBlockSection block={module} locale={locale} />
+            case 'promotionsBlock':
+              return <PromotionsSection locale={locale} title={module.title} description={module.description} limit={module.limit} circuitSlug={module.circuitSlug} />
             case 'videoBlock':
               return <VideoBlockSection block={module} locale={locale} />
             case 'imageMarqueeBlock':

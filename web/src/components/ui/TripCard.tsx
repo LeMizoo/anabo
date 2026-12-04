@@ -4,6 +4,7 @@ import type { ReactNode } from 'react'
 import { ArrowUpRight } from 'lucide-react'
 import { AccentTitle } from '@/components/ui/AccentTitle'
 import { LinkIcon } from '@/components/ui/LinkIcon'
+import { CardSlideshow, type SlideImage } from '@/components/ui/CardSlideshow'
 
 type Props = {
   href: string
@@ -23,6 +24,13 @@ type Props = {
   placeholder?: ReactNode
   external?: boolean
   sizes?: string
+  /** Photos du diaporama (galerie du circuit) ; la première remplace l’image principale */
+  slides?: SlideImage[]
+  slideshow?: { interval?: number; showArrows?: boolean; showDots?: boolean; labels?: { previous: string; next: string; goTo: string } }
+  /** Pastille de réduction, ex. « −15 % » */
+  promoBadge?: string | null
+  /** Pastille « Circuit de l’année 2027 » */
+  highlightBadge?: string | null
 }
 
 /**
@@ -43,6 +51,10 @@ export function TripCard({
   placeholder,
   external,
   sizes = '(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw',
+  slides,
+  slideshow,
+  promoBadge,
+  highlightBadge,
 }: Props) {
   const linkProps = external ? { target: '_blank', rel: 'noopener noreferrer' } : {}
   const shownBadges = badges.filter(Boolean) as string[]
@@ -54,7 +66,9 @@ export function TripCard({
         {...linkProps}
         className="relative block aspect-[4/5] overflow-hidden rounded-[2rem] bg-cream shadow-[0_30px_60px_-35px_rgba(19,48,42,0.6)] focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-4"
       >
-        {imageUrl ? (
+        {slides && slides.length > 1 ? (
+          <CardSlideshow images={slides} sizes={sizes} {...slideshow} />
+        ) : imageUrl ? (
           <Image
             src={imageUrl}
             alt={imageAlt || title}
@@ -65,10 +79,16 @@ export function TripCard({
         ) : (
           placeholder
         )}
-        <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-[#0B1F1A]/90 via-[#0B1F1A]/15 to-transparent" />
+        <span aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0B1F1A]/90 via-[#0B1F1A]/15 to-transparent" />
 
-        {(shownBadges.length > 0 || tagline) && (
-          <div className="absolute inset-x-4 top-4 flex flex-wrap items-start gap-2">
+        {(shownBadges.length > 0 || tagline || promoBadge || highlightBadge) && (
+          <div className="absolute inset-x-4 top-4 z-[2] flex flex-wrap items-start gap-2">
+            {highlightBadge && (
+              <span className="rounded-full bg-ink px-3 py-1 text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-white">★ {highlightBadge}</span>
+            )}
+            {promoBadge && (
+              <span className="rounded-full bg-accent px-3 py-1 text-[0.75rem] font-bold text-white shadow">{promoBadge}</span>
+            )}
             {shownBadges.map((badge) => (
               <span key={badge} className="rounded-full bg-cream-light/90 px-3 py-1 text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-ink backdrop-blur-sm">
                 {badge}

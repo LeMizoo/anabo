@@ -12,6 +12,7 @@ const navigation = [
   { key: 'home', href: '' },
   { key: 'madagascar', href: '/madagascar' },
   { key: 'tourIdeas', href: '/tour-ideas' },
+  { key: 'promotions', href: '/promotions' },
   { key: 'tripGuidelines', href: '/trip-guidelines' },
   { key: 'aboutUs', href: '/about-us' },
   { key: 'contact', href: '/contact' },
@@ -109,7 +110,7 @@ export async function Footer({ settings }: { settings?: SiteSettings | null }) {
                   className="inline-flex items-center gap-2 text-sm text-ink/70 transition-colors hover:text-accent dark:text-gray-400 dark:hover:text-white"
                 >
                   <LinkIcon href={item.href || '/'} className="h-3.5 w-3.5 opacity-70" />
-                  {nav(item.key)}
+                  {item.key === 'promotions' ? { fr: 'Promotions', en: 'Special offers', it: 'Promozioni' }[locale as 'fr' | 'en' | 'it'] || 'Promotions' : nav(item.key)}
                 </Link>
               ))}
               <Link href={`/${locale}/faq`} className="inline-flex items-center gap-2 text-sm text-ink/70 transition-colors hover:text-accent dark:text-gray-400 dark:hover:text-white"><LinkIcon href="/faq" className="h-3.5 w-3.5 opacity-70" />{t('faq')}</Link>

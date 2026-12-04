@@ -1,0 +1,72 @@
+import Link from 'next/link'
+import { BadgePercent, Quote, Star } from 'lucide-react'
+import type { Locale } from '@/lib/i18n'
+import { sanityClient } from '@/lib/sanity'
+import { bestPromotionFor, getActivePromotions, getMarketingSettings } from '@/lib/marketing'
+import { promotionQuoteHref } from '@/components/marketing/PromotionsSection'
+import { AccentTitle } from '@/components/ui/AccentTitle'
+
+const COPY = {
+  fr: { year: (y: number | string) => `Circuit de l’année ${y}`, promo: (p: number, title: string) => `−${p} % : ${title}`, promoCta: 'Profiter de l’offre', reviews: 'Ils ont fait ce circuit' },
+  en: { year: (y: number | string) => `Tour of the year ${y}`, promo: (p: number, title: string) => `−${p}%: ${title}`, promoCta: 'Get the offer', reviews: 'They did this tour' },
+  it: { year: (y: number | string) => `Circuito dell’anno ${y}`, promo: (p: number, title: string) => `−${p}%: ${title}`, promoCta: 'Approfitta dell’offerta', reviews: 'Hanno fatto questo circuito' },
+}
+
+/** Pastille « Circuit de l’année » et offre en cours, sous les repères du circuit. */
+export async function CircuitMarketingStrip({ slug, locale }: { slug: string; locale: Locale }) {
+  const [{ circuitOfYear }, promotions] = await Promise.all([getMarketingSettings(), getActivePromotions(locale, { circuitSlug: slug })])
+  const isYear = circuitOfYear?.enabled !== false && circuitOfYear?.circuitSlug === slug
+  const promo = bestPromotionFor(promotions, slug)
+  if (!isYear && !promo) return null
+  const t = COPY[locale]
+  return (
+    <div className="container-custom flex flex-wrap items-center gap-3 pt-4">
+      {isYear && (
+        <span className="inline-flex items-center gap-2 rounded-full bg-ink px-4 py-2 text-sm font-semibold text-white">
+          <Star className="h-4 w-4 fill-accent-light text-accent-light" aria-hidden="true" />
+          {t.year(circuitOfYear?.year || new Date().getFullYear())}
+        </span>
+      )}
+      {promo && (
+        <Link href={promotionQuoteHref(locale, promo)} className="inline-flex items-center gap-2 rounded-full bg-accent px-4 py-2 text-sm font-semibold text-white shadow transition hover:-translate-y-0.5">
+          <BadgePercent className="h-4 w-4" aria-hidden="true" />
+          {t.promo(promo.percent, promo.title)} · {t.promoCta}
+        </Link>
+      )}
+    </div>
+  )
+}
+
+type Review = { _id: string; authorName: string; authorCountry?: string; content: string; rating?: number; date?: string }
+
+/** Avis réels liés au circuit (Studio > Témoignage > Circuit(s) concerné(s)). N’affiche rien sans avis. */
+export async function CircuitReviews({ slug, locale }: { slug: string; locale: Locale }) {
+  const reviews = await sanityClient
+    .fetch<Review[]>(
+      `*[_type == "testimonial" && !(_id in path("drafts.**")) && published != false && $slug in circuits] | order(date desc)[0...6]{ _id, authorName, authorCountry, content, rating, date }`,
+      { slug },
+      { next: { revalidate: 300 } },
+    )
+    .catch(() => [])
+  if (reviews.length === 0) return null
+  const t = COPY[locale]
+  return (
+    <section className="container-custom py-14 md:py-20" aria-labelledby="circuit-reviews-title">
+      <h2 id="circuit-reviews-title" className="text-center text-[clamp(1.8rem,3.6vw,2.8rem)] font-light text-ink"><AccentTitle text={t.reviews} /></h2>
+      <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        {reviews.map((review) => (
+          <figure key={review._id} className="flex flex-col rounded-[2rem] border border-ink/10 bg-white p-7 shadow-[0_24px_50px_-36px_rgba(19,48,42,0.5)]">
+            <Quote className="h-7 w-7 text-accent" aria-hidden="true" />
+            {typeof review.rating === 'number' && (
+              <p className="mt-3 flex gap-0.5" aria-label={`${review.rating}/5`}>
+                {Array.from({ length: 5 }, (_, i) => <Star key={i} className={`h-4 w-4 ${i < (review.rating || 0) ? 'fill-accent text-accent' : 'text-ink/20'}`} aria-hidden="true" />)}
+              </p>
+            )}
+            <blockquote className="mt-3 flex-1 font-accent text-lg italic leading-relaxed text-ink/80">« {review.content} »</blockquote>
+            <figcaption className="mt-5 text-sm font-semibold text-ink">{review.authorName}{review.authorCountry ? <span className="font-normal text-ink/55"> · {review.authorCountry}</span> : null}</figcaption>
+          </figure>
+        ))}
+      </div>
+    </section>
+  )
+}

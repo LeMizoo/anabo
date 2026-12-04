@@ -193,6 +193,18 @@ export function ContactForm({
     }
   }, [initialCircuitSlug, selectedCircuit])
 
+  // Arrivée depuis une promotion : l’offre est rappelée dans le message (modifiable) et le devis s’ouvre.
+  const [promoNote, setPromoNote] = useState('')
+  useEffect(() => {
+    const promo = new URLSearchParams(window.location.search).get('promo')
+    if (!promo) return
+    const label = { fr: 'Offre souhaitée', en: 'Requested offer', it: 'Offerta richiesta' }[locale as 'fr' | 'en' | 'it'] || 'Offre souhaitée'
+    setPromoNote(`${label} : ${promo.slice(0, 150)}
+`)
+    setActiveForm('quote')
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
   // Arrivée depuis un circuit ou My Way : préselectionne le circuit et ses extensions.
   useEffect(() => {
     const params = new URLSearchParams(window.location.search)
@@ -785,6 +797,8 @@ export function ContactForm({
             <textarea
               id="message"
               name="message"
+              key={promoNote || 'message'}
+              defaultValue={promoNote}
               rows={4}
               placeholder={isQuote ? t('quoteMessagePlaceholder') : t('messagePlaceholder')}
               className={inputClass}

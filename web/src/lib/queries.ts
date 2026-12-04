@@ -342,6 +342,12 @@ const pageModulesProjection = `
     showBadge,
     showCarousel,
     reviewLimit
+  },
+  _type == "promotionsBlock" => {
+    title,
+    description,
+    limit,
+    circuitSlug
   }
 `
 
@@ -413,7 +419,9 @@ export const tourIdeasQuery = `
     cardSummary,
     routeStops,
     totalDistanceKm,
-    featuredImage{ ..., asset->, alt }
+    featuredImage{ ..., asset->, alt },
+    // Diaporama des cartes : photos de la galerie « Photos du circuit »
+    "gallery": modules[_type == "galleryBlock"][0].images[0...12]{ ..., asset->, alt }
   }
 `
 

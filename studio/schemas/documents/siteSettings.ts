@@ -12,6 +12,7 @@ export default {
     { name: 'social', title: 'Réseaux sociaux' },
     { name: 'discover', title: 'Vidéos « À découvrir »' },
     { name: 'home', title: 'Accueil – Vonjy' },
+    { name: 'marketing', title: 'Marketing' },
   ],
   fields: [
     {
@@ -312,6 +313,83 @@ export default {
             { name: 'photoAlt', type: 'string', title: 'Texte alternatif de la photo' },
           ],
         },
+      ],
+    }),
+    defineField({
+      name: 'circuitOfYear',
+      type: 'object',
+      title: 'Circuit de l’année',
+      description: 'Mis en avant sur l’accueil (présentation, photos de la galerie du circuit, itinéraire, durée, points forts, devis) et signalé par un badge sur ses cartes.',
+      group: 'marketing',
+      fields: [
+        { name: 'enabled', type: 'boolean', title: 'Afficher le circuit de l’année', initialValue: true },
+        { name: 'year', type: 'number', title: 'Année', initialValue: 2027 },
+        {
+          name: 'circuitSlug',
+          type: 'string',
+          title: 'Circuit',
+          options: {
+            list: [
+              { title: 'Circuit du Grand Sud (hors-route)', value: 'voyage-hors-route-et-baobabs' },
+              { title: 'Nord de Madagascar et Nosy Be', value: 'circuit-nord-et-nosibe' },
+              { title: 'Observation des oiseaux', value: 'birding-tour' },
+              { title: 'Circuit nature et faune', value: 'circuit-safari-en-voiture' },
+              { title: 'Madagascar Sud et RN7', value: 'sud-et-rn7' },
+              { title: 'Baobab et Tsingy', value: 'baobab-et-tsingy' },
+              { title: 'Côte Est et lémuriens', value: 'cote-est-et-lemuriens' },
+              { title: 'Train Manakara', value: 'train-manakara' },
+              { title: 'Andasibe et ses lémuriens', value: 'lemuriens-et-circuit-vers-l-est' },
+              { title: 'Ampefy et la cascade de la Lily', value: 'ampefy-et-la-campagne' },
+            ],
+          },
+        },
+        {
+          name: 'fr',
+          type: 'object',
+          title: 'Français',
+          options: { collapsible: true, collapsed: false },
+          fields: [
+            { name: 'tagline', type: 'string', title: 'Accroche', description: 'Ex. « 23 jours hors des sentiers battus, de la Tsiribihina aux baobabs »' },
+            { name: 'highlights', type: 'array', title: 'Points forts (3 à 6)', of: [{ type: 'string' }] },
+            { name: 'ctaLabel', type: 'string', title: 'Texte du bouton', description: 'Vide : « Demander un devis »' },
+          ],
+        },
+        {
+          name: 'en',
+          type: 'object',
+          title: 'English',
+          options: { collapsible: true, collapsed: true },
+          fields: [
+            { name: 'tagline', type: 'string', title: 'Accroche', description: 'Ex. « 23 jours hors des sentiers battus, de la Tsiribihina aux baobabs »' },
+            { name: 'highlights', type: 'array', title: 'Points forts (3 à 6)', of: [{ type: 'string' }] },
+            { name: 'ctaLabel', type: 'string', title: 'Texte du bouton', description: 'Vide : « Demander un devis »' },
+          ],
+        },
+        {
+          name: 'it',
+          type: 'object',
+          title: 'Italiano',
+          options: { collapsible: true, collapsed: true },
+          fields: [
+            { name: 'tagline', type: 'string', title: 'Accroche', description: 'Ex. « 23 jours hors des sentiers battus, de la Tsiribihina aux baobabs »' },
+            { name: 'highlights', type: 'array', title: 'Points forts (3 à 6)', of: [{ type: 'string' }] },
+            { name: 'ctaLabel', type: 'string', title: 'Texte du bouton', description: 'Vide : « Demander un devis »' },
+          ],
+        },
+      ],
+    }),
+    defineField({
+      name: 'cardSlideshow',
+      type: 'object',
+      title: 'Diaporama des cartes de circuits',
+      description: 'Les cartes de circuits font défiler les photos de la galerie « Photos du circuit », en boucle.',
+      group: 'marketing',
+      fields: [
+        { name: 'enabled', type: 'boolean', title: 'Activer le diaporama', initialValue: true },
+        { name: 'showArrows', type: 'boolean', title: 'Afficher les flèches', initialValue: false },
+        { name: 'showDots', type: 'boolean', title: 'Afficher les points', initialValue: true },
+        { name: 'interval', type: 'number', title: 'Durée par photo (secondes)', initialValue: 4, validation: (Rule: any) => Rule.min(2).max(15) },
+        { name: 'maxPhotos', type: 'number', title: 'Nombre maximum de photos par carte', initialValue: 6, validation: (Rule: any) => Rule.min(2).max(12).integer() },
       ],
     }),
     defineField({

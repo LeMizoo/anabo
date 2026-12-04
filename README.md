@@ -60,6 +60,43 @@ Site web multilingue (FR / EN / IT) de **roadtrip.anabo.mg** : location de voitu
 
 Le contrôle d’accès est centralisé dans `web/src/lib/admin-access.ts` : le compte est relu en base à chaque requête (un changement de rôle ou une désactivation s’applique immédiatement), la mise en page de l’Admin refuse les pages non autorisées et chaque action serveur vérifie le rôle. Un utilisateur ne peut ni supprimer ni rétrograder son propre compte ; le dernier super-administrateur actif ne peut pas être retiré.
 
+## Évolution vers une plateforme touristique et commerciale
+
+Objectif : faire d’ANABO une véritable entreprise touristique et de location de véhicules, avec un site qui attire les clients, Sanity qui pilote les contenus marketing et un Admin qui centralise ventes et opérations.
+
+| Brique | Rôle visé |
+|---|---|
+| Site public | Marketing, circuits, promotions, circuit de l’année, acquisition |
+| Sanity Studio | Contenus, promotions, galeries, circuit de l’année, avis |
+| My Way | Panier, comptes clients, suivi des demandes |
+| Admin central | Clients, devis, négociations, réservations, finances, véhicules, chauffeurs, planning |
+| Base de données | Dossiers, clients, opérations, historiques |
+
+**Phases** (chacune soumise à accord préalable, testée, sans suppression ni migration destructive) :
+
+1. Audit en lecture seule — **fait le 04/12/2026** (chapitre 9 du document de livraison complet).
+2. Marketing — **réalisée le 04/12/2026** (voir ci-dessous) : promotions (offres, réductions, forfaits, saisonnières), circuit de l’année, diaporama des cartes à partir de la galerie du circuit (défilement automatique, commandes affichables ou non depuis Studio), avis clients, données structurées TouristTrip / Offer, harmonisation FR / EN / IT.
+3. Architecture commerciale : types de prestation et origine du contact (colonnes facultatives ajoutées).
+4. Demandes externes (WhatsApp, téléphone, e-mail, direct, recommandation) et négociations : création de dossier dans l’Admin, fiche client unique, journal des échanges, remises et prix négociés.
+5. Devis, réservations, paiements multiples et documents.
+6. Parc automobile véhicule par véhicule, disponibilités, affectations, calendrier.
+7. Tests complets et déploiement progressif.
+
+**Phase 2 réalisée (marketing)** :
+- **Promotions** : document Sanity « Promotion » (type d’offre, visuel, circuits, dates, textes FR/EN/IT, conditions) ; réduction **10 à 20 %** et activation dans **Admin > Promotions** (super-admin, table `PromotionRate`, migration 0017). Une offre s’affiche si elle est publiée, active et dans ses dates (`web/src/lib/marketing.ts`). Affichage : page `/[locale]/promotions` (sitemap, données structurées Offer), accueil, pastille sur les cartes, bandeau sur les circuits, module Studio « Promotions » ; le devis s’ouvre avec l’offre rappelée dans le message (`?promo=`). Réductions appliquées par Vonjy dans le devis (calcul automatique prévu en phase 3).
+- **Circuit de l’année** : Studio > Paramètres du site > Marketing ; 2027 = Circuit du Grand Sud. Section d’accueil (diaporama de la galerie, durée de l’Admin, itinéraire, points forts, devis) et badge sur cartes et page (`components/marketing/CircuitOfYearSection.tsx`).
+- **Diaporama des cartes** (`components/ui/CardSlideshow.tsx`) : photos de la galerie « Photos du circuit », boucle automatique, flèches et points réglables dans Studio, glissement tactile, pause au survol, désactivé si l’utilisateur réduit les animations.
+- **Avis** : Témoignage avec « Circuit(s) concerné(s) » et « Afficher sur le site » ; section « Ils ont fait ce circuit » sur les pages concernées. Aucun avis fictif.
+- **SEO** : données structurées TouristTrip sur chaque circuit.
+
+Règles : préserver l’existant (My Way, connexion Google, formulaires, base), FR / EN / IT, contenus et médias conservés ; aucune modification, migration, validation Git ou mise en production sans accord.
+
+Points d’attention relevés par l’audit : les migrations 0006 à 0016 ont été appliquées par scripts phpMyAdmin et ne figurent pas dans `_prisma_migrations` — **ne jamais lancer `prisma migrate deploy` en production** sans réconciliation ; le build peut manquer de mémoire (`NODE_OPTIONS=--max-old-space-size=4096 npm run build`).
+
+**Documents** (D:\Vonjy) : `Livraison-ANABO-Roadtrip-20261204-complet.docx/.pdf` (état actuel, règles, architecture, déploiement, audit, feuille de route) et `Guide-Sanity-facile-ANABO-Roadtrip-20261204.docx/.pdf` (recettes pas à pas pour modifier le contenu).
+
+**Sauvegarde complète du 04/12/2026** : `D:\Vonjyackups\projet-20261204` (historique Git, fichiers du projet, documents Sanity, tables de la base ; mode d’emploi dans `LISEZMOI-restauration.md`).
+
 ## Stack technique
 
 - **Application web** : Next.js 15 (App Router), React 18, TypeScript, Tailwind CSS, next-intl.
@@ -113,7 +150,7 @@ npm run build
 
 ## Base de données
 
-Les migrations Prisma sont dans `web/prisma/migrations/` (0001 à 0016) et les scripts de production correspondants dans `web/prisma/deploy/` (0009 à 0016). En production, la base est modifiée **uniquement** en exécutant dans phpMyAdmin, après sauvegarde, le script correspondant (tables préfixées `anabomg1_anabo_roadtrip`), **avant** de déployer la version qui l’utilise.
+Les migrations Prisma sont dans `web/prisma/migrations/` (0001 à 0017) et les scripts de production correspondants dans `web/prisma/deploy/` (0009 à 0017). En production, la base est modifiée **uniquement** en exécutant dans phpMyAdmin, après sauvegarde, le script correspondant (tables préfixées `anabomg1_anabo_roadtrip`), **avant** de déployer la version qui l’utilise.
 
 - 0009 (règles de retour à vide paramétrables) : appliquée.
 - 0010 (rôle Chauffeur, `AdminUser.driverId`, `QuoteRequest.balancePaidAt`) : appliquée le 27/11/2026.
@@ -123,6 +160,7 @@ Les migrations Prisma sont dans `web/prisma/migrations/` (0001 à 0016) et les s
 - 0014 (paramètres carburant et distances de retour routier) : `web/prisma/deploy/0014_fuel_estimate_phpmyadmin.sql` ; appliquée (table et colonnes vérifiées en production le 02/12/2026). Valeurs initiales : 4 800 MGA/L et 16 L/100 km. Renseigner les distances des circuits dans leur document français Sanity, ainsi que les distances de retour dans Admin > Prix et véhicules. 200 km sont ajoutés pour chaque circuit du voyage. Distances des 10 circuits renseignées (02 et 03/12/2026) : valeurs du programme et estimations provisoires pour les étapes sans kilométrage, détaillées jour par jour dans `docs/referentiel-kilometrique.md` ; distances de retour à vide enregistrées (950, 670, 880/910 et 450 km).
 - 0015 (protection du clic droit, table `SiteProtectionSettings`) : `web/prisma/deploy/0015_site_protection_phpmyadmin.sql`, à exécuter avant d’activer l’interrupteur du tableau de bord ; sans la table, la protection reste désactivée.
 - 0016 (historique des modifications de voyage, table `QuoteModification`) : `web/prisma/deploy/0016_quote_modifications_phpmyadmin.sql` ; table présente en production (vérifiée le 03/12/2026).
+- 0017 (réductions des promotions, table `PromotionRate`) : `web/prisma/deploy/0017_promotion_rates_phpmyadmin.sql` ; table présente en production (vérifiée le 04/12/2026).
 
 ## Déploiement (production)
 

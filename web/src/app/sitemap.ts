@@ -70,6 +70,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
   }
 
+  // Page Promotions (route du site, hors Sanity)
+  for (const locale of locales) {
+    entries.push({
+      url: `${baseUrl}/${locale}/promotions`,
+      changeFrequency: 'weekly',
+      priority: 0.8,
+      alternates: { languages: Object.fromEntries(locales.map((code) => [code, `${baseUrl}/${code}/promotions`])) },
+    })
+  }
+
   for (const locale of locales) {
     const url = `${baseUrl}/${locale}/politique-cookies`
     entries.push({

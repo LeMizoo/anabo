@@ -496,6 +496,18 @@ export type PageModule =
   | HeadingBlock
   | FaqBlock
   | TripadvisorBlock
+  | PromotionsBlock
+
+/** Section « Nos offres du moment » (promotions actives : Sanity + réductions de l’Admin). */
+export interface PromotionsBlock {
+  _type: 'promotionsBlock'
+  _key?: string
+  title?: string
+  description?: string
+  limit?: number
+  circuitSlug?: string
+  settings?: BlockSettings
+}
 
 export interface PageSeo {
   metaTitle?: string

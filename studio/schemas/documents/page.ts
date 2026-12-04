@@ -236,6 +236,7 @@ export default {
         { type: 'videoBlock' },
         { type: 'headingBlock' },
         { type: 'cardsBlock' },
+        { type: 'promotionsBlock' },
       ],
       group: 'content',
     },

@@ -382,3 +382,13 @@ model QuoteModification {
 
   @@index([quoteId, createdAt])
 }
+
+/// Réduction d'une promotion (contenu dans Sanity, document « promotion »), réglée dans l'Admin.
+/// Pourcentage limité à 10–20 % ; la promotion n'apparaît sur le site que si elle est active ici.
+model PromotionRate {
+  promotionId String   @id @db.VarChar(64)
+  percent     Int      @default(10)
+  active      Boolean  @default(false)
+  updatedBy   String?  @db.VarChar(191)
+  updatedAt   DateTime @updatedAt
+}

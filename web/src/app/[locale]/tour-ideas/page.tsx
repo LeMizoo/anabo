@@ -1,4 +1,3 @@
-import Image from 'next/image'
 import Link from 'next/link'
 import type { Metadata } from 'next'
 import { ChevronDown, ExternalLink, HelpCircle, MapPinned } from 'lucide-react'
@@ -19,6 +18,7 @@ import { LinkIcon } from '@/components/ui/LinkIcon'
 import { TripCard } from '@/components/ui/TripCard'
 import { getPublicCircuitDurations } from '@/lib/circuit-duration-actions'
 import { circuitDurationRange } from '@/lib/duration-range'
+import { bestPromotionFor, getActivePromotions, getMarketingSettings } from '@/lib/marketing'
 
 type Props = {
   params: Promise<{ locale: string }>
@@ -37,6 +37,7 @@ type TourIdea = {
   featuredImage?: SanityImage
   routeStops?: string[]
   isCurated?: boolean
+  gallery?: (SanityImage & { alt?: string })[]
 }
 
 function getKeywords(value: unknown): string[] {
@@ -113,6 +114,12 @@ export default async function TourIdeasPage({ params }: Props) {
     }))
   const tours = [...sanityTours, ...curatedTours]
   const tc = await getTranslations('circuitPage')
+  const [promotions, marketing] = await Promise.all([getActivePromotions(locale), getMarketingSettings()])
+  const slideshow = marketing.cardSlideshow || {}
+  const slideshowOn = slideshow.enabled !== false
+  const ofYear = marketing.circuitOfYear?.enabled !== false && marketing.circuitOfYear?.circuitSlug ? marketing.circuitOfYear : null
+  const yearLabel = ofYear ? { fr: `Circuit de l’année ${ofYear.year || ''}`, en: `Tour of the year ${ofYear.year || ''}`, it: `Circuito dell’anno ${ofYear.year || ''}` }[locale].trim() : null
+  const slideLabels = { fr: { previous: 'Photo précédente', next: 'Photo suivante', goTo: 'Photo' }, en: { previous: 'Previous photo', next: 'Next photo', goTo: 'Photo' }, it: { previous: 'Foto precedente', next: 'Foto successiva', goTo: 'Foto' } }[locale]
   // Durées indicatives (Admin) pour les pastilles des cartes ; sans base disponible, pas de pastille.
   const durationRows = await getPublicCircuitDurations(sanityTours.filter((tour) => tour.pageType === 'circuit').map((tour) => tour.slug)).catch(() => [])
 
@@ -159,6 +166,13 @@ export default async function TourIdeasPage({ params }: Props) {
             ? getImageUrl(tour.featuredImage, 900, 85)
             : null
           const range = tour.pageType === 'circuit' ? circuitDurationRange(durationRows, [tour.slug], null) : null
+          const promo = tour.pageType === 'circuit' ? bestPromotionFor(promotions, tour.slug) : undefined
+          const slides = slideshowOn && tour.gallery?.length
+            ? [featuredImageUrl ? { url: featuredImageUrl, alt: tour.featuredImage?.alt || tour.title } : null, ...tour.gallery.map((image) => ({ url: getImageUrl(image, 900, 80) || '', alt: image.alt || tour.title }))]
+                .filter((slide): slide is { url: string; alt: string } => !!slide && !!slide.url)
+                .filter((slide, i, all) => all.findIndex((other) => other.url === slide.url) === i)
+                .slice(0, Math.max(2, Math.min(12, slideshow.maxPhotos || 6)))
+            : undefined
           const durationBadge = range
             ? range.minDays === range.maxDays
               ? tc('durationDays', { days: range.minDays })
@@ -173,6 +187,10 @@ export default async function TourIdeasPage({ params }: Props) {
               imageUrl={featuredImageUrl}
               imageAlt={tour.featuredImage?.alt || tour.title}
               badges={[durationBadge]}
+              slides={slides}
+              slideshow={{ interval: slideshow.interval || 4, showArrows: !!slideshow.showArrows, showDots: slideshow.showDots !== false, labels: slideLabels }}
+              promoBadge={promo ? `−${promo.percent} %` : null}
+              highlightBadge={ofYear?.circuitSlug === tour.slug ? yearLabel : null}
               tagline={tour.cardTagline}
               index={index}
               summary={tour.cardSummary || tour.excerpt}

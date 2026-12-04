@@ -18,6 +18,8 @@ import { DayTimeline } from '@/components/circuit/DayTimeline'
 import { CircuitQuoteBar } from '@/components/circuit/CircuitQuoteBar'
 import { MyWayAddButton } from '@/components/customer/MyWayAddButton'
 import { CircuitPlacesCarousel } from '@/components/circuit/CircuitPlacesCarousel'
+import { CircuitMarketingStrip, CircuitReviews } from '@/components/marketing/CircuitMarketing'
+import { SITE_URL } from '@/lib/site'
 import { FeaturedVideoSection, featuredVideoNavLabel } from '@/components/pages/FeaturedVideoSection'
 import { navigableTitle, splitCircuitModules, stopsFromDays } from '@/lib/circuit-layout'
 import { getPublicCircuitDurations } from '@/lib/circuit-duration-actions'
@@ -223,6 +225,7 @@ export default async function PageBySlug({ params }: Props) {
           locale={locale}
         />
         <CircuitFacts duration={duration} dayCount={days.length} stops={stops} />
+        <CircuitMarketingStrip slug={slug} locale={locale} />
         <div className="container-custom flex justify-end pt-4">
           <MyWayAddButton circuitSlug={slug} circuitTitle={titleCase(page.title, locale)} locale={locale} />
         </div>
@@ -287,6 +290,7 @@ export default async function PageBySlug({ params }: Props) {
         )}
         <CircuitPlacesCarousel circuitSlug={slug} locale={locale} videos={discoverVideos} />
         <PageRenderer modules={after} circuits={circuits} locale={locale} />
+        <CircuitReviews slug={slug} locale={locale} />
         <CircuitQuoteBar
           href={`/${locale}/contact?circuit=${encodeURIComponent(slug)}`}
           title={titleCase(page.title, locale)}
@@ -295,6 +299,26 @@ export default async function PageBySlug({ params }: Props) {
           hint={tc('quoteHint')}
         />
         {faqScript}
+        {/* Données structurées : circuit touristique (itinéraire, durée, organisateur) */}
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              '@context': 'https://schema.org',
+              '@type': 'TouristTrip',
+              name: titleCase(page.title, locale),
+              description: page.seo?.metaDescription || page.excerpt || undefined,
+              url: `${SITE_URL}/${locale}/${slug}`,
+              inLanguage: locale,
+              touristType: 'Private tour with driver-guide',
+              ...(duration ? { duration: `P${duration.minDays}D` } : {}),
+              ...(stops.length > 1
+                ? { itinerary: { '@type': 'ItemList', itemListElement: stops.map((stop, index) => ({ '@type': 'ListItem', position: index + 1, item: { '@type': 'Place', name: stop } })) } }
+                : {}),
+              provider: { '@type': 'TravelAgency', name: 'ANABO Roadtrip Madagascar', url: SITE_URL },
+            }).replace(/</g, '\\u003c'),
+          }}
+        />
       </>
     )
   }

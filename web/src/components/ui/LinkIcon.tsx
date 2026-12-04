@@ -20,6 +20,7 @@ import {
   TreePalm,
   TriangleAlert,
   Users,
+  BadgePercent,
   type LucideIcon,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -41,6 +42,7 @@ const PATH_ICONS: [RegExp, LucideIcon][] = [
   [/^\/payment-terms/, CreditCard],
   [/^\/cookie-preferences/, Cookie],
   [/^\/devis/, FileText],
+  [/^\/promotions/, BadgePercent],
 ]
 
 /** Mots du libellé (FR/EN/IT) → icône, quand le lien seul ne suffit pas. */

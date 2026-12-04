@@ -3,6 +3,8 @@ import { notFound } from 'next/navigation'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
 import { HomeHero } from '@/components/home/HomeHero'
 import { VonjyIntroduction } from '@/components/home/VonjyIntroduction'
+import { CircuitOfYearSection } from '@/components/marketing/CircuitOfYearSection'
+import { PromotionsSection } from '@/components/marketing/PromotionsSection'
 import { JotformWidget } from '@/components/pages/JotformWidget'
 import { PageRenderer } from '@/components/pages/PageRenderer'
 import { sanityClient, getImageUrl } from '@/lib/sanity'
@@ -141,6 +143,9 @@ export default async function HomePage({ params }: Props) {
       />
       <HomeHero hero={hero} settings={hero.settings} locale={locale} badge={homeIntro?.[locale]?.heroBadge} />
       <VonjyIntroduction locale={locale} intro={homeIntro} />
+      {/* Circuit de l’année puis offres du moment (n’affichent rien s’ils ne sont pas configurés) */}
+      <CircuitOfYearSection locale={locale} />
+      <div className="pb-6"><PromotionsSection locale={locale} limit={3} /></div>
 
       <PageRenderer
         modules={otherModules}

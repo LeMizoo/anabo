@@ -2,6 +2,7 @@
 import page from './documents/page'
 import siteSettings from './documents/siteSettings'
 import testimonial from './documents/testimonial'
+import promotion from './documents/promotion'
 
 import seoFields from './objects/seoFields'
 import blockSettings from './objects/blockSettings'
@@ -25,6 +26,7 @@ import imageMarqueeBlock from './objects/blocks/imageMarqueeBlock'
 import headingBlock from './objects/blocks/headingBlock'
 import cardsBlock from './objects/blocks/cardsBlock'
 import videoBlock from './objects/blocks/videoBlock'
+import promotionsBlock from './objects/blocks/promotionsBlock'
 import discoverVideo from './objects/discoverVideo'
 import { PageBlockInput } from '../components/PageBlockInput'
 
@@ -48,6 +50,7 @@ const pageBlockTypes = [
   headingBlock,
   cardsBlock,
   videoBlock,
+  promotionsBlock,
 ]
 
 const withPageBlockInput = <T extends { name: string }>(schemaType: T) => ({
@@ -59,6 +62,7 @@ export const schemaTypes = [
   page,
   siteSettings,
   testimonial,
+  promotion,
   discoverVideo,
   seoFields,
   blockSettings,

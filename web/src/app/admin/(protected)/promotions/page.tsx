@@ -1,0 +1,105 @@
+import { redirect } from 'next/navigation'
+import { auth } from '@/lib/auth'
+import { sanityClient } from '@/lib/sanity'
+import { FormSubmitButton } from '@/components/admin/FormSubmitButton'
+import { getPromotionRates, promotionsQuery, PROMOTION_MAX_PERCENT, PROMOTION_MIN_PERCENT, type SanityPromotion } from '@/lib/marketing'
+import { formatTimestamp } from '@/lib/datetime'
+import { prisma } from '@/lib/prisma'
+import { savePromotionRate } from './actions'
+
+export const dynamic = 'force-dynamic'
+
+type Props = { searchParams: Promise<{ ok?: string; erreur?: string }> }
+
+const KIND: Record<string, string> = { special: 'Offre spéciale', discount: 'Réduction', package: 'Forfait', seasonal: 'Saisonnière' }
+
+export default async function PromotionsAdminPage({ searchParams }: Props) {
+  const session = await auth()
+  if (!session) redirect('/admin/login')
+  const isSuperAdmin = (session.user as { role?: string })?.role === 'SUPER_ADMIN'
+  if (!isSuperAdmin) redirect('/admin/dashboard')
+  const { ok, erreur } = await searchParams
+  const [promotions, rates, tableReady] = await Promise.all([
+    sanityClient.fetch<SanityPromotion[]>(promotionsQuery, {}, { cache: 'no-store' }).catch(() => []),
+    getPromotionRates(),
+    prisma.promotionRate.count().then(() => true).catch(() => false),
+  ])
+  const rows = tableReady ? await prisma.promotionRate.findMany() : []
+  const updated = new Map(rows.map((r) => [r.promotionId, r]))
+  const today = new Date().toISOString().slice(0, 10)
+
+  return (
+    <div className="mx-auto max-w-4xl space-y-6">
+      <div>
+        <h1 className="text-2xl font-bold text-gray-900">Promotions</h1>
+        <p className="mt-1 text-sm text-gray-500">
+          Le contenu des offres (titre, texte, visuel, circuits, dates) se rédige dans Sanity Studio, rubrique « Promotion ».
+          Ici, vous réglez la réduction ({PROMOTION_MIN_PERCENT} à {PROMOTION_MAX_PERCENT} %) et l’activation. Une offre n’apparaît sur le site
+          que si elle est publiée dans Sanity, active ici et dans ses dates.
+        </p>
+      </div>
+      {ok && <p role="status" className="rounded-lg bg-green-50 p-3 text-sm text-green-800">{ok}</p>}
+      {erreur && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">{erreur}</p>}
+      {!tableReady && (
+        <p className="rounded-lg bg-amber-50 p-4 text-sm text-amber-900">
+          Exécutez d’abord le script <code>0017_promotion_rates_phpmyadmin.sql</code> dans phpMyAdmin pour activer les réglages.
+        </p>
+      )}
+      {promotions.length === 0 ? (
+        <div className="rounded-xl border border-dashed border-gray-300 bg-white p-8 text-center text-sm text-gray-600">
+          Aucune promotion publiée. Créez-en une dans Sanity Studio (rubrique « Promotion »), publiez-la, puis réglez sa réduction ici.
+        </div>
+      ) : (
+        <ul className="space-y-4">
+          {promotions.map((promotion) => {
+            const rate = rates.get(promotion._id)
+            const row = updated.get(promotion._id)
+            const expired = promotion.endDate && promotion.endDate < today
+            const upcoming = promotion.startDate && promotion.startDate > today
+            const live = rate?.active && !expired && !upcoming
+            return (
+              <li key={promotion._id} className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <p className="font-semibold text-gray-900">{promotion.internalName || promotion.fr?.title || 'Promotion'}</p>
+                    <p className="mt-0.5 text-sm text-gray-600">{promotion.fr?.title}</p>
+                    <p className="mt-1 text-xs text-gray-500">
+                      {KIND[promotion.kind || 'discount']} · {promotion.circuits?.length ? `${promotion.circuits.length} circuit(s)` : 'tous les circuits'}
+                      {promotion.startDate || promotion.endDate ? ` · du ${promotion.startDate || '…'} au ${promotion.endDate || '…'}` : ' · sans date limite'}
+                    </p>
+                  </div>
+                  <span className={`rounded-full px-3 py-1 text-xs font-semibold ${live ? 'bg-green-100 text-green-800' : expired ? 'bg-gray-100 text-gray-600' : 'bg-amber-100 text-amber-900'}`}>
+                    {live ? `En ligne · −${rate?.percent} %` : expired ? 'Terminée' : upcoming ? 'À venir' : 'Désactivée'}
+                  </span>
+                </div>
+                <form action={savePromotionRate} className="mt-4 flex flex-wrap items-end gap-4">
+                  <input type="hidden" name="promotionId" value={promotion._id} />
+                  <label className="text-sm font-medium text-gray-700">
+                    Réduction (%)
+                    <input
+                      type="number"
+                      name="percent"
+                      min={PROMOTION_MIN_PERCENT}
+                      max={PROMOTION_MAX_PERCENT}
+                      step={1}
+                      required
+                      defaultValue={rate?.percent ?? 10}
+                      disabled={!tableReady}
+                      className="mt-1 block w-28 rounded-lg border border-gray-300 px-3 py-2 text-sm"
+                    />
+                  </label>
+                  <label className="flex items-center gap-2 pb-2 text-sm text-gray-800">
+                    <input type="checkbox" name="active" defaultChecked={rate?.active ?? false} disabled={!tableReady} className="h-4 w-4 accent-[#D2540F]" />
+                    Active sur le site
+                  </label>
+                  <FormSubmitButton label="Enregistrer" pendingLabel="Enregistrement…" className="rounded-lg bg-ink px-4 py-2 text-sm font-semibold text-white hover:bg-ink-soft disabled:opacity-60" />
+                </form>
+                {row && <p className="mt-2 text-xs text-gray-400">Modifié le {formatTimestamp(row.updatedAt, 'fr')}{row.updatedBy ? ` par ${row.updatedBy}` : ''}</p>}
+              </li>
+            )
+          })}
+        </ul>
+      )}
+    </div>
+  )
+}
