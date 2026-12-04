@@ -112,6 +112,18 @@ export async function updateQuoteStatus(
         }
       }
 
+      // Devis envoyé : le devis PDF est joint à l'e-mail (l'e-mail part même si le PDF échoue)
+      let attachments: { filename: string; content: Buffer }[] | undefined
+      if (newStatus === 'DEVIS_ENVOYE') {
+        try {
+          const { buildQuotePdf, loadQuoteDocumentContext, pdfFileName } = await import('@/lib/pdf/quote-documents')
+          const ctx = await loadQuoteDocumentContext(updatedQuote.id)
+          if (ctx) attachments = [{ filename: pdfFileName('devis', ctx), content: await buildQuotePdf(ctx) }]
+        } catch (error) {
+          console.error('[admin] Devis PDF impossible :', error)
+        }
+      }
+
       await sendQuoteStatusEmail(
         updatedQuote.email,
         updatedQuote.firstName,
@@ -125,6 +137,7 @@ export async function updateQuoteStatus(
           currency: updatedQuote.quoteCurrency,
           fuelEstimate,
         },
+        attachments,
       )
 
       emailSent = true

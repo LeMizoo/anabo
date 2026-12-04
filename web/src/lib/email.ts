@@ -121,12 +121,15 @@ function formatMoney(value: number, currency: string): string {
 }
 
 // Resend ne lève pas d'exception : il renvoie { data, error }
+export type MailAttachment = { filename: string; content: Buffer }
+
 async function sendMail(payload: {
   from: string
   to: string
   subject: string
   html: string
   replyTo?: string
+  attachments?: MailAttachment[]
 }) {
   const { error } = await resend.emails.send(payload)
   if (error) throw new Error(`Resend: ${error.message}`)
@@ -438,6 +441,7 @@ export async function sendQuoteStatusEmail(
   token?: string,
   locale: string = 'fr',
   deposit?: DepositInfo,
+  attachments?: MailAttachment[],
 ) {
   const lang: StatusLocale = locale === 'en' || locale === 'it' ? locale : 'fr'
   const t = STATUS_TEXTS[lang]
@@ -478,7 +482,7 @@ export async function sendQuoteStatusEmail(
 
   if (!subject) return
 
-  await sendMail({ from: FROM_EMAIL, to, subject, html })
+  await sendMail({ from: FROM_EMAIL, to, subject, html, ...(attachments?.length ? { attachments } : {}) })
 }
 
 export async function sendNewUserEmail(
@@ -627,4 +631,45 @@ export async function sendTripModificationEmail(data: {
     ${contactFooterHtml(lang)}
   `
   await sendMail({ from: FROM_EMAIL, to: data.to, subject: T.subject, html })
+}
+
+
+const PAYMENT_RECEIVED = {
+  fr: { subject: (r: string, n: string) => `Paiement reçu — reçu ${n} (Réf : ${r})`, hello: 'Bonjour', body: (a: string) => `Nous avons bien reçu votre paiement de <strong>${a}</strong>. Vous trouverez votre reçu en pièce jointe.`, booked: 'Votre acompte est réglé : votre réservation est désormais définitive. La confirmation de réservation est également jointe.', remaining: (a: string) => `Reste à payer : <strong>${a}</strong>.`, settled: 'Votre voyage est entièrement réglé.', link: 'Retrouvez vos documents à tout moment sur votre page de suivi :', button: 'Voir ma demande', bye: 'Merci pour votre confiance,', team: "L'équipe ANABO Roadtrip Madagascar" },
+  en: { subject: (r: string, n: string) => `Payment received — receipt ${n} (Ref: ${r})`, hello: 'Hello', body: (a: string) => `We have received your payment of <strong>${a}</strong>. Your receipt is attached.`, booked: 'Your deposit is paid: your booking is now final. The booking confirmation is also attached.', remaining: (a: string) => `Remaining: <strong>${a}</strong>.`, settled: 'Your trip is fully paid.', link: 'Your documents are available at any time on your tracking page:', button: 'View my request', bye: 'Thank you for your trust,', team: 'The ANABO Roadtrip Madagascar team' },
+  it: { subject: (r: string, n: string) => `Pagamento ricevuto — ricevuta ${n} (Rif: ${r})`, hello: 'Ciao', body: (a: string) => `Abbiamo ricevuto il tuo pagamento di <strong>${a}</strong>. In allegato trovi la ricevuta.`, booked: 'Il tuo acconto è saldato: la prenotazione è ora definitiva. In allegato trovi anche la conferma di prenotazione.', remaining: (a: string) => `Resta da pagare: <strong>${a}</strong>.`, settled: 'Il tuo viaggio è interamente saldato.', link: 'Trovi i tuoi documenti in qualsiasi momento sulla tua pagina di monitoraggio:', button: 'Vedi la mia richiesta', bye: 'Grazie per la tua fiducia,', team: 'Il team ANABO Roadtrip Madagascar' },
+}
+
+/** E-mail au client après l'enregistrement d'un paiement : reçu PDF (+ confirmation de réservation si l'acompte vient d'être atteint). */
+export async function sendPaymentReceivedEmail(data: {
+  to: string
+  firstName: string
+  reference: string
+  locale: string
+  token: string
+  amountText: string
+  receiptNumber: string
+  remainingText: string | null
+  bookedNow: boolean
+  attachments: MailAttachment[]
+}) {
+  const lang = data.locale === 'en' || data.locale === 'it' ? data.locale : 'fr'
+  const t = PAYMENT_RECEIVED[lang]
+  const url = `${SITE_URL}/${lang}/devis/${encodeURIComponent(data.reference)}?token=${encodeURIComponent(data.token)}`
+  await sendMail({
+    from: FROM_EMAIL,
+    to: data.to,
+    subject: t.subject(data.reference, data.receiptNumber),
+    attachments: data.attachments,
+    html: `
+      <p>${t.hello} ${escapeHtml(data.firstName)},</p>
+      <p>${t.body(escapeHtml(data.amountText))}</p>
+      ${data.bookedNow ? `<p><strong>${t.booked}</strong></p>` : ''}
+      <p>${data.remainingText ? t.remaining(escapeHtml(data.remainingText)) : t.settled}</p>
+      <p>${t.link}</p>
+      <p style="margin: 24px 0;"><a href="${url}" style="background-color: #D2540F; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: bold; display: inline-block;">${t.button}</a></p>
+      <p>${t.bye}<br/>${t.team}</p>
+      ${contactFooterHtml(lang)}
+    `,
+  })
 }

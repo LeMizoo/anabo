@@ -2,6 +2,7 @@ import { formatTimestamp } from '@/lib/datetime'
 import { OFFICIAL_CONTACT, whatsappHref } from '@/lib/contact'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
+import { FileCheck, FileText, Receipt } from 'lucide-react'
 import { getTranslations } from 'next-intl/server'
 import { FormSubmitButton } from '@/components/admin/FormSubmitButton'
 import { titleCase, titleSizeClass } from '@/lib/typography'
@@ -10,6 +11,7 @@ import { verifyQuoteToken } from '@/lib/quote-token'
 import { calendarDaysBetween, getCancellationStatus } from '@/lib/cancellation'
 import { getPaymentSettings, depositAmount, formatAmount } from '@/lib/payment-settings'
 import { parseVehicleEstimateSnapshot, type FuelEstimateSnapshot } from '@/lib/trip-pricing'
+import { legacyDepositAmount } from '@/lib/payments'
 
 const REFERENCE_PATTERN = /^AR-[A-Z0-9]+-[A-F0-9]+$/
 
@@ -86,6 +88,12 @@ const MODIFICATION_COPY = {
   it: { title: 'Modifica del tuo viaggio', forceMajeure: 'A causa di un caso di forza maggiore, ti propongo la seguente modifica.', duringTrip: 'Come concordato insieme durante il soggiorno, ecco la modifica del tuo viaggio.', reason: 'Motivo', before: 'Prima', after: 'Dopo', amount: 'Importo totale', accept: 'Accetto questa modifica del mio viaggio.', button: 'Accetta la modifica', accepted: 'Modifica accettata il', note: 'L’acconto già versato resta acquisito; l’eventuale differenza è riportata sul saldo. La tua prima accettazione del preventivo resta il riferimento per le condizioni di cancellazione.' },
 }
 
+const DOCUMENTS_COPY = {
+  fr: { title: 'Mes documents', quote: 'Devis (PDF)', reservation: 'Confirmation de réservation (PDF)', receipt: 'Reçu', paid: 'Payé', remaining: 'Reste à payer' },
+  en: { title: 'My documents', quote: 'Quote (PDF)', reservation: 'Booking confirmation (PDF)', receipt: 'Receipt', paid: 'Paid', remaining: 'Remaining' },
+  it: { title: 'I miei documenti', quote: 'Preventivo (PDF)', reservation: 'Conferma di prenotazione (PDF)', receipt: 'Ricevuta', paid: 'Pagato', remaining: 'Resta da pagare' },
+}
+
 export default async function DevisPage({ params, searchParams }: Props) {
   const { locale, reference } = await params
   const { token, error } = await searchParams
@@ -126,11 +134,22 @@ export default async function DevisPage({ params, searchParams }: Props) {
         .catch(() => null)
     : null
   const mc = MODIFICATION_COPY[safeLocale(locale)]
+  const dc = DOCUMENTS_COPY[safeLocale(locale)]
+  // Reçus des paiements (table absente tant que la migration 0021 n'est pas passée)
+  const receipts = hasValidToken
+    ? await prisma.quotePayment.findMany({ where: { quoteId: quote.id, cancelledAt: null }, orderBy: { paidAt: 'asc' } }).catch(() => [])
+    : []
+  const pdfHref = (type: string, paymentId?: string) =>
+    `/api/devis-pdf?ref=${encodeURIComponent(quote.reference)}&token=${encodeURIComponent(token || '')}&type=${type}${paymentId ? `&paiement=${paymentId}` : ''}`
+  const hasQuotePdf = quote.status === 'DEVIS_ENVOYE' || quote.status === 'CONFIRME'
   const daysUntilDeparture = quote.startDate ? calendarDaysBetween(new Date(), quote.startDate) : null
   const acceptance = getCancellationStatus(quote.clientAcceptedAt, quote.acceptedStartDate || quote.startDate)
   const intlLocale = locale === 'en' ? 'en-GB' : locale === 'it' ? 'it-IT' : 'fr-FR'
   const payment = await getPaymentSettings()
   const deposit = depositAmount(quote.quoteTotalAmount, payment.depositPercent)
+  const paidSum =
+    receipts.filter((r) => r.currency === (quote.quoteCurrency || 'EUR')).reduce((sum, r) => sum + r.amount, 0) +
+    legacyDepositAmount(quote, receipts, deposit)
 
   // Bloc « acompte » : montant, moyen de paiement, référence à indiquer.
   const depositBlock = payment.depositPercent > 0 && (
@@ -294,6 +313,32 @@ export default async function DevisPage({ params, searchParams }: Props) {
               ? t('invalidLink')
               : t('notReady')}
           </p>
+        )}
+
+        {hasValidToken && (hasQuotePdf || quote.depositPaidAt || receipts.length > 0) && (
+          <section className="mt-6 rounded-xl border border-ink/10 bg-white p-5 text-sm text-ink" aria-labelledby="client-docs-title">
+            <h2 id="client-docs-title" className="text-lg font-semibold">{dc.title}</h2>
+            <ul className="mt-3 space-y-2">
+              {hasQuotePdf && (
+                <li><a href={pdfHref('devis')} target="_blank" rel="noopener" className="inline-flex items-center gap-2 font-medium text-accent underline underline-offset-4"><FileText className="h-4 w-4" aria-hidden="true" />{dc.quote}</a></li>
+              )}
+              {quote.depositPaidAt && (
+                <li><a href={pdfHref('reservation')} target="_blank" rel="noopener" className="inline-flex items-center gap-2 font-medium text-accent underline underline-offset-4"><FileCheck className="h-4 w-4" aria-hidden="true" />{dc.reservation}</a></li>
+              )}
+              {receipts.map((r) => (
+                <li key={r.id}>
+                  <a href={pdfHref('recu', r.id)} target="_blank" rel="noopener" className="inline-flex items-center gap-2 font-medium text-accent underline underline-offset-4">
+                    <Receipt className="h-4 w-4" aria-hidden="true" />{dc.receipt} {r.receiptNumber} · {formatAmount(r.amount, r.currency, intlLocale)} · {r.paidAt.toLocaleDateString(intlLocale, { timeZone: 'Indian/Antananarivo' })}
+                  </a>
+                </li>
+              ))}
+            </ul>
+            {receipts.length > 0 && typeof quote.quoteTotalAmount === 'number' && (
+              <p className="mt-3 text-xs text-ink/70">
+                {dc.paid} : {formatAmount(paidSum, quote.quoteCurrency, intlLocale)} · {dc.remaining} : <strong>{formatAmount(Math.max(0, quote.quoteTotalAmount - paidSum), quote.quoteCurrency, intlLocale)}</strong>
+              </p>
+            )}
+          </section>
         )}
 
         <p className="mt-8 text-xs text-gray-500">

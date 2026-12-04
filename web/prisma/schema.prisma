@@ -424,3 +424,32 @@ model QuoteInteraction {
 
   @@index([quoteId, occurredAt])
 }
+
+/// Paiements reçus pour une demande (plusieurs versements possibles), chacun avec son reçu numéroté.
+/// Un paiement saisi par erreur est annulé (jamais supprimé) pour garder la suite des numéros de reçu.
+model QuotePayment {
+  id            String    @id @default(cuid()) @db.VarChar(30)
+  quoteId       String    @db.VarChar(30)
+  /// Numéro de reçu, ex. RC-2026-0001
+  receiptNumber String    @unique @db.VarChar(20)
+  /// ACOMPTE | SOLDE | AUTRE
+  kind          String    @db.VarChar(10)
+  amount        Int
+  currency      String    @db.VarChar(3)
+  /// MOBILE_MONEY
+  /// Montant réellement encaissé s'il diffère de la devise du devis (ex. Ariary via Mobile Money)
+  receivedAmount   Int?
+  receivedCurrency String?   @db.VarChar(3)
+  method        String    @default("MOBILE_MONEY") @db.VarChar(30)
+  /// Référence de la transaction (Mobile Money)
+  reference     String?   @db.VarChar(120)
+  paidAt        DateTime
+  note          String?   @db.VarChar(500)
+  createdBy     String    @db.VarChar(191)
+  createdAt     DateTime  @default(now())
+  cancelledAt   DateTime?
+  cancelledBy   String?   @db.VarChar(191)
+  cancelReason  String?   @db.VarChar(191)
+
+  @@index([quoteId, paidAt])
+}

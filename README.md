@@ -105,6 +105,10 @@ Objectif : faire d’ANABO une véritable entreprise touristique et de location 
 - **Négociation** sur chaque demande : prix proposé, remise et motif (obligatoire en cas de remise) ; option pour reporter « prix − remise » comme montant total du devis (base de l’acompte et de la comptabilité). Colonnes ajoutées à l’export CSV.
 - **Clients** (`/admin/clients`, menu de l’Admin) : demandes regroupées par e-mail (ou téléphone pour les dossiers sans e-mail), nombre de demandes, voyages confirmés, montant confirmé, origine, dernière activité, recherche ; fiche client avec boutons WhatsApp / appel / e-mail, toutes ses demandes et le journal de ses échanges.
 - **Raccourcis d’affectation** : à côté de « Chauffeur : non affecté », « véhicule non choisi » ou « véhicule non précisé » (fiche demande, planning, comptabilité, chauffeurs), une petite icône orange mène directement au bloc « Chauffeur et véhicule » de la demande (choix du chauffeur et du modèle de véhicule) ou à la fiche du chauffeur ouverte en modification.
+- **Phase 5, étape 1 (paiements, reçus, PDF)** (`web/src/lib/payment-actions.ts`, `web/src/lib/pdf/`) :
+  - **Paiements multiples** sur chaque demande (bloc « Paiements et reçus ») : nature (acompte, solde, autre), montant dans la devise du devis, montant réellement encaissé facultatif (ex. Ariary), date, référence Mobile Money, note. Reçu numéroté par année (`RC-2026-0001`). « Acompte reçu » et « Solde reçu » se cochent automatiquement quand les montants sont atteints (jamais décochés automatiquement). Un paiement saisi par erreur est **annulé** par le super admin avec un motif, jamais supprimé.
+  - Acompte coché avant cette version : compté comme payé (sans reçu numéroté).
+  - **PDF** aux couleurs d’ANABO, dans la langue du client (FR / EN / IT) : devis (joint à l’e-mail « Devis envoyé »), reçu de paiement (joint à l’e-mail envoyé au client à chaque paiement, case à cocher), confirmation de réservation (jointe quand l’acompte est atteint). Boutons « Devis PDF » et « Réservation PDF » en haut de la fiche ; bloc « Mes documents » sur la page de suivi du client (lien signé). Bibliothèque `pdf-lib` (JavaScript pur, intégrée à l’archive, rien à installer sur le serveur).
 - **Clients sans e-mail** : aucun e-mail automatique n’est tenté (statut, acompte, modification de voyage) ; l’Admin rappelle de partager le lien de devis par WhatsApp.
 
 Règles : préserver l’existant (My Way, connexion Google, formulaires, base), FR / EN / IT, contenus et médias conservés ; aucune modification, migration, validation Git ou mise en production sans accord.
@@ -168,7 +172,7 @@ npm run build
 
 ## Base de données
 
-Les migrations Prisma sont dans `web/prisma/migrations/` (0001 à 0020) et les scripts de production correspondants dans `web/prisma/deploy/` (0009 à 0020). En production, la base est modifiée **uniquement** en exécutant dans phpMyAdmin, après sauvegarde, le script correspondant (tables préfixées `anabomg1_anabo_roadtrip`), **avant** de déployer la version qui l’utilise.
+Les migrations Prisma sont dans `web/prisma/migrations/` (0001 à 0021) et les scripts de production correspondants dans `web/prisma/deploy/` (0009 à 0021). En production, la base est modifiée **uniquement** en exécutant dans phpMyAdmin, après sauvegarde, le script correspondant (tables préfixées `anabomg1_anabo_roadtrip`), **avant** de déployer la version qui l’utilise.
 
 - 0009 (règles de retour à vide paramétrables) : appliquée.
 - 0010 (rôle Chauffeur, `AdminUser.driverId`, `QuoteRequest.balancePaidAt`) : appliquée le 27/11/2026.
@@ -182,6 +186,7 @@ Les migrations Prisma sont dans `web/prisma/migrations/` (0001 à 0020) et les s
 - 0018 (tarifs promotionnels par véhicule et affichage « dès X € », colonnes `specialRates` et `showSpecialPrice` de `PromotionRate`) : `web/prisma/deploy/0018_promotion_special_rates_phpmyadmin.sql` ; appliquée (vérifiée le 04/12/2026).
 - 0019 (type de prestation et origine du contact : colonnes `serviceType`, `contactSource`, `sourceDetail` de `QuoteRequest`) : `web/prisma/deploy/0019_quote_service_source_phpmyadmin.sql` ; appliquée (colonnes vérifiées en production le 04/12/2026).
 - 0020 (journal des échanges et négociation : table `QuoteInteraction`, colonnes `proposedAmount`, `discountAmount`, `discountReason` de `QuoteRequest`) : `web/prisma/deploy/0020_quote_interactions_negotiation_phpmyadmin.sql` ; table et colonnes présentes en production (vérifiées le 04/12/2026).
+- 0021 (paiements multiples et reçus : table `QuotePayment`) : `web/prisma/deploy/0021_quote_payments_phpmyadmin.sql` ; table présente en production (vérifiée le 04/12/2026).
 
 ## Déploiement (production)
 

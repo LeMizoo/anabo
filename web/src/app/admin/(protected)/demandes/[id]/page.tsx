@@ -27,6 +27,9 @@ import { getPaymentSettings, depositAmount, formatAmount } from '@/lib/payment-s
 import { TripModificationForm } from '@/components/admin/TripModificationForm'
 import { QuoteCommercialForm } from '@/components/admin/QuoteCommercialForm'
 import { AssignShortcut } from '@/components/admin/AssignShortcut'
+import { QuotePaymentForm } from '@/components/admin/QuotePaymentForm'
+import { CancelPaymentForm } from '@/components/admin/CancelPaymentForm'
+import { PAYMENT_KIND_LABELS, PAYMENT_METHOD_LABELS, legacyDepositAmount, type PaymentKind } from '@/lib/payments'
 import { QuoteInteractionForm } from '@/components/admin/QuoteInteractionForm'
 import { QuoteNegotiationForm } from '@/components/admin/QuoteNegotiationForm'
 import { INTERACTION_CHANNEL_LABELS, INTERACTION_DIRECTION_LABELS, channelForSource, clientKey, isInteractionChannel, isInteractionDirection } from '@/lib/crm'
@@ -195,6 +198,14 @@ export default async function AdminDemandeDetailPage({ params }: Props) {
     .findMany({ where: { quoteId: quote.id }, orderBy: { occurredAt: 'desc' } })
     .catch(() => null)
   const customerKey = clientKey(quote)
+  // Paiements (null = table absente tant que la migration 0021 n'est pas passée)
+  const payments = await prisma.quotePayment
+    .findMany({ where: { quoteId: quote.id }, orderBy: [{ paidAt: 'asc' }, { createdAt: 'asc' }] })
+    .catch(() => null)
+  const payCurrency = (quote.quoteCurrency || 'EUR').toUpperCase()
+  const activePayments = (payments || []).filter((p) => !p.cancelledAt)
+  const legacyDeposit = legacyDepositAmount(quote, activePayments, deposit)
+  const paidTotal = activePayments.filter((p) => p.currency === payCurrency).reduce((sum, p) => sum + p.amount, 0) + legacyDeposit
   const circuitOptions = isSuperAdmin && quote.status !== 'PERDU'
     ? await sanityClient
         .fetch<{ slug: string; title: string }[]>(circuitsQuery, { locale: 'fr' })
@@ -306,6 +317,14 @@ export default async function AdminDemandeDetailPage({ params }: Props) {
 
         <div className="flex flex-wrap items-center gap-2 print:hidden">
           <PrintButton />
+          <a href={`/admin/demandes/${quote.id}/pdf/devis`} target="_blank" rel="noopener" className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50">
+            Devis PDF
+          </a>
+          {quote.depositPaidAt && (
+            <a href={`/admin/demandes/${quote.id}/pdf/reservation`} target="_blank" rel="noopener" className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50">
+              Réservation PDF
+            </a>
+          )}
           {quote.email && <a
             href={`mailto:${quote.email}?subject=${encodeURIComponent(`Votre demande ${quote.reference}`)}`}
             className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50"
@@ -990,6 +1009,73 @@ export default async function AdminDemandeDetailPage({ params }: Props) {
               quoteId={quote.id}
               currentStatus={quote.status}
             />
+          </section>
+
+          <section id="paiements" className="scroll-mt-6 rounded-xl border border-gray-200 bg-white p-6 shadow-sm text-sm print:hidden" aria-labelledby="payments-title">
+            <h2 id="payments-title" className="mb-1 text-lg font-semibold">Paiements et reçus</h2>
+            <p className="mb-4 text-xs text-gray-500">Chaque versement reçoit un reçu numéroté (PDF). « Acompte reçu » et « Solde reçu » se cochent tout seuls quand les montants sont atteints.</p>
+            {payments === null ? (
+              <p className="rounded-lg bg-amber-50 p-3 text-amber-900">Paiements indisponibles : exécutez le script 0021_quote_payments_phpmyadmin.sql.</p>
+            ) : (
+              <>
+                {typeof quote.quoteTotalAmount === 'number' && (
+                  <dl className="mb-4 grid gap-2 sm:grid-cols-3">
+                    {[
+                      ['Montant du devis', formatAmount(quote.quoteTotalAmount, payCurrency)],
+                      ['Payé', formatAmount(paidTotal, payCurrency)],
+                      ['Reste à payer', formatAmount(Math.max(0, quote.quoteTotalAmount - paidTotal), payCurrency)],
+                    ].map(([label, value], i) => (
+                      <div key={label} className={`rounded-lg p-3 ${i === 2 ? 'bg-accent/10' : 'bg-gray-50'}`}>
+                        <dt className="text-xs text-gray-500">{label}</dt>
+                        <dd className={`text-base font-bold ${i === 2 ? 'text-accent' : 'text-gray-900'}`}>{value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                )}
+                {legacyDeposit > 0 && (
+                  <p className="mb-3 rounded-lg bg-blue-50 p-2.5 text-xs text-blue-900">
+                    Acompte coché le {formatTripDate(quote.depositPaidAt)} avant les paiements détaillés : {formatAmount(legacyDeposit, payCurrency)} compté comme payé (sans reçu numéroté).
+                  </p>
+                )}
+                {payments.length > 0 && (
+                  <ul className="mb-5 divide-y divide-gray-100 rounded-lg border border-gray-100">
+                    {payments.map((p) => (
+                      <li key={p.id} className={`flex flex-wrap items-start justify-between gap-3 px-3 py-2.5 ${p.cancelledAt ? 'bg-gray-50 text-gray-400' : ''}`}>
+                        <div className="min-w-0">
+                          <p className={`font-semibold ${p.cancelledAt ? 'line-through' : 'text-gray-900'}`}>
+                            {formatAmount(p.amount, p.currency)}
+                            {p.receivedAmount && p.receivedCurrency ? <span className="font-normal text-gray-500"> (encaissé {formatAmount(p.receivedAmount, p.receivedCurrency)})</span> : null}
+                            <span className="ml-2 rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-700">{PAYMENT_KIND_LABELS[p.kind as PaymentKind] || p.kind}</span>
+                          </p>
+                          <p className="text-xs text-gray-500">
+                            {formatTripDate(p.paidAt)} · {PAYMENT_METHOD_LABELS[p.method] || p.method}{p.reference ? ` · réf. ${p.reference}` : ''} · {p.receiptNumber} · par {p.createdBy}
+                          </p>
+                          {p.note && <p className="text-xs text-gray-600">{p.note}</p>}
+                          {p.cancelledAt && <p className="text-xs text-red-700">Annulé le {formatTripDate(p.cancelledAt)} par {p.cancelledBy} : {p.cancelReason}</p>}
+                        </div>
+                        <div className="text-right">
+                          <a href={`/admin/demandes/${quote.id}/pdf/recu?paiement=${p.id}`} target="_blank" rel="noopener" className="text-xs font-semibold text-blue-700 hover:underline">Reçu PDF</a>
+                          {isSuperAdmin && !p.cancelledAt && <CancelPaymentForm paymentId={p.id} receiptNumber={p.receiptNumber} />}
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <QuotePaymentForm
+                  quoteId={quote.id}
+                  currency={payCurrency}
+                  hasEmail={!!quote.email}
+                  suggestedKind={quote.depositPaidAt || (deposit !== null && paidTotal >= deposit) ? 'SOLDE' : 'ACOMPTE'}
+                  suggestedAmount={
+                    typeof quote.quoteTotalAmount === 'number'
+                      ? quote.depositPaidAt || (deposit !== null && paidTotal >= deposit)
+                        ? Math.max(0, quote.quoteTotalAmount - paidTotal) || null
+                        : deposit !== null ? Math.max(0, deposit - paidTotal) || null : null
+                      : null
+                  }
+                />
+              </>
+            )}
           </section>
 
           <section className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm text-sm print:hidden" aria-labelledby="journal-title">
