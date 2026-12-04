@@ -26,6 +26,7 @@ import { estimateSplit } from '@/lib/accounting'
 import { getPaymentSettings, depositAmount, formatAmount } from '@/lib/payment-settings'
 import { TripModificationForm } from '@/components/admin/TripModificationForm'
 import { QuoteCommercialForm } from '@/components/admin/QuoteCommercialForm'
+import { AssignShortcut } from '@/components/admin/AssignShortcut'
 import { QuoteInteractionForm } from '@/components/admin/QuoteInteractionForm'
 import { QuoteNegotiationForm } from '@/components/admin/QuoteNegotiationForm'
 import { INTERACTION_CHANNEL_LABELS, INTERACTION_DIRECTION_LABELS, channelForSource, clientKey, isInteractionChannel, isInteractionDirection } from '@/lib/crm'
@@ -176,6 +177,9 @@ export default async function AdminDemandeDetailPage({ params }: Props) {
     quote.status === 'CONFIRME' ? shortageForTrip(quote.id) : Promise.resolve(null),
   ])
   const assignedDriver = drivers.find((d) => d.id === quote.assignedDriverId) || null
+  const vehicles = await prisma.vehicleType
+    .findMany({ where: { OR: [{ active: true }, ...(quote.vehicleCode ? [{ code: quote.vehicleCode }] : [])] }, orderBy: { name: 'asc' }, select: { code: true, name: true, capacity: true } })
+    .catch(() => [])
 
   const payment = await getPaymentSettings()
   const deposit = depositAmount(quote.quoteTotalAmount, payment.depositPercent)
@@ -387,11 +391,17 @@ export default async function AdminDemandeDetailPage({ params }: Props) {
             <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">Voyageurs et véhicule</p>
             <p className="mt-1 text-sm text-gray-900">{quote.adults} adulte(s){quote.children ? `, ${quote.children} enfant(s)` : ''}</p>
             <p className="mt-1 text-sm text-gray-900">
-              {quote.vehicleLabel || quote.vehicleCode || <span className="text-gray-500">véhicule non choisi</span>}
+              {quote.vehicleLabel || quote.vehicleCode || <><span className="text-orange-700">véhicule non choisi</span><AssignShortcut href="#affectation" kind="vehicle" label="Choisir le véhicule" /></>}
               {quote.vehicleCount > 1 ? ` × ${quote.vehicleCount}` : ''}
             </p>
             <p className={`mt-1 text-sm ${assignedDriver ? 'text-gray-900' : 'text-orange-700'}`}>
-              Chauffeur : {assignedDriver ? assignedDriver.name : 'non affecté'}
+              Chauffeur : {assignedDriver ? assignedDriver.name : <>non affecté<AssignShortcut href="#affectation" kind="driver" /></>}
+              {assignedDriver && !assignedDriver.vehicleLabel && (
+                <span className="ml-2 text-xs text-orange-700">
+                  véhicule non précisé
+                  <AssignShortcut href={`/admin/chauffeurs?modifier=${assignedDriver.id}#chauffeur-${assignedDriver.id}`} kind="vehicle" label="Préciser le véhicule du chauffeur" />
+                </span>
+              )}
             </p>
             {quote.clientAcceptedAt && (
               <p className="mt-1 text-xs text-green-800">Devis accepté le {formatMgDateTime(quote.clientAcceptedAt)}</p>
@@ -1240,8 +1250,8 @@ export default async function AdminDemandeDetailPage({ params }: Props) {
             </section>
           )}
 
-          <section className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm text-sm">
-            <h2 className="mb-3 text-lg font-semibold">Chauffeur assigné</h2>
+          <section id="affectation" className="scroll-mt-6 rounded-xl border border-gray-200 bg-white p-6 shadow-sm text-sm target:border-orange-400 target:ring-4 target:ring-orange-200">
+            <h2 className="mb-3 text-lg font-semibold">Chauffeur et véhicule</h2>
             {assignedDriver && (
               <div className="mb-3 rounded-lg bg-blue-50 p-3">
                 <p className="font-semibold text-blue-950">
@@ -1253,7 +1263,7 @@ export default async function AdminDemandeDetailPage({ params }: Props) {
                   )}
                 </p>
                 <p className="text-xs text-blue-900">
-                  {assignedDriver.vehicleLabel || 'Véhicule non précisé'}
+                  {assignedDriver.vehicleLabel || <>Véhicule non précisé<AssignShortcut href={`/admin/chauffeurs?modifier=${assignedDriver.id}#chauffeur-${assignedDriver.id}`} kind="vehicle" label="Préciser le véhicule du chauffeur" /></>}
                   {assignedDriver.vehicleSeats ? ` · ${assignedDriver.vehicleSeats} places` : ''}
                   {assignedDriver.phone ? ` · ${assignedDriver.phone}` : ''}
                 </p>
@@ -1294,6 +1304,17 @@ export default async function AdminDemandeDetailPage({ params }: Props) {
                   <option key={d.id} value={d.id}>
                     {d.name}{d.isTemporary ? ' (temporaire)' : ''}{d.vehicleSeats ? ` — ${d.vehicleSeats} pl.` : ''}
                   </option>
+                ))}
+              </select>
+              <select
+                name="vehicleCode"
+                defaultValue={quote.vehicleCode || ''}
+                aria-label="Véhicule"
+                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm"
+              >
+                <option value="">{quote.vehicleCode ? '— Garder le véhicule actuel —' : '— Véhicule à choisir —'}</option>
+                {vehicles.map((v) => (
+                  <option key={v.code} value={v.code}>{v.name}{v.capacity ? ` — ${v.capacity} pl.` : ''}</option>
                 ))}
               </select>
               <FormSubmitButton label="Enregistrer" pendingLabel="…" className="w-full rounded-lg bg-ink px-3 py-1.5 text-sm font-semibold text-white disabled:opacity-60" />

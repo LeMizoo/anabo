@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { AssignShortcut } from '@/components/admin/AssignShortcut'
 import { redirect } from 'next/navigation'
 import { auth } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
@@ -8,7 +9,7 @@ import { deleteDriver, saveDriver, toggleDriver } from './actions'
 
 export const dynamic = 'force-dynamic'
 
-type Props = { searchParams: Promise<{ ok?: string; erreur?: string; new?: string; temporaire?: string }> }
+type Props = { searchParams: Promise<{ ok?: string; erreur?: string; new?: string; temporaire?: string; modifier?: string }> }
 
 type DriverFormValues = {
   id?: string
@@ -76,7 +77,7 @@ export default async function DriversPage({ searchParams }: Props) {
   const session = await auth()
   if (!session) redirect('/admin/login')
   const isSuperAdmin = (session.user as { role?: string })?.role === 'SUPER_ADMIN'
-  const { ok, erreur, new: openNew, temporaire } = await searchParams
+  const { ok, erreur, new: openNew, temporaire, modifier } = await searchParams
 
   const today = new Date(new Date().toISOString().slice(0, 10) + 'T00:00:00.000Z')
   const [drivers, assignedTrips, report] = await Promise.all([
@@ -159,7 +160,7 @@ export default async function DriversPage({ searchParams }: Props) {
             const upcoming = upcomingFor(driver.id)
             const conflicts = conflictRefs.get(driver.id)
             return (
-              <li key={driver.id} className={`rounded-xl border bg-white p-5 shadow-sm ${driver.active ? 'border-gray-200' : 'border-gray-200 opacity-60'}`}>
+              <li key={driver.id} id={`chauffeur-${driver.id}`} className={`scroll-mt-6 rounded-xl border bg-white p-5 shadow-sm target:border-orange-400 target:ring-4 target:ring-orange-200 ${driver.active ? 'border-gray-200' : 'border-gray-200 opacity-60'}`}>
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                   <div className="text-sm">
                     <p className="text-base font-semibold text-gray-900">
@@ -170,9 +171,14 @@ export default async function DriversPage({ searchParams }: Props) {
                     <p className="text-gray-600">
                       {[driver.phone, driver.email, driver.languages].filter(Boolean).join(' · ') || '—'}
                     </p>
-                    {(driver.vehicleLabel || driver.vehicleSeats) && (
+                    {driver.vehicleLabel ? (
                       <p className="text-gray-600">
-                        Véhicule : {driver.vehicleLabel || '—'}{driver.vehicleSeats ? ` (${driver.vehicleSeats} places)` : ''}
+                        Véhicule : {driver.vehicleLabel}{driver.vehicleSeats ? ` (${driver.vehicleSeats} places)` : ''}
+                      </p>
+                    ) : (
+                      <p className="text-orange-700">
+                        Véhicule non précisé{driver.vehicleSeats ? ` (${driver.vehicleSeats} places)` : ''}
+                        <AssignShortcut href={`/admin/chauffeurs?modifier=${driver.id}#chauffeur-${driver.id}`} kind="vehicle" label="Préciser le véhicule" />
                       </p>
                     )}
                     {upcoming.length > 0 ? (
@@ -212,7 +218,7 @@ export default async function DriversPage({ searchParams }: Props) {
                     )}
                   </div>
                 </div>
-                <details className="mt-3">
+                <details className="mt-3" open={modifier === driver.id}>
                   <summary className="cursor-pointer text-sm font-medium text-blue-700">Modifier</summary>
                   <form action={saveDriver} className="mt-3 space-y-3">
                     <DriverFields values={driver} />

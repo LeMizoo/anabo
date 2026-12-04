@@ -95,7 +95,17 @@ export async function assignDriver(formData: FormData) {
     const driver = await prisma.driver.findUnique({ where: { id: driverId }, select: { id: true } })
     if (!driver) throw new Error('Chauffeur introuvable.')
   }
-  await prisma.quoteRequest.update({ where: { id: quoteId }, data: { assignedDriverId: driverId } })
+  // Véhicule (modèle) : facultatif ; vide = on garde le véhicule actuel de la demande
+  const vehicleCode = text(formData, 'vehicleCode', 120)
+  let vehicle: { code: string; name: string } | null = null
+  if (vehicleCode) {
+    vehicle = await prisma.vehicleType.findUnique({ where: { code: vehicleCode }, select: { code: true, name: true } })
+    if (!vehicle) throw new Error('Véhicule introuvable.')
+  }
+  await prisma.quoteRequest.update({
+    where: { id: quoteId },
+    data: { assignedDriverId: driverId, ...(vehicle ? { vehicleCode: vehicle.code, vehicleLabel: vehicle.name } : {}) },
+  })
   revalidatePath(`/admin/demandes/${quoteId}`)
   refresh()
   redirect(`/admin/demandes/${quoteId}`)

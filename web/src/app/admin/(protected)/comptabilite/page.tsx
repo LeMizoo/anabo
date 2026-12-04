@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { AssignShortcut } from '@/components/admin/AssignShortcut'
 import { redirect } from 'next/navigation'
 import { Download } from 'lucide-react'
 import { getCurrentAdmin } from '@/lib/admin-access'
@@ -237,7 +238,7 @@ export default async function AccountingPage({ searchParams }: Props) {
                     {t.archived && <span className="ml-2 text-xs text-gray-400">archivé</span>}
                   </p>
                   <p className="text-gray-700">{t.client} · <span className="text-gray-500">{t.circuit}</span></p>
-                  <p className="text-xs text-gray-500">Chauffeur : {t.driverName || <span className="text-orange-700">non affecté</span>}</p>
+                  <p className="text-xs text-gray-500">Chauffeur : {t.driverName || <><span className="text-orange-700">non affecté</span><AssignShortcut href={`/admin/demandes/${t.id}#affectation`} kind="driver" /></>}</p>
                   {t.total === null ? (
                     <p className="text-xs font-medium text-amber-700">Montant non saisi</p>
                   ) : (

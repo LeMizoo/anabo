@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { AssignShortcut } from '@/components/admin/AssignShortcut'
 import { redirect } from 'next/navigation'
 import { getCurrentAdmin } from '@/lib/admin-access'
 import { formatAmount } from '@/lib/payment-settings'
@@ -214,7 +215,10 @@ export default async function PlanningPage({ searchParams }: Props) {
                       )}{' '}
                       <span className="text-gray-400">· {trip.reference}</span>
                       <p className="text-gray-600">{trip.circuit}</p>
-                      <p className="text-xs text-gray-500">{trip.travellers} · {trip.vehicle}</p>
+                      <p className="text-xs text-gray-500">
+                        {trip.travellers} ·{' '}
+                        {trip.vehicle !== '—' ? trip.vehicle : <><span className="text-orange-700">véhicule non choisi</span>{!isDriver && <AssignShortcut href={`/admin/demandes/${trip.id}#affectation`} kind="vehicle" label="Choisir le véhicule" />}</>}
+                      </p>
                       {isDriver && trip.allowance && (
                         <p className="text-xs text-gray-700">
                           Votre indemnité : <strong>{trip.allowance}</strong>{' '}
@@ -227,7 +231,7 @@ export default async function PlanningPage({ searchParams }: Props) {
                         <a href={`tel:${trip.phone.replace(/[^\d+]/g, '')}`} className="text-xs font-medium text-blue-700 hover:underline">Client : {trip.phone}</a>
                       )}
                       <p className={`text-xs ${trip.driver ? 'text-gray-600' : 'text-orange-700'}`}>
-                        Chauffeur : {trip.driver || 'non affecté'}
+                        Chauffeur : {trip.driver || <>non affecté{!isDriver && <AssignShortcut href={`/admin/demandes/${trip.id}#affectation`} kind="driver" />}</>}
                       </p>
                       {overlaps.has(trip.id) && (
                         <p className="mt-1 text-xs font-semibold text-red-700">
