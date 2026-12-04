@@ -11,6 +11,8 @@ export type AdminAlerts = {
   quotesToFollowUp: number
   capacityIssues: number
   depositsPending: number
+  /** Demandes avec des documents envoyés par le client, pas encore consultés */
+  documentsToReview: number
   total: number
 }
 
@@ -21,7 +23,7 @@ export type AdminAlerts = {
  * - devis envoyés depuis plus de 7 jours sans réponse (à relancer).
  */
 export async function getAdminAlerts(): Promise<AdminAlerts> {
-  const [newRequests, quotesToSend, quotesToFollowUp, capacity, depositsPending] = await Promise.all([
+  const [newRequests, quotesToSend, quotesToFollowUp, capacity, depositsPending, documentsToReview] = await Promise.all([
     prisma.quoteRequest.count({ where: { ...NOT_ARCHIVED, status: 'NOUVEAU' } }),
     prisma.quoteRequest.count({ where: { ...NOT_ARCHIVED, status: 'CONTACTE' } }),
     prisma.quoteRequest.count({
@@ -30,6 +32,11 @@ export async function getAdminAlerts(): Promise<AdminAlerts> {
     getCapacityReport().catch(() => ({ shortages: [], driverConflicts: [] })),
     // Voyages confirmés dont l'acompte n'est pas encore reçu
     prisma.quoteRequest.count({ where: { ...NOT_ARCHIVED, status: 'CONFIRME', depositPaidAt: null } }),
+    // Table absente tant que la migration 0022 n'est pas passée : 0
+    prisma.quoteDocument
+      .findMany({ where: { source: 'CLIENT', seenAt: null, deletedAt: null }, select: { quoteId: true }, distinct: ['quoteId'] })
+      .then((rows) => rows.length)
+      .catch(() => 0),
   ])
   // Chevauchements sans assez de véhicules/chauffeurs + doubles affectations d'un chauffeur.
   const capacityIssues = capacity.shortages.length + capacity.driverConflicts.length
@@ -39,6 +46,7 @@ export async function getAdminAlerts(): Promise<AdminAlerts> {
     quotesToFollowUp,
     capacityIssues,
     depositsPending,
-    total: newRequests + quotesToSend + quotesToFollowUp + capacityIssues + depositsPending,
+    documentsToReview,
+    total: newRequests + quotesToSend + quotesToFollowUp + capacityIssues + depositsPending + documentsToReview,
   }
 }

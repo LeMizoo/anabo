@@ -30,6 +30,9 @@ import { AssignShortcut } from '@/components/admin/AssignShortcut'
 import { QuotePaymentForm } from '@/components/admin/QuotePaymentForm'
 import { CancelPaymentForm } from '@/components/admin/CancelPaymentForm'
 import { PAYMENT_KIND_LABELS, PAYMENT_METHOD_LABELS, legacyDepositAmount, type PaymentKind } from '@/lib/payments'
+import { AdminDocumentUpload } from '@/components/admin/AdminDocumentUpload'
+import { DOCUMENT_KIND_LABELS, formatFileSize, type DocumentKind } from '@/lib/document-kinds'
+import { markDocumentsSeenAction, removeDocumentAction, toggleDocumentShareAction } from '@/lib/document-actions'
 import { QuoteInteractionForm } from '@/components/admin/QuoteInteractionForm'
 import { QuoteNegotiationForm } from '@/components/admin/QuoteNegotiationForm'
 import { INTERACTION_CHANNEL_LABELS, INTERACTION_DIRECTION_LABELS, channelForSource, clientKey, isInteractionChannel, isInteractionDirection } from '@/lib/crm'
@@ -203,6 +206,11 @@ export default async function AdminDemandeDetailPage({ params }: Props) {
     .findMany({ where: { quoteId: quote.id }, orderBy: [{ paidAt: 'asc' }, { createdAt: 'asc' }] })
     .catch(() => null)
   const payCurrency = (quote.quoteCurrency || 'EUR').toUpperCase()
+  // Documents (null = table absente tant que la migration 0022 n'est pas passée)
+  const documents = await prisma.quoteDocument
+    .findMany({ where: { quoteId: quote.id, deletedAt: null }, orderBy: { createdAt: 'desc' } })
+    .catch(() => null)
+  const unseenDocuments = (documents || []).filter((d) => d.source === 'CLIENT' && !d.seenAt).length
   const activePayments = (payments || []).filter((p) => !p.cancelledAt)
   const legacyDeposit = legacyDepositAmount(quote, activePayments, deposit)
   const paidTotal = activePayments.filter((p) => p.currency === payCurrency).reduce((sum, p) => sum + p.amount, 0) + legacyDeposit
@@ -1074,6 +1082,61 @@ export default async function AdminDemandeDetailPage({ params }: Props) {
                       : null
                   }
                 />
+              </>
+            )}
+          </section>
+
+          <section id="documents" className="scroll-mt-6 rounded-xl border border-gray-200 bg-white p-6 shadow-sm text-sm print:hidden target:ring-4 target:ring-orange-200" aria-labelledby="documents-title">
+            <div className="mb-1 flex flex-wrap items-baseline justify-between gap-2">
+              <h2 id="documents-title" className="text-lg font-semibold">
+                Documents
+                {unseenDocuments > 0 && <span className="ml-2 rounded-full bg-accent px-2 py-0.5 text-xs font-semibold text-white">{unseenDocuments} nouveau{unseenDocuments > 1 ? 'x' : ''}</span>}
+              </h2>
+              {unseenDocuments > 0 && (
+                <form action={markDocumentsSeenAction}>
+                  <input type="hidden" name="quoteId" value={quote.id} />
+                  <button className="text-xs font-medium text-blue-700 hover:underline">Tout marquer comme vu</button>
+                </form>
+              )}
+            </div>
+            <p className="mb-4 text-xs text-gray-500">Fichiers rangés dans un dossier privé du serveur. Le client peut aussi en envoyer depuis son lien de suivi (preuve de paiement, passeport, billet).</p>
+            {documents === null ? (
+              <p className="rounded-lg bg-amber-50 p-3 text-amber-900">Documents indisponibles : exécutez le script 0022_quote_documents_phpmyadmin.sql.</p>
+            ) : (
+              <>
+                {documents.length > 0 && (
+                  <ul className="mb-5 divide-y divide-gray-100 rounded-lg border border-gray-100">
+                    {documents.map((d) => (
+                      <li key={d.id} className={`flex flex-wrap items-start justify-between gap-3 px-3 py-2.5 ${d.source === 'CLIENT' && !d.seenAt ? 'bg-orange-50' : ''}`}>
+                        <div className="min-w-0">
+                          <a href={`/admin/demandes/${quote.id}/documents/${d.id}`} target="_blank" rel="noopener" className="break-all font-semibold text-blue-700 hover:underline">{d.originalName}</a>
+                          <p className="text-xs text-gray-500">
+                            {DOCUMENT_KIND_LABELS[d.kind as DocumentKind]?.fr || d.kind} · {formatFileSize(d.size)} · {d.source === 'CLIENT' ? 'envoyé par le client' : `ajouté par ${d.uploadedBy}`} · {mgDateTime(d.createdAt)}
+                          </p>
+                          {d.note && <p className="text-xs text-gray-700">« {d.note} »</p>}
+                          {d.source === 'CLIENT' && !d.seenAt && <p className="text-xs font-semibold text-accent">Nouveau</p>}
+                          {d.source === 'EQUIPE' && d.sharedWithClient && <p className="text-xs text-green-700">Visible par le client</p>}
+                        </div>
+                        <div className="flex flex-col items-end gap-1 text-xs">
+                          {d.kind === 'PREUVE_PAIEMENT' && <a href="#paiements" className="font-medium text-blue-700 hover:underline">Enregistrer le paiement</a>}
+                          {d.source === 'EQUIPE' && (
+                            <form action={toggleDocumentShareAction}>
+                              <input type="hidden" name="documentId" value={d.id} />
+                              <button className="text-gray-600 hover:underline">{d.sharedWithClient ? 'Ne plus partager' : 'Partager avec le client'}</button>
+                            </form>
+                          )}
+                          {isSuperAdmin && (
+                            <form action={removeDocumentAction}>
+                              <input type="hidden" name="documentId" value={d.id} />
+                              <button className="text-gray-400 hover:text-red-700 hover:underline">Retirer</button>
+                            </form>
+                          )}
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <AdminDocumentUpload quoteId={quote.id} />
               </>
             )}
           </section>

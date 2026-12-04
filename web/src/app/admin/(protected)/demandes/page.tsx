@@ -48,6 +48,11 @@ export default async function AdminDemandesPage({ searchParams }: Props) {
   const sortMode = sort === 'depart' ? 'depart' : 'recent'
   const followUp = !archivesView && suivi === 'relance'
   const depositView = !archivesView && suivi === 'acompte'
+  // Demandes avec des documents envoyés par le client, pas encore consultés (cloche de l'Admin)
+  const documentsView = !archivesView && suivi === 'documents'
+  const documentQuoteIds = documentsView
+    ? await prisma.quoteDocument.findMany({ where: { source: 'CLIENT', seenAt: null, deletedAt: null }, select: { quoteId: true }, distinct: ['quoteId'] }).then((rows) => rows.map((r) => r.quoteId)).catch(() => [])
+    : []
   const followUpLimit = new Date(Date.now() - FOLLOW_UP_DAYS * 86_400_000)
 
   const searchWhere: Prisma.QuoteRequestWhereInput = search
@@ -77,7 +82,7 @@ export default async function AdminDemandesPage({ searchParams }: Props) {
 
   const whereClause: Prisma.QuoteRequestWhereInput = {
     ...baseWhere,
-    ...(followUp ? followUpWhere : depositView ? depositWhere : isQuoteStatus(status) ? { status } : {}),
+    ...(followUp ? followUpWhere : depositView ? depositWhere : documentsView ? { id: { in: documentQuoteIds } } : isQuoteStatus(status) ? { status } : {}),
   }
 
   const orderBy: Prisma.QuoteRequestOrderByWithRelationInput[] = archivesView
@@ -114,7 +119,7 @@ export default async function AdminDemandesPage({ searchParams }: Props) {
       q: search || undefined,
       status: isQuoteStatus(status) ? status : undefined,
       sort: sortMode === 'depart' ? 'depart' : undefined,
-      suivi: followUp ? 'relance' : depositView ? 'acompte' : undefined,
+      suivi: followUp ? 'relance' : depositView ? 'acompte' : documentsView ? 'documents' : undefined,
       page: currentPage > 1 ? String(currentPage) : undefined,
       type: typeFilter || undefined,
       source: sourceFilter || undefined,

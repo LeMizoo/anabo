@@ -12,6 +12,9 @@ import { calendarDaysBetween, getCancellationStatus } from '@/lib/cancellation'
 import { getPaymentSettings, depositAmount, formatAmount } from '@/lib/payment-settings'
 import { parseVehicleEstimateSnapshot, type FuelEstimateSnapshot } from '@/lib/trip-pricing'
 import { legacyDepositAmount } from '@/lib/payments'
+import { ClientDocumentUpload } from '@/components/customer/ClientDocumentUpload'
+import { DOCUMENT_KIND_LABELS, type DocumentKind } from '@/lib/document-kinds'
+import { Paperclip } from 'lucide-react'
 
 const REFERENCE_PATTERN = /^AR-[A-Z0-9]+-[A-F0-9]+$/
 
@@ -139,6 +142,13 @@ export default async function DevisPage({ params, searchParams }: Props) {
   const receipts = hasValidToken
     ? await prisma.quotePayment.findMany({ where: { quoteId: quote.id, cancelledAt: null }, orderBy: { paidAt: 'asc' } }).catch(() => [])
     : []
+  // Documents envoyés par le client ou partagés par l'équipe (table absente tant que la migration 0022 n'est pas passée)
+  const clientDocuments = hasValidToken
+    ? await prisma.quoteDocument
+        .findMany({ where: { quoteId: quote.id, deletedAt: null, OR: [{ source: 'CLIENT' }, { sharedWithClient: true }] }, orderBy: { createdAt: 'asc' } })
+        .catch(() => null)
+    : null
+  const docHref = (id: string) => `/api/devis-documents?ref=${encodeURIComponent(quote.reference)}&token=${encodeURIComponent(token || '')}&doc=${id}`
   const pdfHref = (type: string, paymentId?: string) =>
     `/api/devis-pdf?ref=${encodeURIComponent(quote.reference)}&token=${encodeURIComponent(token || '')}&type=${type}${paymentId ? `&paiement=${paymentId}` : ''}`
   const hasQuotePdf = quote.status === 'DEVIS_ENVOYE' || quote.status === 'CONFIRME'
@@ -315,7 +325,7 @@ export default async function DevisPage({ params, searchParams }: Props) {
           </p>
         )}
 
-        {hasValidToken && (hasQuotePdf || quote.depositPaidAt || receipts.length > 0) && (
+        {hasValidToken && (hasQuotePdf || quote.depositPaidAt || receipts.length > 0 || clientDocuments !== null) && (
           <section className="mt-6 rounded-xl border border-ink/10 bg-white p-5 text-sm text-ink" aria-labelledby="client-docs-title">
             <h2 id="client-docs-title" className="text-lg font-semibold">{dc.title}</h2>
             <ul className="mt-3 space-y-2">
@@ -332,11 +342,22 @@ export default async function DevisPage({ params, searchParams }: Props) {
                   </a>
                 </li>
               ))}
+              {(clientDocuments || []).map((d) => (
+                <li key={d.id}>
+                  <a href={docHref(d.id)} target="_blank" rel="noopener" className="inline-flex items-center gap-2 font-medium text-ink underline underline-offset-4">
+                    <Paperclip className="h-4 w-4" aria-hidden="true" />
+                    {DOCUMENT_KIND_LABELS[d.kind as DocumentKind]?.[safeLocale(locale)] || d.kind} · {d.originalName}
+                  </a>
+                </li>
+              ))}
             </ul>
             {receipts.length > 0 && typeof quote.quoteTotalAmount === 'number' && (
               <p className="mt-3 text-xs text-ink/70">
                 {dc.paid} : {formatAmount(paidSum, quote.quoteCurrency, intlLocale)} · {dc.remaining} : <strong>{formatAmount(Math.max(0, quote.quoteTotalAmount - paidSum), quote.quoteCurrency, intlLocale)}</strong>
               </p>
+            )}
+            {clientDocuments !== null && quote.status !== 'PERDU' && token && (
+              <ClientDocumentUpload reference={quote.reference} token={token} locale={safeLocale(locale)} />
             )}
           </section>
         )}

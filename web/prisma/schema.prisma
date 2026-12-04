@@ -453,3 +453,31 @@ model QuotePayment {
 
   @@index([quoteId, paidAt])
 }
+
+/// Documents d'une demande (preuves de paiement, passeports, billets, factures…), rangés dans un dossier privé du serveur.
+/// Un document retiré est masqué (deletedAt), jamais effacé de la base.
+model QuoteDocument {
+  id               String    @id @default(cuid()) @db.VarChar(30)
+  quoteId          String    @db.VarChar(30)
+  /// PREUVE_PAIEMENT | PASSEPORT | BILLET | FACTURE | AUTRE
+  kind             String    @db.VarChar(20)
+  originalName     String    @db.VarChar(191)
+  /// Chemin relatif dans le dossier des documents : <quoteId>/<nom aléatoire>.<ext>
+  storedName       String    @db.VarChar(191)
+  mimeType         String    @db.VarChar(100)
+  size             Int
+  /// CLIENT (déposé depuis le lien de suivi) | EQUIPE (ajouté dans l'Admin)
+  source           String    @db.VarChar(10)
+  uploadedBy       String    @db.VarChar(191)
+  note             String?   @db.VarChar(500)
+  /// Document de l'équipe visible par le client sur sa page de suivi
+  sharedWithClient Boolean   @default(false)
+  /// Document du client consulté par l'équipe (vide = nouveau)
+  seenAt           DateTime?
+  createdAt        DateTime  @default(now())
+  deletedAt        DateTime?
+  deletedBy        String?   @db.VarChar(191)
+
+  @@index([quoteId, createdAt])
+  @@index([source, seenAt])
+}

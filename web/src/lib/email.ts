@@ -673,3 +673,17 @@ export async function sendPaymentReceivedEmail(data: {
     `,
   })
 }
+
+/** E-mail à l'équipe : un client a déposé un document depuis son lien de suivi. */
+export async function sendClientDocumentAdminEmail(data: { quoteId: string; reference: string; clientName: string; kindLabel: string }) {
+  await sendMail({
+    from: FROM_EMAIL,
+    to: ADMIN_EMAIL,
+    subject: `Document reçu — ${data.reference} (${data.kindLabel})`,
+    html: `
+      <p>${escapeHtml(data.clientName)} a envoyé un document depuis son lien de suivi : <strong>${escapeHtml(data.kindLabel)}</strong>.</p>
+      <p style="margin: 24px 0;"><a href="${SITE_URL}/admin/demandes/${encodeURIComponent(data.quoteId)}#documents" style="background-color: #13302A; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: bold; display: inline-block;">Voir le document</a></p>
+      <p style="font-size: 13px; color: #6b7280;">S’il s’agit d’une preuve de paiement, vérifiez la réception puis enregistrez le paiement dans « Paiements et reçus ».</p>
+    `,
+  })
+}

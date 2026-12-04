@@ -33,6 +33,7 @@ export async function GET(request: Request) {
     alerts.quotesToFollowUp && `${alerts.quotesToFollowUp} devis à relancer`,
     alerts.capacityIssues && `${alerts.capacityIssues} chevauchement(s) de voyages : ajoutez des véhicules/chauffeurs en renfort`,
     alerts.depositsPending && `${alerts.depositsPending} acompte(s) en attente`,
+    alerts.documentsToReview && `${alerts.documentsToReview} demande(s) avec des documents reçus à consulter`,
   ].filter(Boolean)
 
   const result = await sendPushToAdmins({
