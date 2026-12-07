@@ -8,6 +8,9 @@ import { getPaymentSettings } from '@/lib/payment-settings'
 
 type Props = { params: Promise<{ locale: string }> }
 export function generateStaticParams() { return locales.map((locale) => ({ locale })) }
+
+// Réglages de paiement relus en base toutes les 5 minutes (la page ne dépend plus de la base au moment du build)
+export const revalidate = 300
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params
   const content = getLegalPage('payment-terms', locale)

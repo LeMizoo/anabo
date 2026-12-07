@@ -113,6 +113,8 @@ Objectif : faire d’ANABO une véritable entreprise touristique et de location 
   - **Bloc « Documents »** sur chaque demande : l’équipe ajoute un fichier (preuve de paiement, passeport, billet, facture, autre ; PDF, JPG, PNG, WEBP ou HEIC, 8 Mo maximum), peut le rendre **visible par le client**, et le consulte en un clic. Seul le super admin peut **retirer** un document (masqué, jamais effacé).
   - **Dépôt par le client** depuis sa page de suivi (lien signé) : preuve de paiement, passeport, billet ou autre, avec un message. Garde-fous : 20 documents par demande, 10 envois par heure. L’équipe est prévenue (notification, e-mail, cloche « Documents reçus des clients » → `/admin/demandes?suivi=documents`) ; un document est marqué « vu » dès qu’il est ouvert. Lien « Enregistrer le paiement » à côté d’une preuve de paiement.
   - **Stockage** : dossier privé `~/anabo-documents` du serveur (en dehors du site, jamais accessible par une adresse web, conservé lors des déploiements, inclus dans les sauvegardes du compte cPanel ; modifiable avec la variable `DOCUMENTS_DIR`). Le type réel du fichier est vérifié d’après son contenu, pas son extension.
+- **Affichage Simple / Avancé** (`web/src/lib/admin-mode.ts`, `AdminModeToggle`, `AdvancedBlock`) : interrupteur dans le menu de l’Admin, choix mémorisé sur l’appareil (cookie `anabo-admin-mode`), avancé par défaut pour le super admin, simple pour les admins, sans objet pour les chauffeurs. En mode simple, le menu garde Tableau de bord, Demandes, Planning, Chauffeurs et Mon compte ; Clients, Comptabilité, Prix, Promotions, Paiement et Utilisateurs passent sous « Plus d’options ». Sur la fiche d’une demande, les blocs avancés (préparation du voyage, estimation détaillée, journal, négociation, prestation et origine, modification du voyage, autres demandes, zone sensible) sont repliés sous leur titre ; aucune fonction n’est retirée.
+- **Pages Conditions de paiement et Annulation** : rafraîchies toutes les 5 minutes en production (`revalidate = 300`), pour toujours afficher les réglages de paiement à jour, même si la base n’était pas joignable au moment du build.
 - **Clients sans e-mail** : aucun e-mail automatique n’est tenté (statut, acompte, modification de voyage) ; l’Admin rappelle de partager le lien de devis par WhatsApp.
 
 Règles : préserver l’existant (My Way, connexion Google, formulaires, base), FR / EN / IT, contenus et médias conservés ; aucune modification, migration, validation Git ou mise en production sans accord.
@@ -194,6 +196,10 @@ Les migrations Prisma sont dans `web/prisma/migrations/` (0001 à 0022) et les s
 - 0022 (documents des demandes : table `QuoteDocument`) : `web/prisma/deploy/0022_quote_documents_phpmyadmin.sql` ; table présente en production (vérifiée le 04/12/2026).
 
 ## Déploiement (production)
+
+> **Nouveau serveur depuis le 07/12/2026** : l’hébergement Simafri est passé de cPanel à **DirectAdmin** (https://web3.simafri.cloud/evo/). Le site accède à la base sur `localhost`. Le port MySQL n’est plus ouvert sur Internet : depuis un poste de développement, la base se joint par un tunnel SSH (`ssh -N -L 3307:127.0.0.1:3306 anabomg1@anabo.mg`, puis hôte `127.0.0.1`, port `3307`), après avoir ajouté sa clé dans DirectAdmin → Advanced Features → SSH Keys.
+>
+> **Tâche planifiée** (DirectAdmin → Cron Jobs, créée le 07/12/2026) : chaque jour à 8 h (heure de Madagascar), `curl --silent -H "x-cron-key: …" https://roadtrip.anabo.mg/api/cron/admin-reminders`. La valeur de `CRON_SECRET` est uniquement dans le `.env` du serveur.
 
 1. Construire en local : `cd web && npm run build`.
 2. Créer l’archive : `tar --exclude='.next/cache' -czf next-build-AAAAMMJJ.tar.gz .next public/admin-sw.js public/videos/rn7.mp4 public/videos/valahara.mp4 public/sary/vonjy-accueil.jpeg`.

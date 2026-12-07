@@ -27,6 +27,8 @@ import { getPaymentSettings, depositAmount, formatAmount } from '@/lib/payment-s
 import { TripModificationForm } from '@/components/admin/TripModificationForm'
 import { QuoteCommercialForm } from '@/components/admin/QuoteCommercialForm'
 import { AssignShortcut } from '@/components/admin/AssignShortcut'
+import { AdvancedBlock } from '@/components/admin/AdvancedBlock'
+import { getAdminMode } from '@/lib/admin-mode'
 import { QuotePaymentForm } from '@/components/admin/QuotePaymentForm'
 import { CancelPaymentForm } from '@/components/admin/CancelPaymentForm'
 import { PAYMENT_KIND_LABELS, PAYMENT_METHOD_LABELS, legacyDepositAmount, type PaymentKind } from '@/lib/payments'
@@ -148,6 +150,8 @@ export default async function AdminDemandeDetailPage({ params }: Props) {
   if (!quote) notFound()
 
   const isSuperAdmin = (session.user as { role?: string })?.role === 'SUPER_ADMIN'
+  // Mode simple : les blocs avancés sont repliés (un clic les ouvre)
+  const simple = (await getAdminMode((session.user as { role?: string })?.role || '')) === 'simple'
   // Sans e-mail (dossier WhatsApp/téléphone), pas de regroupement ici : voir la fiche client.
   const otherQuotes = !quote.email ? [] : await prisma.quoteRequest.findMany({
     where: { email: quote.email, NOT: { id: quote.id } },
@@ -583,6 +587,7 @@ export default async function AdminDemandeDetailPage({ params }: Props) {
             </dl>
           </section>
 
+          <AdvancedBlock simple={simple} title="Préparation du voyage (saison, routes, durée)">
           <section className="rounded-xl border border-blue-200 bg-blue-50 p-6 shadow-sm space-y-5">
             <div>
               <h2 className="text-lg font-semibold text-blue-950">
@@ -699,7 +704,9 @@ export default async function AdminDemandeDetailPage({ params }: Props) {
               </div>
             </form>
           </section>
+          </AdvancedBlock>
 
+          <AdvancedBlock simple={simple} title="Estimation détaillée et carburant" show={!!(vehicleEstimate || estimate)}>
           {vehicleEstimate && (
             <section className="rounded-xl border border-green-200 bg-green-50 p-6 shadow-sm">
               <div className="flex flex-wrap items-start justify-between gap-3">
@@ -940,6 +947,7 @@ export default async function AdminDemandeDetailPage({ params }: Props) {
               </p>
             </section>
           )}
+          </AdvancedBlock>
 
           {!estimate && quote.circuitSlug === 'sur-mesure' && (
             <section className="rounded-xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-950">
@@ -1141,6 +1149,7 @@ export default async function AdminDemandeDetailPage({ params }: Props) {
             )}
           </section>
 
+          <AdvancedBlock simple={simple} title="Journal des échanges">
           <section className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm text-sm print:hidden" aria-labelledby="journal-title">
             <div className="mb-1 flex flex-wrap items-baseline justify-between gap-2">
               <h2 id="journal-title" className="text-lg font-semibold">Journal des échanges</h2>
@@ -1173,6 +1182,7 @@ export default async function AdminDemandeDetailPage({ params }: Props) {
               </>
             )}
           </section>
+          </AdvancedBlock>
         </div>
 
         <aside className="space-y-4">
@@ -1325,6 +1335,7 @@ export default async function AdminDemandeDetailPage({ params }: Props) {
             </section>
           )}
 
+          <AdvancedBlock simple={simple} title="Négociation (prix proposé, remise)">
           <section className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm text-sm print:hidden" aria-labelledby="negotiation-title">
             <h2 id="negotiation-title" className="mb-1 text-lg font-semibold">Négociation</h2>
             <p className="mb-4 text-xs text-gray-500">Prix proposé au client et remise éventuelle, avec son motif. Le montant final reste le « montant total » du devis.</p>
@@ -1337,7 +1348,9 @@ export default async function AdminDemandeDetailPage({ params }: Props) {
               quoteTotalAmount={quote.quoteTotalAmount}
             />
           </section>
+          </AdvancedBlock>
 
+          <AdvancedBlock simple={simple} title="Prestation et origine du contact">
           <section className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm text-sm print:hidden" aria-labelledby="commercial-title">
             <h2 id="commercial-title" className="mb-1 text-lg font-semibold">Prestation et origine</h2>
             <p className="mb-4 text-xs text-gray-500">Type de prestation demandé et canal par lequel le client est arrivé.</p>
@@ -1348,7 +1361,9 @@ export default async function AdminDemandeDetailPage({ params }: Props) {
               sourceDetail={quote.sourceDetail}
             />
           </section>
+          </AdvancedBlock>
 
+          <AdvancedBlock simple={simple} title="Modifier le voyage" show={quote.status !== 'PERDU'}>
           {quote.status !== 'PERDU' && (
             <section className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm text-sm print:hidden" aria-labelledby="trip-modification-title">
               <h2 id="trip-modification-title" className="mb-1 text-lg font-semibold">Modifier le voyage</h2>
@@ -1398,6 +1413,7 @@ export default async function AdminDemandeDetailPage({ params }: Props) {
               )}
             </section>
           )}
+          </AdvancedBlock>
 
           <section id="affectation" className="scroll-mt-6 rounded-xl border border-gray-200 bg-white p-6 shadow-sm text-sm target:border-orange-400 target:ring-4 target:ring-orange-200">
             <h2 className="mb-3 text-lg font-semibold">Chauffeur et véhicule</h2>
@@ -1524,6 +1540,7 @@ export default async function AdminDemandeDetailPage({ params }: Props) {
             </section>
           )}
 
+          <AdvancedBlock simple={simple} title="Autres demandes du client" show={otherQuotes.length > 0}>
           {otherQuotes.length > 0 && (
             <section className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm text-sm">
               <h2 className="mb-2 text-lg font-semibold">Autres demandes ({quote.email})</h2>
@@ -1540,7 +1557,9 @@ export default async function AdminDemandeDetailPage({ params }: Props) {
               </ul>
             </section>
           )}
+          </AdvancedBlock>
 
+          <AdvancedBlock simple={simple} title="Zone sensible" show={isSuperAdmin}>
           {isSuperAdmin && (
             <section className="rounded-xl border border-red-200 bg-red-50/50 p-5 print:hidden">
               <h2 className="mb-1 text-sm font-semibold text-red-900">Zone sensible</h2>
@@ -1550,6 +1569,7 @@ export default async function AdminDemandeDetailPage({ params }: Props) {
               <DeleteQuoteForm quoteId={quote.id} reference={quote.reference} />
             </section>
           )}
+          </AdvancedBlock>
         </aside>
       </div>
     </div>

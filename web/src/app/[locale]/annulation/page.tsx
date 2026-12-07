@@ -209,6 +209,9 @@ export function generateStaticParams() {
   return locales.map((locale) => ({ locale }))
 }
 
+// Réglages de paiement relus en base toutes les 5 minutes (la page ne dépend plus de la base au moment du build)
+export const revalidate = 300
+
 const card = 'rounded-2xl border border-slate-200 bg-white p-6'
 const h2 = 'text-2xl font-semibold text-[#13302A]'
 

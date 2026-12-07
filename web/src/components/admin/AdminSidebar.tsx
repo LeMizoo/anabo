@@ -3,12 +3,13 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { LayoutDashboard, FileText, LogOut, Home, Server, Database, ExternalLink, Users, Mail, Menu, X, UserCircle, CircleDollarSign, CalendarDays, Car, Wallet, Calculator, BadgePercent, Contact, type LucideIcon } from 'lucide-react'
+import { LayoutDashboard, FileText, LogOut, Home, Server, Database, ExternalLink, Users, Mail, Menu, X, UserCircle, CircleDollarSign, CalendarDays, Car, Wallet, Calculator, BadgePercent, Contact, ChevronDown, type LucideIcon } from 'lucide-react'
 import { signOut } from 'next-auth/react'
 import { AlertBell } from './AlertBell'
+import { AdminModeToggle } from './AdminModeToggle'
 import type { AdminAlerts } from '@/lib/admin-alerts'
 
-export function AdminSidebar({ userRole, alerts }: { userRole: string; alerts: AdminAlerts | null }) {
+export function AdminSidebar({ userRole, alerts, mode = 'avance' }: { userRole: string; alerts: AdminAlerts | null; mode?: 'simple' | 'avance' }) {
   const pathname = usePathname()
   const [isOpen, setIsOpen] = useState(false)
 
@@ -32,6 +33,14 @@ export function AdminSidebar({ userRole, alerts }: { userRole: string; alerts: A
     { label: 'Utilisateurs', href: '/admin/utilisateurs', icon: Users },
   ] : []
   const accountItems = [{ label: 'Mon compte', href: '/admin/mon-compte', icon: UserCircle }]
+
+  // Mode simple : l'essentiel du quotidien ; Clients et les réglages passent sous « Plus d'options ».
+  const simple = !isDriver && mode === 'simple'
+  const isClients = (item: { href: string }) => item.href === '/admin/clients'
+  const workItems = simple ? primaryItems.filter((item) => !isClients(item)) : primaryItems
+  const advancedItems = simple ? [...primaryItems.filter(isClients), ...adminItems] : []
+  const onAdvancedPage = advancedItems.some((item) => pathname === item.href || pathname.startsWith(`${item.href}/`))
+  const [showAdvanced, setShowAdvanced] = useState(onAdvancedPage)
 
   function renderItems(items: { label: string; href: string; icon: LucideIcon }[]) {
     return items.map((item) => {
@@ -97,13 +106,34 @@ export function AdminSidebar({ userRole, alerts }: { userRole: string; alerts: A
         <nav className="mt-6 flex-1 space-y-5 overflow-y-auto px-4">
           <section className="space-y-1">
             <p className="mb-2 px-4 text-xs font-semibold uppercase tracking-wider text-white/50">Espace de travail</p>
-            {renderItems(primaryItems)}
+            {renderItems(workItems)}
           </section>
 
-          {adminItems.length > 0 && <section className="space-y-1 border-t border-white/10 pt-4">
+          {simple && advancedItems.length > 0 && (
+            <section className="space-y-1 border-t border-white/10 pt-4">
+              <button
+                type="button"
+                onClick={() => setShowAdvanced((v) => !v)}
+                aria-expanded={showAdvanced}
+                className="flex w-full items-center justify-between rounded-lg px-4 py-2 text-xs font-semibold uppercase tracking-wider text-white/50 hover:bg-white/10 hover:text-white"
+              >
+                Plus d’options
+                <ChevronDown className={`h-4 w-4 transition ${showAdvanced ? 'rotate-180' : ''}`} aria-hidden="true" />
+              </button>
+              {showAdvanced && renderItems(advancedItems)}
+            </section>
+          )}
+
+          {!simple && adminItems.length > 0 && <section className="space-y-1 border-t border-white/10 pt-4">
             <p className="mb-2 px-4 text-xs font-semibold uppercase tracking-wider text-white/50">Administration</p>
             {renderItems(adminItems)}
           </section>}
+
+          {!isDriver && (
+            <section className="border-t border-white/10 pt-4">
+              <AdminModeToggle mode={mode} />
+            </section>
+          )}
 
           <section className="space-y-1 border-t border-white/10 pt-4">
             <p className="mb-2 px-4 text-xs font-semibold uppercase tracking-wider text-white/50">Compte</p>
