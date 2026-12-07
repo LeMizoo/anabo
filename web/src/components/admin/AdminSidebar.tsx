@@ -104,6 +104,12 @@ export function AdminSidebar({ userRole, alerts, mode = 'avance' }: { userRole: 
         </div>
 
         <nav className="mt-6 flex-1 space-y-5 overflow-y-auto px-4">
+          {!isDriver && (
+            <section className="border-b border-white/10 pb-4">
+              <AdminModeToggle mode={mode} />
+            </section>
+          )}
+
           <section className="space-y-1">
             <p className="mb-2 px-4 text-xs font-semibold uppercase tracking-wider text-white/50">Espace de travail</p>
             {renderItems(workItems)}
@@ -128,12 +134,6 @@ export function AdminSidebar({ userRole, alerts, mode = 'avance' }: { userRole: 
             <p className="mb-2 px-4 text-xs font-semibold uppercase tracking-wider text-white/50">Administration</p>
             {renderItems(adminItems)}
           </section>}
-
-          {!isDriver && (
-            <section className="border-t border-white/10 pt-4">
-              <AdminModeToggle mode={mode} />
-            </section>
-          )}
 
           <section className="space-y-1 border-t border-white/10 pt-4">
             <p className="mb-2 px-4 text-xs font-semibold uppercase tracking-wider text-white/50">Compte</p>
