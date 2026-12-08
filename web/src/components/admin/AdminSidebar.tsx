@@ -43,6 +43,9 @@ export function AdminSidebar({ userRole, alerts, mode = 'avance' }: { userRole: 
   const onAdvancedPage = advancedItems.some((item) => pathname === item.href || pathname.startsWith(`${item.href}/`))
   const [showAdvanced, setShowAdvanced] = useState(onAdvancedPage)
 
+  // Dossiers en attente sur la page « À valider » (mêmes compteurs que la cloche)
+  const toValidate = alerts ? alerts.newRequests + alerts.quotesToSend + alerts.depositsPending + (alerts.documentsToReview ?? 0) + (alerts.tripsToArchive ?? 0) : 0
+
   function renderItems(items: { label: string; href: string; icon: LucideIcon }[]) {
     return items.map((item) => {
       const isActive = pathname === item.href || pathname.startsWith(`${item.href}/`)
@@ -57,7 +60,10 @@ export function AdminSidebar({ userRole, alerts, mode = 'avance' }: { userRole: 
           }`}
         >
           <Icon className="h-5 w-5" />
-          <span className="font-medium">{item.label}</span>
+          <span className="flex-1 font-medium">{item.label}</span>
+          {item.href === '/admin/a-valider' && toValidate > 0 && (
+            <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${isActive ? 'bg-white text-accent' : 'bg-accent text-white'}`}>{toValidate}</span>
+          )}
         </Link>
       )
     })

@@ -1,13 +1,13 @@
-import { Mail, MessageCircle } from 'lucide-react'
-import { OFFICIAL_CONTACT, LEGAL_IDENTITY, whatsappHref } from '@/lib/contact'
+import { Mail, MessageCircle, Phone } from 'lucide-react'
+import { OFFICIAL_CONTACT, LEGAL_IDENTITY, telHref, whatsappHref } from '@/lib/contact'
 
 type Locale = 'fr' | 'en' | 'it'
 type Tone = 'dark' | 'light' | 'hero'
 
-const LABELS: Record<Locale, { group: string; contact: string; mail: string; hello: string; subject: string }> = {
-  fr: { group: 'Entrer en contact avec moi', contact: 'Contactez-moi', mail: 'Écrivez-moi', hello: 'Bonjour Vonjy,', subject: 'Demande d’information – ANABO Roadtrip' },
-  en: { group: 'Get in touch with me', contact: 'Contact me', mail: 'Mail me', hello: 'Hello Vonjy,', subject: 'Information request – ANABO Roadtrip' },
-  it: { group: 'Mettiti in contatto con me', contact: 'Contattami', mail: 'Scrivimi', hello: 'Ciao Vonjy,', subject: 'Richiesta di informazioni – ANABO Roadtrip' },
+const LABELS: Record<Locale, { group: string; contact: string; mail: string; call: string; hello: string; subject: string }> = {
+  fr: { group: 'Entrer en contact avec moi', contact: 'Contactez-moi', mail: 'Écrivez-moi', call: 'Appelez-moi', hello: 'Bonjour Vonjy,', subject: 'Demande d’information – ANABO Roadtrip' },
+  en: { group: 'Get in touch with me', contact: 'Contact me', mail: 'Mail me', call: 'Call me', hello: 'Hello Vonjy,', subject: 'Information request – ANABO Roadtrip' },
+  it: { group: 'Mettiti in contatto con me', contact: 'Contattami', mail: 'Scrivimi', call: 'Chiamami', hello: 'Ciao Vonjy,', subject: 'Richiesta di informazioni – ANABO Roadtrip' },
 }
 
 const TONES: Record<Tone, string> = {
@@ -28,6 +28,8 @@ type Props = {
   compact?: boolean
   /** N'afficher qu'un des deux boutons. */
   only?: 'whatsapp' | 'mail'
+  /** Ajoute « Appelez-moi » (téléphone de Vonjy) ; le bouton WhatsApp s'intitule alors « WhatsApp ». */
+  withCall?: boolean
   className?: string
 }
 
@@ -35,7 +37,7 @@ type Props = {
  * « Contactez-moi » (WhatsApp de Vonjy) et « Écrivez-moi » (e-mail), à placer à côté des boutons d'action.
  * C'est Vonjy qui parle : libellés à la première personne, dans les trois langues.
  */
-export function ContactMeButtons({ locale, tone = 'dark', existingHrefs = [], compact = false, only, className = '' }: Props) {
+export function ContactMeButtons({ locale, tone = 'dark', existingHrefs = [], compact = false, only, withCall = false, className = '' }: Props) {
   const l = LABELS[(['fr', 'en', 'it'].includes(locale) ? locale : 'fr') as Locale]
   const existing = existingHrefs.filter(Boolean).map((href) => String(href).toLowerCase())
   const hasWhatsApp = existing.some((href) => href.includes('wa.me') || href.includes('whatsapp'))
@@ -44,7 +46,8 @@ export function ContactMeButtons({ locale, tone = 'dark', existingHrefs = [], co
   const whatsapp = `${whatsappHref(OFFICIAL_CONTACT.whatsapp)}?text=${encodeURIComponent(l.hello)}`
   const mail = `mailto:${LEGAL_IDENTITY.email}?subject=${encodeURIComponent(l.subject)}`
   const items = [
-    !hasWhatsApp && only !== 'mail' && { key: 'whatsapp', href: whatsapp, label: l.contact, Icon: MessageCircle, external: true },
+    !hasWhatsApp && only !== 'mail' && { key: 'whatsapp', href: whatsapp, label: withCall ? 'WhatsApp' : l.contact, Icon: MessageCircle, external: true },
+    withCall && !only && { key: 'call', href: telHref(OFFICIAL_CONTACT.driverGuidePhone), label: l.call, Icon: Phone, external: false },
     !hasMail && only !== 'whatsapp' && { key: 'mail', href: mail, label: l.mail, Icon: Mail, external: false },
   ].filter(Boolean) as { key: string; href: string; label: string; Icon: typeof Mail; external: boolean }[]
 

@@ -23,7 +23,8 @@ type Props = { block: CustomQuoteBlock; locale: Locale; circuits?: Circuit[] }
 function getOptionImageUrl(image?: SanityImage): string {
   if (!image) return ''
   try {
-    return urlFor(image).width(500).height(340).fit('crop').url()
+    // Format moderne (WebP/AVIF) choisi par le CDN selon le navigateur
+    return urlFor(image).width(500).height(340).fit('crop').auto('format').quality(78).url()
   } catch {
     return ''
   }
@@ -259,9 +260,14 @@ export function CustomQuoteForm({ block, locale, circuits = [] }: Props) {
             />
             {imgUrl && (
               <div className="relative aspect-[16/10] w-full overflow-hidden bg-gray-100">
+                {/* eslint-disable-next-line @next/next/no-img-element -- vignette déjà optimisée par le CDN Sanity (WebP/AVIF) */}
                 <img
                   src={imgUrl}
                   alt={opt.title}
+                  loading="lazy"
+                  decoding="async"
+                  width={500}
+                  height={340}
                   className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
                 />
                 {active && (

@@ -14,9 +14,11 @@ import { LinkIcon } from '@/components/ui/LinkIcon'
 type Props = {
   block: HeroBlock
   locale: Locale
+  /** Boutons WhatsApp / Appelez-moi / Écrivez-moi à la place du bouton d'action (page Contact) */
+  contactButtons?: boolean
 }
 
-export function HeroSection({ block, locale }: Props) {
+export function HeroSection({ block, locale, contactButtons = false }: Props) {
   const imageUrl = block.backgroundImage
     ? getImageUrl(block.backgroundImage, 1920, 85)
     : null
@@ -87,6 +89,8 @@ export function HeroSection({ block, locale }: Props) {
         <div className="mt-9 flex flex-wrap gap-3">
           {(() => {
             const cta = block.ctaPrimary?.label && block.ctaPrimary.link ? block.ctaPrimary : block.ctaSecondary?.label && block.ctaSecondary.link ? block.ctaSecondary : null
+            // Page Contact : WhatsApp, appel et e-mail à la place du bouton d'action
+            if (contactButtons) return <ContactMeButtons locale={locale} tone="hero" withCall />
             return cta?.label && cta.link ? (
               <Link href={localizeInternalPath(cta.link, locale)} className="btn-accent">
                 <LinkIcon href={cta.link} label={cta.label} />

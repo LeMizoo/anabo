@@ -30,6 +30,8 @@ type Props = {
   globalHeadingWeight?: string
   locale: Locale
   sectionLinks?: boolean
+  /** Hero de la page Contact : boutons de contact à la place du bouton d'action */
+  heroContactButtons?: boolean
 }
 
 function makeSectionId(title: string, index: number) {
@@ -53,7 +55,7 @@ function isNavigableModule(module: PageModule): module is PageModule & { title: 
   )
 }
 
-export function PageRenderer({ modules, circuits = [], globalHeadingFont, globalHeadingWeight, locale, sectionLinks = false }: Props) {
+export function PageRenderer({ modules, circuits = [], globalHeadingFont, globalHeadingWeight, locale, sectionLinks = false, heroContactButtons = false }: Props) {
   const sourceModules = Array.isArray(modules) ? modules : []
   const safeModules = sourceModules.map((module, index) => {
     if (!sectionLinks || !('title' in module) || !module.title || module._type === 'heroBlock') return module
@@ -91,7 +93,7 @@ export function PageRenderer({ modules, circuits = [], globalHeadingFont, global
         const content = (() => {
           switch (module._type) {
             case 'heroBlock':
-              return <HeroSection block={module} locale={locale} />
+              return <HeroSection block={module} locale={locale} contactButtons={heroContactButtons} />
             case 'textMediaBlock':
               return (
                 <TextMediaSection

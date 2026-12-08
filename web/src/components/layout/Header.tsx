@@ -118,7 +118,7 @@ export function Header({ settings }: { settings?: SiteSettings | null }) {
             {showLogo && (
               <Link
                 href={getHref('')}
-                className="flex shrink-0 flex-col items-start transition-opacity hover:opacity-80"
+                className="flex shrink-0 flex-col items-center transition-opacity hover:opacity-80"
                 aria-label={SITE_NAME}
               >
                 <Image
@@ -131,7 +131,7 @@ export function Header({ settings }: { settings?: SiteSettings | null }) {
                   style={{ ['--logo-h' as string]: `${logoHeight}px`, opacity: logoOpacity }}
                   priority
                 />
-                <span className="mt-0.5 hidden whitespace-nowrap text-[10px] font-semibold tracking-wide text-ink/65 md:block">
+                <span className="mt-0.5 hidden whitespace-nowrap text-center text-[10px] font-semibold tracking-wide text-ink/65 md:block">
                   {BRAND_SLOGAN}
                 </span>
               </Link>

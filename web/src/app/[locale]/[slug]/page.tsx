@@ -326,7 +326,7 @@ export default async function PageBySlug({ params }: Props) {
   return (
     <>
       {heroModule && (
-        <PageRenderer modules={[heroModule]} circuits={circuits} locale={locale} />
+        <PageRenderer modules={[heroModule]} circuits={circuits} locale={locale} heroContactButtons={slug === 'contact'} />
       )}
       {itineraryStops && (
         <section className="container-custom py-10 md:py-14">
