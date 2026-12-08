@@ -99,6 +99,8 @@ export function Slider3D({ block, locale }: Props) {
                 }}
               >
                 {s.imageUrl ? (
+                  // Léger zoom en boucle (décalé d'une carte à l'autre) ; désactivé si le visiteur réduit les animations
+                  <div className="animate-kenburns absolute inset-0" style={{ animationDelay: `${(i % 4) * -2.2}s` }}>
                   <Image
                     src={`${s.imageUrl}?w=900&auto=format`}
                     alt={s.alt || s.title || ''}
@@ -112,6 +114,7 @@ export function Slider3D({ block, locale }: Props) {
                       objectFit: s.imagePresentation?.fit || s.imageFit || 'cover',
                     }}
                   />
+                  </div>
                 ) : (
                   <ImagePlaceholder locale={locale} />
                 )}
@@ -120,16 +123,16 @@ export function Slider3D({ block, locale }: Props) {
                   <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-transparent p-5 text-white">
                     {s.title && (
                       <h3
-                        className={`${headingFont(s.titleFont, s.title)} ${s.titleWeight || 'font-normal'} ${titleSizeClass(s.titleSize)}`}
-                        style={{ color: brandTextColor(s.titleColor) }}
+                        className={`${s.titleColor === 'gold' ? 'font-accent italic font-medium' : `${headingFont(s.titleFont, s.title)} ${s.titleWeight || 'font-normal'}`} ${titleSizeClass(s.titleSize)}`}
+                        style={{ color: s.titleColor === 'gold' ? '#F79A5C' : brandTextColor(s.titleColor) }}
                       >
                         {s.title && titleCase(s.title, locale)}
                       </h3>
                     )}
                     {s.subtitle && (
                       <p
-                        className={`mt-1 ${s.subtitleFont || 'font-sans'} ${subtitleSizeClass(s.subtitleSize)}`}
-                        style={{ color: brandTextColor(s.subtitleColor) }}
+                        className={`mt-1 ${s.subtitleColor === 'gold' ? 'font-accent italic' : s.subtitleFont || 'font-sans'} ${subtitleSizeClass(s.subtitleSize)}`}
+                        style={{ color: s.subtitleColor === 'gold' ? '#F79A5C' : brandTextColor(s.subtitleColor) }}
                       >
                         {s.subtitle && s.subtitle}
                       </p>
