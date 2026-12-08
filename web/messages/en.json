@@ -243,7 +243,13 @@
     "extraAddHelp": "Tours that fit into these days, to add to your trip:",
     "extraNone": "No other tour fits into {free} day(s): you can adjust your return date or keep these days free.",
     "extraAdjust": "Move my return to {date} ({days} days)",
-    "extraKeep": "or keep your dates: the extra days stay free, vehicle and driver included."
+    "extraKeep": "or keep your dates: the extra days stay free, vehicle and driver included.",
+    "selectHint": "Click one or more cards to select them.",
+    "selectHintOne": "Click a card to select it.",
+    "clickToSelect": "Click to choose",
+    "selected": "Selected",
+    "combineInfoTitle": "Good to know before combining tours",
+    "combineInfo": "Some tours end in a regional town or airport (Toliara, Diego-Suarez, Morondava…). To continue with another tour, the vehicle drives back empty to Antananarivo, and these return days are included in the quote; depending on the itinerary, another vehicle with its own driver-guide can also take over for the next tour, and so on. I will suggest the simplest and most economical combination."
   },
   "circuitPage": {
     "duration": "Duration",

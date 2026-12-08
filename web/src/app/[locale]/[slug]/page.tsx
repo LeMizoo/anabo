@@ -353,7 +353,14 @@ export default async function PageBySlug({ params }: Props) {
           </div>
         </section>
       )}
-      <PageRenderer modules={remainingModules} circuits={circuits} locale={locale} sectionLinks={slug !== 'home'} />
+      <PageRenderer
+        modules={remainingModules}
+        circuits={circuits}
+        locale={locale}
+        sectionLinks={slug !== 'home'}
+        // Conseils de voyage : chaque section propose de découvrir les idées de circuits
+        sectionCta={slug === 'trip-guidelines' ? { label: { fr: 'Découvrir les idées de circuits', en: 'Explore tour ideas', it: 'Scopri le idee di viaggio' }[locale], link: '/tour-ideas' } : undefined}
+      />
       {slug === 'madagascar' && (
         <FeaturedVideoSection id="video-valahara" locale={locale} variant="valahara" />
       )}

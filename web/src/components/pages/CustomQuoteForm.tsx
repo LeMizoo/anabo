@@ -3,7 +3,8 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
-import { AlertCircle, Check, Loader2, Plus, Send } from 'lucide-react'
+import { AlertCircle, Check, Info, Loader2, MousePointerClick, Plus, Send } from 'lucide-react'
+import { CardSlideshow, type SlideImage } from '@/components/ui/CardSlideshow'
 import { urlFor } from '@/lib/sanity'
 import { brandTextColor, titleCase, titleSizeClass, headingFont } from '@/lib/typography'
 import type { Circuit, CustomQuoteBlock, CustomQuoteOption, SanityImage } from '@/lib/types'
@@ -230,6 +231,19 @@ export function CustomQuoteForm({ block, locale, circuits = [] }: Props) {
     }
   }
 
+  /** Pastille d'état sur chaque carte : invite à cliquer, puis confirme la sélection. */
+  const selectPill = (active: boolean) => (
+    <span className={`mt-2 inline-flex w-fit items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ${active ? 'bg-[#13302A] text-white' : 'bg-[#D2540F]/10 text-[#D2540F]'}`}>
+      {active ? <Check className="h-3 w-3" aria-hidden="true" /> : <MousePointerClick className="h-3 w-3" aria-hidden="true" />}
+      {active ? te('selected') : te('clickToSelect')}
+    </span>
+  )
+
+  const circuitSlides = (c: Circuit): SlideImage[] => {
+    const list = Array.isArray(c.slides) ? c.slides : c.slides ? [c.slides] : []
+    return list.filter((x): x is SlideImage => !!x?.url).map((x) => ({ url: `${x.url}?w=640&q=78&auto=format`, alt: x.alt || c.title }))
+  }
+
   const cardGrid = (
     options: CustomQuoteOption[],
     selected: string[],
@@ -238,7 +252,7 @@ export function CustomQuoteForm({ block, locale, circuits = [] }: Props) {
     name: string,
   ) => (
     <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
-      {options.map((opt) => {
+      {options.map((opt, optIndex) => {
         const active = selected.includes(opt.value)
         const imgUrl = getOptionImageUrl(opt.image)
         return (
@@ -268,7 +282,8 @@ export function CustomQuoteForm({ block, locale, circuits = [] }: Props) {
                   decoding="async"
                   width={500}
                   height={340}
-                  className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                  className="animate-kenburns h-full w-full object-cover"
+                  style={{ animationDelay: `${(optIndex % 4) * -2.2}s` }}
                 />
                 {active && (
                   <span className="absolute top-2.5 right-2.5 flex h-6 w-6 items-center justify-center rounded-full bg-[#13302A] text-white shadow">
@@ -284,6 +299,7 @@ export function CustomQuoteForm({ block, locale, circuits = [] }: Props) {
                   <Check className="h-4 w-4 shrink-0 text-[#13302A]" />
                 )}
               </div>
+              {selectPill(active)}
               {opt.description && (
                 <p className="mt-1 line-clamp-2 text-xs text-gray-500">{opt.description}</p>
               )}
@@ -307,7 +323,7 @@ export function CustomQuoteForm({ block, locale, circuits = [] }: Props) {
     }
   })()
 
-  const stepSection = (num: number, title: string | undefined, children: ReactNode) => {
+  const stepSection = (num: number, title: string | undefined, children: ReactNode, hint?: string) => {
     if (!title) return null
     return (
       <fieldset className="space-y-4">
@@ -317,6 +333,12 @@ export function CustomQuoteForm({ block, locale, circuits = [] }: Props) {
           </span>
           <span>{title}</span>
         </legend>
+        {hint && (
+          <p className="-mt-1 flex items-center gap-1.5 text-sm font-medium text-[#D2540F]">
+            <MousePointerClick className="h-4 w-4" aria-hidden="true" />
+            {hint}
+          </p>
+        )}
         {children}
       </fieldset>
     )
@@ -368,10 +390,10 @@ export function CustomQuoteForm({ block, locale, circuits = [] }: Props) {
             <input type="text" name="website" className="hidden" tabIndex={-1} autoComplete="off" />
 
             {regionOptions.length > 0 &&
-              stepSection(stepNo.region, block.regionHeading || labels.region, cardGrid(regionOptions, regions, (v: string) => toggle(regions, setRegions, v), 'checkbox', 'regions'))}
+              stepSection(stepNo.region, block.regionHeading || labels.region, cardGrid(regionOptions, regions, (v: string) => toggle(regions, setRegions, v), 'checkbox', 'regions'), te('selectHint'))}
 
             {experienceOptions.length > 0 &&
-              stepSection(stepNo.experience, block.experienceHeading || labels.experience, cardGrid(experienceOptions, experiences, (v: string) => toggle(experiences, setExperiences, v), 'checkbox', 'experiences'))}
+              stepSection(stepNo.experience, block.experienceHeading || labels.experience, cardGrid(experienceOptions, experiences, (v: string) => toggle(experiences, setExperiences, v), 'checkbox', 'experiences'), te('selectHint'))}
 
             {circuitChoices.length > 0 &&
               stepSection(
@@ -379,14 +401,22 @@ export function CustomQuoteForm({ block, locale, circuits = [] }: Props) {
                 te('combineTitle'),
                 <div className="space-y-3">
                   <p className="text-sm text-gray-600">{te('combineHelp')}</p>
-                  <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3" data-testid="combine-circuits">
-                    {circuitChoices.map((c) => {
+                  <div className="flex gap-3 rounded-xl border border-[#13302A]/15 bg-white/70 p-4 text-sm text-gray-700">
+                    <Info className="mt-0.5 h-5 w-5 shrink-0 text-[#D2540F]" aria-hidden="true" />
+                    <p>
+                      <strong className="block text-[#13302A]">{te('combineInfoTitle')}</strong>
+                      {te('combineInfo')}
+                    </p>
+                  </div>
+                  <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3" data-testid="combine-circuits">
+                    {circuitChoices.map((c, cIndex) => {
                       const active = selectedCircuits.includes(c.slug)
                       const range = durationRange?.perCircuit.find((x) => x.circuitSlug === c.slug)
+                      const slides = circuitSlides(c)
                       return (
                         <label
                           key={c.slug}
-                          className={`flex cursor-pointer items-start gap-3 rounded-xl border bg-white p-3 text-sm transition ${active ? 'border-[#13302A] ring-2 ring-[#13302A]/20' : 'border-gray-200 hover:border-[#13302A]/40'}`}
+                          className={`group relative flex cursor-pointer flex-col overflow-hidden rounded-2xl border bg-white text-sm transition ${active ? 'border-[#13302A] ring-2 ring-[#13302A]/25' : 'border-gray-200 hover:border-[#13302A]/40'}`}
                         >
                           <input
                             type="checkbox"
@@ -394,16 +424,32 @@ export function CustomQuoteForm({ block, locale, circuits = [] }: Props) {
                             value={c.slug}
                             checked={active}
                             onChange={() => toggle(selectedCircuits, setSelectedCircuits, c.slug)}
-                            className="mt-0.5 h-4 w-4 accent-[#13302A]"
+                            className="sr-only"
                           />
-                          <span>
-                            <span className="block font-medium text-gray-900">{c.title}</span>
+                          {slides.length > 0 && (
+                            <div className="relative aspect-[16/10] w-full overflow-hidden bg-gray-100">
+                              {slides.length > 1 ? (
+                                <CardSlideshow images={slides} sizes="(max-width: 640px) 100vw, 320px" interval={3.5 + (cIndex % 3) * 0.6} showDots={false} />
+                              ) : (
+                                // eslint-disable-next-line @next/next/no-img-element -- photo déjà optimisée par le CDN Sanity
+                                <img src={slides[0].url} alt={slides[0].alt} loading="lazy" decoding="async" className="animate-kenburns h-full w-full object-cover" />
+                              )}
+                              {active && (
+                                <span className="absolute top-2.5 right-2.5 z-[4] flex h-6 w-6 items-center justify-center rounded-full bg-[#13302A] text-white shadow">
+                                  <Check className="h-3.5 w-3.5" />
+                                </span>
+                              )}
+                            </div>
+                          )}
+                          <div className="flex flex-1 flex-col justify-between p-3.5">
+                            <span className="block font-semibold text-[#13302A]">{c.title}</span>
                             {range && (
                               <span className="block text-xs text-gray-500">
                                 {range.minDays === range.maxDays ? te('days', { days: range.minDays }) : `${range.minDays}–${range.maxDays} j`}
                               </span>
                             )}
-                          </span>
+                            {selectPill(active)}
+                          </div>
                         </label>
                       )
                     })}
@@ -416,6 +462,7 @@ export function CustomQuoteForm({ block, locale, circuits = [] }: Props) {
                     </p>
                   )}
                 </div>,
+                te('selectHint'),
               )}
 
             {vehicleOptions.length > 0 &&
@@ -423,6 +470,7 @@ export function CustomQuoteForm({ block, locale, circuits = [] }: Props) {
                 stepNo.vehicle,
                 block.vehicleHeading || labels.vehicleLabel,
                 cardGrid(vehicleOptions, vehicle ? [vehicle] : [], (v: string) => setVehicle(vehicle === v ? '' : v), 'radio', 'vehicle'),
+                te('selectHintOne'),
               )}
 
             <fieldset className="space-y-4">

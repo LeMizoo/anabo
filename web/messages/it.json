@@ -243,7 +243,13 @@
     "extraAddHelp": "Tour che rientrano in questi giorni, da aggiungere al viaggio:",
     "extraNone": "Nessun altro tour rientra in {free} giorno/i: puoi modificare la data di ritorno o tenere liberi questi giorni.",
     "extraAdjust": "Anticipa il ritorno al {date} ({days} giorni)",
-    "extraKeep": "oppure mantieni le date: i giorni in più restano liberi, veicolo e autista inclusi."
+    "extraKeep": "oppure mantieni le date: i giorni in più restano liberi, veicolo e autista inclusi.",
+    "selectHint": "Clicca su una o più schede per selezionarle.",
+    "selectHintOne": "Clicca su una scheda per selezionarla.",
+    "clickToSelect": "Clicca per scegliere",
+    "selected": "Selezionato",
+    "combineInfoTitle": "Da sapere prima di combinare più circuiti",
+    "combineInfo": "Alcuni circuiti terminano in una città o in un aeroporto regionale (Toliara, Diego-Suarez, Morondava…). Per proseguire con un altro circuito, il veicolo rientra a vuoto ad Antananarivo e questi giorni di rientro sono inclusi nel preventivo; a seconda dell’itinerario, anche un altro veicolo con il suo autista-guida può prendere il testimone per il circuito successivo, e così via. Ti proporrò la combinazione più semplice ed economica."
   },
   "circuitPage": {
     "duration": "Durata",

@@ -570,4 +570,6 @@ export interface Circuit {
     place?: string
     days: number
   }[]
+  /** Photos du circuit (galerie, sinon image du hero) */
+  slides?: { url: string; alt: string }[] | { url: string; alt: string } | null
 }

@@ -1,6 +1,7 @@
 'use client'
 
 import Image from 'next/image'
+import { ReadMore } from '@/components/ui/ReadMore'
 import Link from 'next/link'
 import { PortableText, type PortableTextComponents } from '@portabletext/react'
 import { motion } from 'framer-motion'
@@ -19,6 +20,8 @@ type Props = {
   block: TextMediaBlock
   locale: Locale
   globalHeadingFont?: string
+  /** Bouton ajouté quand la section n'en a pas (ex. Conseils de voyage → Idées de circuits) */
+  fallbackCta?: { label: string; link: string }
 }
 
 function getTextContent(node: ReactNode): string {
@@ -129,7 +132,8 @@ function ctaClass(link?: string) {
   return /\/contact|wa\.me|mailto:|tel:/.test(link || '') ? 'btn-accent' : 'btn-outline'
 }
 
-export function TextMediaSection({ block, locale, globalHeadingFont }: Props) {
+export function TextMediaSection({ block, locale, globalHeadingFont, fallbackCta }: Props) {
+  const cta = block.cta?.label && block.cta.link ? block.cta : fallbackCta ?? null
   const portableTextComponents = getPortableTextComponents(locale, globalHeadingFont)
   const imageUrl = block.image ? getImageUrl(block.image, 1000, 85) : null
   const titleFontClass = headingFont(block.titleFont || globalHeadingFont, block.title)
@@ -187,17 +191,19 @@ export function TextMediaSection({ block, locale, globalHeadingFont }: Props) {
               </h2>
             )}
             {block.content && block.content.length > 0 && (
-              <div className="prose mt-6 max-w-none text-gray-700 leading-relaxed dark:text-gray-300">
-                <PortableText value={block.content as never} components={portableTextComponents} />
-              </div>
+              <ReadMore locale={locale}>
+                <div className="prose mt-6 max-w-none text-gray-700 leading-relaxed dark:text-gray-300">
+                  <PortableText value={block.content as never} components={portableTextComponents} />
+                </div>
+              </ReadMore>
             )}
-            {block.cta?.label && block.cta.link && (
+            {cta?.label && cta.link && (
               <Link
-                href={localizeInternalPath(block.cta.link, locale)}
-                className={`${ctaClass(block.cta.link)} mt-7`}
+                href={localizeInternalPath(cta.link, locale)}
+                className={`${ctaClass(cta.link)} mt-7`}
               >
-                <LinkIcon href={block.cta.link} label={block.cta.label} />
-                {block.cta.label}
+                <LinkIcon href={cta.link} label={cta.label} />
+                {cta.label}
               </Link>
             )}
           </motion.div>
@@ -254,17 +260,19 @@ export function TextMediaSection({ block, locale, globalHeadingFont }: Props) {
             </h2>
           )}
           {block.content && block.content.length > 0 && (
-            <div className="prose mt-6 max-w-none text-gray-700 leading-relaxed dark:text-gray-300">
-              <PortableText value={block.content as never} onMissingComponent={false} components={portableTextComponents} />
-            </div>
+            <ReadMore locale={locale}>
+              <div className="prose mt-6 max-w-none text-gray-700 leading-relaxed dark:text-gray-300">
+                <PortableText value={block.content as never} onMissingComponent={false} components={portableTextComponents} />
+              </div>
+            </ReadMore>
           )}
-          {block.cta?.label && block.cta.link && (
+          {cta?.label && cta.link && (
             <Link
-              href={localizeInternalPath(block.cta.link, locale)}
-              className={`${ctaClass(block.cta.link)} mt-7`}
+              href={localizeInternalPath(cta.link, locale)}
+              className={`${ctaClass(cta.link)} mt-7`}
             >
-              <LinkIcon href={block.cta.link} label={block.cta.label} />
-              {block.cta.label}
+              <LinkIcon href={cta.link} label={cta.label} />
+              {cta.label}
             </Link>
           )}
         </motion.div>

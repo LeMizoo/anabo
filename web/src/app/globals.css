@@ -436,3 +436,21 @@
     width: 100%;
   }
 }
+
+/* Vignettes animées (formulaire Sur mesure) : léger zoom et glissement en boucle */
+@keyframes kenburns {
+  0% {
+    transform: scale(1) translate(0, 0);
+  }
+  100% {
+    transform: scale(1.12) translate(-2%, -2%);
+  }
+}
+.animate-kenburns {
+  animation: kenburns 9s ease-in-out infinite alternate;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-kenburns {
+    animation: none;
+  }
+}

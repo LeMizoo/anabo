@@ -434,7 +434,12 @@ export const circuitsQuery = `
     stopDays[] {
       place,
       days
-    }
+    },
+    // Photos pour les cartes « Circuits à combiner » (galerie du circuit, sinon image du hero)
+    "slides": coalesce(
+      modules[_type == "galleryBlock"][0].images[0...6]{ "url": asset->url, "alt": coalesce(alt, "") },
+      modules[_type == "heroBlock"][0].backgroundImage{ "url": asset->url, "alt": "" }
+    )
   }
 `
 

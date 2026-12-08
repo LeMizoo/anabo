@@ -243,7 +243,13 @@
     "extraAddHelp": "Circuits qui tiennent dans ces jours, à ajouter à votre voyage :",
     "extraNone": "Aucun autre circuit ne tient dans {free} jour(s) : vous pouvez ajuster votre date de retour ou garder ces jours libres.",
     "extraAdjust": "Ramener mon retour au {date} ({days} jours)",
-    "extraKeep": "ou garder vos dates : les jours en plus restent libres, véhicule et chauffeur compris."
+    "extraKeep": "ou garder vos dates : les jours en plus restent libres, véhicule et chauffeur compris.",
+    "selectHint": "Cliquez sur une ou plusieurs cartes pour les sélectionner.",
+    "selectHintOne": "Cliquez sur une carte pour la sélectionner.",
+    "clickToSelect": "Cliquer pour choisir",
+    "selected": "Sélectionné",
+    "combineInfoTitle": "Bon à savoir avant de combiner des circuits",
+    "combineInfo": "Certains circuits se terminent dans une ville ou un aéroport régional (Tuléar, Diego-Suarez, Morondava…). Pour enchaîner un autre circuit, le véhicule rentre à vide à Antananarivo, et ces jours de retour sont comptés dans le devis ; selon l’itinéraire, un autre véhicule avec son chauffeur-guide peut aussi prendre le relais pour le circuit suivant, et ainsi de suite. Je vous propose l’enchaînement le plus simple et le plus économique."
   },
   "circuitPage": {
     "duration": "Durée",
