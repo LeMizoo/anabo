@@ -188,6 +188,17 @@ export async function saveQuoteDetails(
   return { success: true }
 }
 
+/** Notes privées de l'équipe (formulaire séparé du texte du devis). */
+export async function saveAdminNotes(quoteId: string, adminNotes: string) {
+  await requireSession()
+  await prisma.quoteRequest.update({
+    where: { id: quoteId },
+    data: { adminNotes: adminNotes.slice(0, MAX_TEXT) || null },
+  })
+  revalidatePath(`/admin/demandes/${quoteId}`)
+  return { success: true }
+}
+
 /**
  * Enregistre la préparation du voyage.
  *
