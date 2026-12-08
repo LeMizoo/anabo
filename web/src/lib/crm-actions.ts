@@ -74,7 +74,7 @@ export async function addQuoteInteractionAction(
   try {
     const quote = await prisma.quoteRequest.findUnique({
       where: { id: quoteId },
-      select: { id: true },
+      select: { id: true, status: true },
     });
     if (!quote) return { error: "Demande introuvable." };
     await prisma.quoteInteraction.create({
@@ -87,6 +87,11 @@ export async function addQuoteInteractionAction(
         author: staff.user.name || staff.user.email,
       },
     });
+    // Premier échange noté sur une nouvelle demande : elle passe d'elle-même en « Contacté » (aucun e-mail envoyé)
+    if (quote.status === "NOUVEAU") {
+      await prisma.quoteRequest.update({ where: { id: quoteId }, data: { status: "CONTACTE", contactedAt: when } });
+      revalidatePath("/admin/demandes");
+    }
   } catch {
     return { error: `Enregistrement impossible : ${MIGRATION_HINT}` };
   }

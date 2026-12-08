@@ -1,6 +1,7 @@
 import { NOT_ARCHIVED } from '@/lib/quote-archive'
 import { prisma } from '@/lib/prisma'
 import { getCapacityReport } from '@/lib/fleet-capacity'
+import { isReadyToArchive } from '@/lib/trip-status'
 
 const DAY = 86_400_000
 export const FOLLOW_UP_DAYS = 7
@@ -13,6 +14,8 @@ export type AdminAlerts = {
   depositsPending: number
   /** Demandes avec des documents envoyés par le client, pas encore consultés */
   documentsToReview: number
+  /** Voyages terminés, tout réglé : archivage proposé */
+  tripsToArchive: number
   total: number
 }
 
@@ -23,7 +26,7 @@ export type AdminAlerts = {
  * - devis envoyés depuis plus de 7 jours sans réponse (à relancer).
  */
 export async function getAdminAlerts(): Promise<AdminAlerts> {
-  const [newRequests, quotesToSend, quotesToFollowUp, capacity, depositsPending, documentsToReview] = await Promise.all([
+  const [newRequests, quotesToSend, quotesToFollowUp, capacity, depositsPending, documentsToReview, tripsToArchive] = await Promise.all([
     prisma.quoteRequest.count({ where: { ...NOT_ARCHIVED, status: 'NOUVEAU' } }),
     prisma.quoteRequest.count({ where: { ...NOT_ARCHIVED, status: 'CONTACTE' } }),
     prisma.quoteRequest.count({
@@ -37,6 +40,14 @@ export async function getAdminAlerts(): Promise<AdminAlerts> {
       .findMany({ where: { source: 'CLIENT', seenAt: null, deletedAt: null }, select: { quoteId: true }, distinct: ['quoteId'] })
       .then((rows) => rows.length)
       .catch(() => 0),
+    // Voyages terminés et réglés, pas encore archivés (archivage proposé, jamais automatique)
+    prisma.quoteRequest
+      .findMany({
+        where: { ...NOT_ARCHIVED, status: 'CONFIRME', OR: [{ startDate: { lt: new Date() } }, { acceptedStartDate: { lt: new Date() } }] },
+        select: { status: true, startDate: true, endDate: true, acceptedStartDate: true, acceptedEndDate: true, selectedDurationDays: true, quoteTotalAmount: true, balancePaidAt: true, assignedDriverId: true, driverAmount: true, driverPaidAt: true, archivedAt: true },
+      })
+      .then((rows) => rows.filter((q) => isReadyToArchive(q)).length)
+      .catch(() => 0),
   ])
   // Chevauchements sans assez de véhicules/chauffeurs + doubles affectations d'un chauffeur.
   const capacityIssues = capacity.shortages.length + capacity.driverConflicts.length
@@ -47,6 +58,7 @@ export async function getAdminAlerts(): Promise<AdminAlerts> {
     capacityIssues,
     depositsPending,
     documentsToReview,
-    total: newRequests + quotesToSend + quotesToFollowUp + capacityIssues + depositsPending + documentsToReview,
+    tripsToArchive,
+    total: newRequests + quotesToSend + quotesToFollowUp + capacityIssues + depositsPending + documentsToReview + tripsToArchive,
   }
 }

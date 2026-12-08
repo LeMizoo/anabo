@@ -34,6 +34,7 @@ export async function GET(request: Request) {
     alerts.capacityIssues && `${alerts.capacityIssues} chevauchement(s) de voyages : ajoutez des véhicules/chauffeurs en renfort`,
     alerts.depositsPending && `${alerts.depositsPending} acompte(s) en attente`,
     alerts.documentsToReview && `${alerts.documentsToReview} demande(s) avec des documents reçus à consulter`,
+    alerts.tripsToArchive && `${alerts.tripsToArchive} voyage(s) terminé(s) à archiver`,
   ].filter(Boolean)
 
   const result = await sendPushToAdmins({

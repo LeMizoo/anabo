@@ -13,7 +13,12 @@ import {
 import type { RoadCondition } from '@/generated/prisma/enums'
 import type { QuoteEstimateSnapshot } from '@/lib/pricing'
 import { parseVehicleEstimateSnapshot } from '@/lib/trip-pricing'
-import { quoteStatusColor, quoteStatusLabel, whatsappDigits } from '@/lib/quote-status'
+import { quoteStatusLabel, whatsappDigits } from '@/lib/quote-status'
+import { daysSinceTripEnd, displayStatus, settlementChecklist } from '@/lib/trip-status'
+import { calculateQuoteAmount } from '@/lib/quote-amount'
+import { validateCalculatedAmountAction } from '@/lib/quote-amount-actions'
+import { quoteDraftFor } from '@/lib/quote-prep'
+import { sendQuoteAction, validateDraftAction } from '@/lib/quote-prep-actions'
 import { signQuoteToken } from '@/lib/quote-token'
 import { SITE_URL } from '@/lib/site'
 import { CopyButton } from '@/components/admin/CopyButton'
@@ -319,6 +324,16 @@ export default async function AdminDemandeDetailPage({ params }: Props) {
   const estimateGap = vehicleEstimate && quote.quoteTotalAmount !== null && (quote.quoteCurrency || 'EUR') === vehicleEstimate.currency
     ? quote.quoteTotalAmount - vehicleEstimate.total
     : null
+  // Statut affiché : « Terminé » calculé pour un voyage confirmé passé ; archivage proposé quand tout est réglé
+  const shownStatus = displayStatus(quote)
+  // Montant calculé par la plateforme (proposé ; enregistré seulement quand on le valide)
+  const calculated = quote.status === 'PERDU' ? null : await calculateQuoteAmount(quote).catch(() => null)
+  // Brouillon du devis préparé par la plateforme (tant qu'aucun texte n'est enregistré)
+  const draft = quote.quoteDetails?.trim() || quote.status === 'PERDU' ? null : await quoteDraftFor(quote, calculated).catch(() => null)
+  const canSendQuote = (quote.status === 'NOUVEAU' || quote.status === 'CONTACTE') && !!quote.quoteDetails?.trim() && quote.quoteTotalAmount !== null
+  const calcDiffers = !!calculated && (quote.quoteTotalAmount === null || quote.quoteTotalAmount !== calculated.total || (quote.quoteCurrency || 'EUR') !== calculated.currency)
+  const settlement = settlementChecklist(quote)
+  const daysSinceEnd = shownStatus.finished ? daysSinceTripEnd(quote) : null
   const summaryWarnings = [
     !tripStart && 'date de départ non renseignée',
     quote.quoteTotalAmount === null && 'montant du devis non saisi',
@@ -334,7 +349,7 @@ export default async function AdminDemandeDetailPage({ params }: Props) {
             <Link href={quote.archivedAt ? '/admin/demandes?vue=archives' : '/admin/demandes'} className="text-xs font-medium text-blue-700 hover:underline print:hidden">← Demandes de devis</Link>
             <h1 className="mt-1 flex flex-wrap items-center gap-3 text-2xl font-bold text-gray-900">
               {quote.firstName} {quote.lastName}
-              <span className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${quoteStatusColor(quote.status)}`}>{quoteStatusLabel(quote.status)}</span>
+              <span className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${shownStatus.color}`}>{shownStatus.label}</span>
               {quote.archivedAt && <span className="rounded-full bg-gray-200 px-2.5 py-0.5 text-xs font-semibold text-gray-700">archivée</span>}
             </h1>
             <p className="mt-1 text-sm text-gray-500">Demande {quote.reference} · reçue le {formatTripDate(quote.createdAt)}</p>
@@ -407,8 +422,8 @@ export default async function AdminDemandeDetailPage({ params }: Props) {
               <section className="rounded-xl border-2 border-ink/20 bg-white p-5 shadow-sm" aria-labelledby="trip-summary-title">
                 <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
                   <h2 id="trip-summary-title" className="text-lg font-semibold text-gray-900">Résumé du dossier</h2>
-                  <span className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${quoteStatusColor(quote.status)}`}>
-                    {quoteStatusLabel(quote.status)}
+                  <span className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${shownStatus.color}`}>
+                    {shownStatus.label}
                   </span>
                 </div>
                 {summaryWarnings.length > 0 && (
@@ -510,6 +525,28 @@ export default async function AdminDemandeDetailPage({ params }: Props) {
                   </div>
                 </div>
               </section>
+
+              {shownStatus.finished && (
+                <section id="voyage-termine" className={`rounded-xl border p-5 text-sm shadow-sm ${quote.archivedAt ? 'border-gray-200 bg-gray-50' : settlement.settled ? 'border-green-200 bg-green-50' : 'border-amber-200 bg-amber-50'}`}>
+                  <h2 className="text-lg font-semibold text-gray-900">Voyage terminé{daysSinceEnd !== null ? ` depuis ${daysSinceEnd} jour${daysSinceEnd > 1 ? 's' : ''}` : ''}</h2>
+                  <ul className="mt-2 space-y-1">
+                    <li>{settlement.balanceDue ? '⏳ Solde à encaisser (rubrique 03)' : '✅ Paiements réglés'}</li>
+                    <li>{settlement.driverDue ? '⏳ Indemnité du chauffeur à verser (rubrique 03)' : '✅ Chauffeur réglé'}</li>
+                  </ul>
+                  {quote.archivedAt ? (
+                    <p className="mt-3 text-gray-600">Dossier archivé le {formatTripDate(quote.archivedAt)}.</p>
+                  ) : (
+                    <form action={archiveQuotes} className="mt-3 flex flex-wrap items-center gap-3 print:hidden">
+                      <input type="hidden" name="ids" value={quote.id} />
+                      <input type="hidden" name="returnTo" value={`/admin/demandes/${quote.id}`} />
+                      <button type="submit" className={`rounded-lg px-4 py-2 text-sm font-semibold ${settlement.settled ? 'bg-ink text-white hover:bg-ink-soft' : 'border border-gray-300 bg-white text-gray-700 hover:bg-gray-50'}`}>
+                        Archiver ce dossier
+                      </button>
+                      <span className="text-xs text-gray-600">{settlement.settled ? 'Tout est réglé : archivage proposé. Le dossier reste consultable dans les archives.' : 'Vous pouvez archiver maintenant ou attendre que tout soit réglé.'}</span>
+                    </form>
+                  )}
+                </section>
+              )}
 
               <div className="grid gap-6 lg:grid-cols-2">
                 <section id="statut" className="scroll-mt-24 rounded-xl border border-gray-200 bg-white p-6 shadow-sm text-sm print:hidden">
@@ -633,8 +670,8 @@ export default async function AdminDemandeDetailPage({ params }: Props) {
                   <div>
                     <dt className="text-gray-500">Statut actuel</dt>
                     <dd className="mt-1">
-                      <span className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${quoteStatusColor(quote.status)}`}>
-                        {quoteStatusLabel(quote.status)}
+                      <span className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${shownStatus.color}`}>
+                        {shownStatus.label}
                       </span>
                     </dd>
                   </div>
@@ -1090,18 +1127,36 @@ export default async function AdminDemandeDetailPage({ params }: Props) {
                 <p className="mb-3 text-xs text-gray-500">Texte envoyé au client avec son devis (PDF et page de suivi).</p>
                 {quote.quoteDetails ? (
                   <div className="max-h-72 overflow-y-auto whitespace-pre-wrap rounded-lg bg-gray-50 p-4 text-gray-800 print:max-h-none">{quote.quoteDetails}</div>
+                ) : draft ? (
+                  <div className="rounded-lg border border-blue-200 bg-blue-50 p-4">
+                    <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-blue-900">Brouillon préparé par la plateforme · à valider</p>
+                    <div className="max-h-72 overflow-y-auto whitespace-pre-wrap text-gray-800">{draft}</div>
+                    <form action={validateDraftAction} className="mt-3 print:hidden">
+                      <input type="hidden" name="quoteId" value={quote.id} />
+                      <input type="hidden" name="returnTo" value={`/admin/demandes/${quote.id}#devis`} />
+                      <FormSubmitButton label="Valider ce brouillon" pendingLabel="Validation…" className="rounded-lg bg-ink px-4 py-2 text-sm font-semibold text-white hover:bg-ink-soft disabled:opacity-60" />
+                    </form>
+                  </div>
                 ) : (
                   <p className="rounded-lg bg-amber-50 p-3 text-amber-900">Devis pas encore rédigé.</p>
                 )}
-                <EditDisclosure label={quote.quoteDetails ? 'Modifier le devis' : 'Rédiger le devis'} open={!quote.quoteDetails && quote.status !== 'PERDU'}>
+                {canSendQuote && (
+                  <form action={sendQuoteAction} className="mt-3 flex flex-wrap items-center gap-3 rounded-lg border border-green-200 bg-green-50 p-3 print:hidden">
+                    <input type="hidden" name="quoteId" value={quote.id} />
+                    <input type="hidden" name="returnTo" value={`/admin/demandes/${quote.id}`} />
+                    <FormSubmitButton label="Valider et envoyer le devis au client" pendingLabel="Envoi…" className="rounded-lg bg-green-700 px-4 py-2 text-sm font-semibold text-white hover:bg-green-800 disabled:opacity-60" />
+                    <span className="text-xs text-green-900">Texte et montant prêts. Le client reçoit son lien et le devis PDF{quote.email ? ' par e-mail' : ' (sans e-mail : partagez le lien client par WhatsApp)'}.</span>
+                  </form>
+                )}
+                <EditDisclosure label={quote.quoteDetails ? 'Modifier le devis' : draft ? 'Modifier le brouillon' : 'Rédiger le devis'} open={!quote.quoteDetails && !draft && quote.status !== 'PERDU'}>
                   <form action={save} className="space-y-3">
                     <input type="hidden" name="id" value={quote.id} />
                     <label htmlFor="quote-details" className="block text-sm font-medium text-gray-700">Texte du devis</label>
                     <textarea
                       id="quote-details"
                       name="quoteDetails"
-                      defaultValue={quote.quoteDetails || ''}
-                      rows={10}
+                      defaultValue={quote.quoteDetails || draft || ''}
+                      rows={14}
                       maxLength={20000}
                       className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
                       placeholder="Contenu du devis envoyé au client..."
@@ -1155,8 +1210,37 @@ export default async function AdminDemandeDetailPage({ params }: Props) {
                     : 'Renseignez le montant total pour calculer l’acompte.'}
                   <span className="block text-xs text-gray-500">{payment.method} · {payment.phoneNumber}{payment.accountHolder ? ` · ${payment.accountHolder}` : ' · titulaire à préciser'}</span>
                 </p>
+              {calculated && calcDiffers && (
+                <div className="mt-4 rounded-xl border border-blue-200 bg-blue-50 p-4">
+                  <p className="text-sm text-blue-950">
+                    Montant calculé par la plateforme : <strong className="text-lg">{formatAmount(calculated.total, calculated.currency)}</strong>
+                    {calculated.promotion && <span className="ml-2 text-xs text-gray-600 line-through">{formatAmount(calculated.promotion.normalTotal, calculated.currency)}</span>}
+                  </p>
+                  <p className="mt-1 text-xs text-blue-900">
+                    {calculated.basis} · location {formatAmount(calculated.vehicle, calculated.currency)} · indemnité {formatAmount(calculated.driver, calculated.currency)}
+                    {calculated.recalculated ? ' · recalculé avec la durée et le véhicule actuels de la fiche' : ' · estimation de la demande'}
+                  </p>
+                  {quote.quoteTotalAmount !== null && (
+                    <p className="mt-1 text-xs font-semibold text-amber-800">
+                      Différent du montant enregistré ({formatAmount(quote.quoteTotalAmount, currencyCode)}) : validez le montant calculé ou gardez le vôtre (remise, sur mesure, extras…).
+                    </p>
+                  )}
+                  <form action={validateCalculatedAmountAction} className="mt-3 print:hidden">
+                    <input type="hidden" name="quoteId" value={quote.id} />
+                    <input type="hidden" name="returnTo" value={`/admin/demandes/${quote.id}#montant`} />
+                    <FormSubmitButton label={quote.quoteTotalAmount === null ? 'Valider ce montant' : 'Remplacer par le montant calculé'} pendingLabel="Validation…" className="rounded-lg bg-ink px-4 py-2 text-sm font-semibold text-white hover:bg-ink-soft disabled:opacity-60" />
+                  </form>
+                </div>
+              )}
+              {calculated && !calcDiffers && (
+                <p className="mt-3 text-xs font-medium text-green-800">✓ Montant conforme au calcul de la plateforme ({calculated.basis}).</p>
+              )}
+              {!calculated && quote.status !== 'PERDU' && quote.quoteTotalAmount === null && (
+                <p className="mt-3 text-xs text-gray-600">Calcul automatique indisponible : choisissez le véhicule (rubrique 06) et la durée (rubrique 02), ou saisissez le montant à la main (sur mesure, transfert…).</p>
+              )}
+
                 {estimateGap !== null && estimateGap !== 0 && <p className="mt-1 text-xs font-semibold text-amber-800">Écart avec l’estimation vue par le client : {estimateGap > 0 ? '+' : ''}{formatAmount(estimateGap, currencyCode)}</p>}
-                <EditDisclosure label={quote.quoteTotalAmount !== null ? 'Modifier le montant et la ventilation' : 'Saisir le montant'} open={quote.quoteTotalAmount === null && quote.status !== 'PERDU'}>
+                <EditDisclosure label={quote.quoteTotalAmount !== null ? 'Modifier le montant et la ventilation' : 'Saisir le montant'} open={quote.quoteTotalAmount === null && !calculated && quote.status !== 'PERDU'}>
                   <form action={saveQuotePayment} className="space-y-2 print:hidden">
                       <input type="hidden" name="quoteId" value={quote.id} />
                       {!hasSplit && proposedSplit && (

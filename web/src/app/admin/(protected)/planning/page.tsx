@@ -240,8 +240,8 @@ export default async function PlanningPage({ searchParams }: Props) {
                       )}
                     </div>
                   </div>
-                  <span className={`self-start rounded-full px-2.5 py-0.5 text-xs font-semibold sm:self-center ${quoteStatusColor(trip.status)}`}>
-                    {quoteStatusLabel(trip.status)}
+                  <span className={`self-start rounded-full px-2.5 py-0.5 text-xs font-semibold sm:self-center ${trip.status === 'CONFIRME' && trip.end < today ? 'bg-slate-700 text-white' : quoteStatusColor(trip.status)}`}>
+                    {trip.status === 'CONFIRME' && trip.end < today ? 'Terminé' : quoteStatusLabel(trip.status)}
                   </span>
                 </li>
               ))}

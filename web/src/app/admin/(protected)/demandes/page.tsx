@@ -8,9 +8,10 @@ import { StatusSelect } from '@/components/admin/StatusSelect'
 import { QuoteFilters } from '@/components/admin/QuoteFilters'
 import { BulkSubmitButton, ConfirmSubmitButton, SelectAllCheckbox } from '@/components/admin/BulkSelection'
 import { Prisma } from '@/generated/prisma/client'
-import { QUOTE_STATUSES, isQuoteStatus, quoteStatusLabel } from '@/lib/quote-status'
+import { QUOTE_STATUSES, isQuoteStatus } from '@/lib/quote-status'
 import { CONTACT_SOURCES, CONTACT_SOURCE_LABELS, SERVICE_TYPES, SERVICE_TYPE_LABELS, contactSourceWhere, effectiveContactSource, effectiveServiceType, isContactSource, isServiceType, serviceTypeWhere } from '@/lib/commercial'
 import { ARCHIVE_RULES, NOT_ARCHIVED, archiveRuleWhere } from '@/lib/quote-archive'
+import { displayStatus, isReadyToArchive, isTripFinished } from '@/lib/trip-status'
 import { archiveQuotes, unarchiveQuotes } from '@/app/admin/actions'
 
 export const dynamic = 'force-dynamic'
@@ -50,6 +51,15 @@ export default async function AdminDemandesPage({ searchParams }: Props) {
   const depositView = !archivesView && suivi === 'acompte'
   // Demandes avec des documents envoyés par le client, pas encore consultés (cloche de l'Admin)
   const documentsView = !archivesView && suivi === 'documents'
+  // Voyages terminés (statut « Terminé » calculé) : confirmés dont la date de retour est passée
+  const finishedView = !archivesView && suivi === 'termines'
+  const finishedCandidates = await prisma.quoteRequest.findMany({
+    where: { ...NOT_ARCHIVED, status: 'CONFIRME', OR: [{ startDate: { lt: new Date() } }, { acceptedStartDate: { lt: new Date() } }] },
+    select: { id: true, status: true, startDate: true, endDate: true, acceptedStartDate: true, acceptedEndDate: true, selectedDurationDays: true, quoteTotalAmount: true, balancePaidAt: true, assignedDriverId: true, driverAmount: true, driverPaidAt: true, archivedAt: true },
+  })
+  const finishedQuotes = finishedCandidates.filter((q) => isTripFinished(q))
+  const finishedIds = finishedQuotes.map((q) => q.id)
+  const readyToArchiveCount = finishedQuotes.filter((q) => isReadyToArchive(q)).length
   const documentQuoteIds = documentsView
     ? await prisma.quoteDocument.findMany({ where: { source: 'CLIENT', seenAt: null, deletedAt: null }, select: { quoteId: true }, distinct: ['quoteId'] }).then((rows) => rows.map((r) => r.quoteId)).catch(() => [])
     : []
@@ -82,7 +92,7 @@ export default async function AdminDemandesPage({ searchParams }: Props) {
 
   const whereClause: Prisma.QuoteRequestWhereInput = {
     ...baseWhere,
-    ...(followUp ? followUpWhere : depositView ? depositWhere : documentsView ? { id: { in: documentQuoteIds } } : isQuoteStatus(status) ? { status } : {}),
+    ...(followUp ? followUpWhere : depositView ? depositWhere : documentsView ? { id: { in: documentQuoteIds } } : finishedView ? { id: { in: finishedIds } } : isQuoteStatus(status) ? { status } : {}),
   }
 
   const orderBy: Prisma.QuoteRequestOrderByWithRelationInput[] = archivesView
@@ -119,7 +129,7 @@ export default async function AdminDemandesPage({ searchParams }: Props) {
       q: search || undefined,
       status: isQuoteStatus(status) ? status : undefined,
       sort: sortMode === 'depart' ? 'depart' : undefined,
-      suivi: followUp ? 'relance' : depositView ? 'acompte' : documentsView ? 'documents' : undefined,
+      suivi: followUp ? 'relance' : depositView ? 'acompte' : documentsView ? 'documents' : finishedView ? 'termines' : undefined,
       page: currentPage > 1 ? String(currentPage) : undefined,
       type: typeFilter || undefined,
       source: sourceFilter || undefined,
@@ -137,16 +147,17 @@ export default async function AdminDemandesPage({ searchParams }: Props) {
       label: 'Toutes',
       count: archivesView ? null : totalAll,
       href: buildUrl({ vue: null, status: null, suivi: null, page: null }),
-      active: !archivesView && !followUp && !depositView && !isQuoteStatus(status),
+      active: !archivesView && !followUp && !depositView && !finishedView && !documentsView && !isQuoteStatus(status),
     },
     ...QUOTE_STATUSES.map((item) => ({
       label: item.label,
       count: archivesView ? null : countFor(item.value),
       href: buildUrl({ vue: null, status: item.value, suivi: null, page: null }),
-      active: !archivesView && !followUp && !depositView && status === item.value,
+      active: !archivesView && !followUp && !depositView && !finishedView && status === item.value,
     })),
     { label: `À relancer (+${FOLLOW_UP_DAYS} j)`, count: followUpCount, href: buildUrl({ vue: null, status: null, suivi: 'relance', page: null }), active: followUp },
     { label: 'Acompte en attente', count: depositCount, href: buildUrl({ vue: null, status: null, suivi: 'acompte', page: null }), active: depositView },
+    { label: readyToArchiveCount ? `Terminés · ${readyToArchiveCount} à archiver` : 'Terminés', count: finishedIds.length, href: buildUrl({ vue: null, status: null, suivi: 'termines', page: null }), active: finishedView },
     { label: 'Archivées', count: archivedCount, href: buildUrl({ vue: 'archives', status: null, suivi: null, page: null }), active: archivesView, archive: true },
   ]
 
@@ -167,7 +178,9 @@ export default async function AdminDemandesPage({ searchParams }: Props) {
     if (quote.status === 'DEVIS_ENVOYE' && quote.quoteSentAt && quote.quoteSentAt < followUpLimit)
       out.push({ label: 'À relancer', cls: 'bg-orange-100 text-orange-800' })
     if (quote.status === 'CONFIRME' && !quote.depositPaidAt) out.push({ label: 'Acompte en attente', cls: 'bg-blue-100 text-blue-800' })
-    if (quote.status === 'CONFIRME' && quote.depositPaidAt) out.push({ label: 'Acompte reçu', cls: 'bg-green-100 text-green-800' })
+    if (quote.status === 'CONFIRME' && quote.depositPaidAt && !isTripFinished(quote)) out.push({ label: 'Acompte reçu', cls: 'bg-green-100 text-green-800' })
+    if (isTripFinished(quote)) out.push({ label: 'Terminé', cls: 'bg-slate-700 text-white' })
+    if (isReadyToArchive(quote)) out.push({ label: 'À archiver', cls: 'bg-amber-100 text-amber-900' })
     if (!quote.archivedAt && quote.status === 'NOUVEAU' && Date.now() - quote.createdAt.getTime() > 86_400_000)
       out.push({ label: '+24 h', cls: 'bg-red-100 text-red-800' })
     return out
@@ -422,7 +435,7 @@ export default async function AdminDemandesPage({ searchParams }: Props) {
                     </td>
                     <td className="px-3 py-3">
                       {quote.archivedAt ? (
-                        <span className="text-sm text-gray-700">{quoteStatusLabel(quote.status)}</span>
+                        <span className="text-sm text-gray-700">{displayStatus(quote).label}</span>
                       ) : (
                         <StatusSelect quoteId={quote.id} currentStatus={quote.status} />
                       )}
@@ -478,7 +491,7 @@ export default async function AdminDemandesPage({ searchParams }: Props) {
                 )}
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
                   {quote.archivedAt ? (
-                    <span className="text-sm text-gray-700">{quoteStatusLabel(quote.status)}</span>
+                    <span className="text-sm text-gray-700">{displayStatus(quote).label}</span>
                   ) : (
                     <StatusSelect quoteId={quote.id} currentStatus={quote.status} />
                   )}

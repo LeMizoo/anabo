@@ -7,6 +7,7 @@ const SELECT = {
   id: true, reference: true, status: true, firstName: true, lastName: true, email: true, phone: true, country: true,
   circuitTitle: true, startDate: true, endDate: true, quoteTotalAmount: true, quoteCurrency: true, contactSource: true,
   createdAt: true, updatedAt: true, archivedAt: true, serviceType: true, circuitSlug: true, vehicleCode: true,
+  acceptedStartDate: true, acceptedEndDate: true, selectedDurationDays: true,
 } as const
 
 export type ClientQuote = Awaited<ReturnType<typeof loadQuotes>>[number]

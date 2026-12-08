@@ -6,7 +6,8 @@ import { prisma } from '@/lib/prisma'
 import { quotesForClient } from '@/lib/crm-clients'
 import { INTERACTION_CHANNEL_LABELS, INTERACTION_DIRECTION_LABELS, isInteractionChannel, isInteractionDirection } from '@/lib/crm'
 import { CONTACT_SOURCE_LABELS, SERVICE_TYPE_LABELS, effectiveContactSource, effectiveServiceType } from '@/lib/commercial'
-import { quoteStatusColor, quoteStatusLabel, whatsappDigits } from '@/lib/quote-status'
+import { whatsappDigits } from '@/lib/quote-status'
+import { displayStatus } from '@/lib/trip-status'
 import { formatAmount } from '@/lib/payment-settings'
 import { formatTimestamp, formatTripDate } from '@/lib/datetime'
 
@@ -70,7 +71,7 @@ export default async function ClientDetailPage({ params }: Props) {
               <li key={q.id} className="flex flex-wrap items-start justify-between gap-3 py-3">
                 <div className="min-w-0">
                   <Link href={`/admin/demandes/${q.id}`} className="font-semibold text-blue-700 hover:underline">{q.reference}</Link>
-                  <span className={`ml-2 rounded-full px-2 py-0.5 text-xs font-medium ${quoteStatusColor(q.status)}`}>{quoteStatusLabel(q.status)}</span>
+                  <span className={`ml-2 rounded-full px-2 py-0.5 text-xs font-medium ${displayStatus(q).color}`}>{displayStatus(q).label}</span>
                   {q.archivedAt && <span className="ml-2 text-xs text-gray-400">archivée</span>}
                   <p className="mt-1 text-gray-700">{q.circuitTitle || SERVICE_TYPE_LABELS[effectiveServiceType(q)].fr}</p>
                   <p className="text-xs text-gray-500">

@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { LayoutDashboard, FileText, LogOut, Home, Server, Database, ExternalLink, Users, Mail, Menu, X, UserCircle, CircleDollarSign, CalendarDays, Car, Wallet, Calculator, BadgePercent, Contact, ChevronDown, type LucideIcon } from 'lucide-react'
+import { LayoutDashboard, FileText, LogOut, Home, Server, Database, ExternalLink, Users, Mail, Menu, X, UserCircle, CircleDollarSign, CalendarDays, Car, Wallet, Calculator, BadgePercent, Contact, ChevronDown, CheckCircle2, type LucideIcon } from 'lucide-react'
 import { signOut } from 'next-auth/react'
 import { AlertBell } from './AlertBell'
 import { AdminModeToggle } from './AdminModeToggle'
@@ -19,6 +19,7 @@ export function AdminSidebar({ userRole, alerts, mode = 'avance' }: { userRole: 
     ? [{ label: 'Mes voyages', href: '/admin/planning', icon: CalendarDays }]
     : [
         { label: 'Tableau de bord', href: '/admin/dashboard', icon: LayoutDashboard },
+        { label: 'À valider', href: '/admin/a-valider', icon: CheckCircle2 },
         { label: 'Demandes de devis', href: '/admin/demandes', icon: FileText },
         { label: 'Clients', href: '/admin/clients', icon: Contact },
         { label: 'Planning', href: '/admin/planning', icon: CalendarDays },

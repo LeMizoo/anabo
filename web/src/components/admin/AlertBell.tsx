@@ -53,6 +53,7 @@ export function AlertBell({ initial }: { initial: AdminAlerts }) {
     { label: 'Voyages qui se chevauchent (renfort)', count: alerts.capacityIssues, href: '/admin/planning' },
     { label: 'Acomptes en attente', count: alerts.depositsPending, href: '/admin/demandes?suivi=acompte' },
     { label: 'Documents reçus des clients', count: alerts.documentsToReview ?? 0, href: '/admin/demandes?suivi=documents' },
+    { label: 'Voyages terminés à archiver', count: alerts.tripsToArchive ?? 0, href: '/admin/demandes?suivi=termines' },
   ]
 
   return (

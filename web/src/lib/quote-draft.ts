@@ -1,0 +1,95 @@
+import { depositAmount, formatAmount } from '@/lib/payment-settings'
+import { formatTripDate } from '@/lib/datetime'
+
+/**
+ * Brouillon du texte du devis, préparé par la plateforme dans la langue du client (FR / EN / IT).
+ * Uniquement des faits connus de la fiche (aucun prix ni service inventé) ; Vonjy parle à la première personne.
+ * Il n'est enregistré que lorsque l'équipe le valide ou le modifie.
+ */
+type DraftQuote = {
+  locale: string
+  firstName: string
+  circuitTitle: string | null
+  circuitSlug: string | null
+  startDate: Date | null
+  endDate: Date | null
+  acceptedStartDate?: Date | null
+  acceptedEndDate?: Date | null
+  adults: number
+  children: number
+  vehicleLabel: string | null
+  vehicleCount: number
+  selectedDurationDays: number | null
+}
+
+type DraftAmount = { total: number; currency: string; vehicle?: number | null; driver?: number | null; other?: number | null; emptyReturnDays?: number | null }
+type DraftSettings = { depositPercent: number; method: string; phoneNumber: string; accountHolder: string | null }
+
+const T = {
+  fr: {
+    hello: (n: string) => `Bonjour ${n},`,
+    intro: 'Merci pour votre demande. Voici ma proposition pour votre voyage à Madagascar.',
+    trip: 'Votre voyage', circuit: 'Circuit', dates: 'Dates', duration: 'Durée', travellers: 'Voyageurs', vehicle: 'Véhicule', toDefine: 'à définir',
+    days: (n: number) => `${n} jour${n > 1 ? 's' : ''}`, people: (a: number, c: number) => `${a} adulte${a > 1 ? 's' : ''}${c ? `, ${c} enfant${c > 1 ? 's' : ''}` : ''}`,
+    price: 'Prix', total: 'Montant total', rental: 'Location du véhicule', allowance: 'Indemnité du chauffeur-guide', other: 'Autres frais', emptyReturn: (n: number) => `(retour à vide de ${n} jour${n > 1 ? 's' : ''} compris)`,
+    included: 'Le prix comprend la location du véhicule et mon accompagnement comme chauffeur-guide. Le carburant reste à votre charge.',
+    deposit: (p: number, a: string) => `Pour confirmer la réservation : acompte de ${p} %, soit ${a}`, pay: (m: string, n: string, h: string | null) => `par ${m} au ${n}${h ? ` (${h})` : ''}, en indiquant la référence du devis.`,
+    outro: 'Je reste à votre disposition pour adapter cette proposition à vos envies.', bye: 'À bientôt,', sign: 'Vonjy',
+  },
+  en: {
+    hello: (n: string) => `Hello ${n},`,
+    intro: 'Thank you for your request. Here is my proposal for your trip to Madagascar.',
+    trip: 'Your trip', circuit: 'Tour', dates: 'Dates', duration: 'Duration', travellers: 'Travellers', vehicle: 'Vehicle', toDefine: 'to be confirmed',
+    days: (n: number) => `${n} day${n > 1 ? 's' : ''}`, people: (a: number, c: number) => `${a} adult${a > 1 ? 's' : ''}${c ? `, ${c} child${c > 1 ? 'ren' : ''}` : ''}`,
+    price: 'Price', total: 'Total amount', rental: 'Vehicle rental', allowance: 'Driver-guide allowance', other: 'Other fees', emptyReturn: (n: number) => `(including ${n} empty-return day${n > 1 ? 's' : ''})`,
+    included: 'The price includes the vehicle rental and my services as your driver-guide. Fuel is paid separately.',
+    deposit: (p: number, a: string) => `To confirm the booking: ${p}% deposit, i.e. ${a}`, pay: (m: string, n: string, h: string | null) => `by ${m} to ${n}${h ? ` (${h})` : ''}, quoting the quote reference.`,
+    outro: 'I remain at your disposal to adapt this proposal to your wishes.', bye: 'See you soon,', sign: 'Vonjy',
+  },
+  it: {
+    hello: (n: string) => `Ciao ${n},`,
+    intro: 'Grazie per la tua richiesta. Ecco la mia proposta per il tuo viaggio in Madagascar.',
+    trip: 'Il tuo viaggio', circuit: 'Circuito', dates: 'Date', duration: 'Durata', travellers: 'Viaggiatori', vehicle: 'Veicolo', toDefine: 'da definire',
+    days: (n: number) => `${n} giorn${n > 1 ? 'i' : 'o'}`, people: (a: number, c: number) => `${a} adult${a > 1 ? 'i' : 'o'}${c ? `, ${c} bambin${c > 1 ? 'i' : 'o'}` : ''}`,
+    price: 'Prezzo', total: 'Importo totale', rental: 'Noleggio del veicolo', allowance: 'Indennità dell’autista-guida', other: 'Altre spese', emptyReturn: (n: number) => `(compresi ${n} giorn${n > 1 ? 'i' : 'o'} di rientro a vuoto)`,
+    included: 'Il prezzo comprende il noleggio del veicolo e il mio accompagnamento come autista-guida. Il carburante è a tuo carico.',
+    deposit: (p: number, a: string) => `Per confermare la prenotazione: acconto del ${p}%, cioè ${a}`, pay: (m: string, n: string, h: string | null) => `tramite ${m} al ${n}${h ? ` (${h})` : ''}, indicando il riferimento del preventivo.`,
+    outro: 'Resto a tua disposizione per adattare questa proposta ai tuoi desideri.', bye: 'A presto,', sign: 'Vonjy',
+  },
+}
+
+export function buildQuoteDraft(q: DraftQuote, amount: DraftAmount | null, settings: DraftSettings) {
+  const lang = q.locale === 'en' || q.locale === 'it' ? q.locale : 'fr'
+  const t = T[lang]
+  const intl = lang === 'en' ? 'en-GB' : lang === 'it' ? 'it-IT' : 'fr-FR'
+  const money = (n: number) => formatAmount(n, amount?.currency || 'EUR', intl).replace(/[  ]/g, ' ')
+  const start = q.acceptedStartDate || q.startDate
+  const end = q.acceptedEndDate || q.endDate
+  const days = q.selectedDurationDays || (start && end && end >= start ? Math.round((end.getTime() - start.getTime()) / 86_400_000) + 1 : null)
+
+  const lines = [
+    t.hello(q.firstName),
+    '',
+    t.intro,
+    '',
+    `${t.trip}`,
+    `- ${t.circuit} : ${q.circuitTitle || q.circuitSlug || t.toDefine}`,
+    `- ${t.dates} : ${start ? `${formatTripDate(start, lang)} → ${end ? formatTripDate(end, lang) : t.toDefine}` : t.toDefine}`,
+    ...(days ? [`- ${t.duration} : ${t.days(days)}`] : []),
+    `- ${t.travellers} : ${t.people(q.adults, q.children)}`,
+    `- ${t.vehicle} : ${q.vehicleLabel ? `${q.vehicleLabel}${q.vehicleCount > 1 ? ` × ${q.vehicleCount}` : ''}` : t.toDefine}`,
+  ]
+  if (amount) {
+    lines.push('', t.price, `- ${t.total} : ${money(amount.total)}${amount.emptyReturnDays ? ` ${t.emptyReturn(amount.emptyReturnDays)}` : ''}`)
+    if (amount.vehicle) lines.push(`  · ${t.rental} : ${money(amount.vehicle)}`)
+    if (amount.driver) lines.push(`  · ${t.allowance} : ${money(amount.driver)}`)
+    if (amount.other) lines.push(`  · ${t.other} : ${money(amount.other)}`)
+    lines.push('', t.included)
+    const deposit = depositAmount(amount.total, settings.depositPercent)
+    if (deposit && settings.depositPercent > 0) lines.push('', `${t.deposit(settings.depositPercent, money(deposit))} ${t.pay(settings.method, settings.phoneNumber, settings.accountHolder)}`)
+  } else {
+    lines.push('', t.included)
+  }
+  lines.push('', t.outro, '', t.bye, t.sign)
+  return lines.join('\n')
+}

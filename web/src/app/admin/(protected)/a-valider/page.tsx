@@ -1,0 +1,167 @@
+import Link from 'next/link'
+import { redirect } from 'next/navigation'
+import { CheckCircle2 } from 'lucide-react'
+import { getCurrentAdmin, isStaff } from '@/lib/admin-access'
+import { prisma } from '@/lib/prisma'
+import { NOT_ARCHIVED } from '@/lib/quote-archive'
+import { calculateQuoteAmount } from '@/lib/quote-amount'
+import { validateCalculatedAmountAction } from '@/lib/quote-amount-actions'
+import { sendQuoteAction, validateDraftAction } from '@/lib/quote-prep-actions'
+import { archiveQuotes } from '@/app/admin/actions'
+import { isReadyToArchive, isTripFinished } from '@/lib/trip-status'
+import { formatAmount } from '@/lib/payment-settings'
+import { formatTripDate } from '@/lib/datetime'
+import { quoteStatusColor, quoteStatusLabel } from '@/lib/quote-status'
+import { FormSubmitButton } from '@/components/admin/FormSubmitButton'
+
+export const dynamic = 'force-dynamic'
+
+const RETURN = '/admin/a-valider'
+const btn = 'rounded-lg bg-ink px-3 py-1.5 text-xs font-semibold text-white hover:bg-ink-soft disabled:opacity-60'
+const btnSend = 'rounded-lg bg-green-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-green-800 disabled:opacity-60'
+
+/**
+ * « À valider » : la plateforme prépare (montant calculé, brouillon du devis, voyages terminés, documents, acomptes),
+ * l'équipe valide en un clic. Aucun e-mail ne part au client sans le bouton « Valider et envoyer ».
+ */
+export default async function AValiderPage() {
+  const admin = await getCurrentAdmin()
+  if (!admin) redirect('/admin/login')
+  if (!isStaff(admin.role)) redirect('/admin/planning')
+
+  const [toPrepare, confirmed, docs] = await Promise.all([
+    prisma.quoteRequest.findMany({ where: { ...NOT_ARCHIVED, status: { in: ['NOUVEAU', 'CONTACTE'] } }, orderBy: { createdAt: 'asc' }, take: 30 }),
+    prisma.quoteRequest.findMany({ where: { ...NOT_ARCHIVED, status: 'CONFIRME' }, orderBy: { startDate: 'asc' } }),
+    prisma.quoteDocument
+      .findMany({ where: { source: 'CLIENT', seenAt: null, deletedAt: null }, select: { quoteId: true }, distinct: ['quoteId'] })
+      .catch(() => [] as { quoteId: string }[]),
+  ])
+
+  const prepared = await Promise.all(
+    toPrepare.map(async (q) => ({ q, calc: await calculateQuoteAmount(q).catch(() => null) })),
+  )
+  const toArchive = confirmed.filter((q) => isReadyToArchive(q))
+  const depositsPending = confirmed.filter((q) => !q.depositPaidAt && !isTripFinished(q))
+  const docQuotes = docs.length
+    ? await prisma.quoteRequest.findMany({ where: { id: { in: docs.map((d) => d.quoteId) } }, select: { id: true, reference: true, firstName: true, lastName: true } })
+    : []
+
+  const total = prepared.length + toArchive.length + depositsPending.length + docQuotes.length
+  const card = 'rounded-xl border border-gray-200 bg-white shadow-sm'
+
+  return (
+    <div className="mx-auto max-w-5xl space-y-6">
+      <div>
+        <h1 className="flex items-center gap-2 text-2xl font-bold text-gray-900">
+          <CheckCircle2 className="h-6 w-6 text-accent" aria-hidden="true" /> À valider
+        </h1>
+        <p className="mt-1 text-sm text-gray-500">
+          La plateforme prépare, vous validez. Aucun e-mail ne part au client sans le bouton « Valider et envoyer ». {total === 0 && 'Rien à valider pour le moment.'}
+        </p>
+      </div>
+
+      <section className={card} aria-labelledby="av-devis">
+        <h2 id="av-devis" className="border-b border-gray-100 px-5 py-3 text-lg font-semibold">Devis à préparer ({prepared.length})</h2>
+        {prepared.length === 0 ? (
+          <p className="px-5 py-4 text-sm text-gray-500">Aucune demande en attente de devis.</p>
+        ) : (
+          <ul className="divide-y divide-gray-100">
+            {prepared.map(({ q, calc }) => {
+              const hasText = !!q.quoteDetails?.trim()
+              const hasAmount = q.quoteTotalAmount !== null
+              return (
+                <li key={q.id} className="flex flex-col gap-3 px-5 py-4 text-sm lg:flex-row lg:items-center lg:justify-between">
+                  <div className="min-w-0">
+                    <Link href={`/admin/demandes/${q.id}`} className="font-semibold text-blue-700 hover:underline">{q.firstName} {q.lastName}</Link>
+                    <span className={`ml-2 rounded-full px-2 py-0.5 text-xs font-medium ${quoteStatusColor(q.status)}`}>{quoteStatusLabel(q.status)}</span>
+                    <p className="text-gray-700">{q.circuitTitle || 'Circuit à définir'} · {q.startDate ? formatTripDate(q.startDate) : 'dates à définir'}</p>
+                    <p className="text-xs text-gray-500">
+                      Montant : {hasAmount ? <strong>{formatAmount(q.quoteTotalAmount ?? 0, q.quoteCurrency)}</strong> : calc ? <>calculé <strong>{formatAmount(calc.total, calc.currency)}</strong> (à valider)</> : <span className="text-amber-800">à saisir (véhicule ou durée manquants)</span>}
+                      {' · '}Texte : {hasText ? 'prêt' : 'brouillon à valider'}
+                    </p>
+                  </div>
+                  <div className="flex shrink-0 flex-wrap gap-2">
+                    {!hasAmount && calc && (
+                      <form action={validateCalculatedAmountAction}>
+                        <input type="hidden" name="quoteId" value={q.id} />
+                        <input type="hidden" name="returnTo" value={RETURN} />
+                        <FormSubmitButton label="Valider le montant" pendingLabel="…" className={btn} />
+                      </form>
+                    )}
+                    {!hasText && (
+                      <form action={validateDraftAction}>
+                        <input type="hidden" name="quoteId" value={q.id} />
+                        <input type="hidden" name="returnTo" value={RETURN} />
+                        <FormSubmitButton label="Valider le brouillon" pendingLabel="…" className={btn} />
+                      </form>
+                    )}
+                    {hasText && hasAmount && (
+                      <form action={sendQuoteAction}>
+                        <input type="hidden" name="quoteId" value={q.id} />
+                        <input type="hidden" name="returnTo" value={RETURN} />
+                        <FormSubmitButton label="Valider et envoyer" pendingLabel="Envoi…" className={btnSend} />
+                      </form>
+                    )}
+                    <Link href={`/admin/demandes/${q.id}#rubrique-voyage`} className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50">Modifier</Link>
+                  </div>
+                </li>
+              )
+            })}
+          </ul>
+        )}
+      </section>
+
+      <section className={card} aria-labelledby="av-acomptes">
+        <h2 id="av-acomptes" className="border-b border-gray-100 px-5 py-3 text-lg font-semibold">Acomptes attendus ({depositsPending.length})</h2>
+        {depositsPending.length === 0 ? (
+          <p className="px-5 py-4 text-sm text-gray-500">Aucun acompte en attente.</p>
+        ) : (
+          <ul className="divide-y divide-gray-100 text-sm">
+            {depositsPending.map((q) => (
+              <li key={q.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-3">
+                <span><Link href={`/admin/demandes/${q.id}`} className="font-semibold text-blue-700 hover:underline">{q.firstName} {q.lastName}</Link> · départ {q.startDate ? formatTripDate(q.startDate) : '?'}</span>
+                <Link href={`/admin/demandes/${q.id}#paiements`} className={btn}>Enregistrer un paiement</Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section className={card} aria-labelledby="av-docs">
+        <h2 id="av-docs" className="border-b border-gray-100 px-5 py-3 text-lg font-semibold">Documents reçus des clients ({docQuotes.length})</h2>
+        {docQuotes.length === 0 ? (
+          <p className="px-5 py-4 text-sm text-gray-500">Aucun nouveau document.</p>
+        ) : (
+          <ul className="divide-y divide-gray-100 text-sm">
+            {docQuotes.map((q) => (
+              <li key={q.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-3">
+                <span className="font-semibold text-gray-900">{q.firstName} {q.lastName} · {q.reference}</span>
+                <Link href={`/admin/demandes/${q.id}#documents`} className={btn}>Voir les documents</Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section className={card} aria-labelledby="av-archives">
+        <h2 id="av-archives" className="border-b border-gray-100 px-5 py-3 text-lg font-semibold">Voyages terminés à archiver ({toArchive.length})</h2>
+        {toArchive.length === 0 ? (
+          <p className="px-5 py-4 text-sm text-gray-500">Aucun voyage terminé et réglé en attente d’archivage.</p>
+        ) : (
+          <ul className="divide-y divide-gray-100 text-sm">
+            {toArchive.map((q) => (
+              <li key={q.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-3">
+                <span><Link href={`/admin/demandes/${q.id}`} className="font-semibold text-blue-700 hover:underline">{q.firstName} {q.lastName}</Link> · {q.circuitTitle || '—'} · tout est réglé</span>
+                <form action={archiveQuotes}>
+                  <input type="hidden" name="ids" value={q.id} />
+                  <input type="hidden" name="returnTo" value={RETURN} />
+                  <FormSubmitButton label="Archiver" pendingLabel="…" className={btn} />
+                </form>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </div>
+  )
+}
