@@ -34,8 +34,11 @@ export function PromotionCard({ promotion, locale, full = false, fromPrice }: { 
         {image && (
           <Image src={image} alt={promotion.imageAlt || promotion.title} fill sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" className="object-cover transition-transform duration-[1200ms] group-hover:scale-105" style={{ objectPosition: promotion.objectPosition }} />
         )}
-        <span className="absolute left-4 top-4 rounded-full bg-accent px-4 py-1.5 text-base font-bold text-white shadow-lg">{promotionBadge(promotion, locale)}</span>
-        <span className="absolute right-4 top-4 rounded-full bg-cream-light/90 px-3 py-1 text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-ink">{t.kinds[promotion.kind || 'discount']}</span>
+        {/* Pastilles côte à côte, qui passent à la ligne sur petit écran au lieu de se chevaucher */}
+        <div className="absolute inset-x-4 top-4 flex flex-wrap items-start justify-between gap-2">
+          <span className="rounded-full bg-accent px-3.5 py-1.5 text-sm font-bold text-white shadow-lg sm:px-4 sm:text-base">{promotionBadge(promotion, locale)}</span>
+          <span className="rounded-full bg-cream-light/90 px-3 py-1 text-[0.65rem] font-semibold uppercase tracking-[0.1em] text-ink sm:text-[0.7rem] sm:tracking-[0.14em]">{t.kinds[promotion.kind || 'discount']}</span>
+        </div>
       </div>
       <div className="flex flex-1 flex-col p-6">
         <h3 className="text-[clamp(1.25rem,2vw,1.6rem)] font-normal leading-tight text-ink"><AccentTitle text={promotion.title} /></h3>
