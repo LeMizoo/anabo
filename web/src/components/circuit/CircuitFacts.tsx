@@ -31,13 +31,14 @@ export async function CircuitFacts({ duration, dayCount, stops }: Props) {
         {facts.map((fact) => (
           <div
             key={fact.label}
-            className={`flex min-w-0 items-start gap-3 bg-white p-5 md:p-6 ${fact.wide ? 'col-span-2 lg:col-span-1' : ''}`}
+            className={`flex min-w-0 items-start gap-2.5 bg-white p-4 sm:gap-3 sm:p-5 md:p-6 ${fact.wide ? 'col-span-2 lg:col-span-1' : ''}`}
           >
-            <span className="mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent/10 text-accent">
+            <span className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent/10 text-accent sm:h-9 sm:w-9">
               <fact.icon className="h-4 w-4" aria-hidden="true" />
             </span>
             <div className="min-w-0">
-              <dt className="text-[0.68rem] font-semibold uppercase tracking-[0.22em] text-ink/50">{fact.label}</dt>
+              {/* Espacement des lettres réduit sur smartphone : les libellés ne se coupent plus (« PROGRAMME ») */}
+              <dt className="text-[0.65rem] font-semibold uppercase tracking-[0.1em] text-ink/50 sm:text-[0.68rem] sm:tracking-[0.22em]">{fact.label}</dt>
               <dd className="mt-1 text-[0.95rem] leading-snug text-ink md:text-base">{fact.value}</dd>
             </div>
           </div>

@@ -73,14 +73,18 @@ export function AdminSidebar({ userRole, alerts, mode = 'avance' }: { userRole: 
 
   return (
     <>
-      {/* Bouton Burger (Mobile uniquement) */}
-      <div className="md:hidden fixed top-4 left-4 z-50 print:hidden">
+      {/* Barre du haut (mobile) : menu, nom et alertes ; rien ne passe dessous au défilement */}
+      <div className="fixed inset-x-0 top-0 z-40 flex h-14 items-center gap-3 border-b border-white/10 bg-ink px-3 text-white shadow-md md:hidden print:hidden">
         <button
+          type="button"
           onClick={() => setIsOpen(true)}
-          className="p-2 bg-white rounded-md shadow-md text-gray-700 hover:bg-gray-50"
+          aria-label="Ouvrir le menu"
+          className="flex h-10 w-10 items-center justify-center rounded-lg hover:bg-white/10"
         >
-          <Menu className="w-6 h-6" />
+          <Menu className="h-6 w-6" />
         </button>
+        <span className="flex-1 text-lg font-bold tracking-tight">ANABO</span>
+        {alerts && <AlertBell initial={alerts} />}
       </div>
 
       {/* Overlay sombre (Mobile uniquement) */}

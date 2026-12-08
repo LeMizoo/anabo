@@ -334,6 +334,22 @@ export default async function AdminDemandeDetailPage({ params }: Props) {
   const calcDiffers = !!calculated && (quote.quoteTotalAmount === null || quote.quoteTotalAmount !== calculated.total || (quote.quoteCurrency || 'EUR') !== calculated.currency)
   const settlement = settlementChecklist(quote)
   const daysSinceEnd = shownStatus.finished ? daysSinceTripEnd(quote) : null
+  // Vue d'ensemble : prochaines actions calculées d'après l'état du dossier (liens vers la bonne rubrique)
+  const nextActions: { label: string; href: string; tone: 'todo' | 'wait' }[] = []
+  if (quote.status !== 'PERDU' && !quote.archivedAt) {
+    if (quote.status === 'NOUVEAU' && !(interactions && interactions.length)) nextActions.push({ label: 'Contacter le client puis noter l’échange au journal', href: '#rubrique-echanges', tone: 'todo' })
+    if (quote.quoteTotalAmount === null) nextActions.push({ label: calculated ? `Valider le montant calculé (${formatAmount(calculated.total, calculated.currency)})` : 'Saisir le montant du devis', href: '#montant', tone: 'todo' })
+    if (!quote.quoteDetails?.trim() && (quote.status === 'NOUVEAU' || quote.status === 'CONTACTE')) nextActions.push({ label: draft ? 'Valider le brouillon du devis' : 'Rédiger le texte du devis', href: '#devis', tone: 'todo' })
+    if (canSendQuote) nextActions.push({ label: 'Envoyer le devis au client', href: '#devis', tone: 'todo' })
+    if (quote.status === 'DEVIS_ENVOYE') nextActions.push({ label: `En attente de la réponse du client${quote.quoteSentAt ? ` (devis envoyé le ${formatTripDate(quote.quoteSentAt)})` : ''}`, href: '#rubrique-echanges', tone: 'wait' })
+    if (quote.status === 'CONFIRME' && !quote.depositPaidAt) nextActions.push({ label: 'Enregistrer l’acompte dès réception', href: '#paiements', tone: 'todo' })
+    if (quote.status === 'CONFIRME' && !assignedDriver) nextActions.push({ label: 'Affecter le chauffeur et le véhicule', href: '#affectation', tone: 'todo' })
+    if (unseenDocuments > 0) nextActions.push({ label: `Consulter ${unseenDocuments} nouveau${unseenDocuments > 1 ? 'x' : ''} document${unseenDocuments > 1 ? 's' : ''} du client`, href: '#documents', tone: 'todo' })
+    if (shownStatus.finished && settlement.balanceDue) nextActions.push({ label: 'Encaisser le solde', href: '#paiements', tone: 'todo' })
+    if (shownStatus.finished && settlement.driverDue) nextActions.push({ label: 'Verser l’indemnité du chauffeur', href: '#rubrique-finances', tone: 'todo' })
+    if (shownStatus.finished && settlement.settled) nextActions.push({ label: 'Tout est réglé : archiver le dossier', href: '#voyage-termine', tone: 'todo' })
+  }
+  const lastInteraction = interactions && interactions.length ? interactions[0] : null
   const summaryWarnings = [
     !tripStart && 'date de départ non renseignée',
     quote.quoteTotalAmount === null && 'montant du devis non saisi',
@@ -419,6 +435,29 @@ export default async function AdminDemandeDetailPage({ params }: Props) {
         panels={{
           apercu: (
             <>
+              <section className="rounded-xl border border-accent/30 bg-white p-5 shadow-sm" aria-labelledby="next-actions-title">
+                <h2 id="next-actions-title" className="text-lg font-semibold text-gray-900">Prochaines actions</h2>
+                {nextActions.length === 0 ? (
+                  <p className="mt-2 text-sm text-green-800">{quote.status === 'PERDU' || quote.archivedAt ? 'Dossier clos : aucune action en attente.' : '✓ Rien à faire pour l’instant.'}</p>
+                ) : (
+                  <ul className="mt-3 space-y-2">
+                    {nextActions.map((a) => (
+                      <li key={a.label}>
+                        <a href={a.href} className={`flex items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition ${a.tone === 'todo' ? 'bg-accent/10 text-ink hover:bg-accent/20' : 'bg-gray-50 text-gray-700 hover:bg-gray-100'}`}>
+                          <span>{a.tone === 'todo' ? '→ ' : '⏳ '}{a.label}</span>
+                          <span aria-hidden="true" className="text-accent">›</span>
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {lastInteraction && (
+                  <p className="mt-3 border-t border-gray-100 pt-3 text-xs text-gray-600">
+                    Dernier échange : {formatTripDate(lastInteraction.occurredAt)} · {isInteractionChannel(lastInteraction.channel) ? INTERACTION_CHANNEL_LABELS[lastInteraction.channel] : lastInteraction.channel} — « {lastInteraction.summary.length > 110 ? `${lastInteraction.summary.slice(0, 110)}…` : lastInteraction.summary} » <a href="#rubrique-echanges" className="font-medium text-blue-700 hover:underline">Journal</a>
+                  </p>
+                )}
+              </section>
+
               <section className="rounded-xl border-2 border-ink/20 bg-white p-5 shadow-sm" aria-labelledby="trip-summary-title">
                 <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
                   <h2 id="trip-summary-title" className="text-lg font-semibold text-gray-900">Résumé du dossier</h2>

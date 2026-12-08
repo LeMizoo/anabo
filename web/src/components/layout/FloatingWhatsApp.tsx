@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { ArrowUp, Mail, MessageCircle, Phone } from 'lucide-react'
+import { ArrowUp, Mail, MessageCircle, Phone, Plus } from 'lucide-react'
 
 type Props = {
   phone?: string
@@ -12,10 +12,10 @@ type Props = {
   locale: string
 }
 
-const LABELS: Record<string, { whatsapp: string; call: string; mail: string; top: string; group: string }> = {
-  fr: { whatsapp: 'WhatsApp', call: 'Appeler', mail: 'Écrivez-moi', top: 'Haut de page', group: 'Contact rapide' },
-  en: { whatsapp: 'WhatsApp', call: 'Call', mail: 'Mail me', top: 'Back to top', group: 'Quick contact' },
-  it: { whatsapp: 'WhatsApp', call: 'Chiama', mail: 'Scrivimi', top: 'Torna su', group: 'Contatto rapido' },
+const LABELS: Record<string, { whatsapp: string; call: string; mail: string; top: string; group: string; more: string }> = {
+  fr: { whatsapp: 'WhatsApp', call: 'Appeler', mail: 'Écrivez-moi', top: 'Haut de page', group: 'Contact rapide', more: 'Autres moyens de contact' },
+  en: { whatsapp: 'WhatsApp', call: 'Call', mail: 'Mail me', top: 'Back to top', group: 'Quick contact', more: 'More ways to contact me' },
+  it: { whatsapp: 'WhatsApp', call: 'Chiama', mail: 'Scrivimi', top: 'Torna su', group: 'Contatto rapido', more: 'Altri modi per contattarmi' },
 }
 
 const digitsOf = (value?: string) => (value || '').replace(/\D/g, '')
@@ -27,6 +27,8 @@ const digitsOf = (value?: string) => (value || '').replace(/\D/g, '')
 export function FloatingWhatsApp({ phone, callPhone, email, enabled = true, locale }: Props) {
   const [cookieChoiceMade, setCookieChoiceMade] = useState(false)
   const [scrolled, setScrolled] = useState(false)
+  // Smartphone : seul WhatsApp est affiché ; « + » déplie appel, e-mail et haut de page (évite de couvrir le contenu)
+  const [open, setOpen] = useState(false)
   const l = LABELS[locale] || LABELS.en
 
   useEffect(() => {
@@ -59,6 +61,7 @@ export function FloatingWhatsApp({ phone, callPhone, email, enabled = true, loca
       aria-label={l.group}
       className={`fixed right-4 z-[110] flex flex-col items-center gap-2 transition-[bottom] sm:right-5 ${cookieChoiceMade ? 'bottom-5' : 'bottom-56 md:bottom-32'}`}
     >
+      <div className={`${open ? 'flex' : 'hidden'} flex-col items-center gap-2 md:flex`}>
       <button
         type="button"
         onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
@@ -81,6 +84,18 @@ export function FloatingWhatsApp({ phone, callPhone, email, enabled = true, loca
           <Phone className="h-4 w-4" aria-hidden="true" />
           <span className={tip}>{l.call}</span>
         </a>
+      )}
+      </div>
+      {(email || callDigits.length >= 7) && (
+        <button
+          type="button"
+          onClick={() => setOpen((v) => !v)}
+          aria-expanded={open}
+          aria-label={l.more}
+          className="flex h-8 w-8 items-center justify-center rounded-full border border-ink/10 bg-cream-light/95 text-ink shadow backdrop-blur md:hidden"
+        >
+          <Plus className={`h-4 w-4 transition ${open ? 'rotate-45' : ''}`} aria-hidden="true" />
+        </button>
       )}
       {hasWhatsApp && (
         <a

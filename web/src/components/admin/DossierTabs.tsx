@@ -1,6 +1,7 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
 
 export type DossierTab = { id: string; number: string; label: string; badge?: string | number | null; tone?: 'alert' | 'ok' | null }
 
@@ -12,6 +13,7 @@ export type DossierTab = { id: string; number: string; label: string; badge?: st
  */
 export function DossierTabs({ tabs, panels, initial }: { tabs: DossierTab[]; panels: Record<string, React.ReactNode>; initial: string }) {
   const [active, setActive] = useState(initial)
+  const listRef = useRef<HTMLOListElement>(null)
 
   const openFromHash = useCallback(() => {
     const hash = decodeURIComponent(window.location.hash.slice(1))
@@ -27,8 +29,10 @@ export function DossierTabs({ tabs, panels, initial }: { tabs: DossierTab[]; pan
       setActive(panel.dataset.rubrique)
       // Défilement sous la barre de rubriques fixe (elle ne doit pas recouvrir le bloc visé)
       requestAnimationFrame(() => {
-        const navHeight = document.getElementById('dossier-rubriques')?.getBoundingClientRect().height ?? 0
-        window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY - navHeight - 16, behavior: 'smooth' })
+        // Hauteur de la barre de rubriques + sa position collante (barre du haut de 56 px sur smartphone)
+        const nav = document.getElementById('dossier-rubriques')
+        const offset = nav ? nav.getBoundingClientRect().height + (parseFloat(getComputedStyle(nav).top) || 0) : 0
+        window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY - offset - 16, behavior: 'smooth' })
       })
     }
   }, [tabs])
@@ -39,6 +43,14 @@ export function DossierTabs({ tabs, panels, initial }: { tabs: DossierTab[]; pan
     return () => window.removeEventListener('hashchange', openFromHash)
   }, [openFromHash])
 
+  // Écrans moyens : la rubrique active reste visible dans la barre qui défile horizontalement
+  useEffect(() => {
+    listRef.current?.querySelector<HTMLElement>(`[data-tab="${active}"]`)?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' })
+  }, [active])
+
+  const index = Math.max(0, tabs.findIndex((t) => t.id === active))
+  const badgeText = (t: DossierTab) => (t.badge !== undefined && t.badge !== null && t.badge !== '' && t.badge !== 0 ? ` (${t.badge})` : '')
+
   const choose = (id: string) => {
     setActive(id)
     history.replaceState(null, '', `#rubrique-${id}`)
@@ -47,12 +59,33 @@ export function DossierTabs({ tabs, panels, initial }: { tabs: DossierTab[]; pan
 
   return (
     <div>
-      <nav id="dossier-rubriques" aria-label="Rubriques du dossier" className="sticky top-0 z-20 -mx-4 scroll-mt-0 border-b border-gray-200 bg-cream-light/95 px-4 py-2 backdrop-blur md:-mx-8 md:px-8 print:hidden">
-        <ol className="flex gap-1.5 overflow-x-auto pb-1 lg:flex-wrap lg:overflow-visible" role="tablist">
+      {/* Sous la barre du haut de l'Admin sur smartphone (h-14), tout en haut sur grand écran */}
+      <nav id="dossier-rubriques" aria-label="Rubriques du dossier" className="sticky top-14 z-20 -mx-4 scroll-mt-0 border-b border-gray-200 bg-cream-light/95 px-4 py-2 backdrop-blur md:top-0 md:-mx-8 md:px-8 print:hidden">
+        {/* Smartphone : précédent / liste déroulante / suivant */}
+        <div className="flex items-center gap-2 sm:hidden">
+          <button type="button" onClick={() => choose(tabs[(index - 1 + tabs.length) % tabs.length].id)} aria-label="Rubrique précédente" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-gray-200 bg-white text-ink">
+            <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+          </button>
+          <label className="sr-only" htmlFor="dossier-rubrique-select">Rubrique</label>
+          <select
+            id="dossier-rubrique-select"
+            value={active}
+            onChange={(e) => choose(e.target.value)}
+            className="h-10 min-w-0 flex-1 rounded-full border border-ink bg-ink px-4 text-sm font-semibold text-white"
+          >
+            {tabs.map((t) => (
+              <option key={t.id} value={t.id} className="bg-white text-ink">{t.number} · {t.label}{badgeText(t)}</option>
+            ))}
+          </select>
+          <button type="button" onClick={() => choose(tabs[(index + 1) % tabs.length].id)} aria-label="Rubrique suivante" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-gray-200 bg-white text-ink">
+            <ChevronRight className="h-5 w-5" aria-hidden="true" />
+          </button>
+        </div>
+        <ol ref={listRef} className="hidden gap-1.5 overflow-x-auto pb-1 sm:flex lg:flex-wrap lg:overflow-visible" role="tablist">
           {tabs.map((tab) => {
             const isActive = tab.id === active
             return (
-              <li key={tab.id} className="shrink-0">
+              <li key={tab.id} data-tab={tab.id} className="shrink-0">
                 <button
                   type="button"
                   role="tab"
