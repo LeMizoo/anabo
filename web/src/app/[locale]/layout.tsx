@@ -1,4 +1,5 @@
 import { seasonInitScript } from '@/lib/season'
+import { imageLoadingScript } from '@/lib/image-loading'
 import { OfflineNotice } from '@/components/ui/OfflineNotice'
 import { InstallPrompt } from '@/components/ui/InstallPrompt'
 import type { Metadata } from 'next'
@@ -96,7 +97,8 @@ export default async function LocaleLayout({ children, params }: Props) {
     <html lang={locale} className={fontVariables} suppressHydrationWarning>
       <head>
         {/* Applique la couleur de saison choisie avant l'affichage (pas de clignotement) */}
-        <script dangerouslySetInnerHTML={{ __html: seasonInitScript }} />
+        <script dangerouslySetInnerHTML={{ __html: seasonInitScript + ';' + imageLoadingScript }} />
+        <link rel="preload" href="/loader-4x4.svg" as="image" type="image/svg+xml" />
       </head>
       <body className="font-sans antialiased">
         <NextIntlClientProvider messages={messages}>

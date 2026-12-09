@@ -25,7 +25,7 @@ type Props = {
 export function SplitHero({ media, eyebrow, title, subtitle, heightClass, contentAnimationClass = '', titleSizeClass, overlayOpacity = 45, children, id }: Props) {
   return (
     <section id={id} className={`hero-split relative isolate overflow-hidden bg-ink lg:bg-cream ${heightClass}`}>
-      <div className="absolute inset-0 -z-20 lg:left-[52%]">
+      <div className="absolute inset-0 -z-20 [--loader-y:93%] lg:left-[52%] lg:[--loader-y:50%]">
         {media}
         <div aria-hidden="true" className="absolute inset-0 bg-black lg:hidden" style={{ opacity: Math.min(80, Math.max(25, overlayOpacity)) / 100 }} />
         <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/10 lg:hidden" />

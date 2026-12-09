@@ -495,6 +495,37 @@
   .road-loader-car { animation: none; offset-distance: 50%; }
 }
 
+/* Photos lentes : le petit Prado roule à la place de la photo, retiré dès qu'elle est chargée
+   (attribut data-loaded posé par imageLoadingScript, src/lib/image-loading.ts).
+   Calque ::after du cadre de la photo (toujours positionné avec next/image « fill ») : visible
+   au-dessus d'un voile sombre, sous les textes ; dans un diaporama, retiré dès la première photo chargée. */
+[data-site] img[data-nimg='fill']:not([data-loaded]) {
+  background: url('/loader-4x4.svg') center / min(9rem, 55%) auto no-repeat;
+}
+
+@supports selector(:has(*)) {
+  [data-site] img[data-nimg='fill']:not([data-loaded]) {
+    background: none;
+  }
+
+  [data-site] :has(> img[data-nimg='fill']:not([data-loaded])):not(:has(> img[data-nimg='fill'][data-loaded]))::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    /* --loader-y : hauteur du Prado (ex. en bas d'un grand visuel couvert de texte, voir HeroSection) */
+    background: url('/loader-4x4.svg') center var(--loader-y, 50%) / min(9rem, 55%) auto no-repeat;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-site] img[data-nimg='fill']:not([data-loaded]),
+  [data-site] :has(> img[data-nimg='fill']:not([data-loaded])):not(:has(> img[data-nimg='fill'][data-loaded]))::after {
+    background-image: url('/loader-4x4-static.svg');
+  }
+}
+
 /* Squelettes de chargement (Admin) */
 .skeleton {
   background: linear-gradient(90deg, rgb(229 231 235) 0%, rgb(243 244 246) 50%, rgb(229 231 235) 100%);
