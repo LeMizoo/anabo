@@ -16,14 +16,21 @@
     --brand-white: #ffffff;
   }
 
-  /* Avril–juin : vert des rizières après la saison des pluies. */
+  /* Décembre–mars : flamboyants en fleurs (été austral). */
+  html[data-season='flamboyant'] {
+    --accent-rgb: 184 38 63;
+    --accent-hover-rgb: 150 30 52;
+    --accent-light-rgb: 240 128 150;
+  }
+
+  /* Avril–mai : vert des rizières après la saison des pluies. */
   html[data-season='rizieres'] {
     --accent-rgb: 47 125 60;
     --accent-hover-rgb: 36 99 47;
     --accent-light-rgb: 134 199 128;
   }
 
-  /* Septembre–novembre : jacarandas en fleurs. */
+  /* Septembre–novembre : jacarandas en fleurs (printemps austral). */
   html[data-season='jacaranda'] {
     --accent-rgb: 122 79 176;
     --accent-hover-rgb: 99 62 147;

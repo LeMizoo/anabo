@@ -1,9 +1,10 @@
 {
   "nav": {
     "seasonLabel": "Site colour by season",
-    "seasonRizieres": "April to June: rice-field green",
-    "seasonTerre": "July–August: red earth",
-    "seasonJacaranda": "September to November: jacarandas in bloom",
+    "seasonFlamboyant": "December to March: flame trees in bloom (summer)",
+    "seasonRizieres": "April–May: rice-field green (autumn)",
+    "seasonTerre": "June to August: red earth, dry season (winter)",
+    "seasonJacaranda": "September to November: jacarandas in bloom (spring)",
     "home": "Home",
     "madagascar": "Madagascar",
     "tourIdeas": "Tour Ideas",

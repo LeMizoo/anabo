@@ -32,9 +32,12 @@ export function AdminSidebar({ userRole, alerts, mode = 'avance' }: { userRole: 
     { label: 'Promotions', href: '/admin/promotions', icon: BadgePercent },
     { label: 'Paiement et acompte', href: '/admin/paiement', icon: Wallet },
     { label: 'Utilisateurs', href: '/admin/utilisateurs', icon: Users },
-    { label: 'Applications Android', href: '/admin/applications', icon: Smartphone },
   ] : []
-  const accountItems = [{ label: 'Mon compte', href: '/admin/mon-compte', icon: UserCircle }]
+  // « Applications Android » reste visible en mode Simple comme en mode Avancé (Super admin).
+  const accountItems = [
+    { label: 'Mon compte', href: '/admin/mon-compte', icon: UserCircle },
+    ...(userRole === 'SUPER_ADMIN' ? [{ label: 'Applications Android', href: '/admin/applications', icon: Smartphone }] : []),
+  ]
 
   // Mode simple : l'essentiel du quotidien ; Clients et les réglages passent sous « Plus d'options ».
   const simple = !isDriver && mode === 'simple'

@@ -5,14 +5,17 @@ import { useTranslations } from 'next-intl'
 import { cn } from '@/lib/utils'
 import { SEASON_STORAGE_KEY } from '@/lib/season'
 
-// Trois couleurs pour les trois saisons où l'on visite Madagascar.
+// Quatre couleurs pour les quatre saisons de Madagascar, dans l'ordre de l'année.
 // « terre » est la couleur d'origine du site (aucun attribut sur <html>).
 
 const seasons = [
+  { id: 'flamboyant', labelKey: 'seasonFlamboyant', color: 'rgb(184 38 63)' },
   { id: 'rizieres', labelKey: 'seasonRizieres', color: 'rgb(47 125 60)' },
   { id: 'terre', labelKey: 'seasonTerre', color: 'rgb(210 84 15)' },
   { id: 'jacaranda', labelKey: 'seasonJacaranda', color: 'rgb(122 79 176)' },
 ] as const
+
+const isSeason = (value: string | undefined): value is SeasonId => seasons.some((item) => item.id === value)
 
 type SeasonId = (typeof seasons)[number]['id']
 
@@ -22,7 +25,7 @@ export function SeasonSwitcher({ className }: { className?: string }) {
 
   useEffect(() => {
     const current = document.documentElement.dataset.season
-    if (current === 'rizieres' || current === 'jacaranda') setSeason(current)
+    if (isSeason(current)) setSeason(current)
   }, [])
 
   const choose = (id: SeasonId) => {
@@ -37,7 +40,7 @@ export function SeasonSwitcher({ className }: { className?: string }) {
   }
 
   return (
-    <div role="radiogroup" aria-label={t('seasonLabel')} className={cn('flex items-center gap-0.5 sm:gap-1', className)}>
+    <div role="radiogroup" aria-label={t('seasonLabel')} className={cn('flex w-full items-center justify-between px-1.5', className)}>
       {seasons.map((item) => {
         const active = season === item.id
         return (
@@ -49,7 +52,7 @@ export function SeasonSwitcher({ className }: { className?: string }) {
             aria-label={t(item.labelKey)}
             title={t(item.labelKey)}
             onClick={() => choose(item.id)}
-            className="flex h-5 w-9 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="flex h-5 w-6 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
             <span
               aria-hidden="true"

@@ -137,8 +137,8 @@ export function Header({ settings }: { settings?: SiteSettings | null }) {
                 </span>
               </Link>
             )}
-            {/* Drapeaux des langues et, juste en dessous, les trois couleurs de saison (mêmes colonnes) */}
-            <div className="flex flex-col items-start">
+            {/* Drapeaux des langues et, juste en dessous, les quatre couleurs de saison (de la largeur des drapeaux) */}
+            <div className="flex w-max flex-col items-stretch">
               {languageSwitcher}
               <SeasonSwitcher />
             </div>
