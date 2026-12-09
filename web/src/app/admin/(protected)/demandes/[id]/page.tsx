@@ -48,6 +48,8 @@ import { CONTACT_SOURCE_LABELS, SERVICE_TYPE_LABELS, effectiveContactSource, eff
 import { modificationKindFor } from '@/lib/trip-modification'
 import { sanityClient } from '@/lib/sanity'
 import { circuitsQuery } from '@/lib/queries'
+import { isDryMonth } from '@/lib/season'
+import { SeasonMark } from '@/components/ui/SeasonMark'
 
 export const dynamic = 'force-dynamic'
 
@@ -97,12 +99,12 @@ function getSeason(date: Date | null) {
   if (!date) return null
 
   const month = date.getUTCMonth() + 1
-  return month >= 5 && month <= 10 ? 'DRY' : 'RAINY'
+  return isDryMonth(month) ? 'DRY' : 'RAINY'
 }
 
 function getSeasonLabel(season: string | null) {
-  if (season === 'DRY') return 'Saison sèche (mai à octobre)'
-  if (season === 'RAINY') return 'Saison des pluies (novembre à avril)'
+  if (season === 'DRY') return 'Saison sèche (avril à octobre)'
+  if (season === 'RAINY') return 'Saison des pluies (novembre à mars)'
   return 'Date de départ non renseignée'
 }
 
@@ -797,7 +799,7 @@ export default async function AdminDemandeDetailPage({ params }: Props) {
                 <h2 className="text-lg font-semibold">Préparation du voyage</h2>
                 <p className="mb-3 text-xs text-gray-500">La saison est calculée d’après la date de départ ; la durée retenue sert aux calculs et au planning.</p>
                 <dl className="grid gap-3 sm:grid-cols-4">
-                  <div className="rounded-lg bg-gray-50 p-3"><dt className="text-xs text-gray-500">Saison</dt><dd className="mt-1 font-medium text-gray-900">{getSeasonLabel(season)}</dd></div>
+                  <div className="rounded-lg bg-gray-50 p-3"><dt className="text-xs text-gray-500">Saison</dt><dd className="mt-1 flex items-center gap-2 font-medium text-gray-900">{season && <SeasonMark season={season} />}{getSeasonLabel(season)}</dd></div>
                   <div className="rounded-lg bg-gray-50 p-3"><dt className="text-xs text-gray-500">État des routes</dt><dd className="mt-1 font-medium text-gray-900">{getRoadConditionLabel(quote.roadCondition)}</dd></div>
                   <div className="rounded-lg bg-gray-50 p-3"><dt className="text-xs text-gray-500">Durée indicative</dt><dd className="mt-1 font-medium text-gray-900">{quote.indicativeMinDays !== null && quote.indicativeMaxDays !== null ? `${quote.indicativeMinDays} à ${quote.indicativeMaxDays} jours` : '—'}</dd></div>
                   <div className="rounded-lg bg-gray-50 p-3"><dt className="text-xs text-gray-500">Durée retenue</dt><dd className="mt-1 font-semibold text-gray-900">{quote.selectedDurationDays ? `${quote.selectedDurationDays} jours` : <span className="font-normal text-amber-800">à définir</span>}</dd></div>

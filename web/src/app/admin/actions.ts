@@ -20,6 +20,7 @@ import { getPaymentSettings } from '@/lib/payment-settings'
 import { parseVehicleEstimateSnapshot, type FuelEstimateSnapshot } from '@/lib/trip-pricing'
 import { redirect } from 'next/navigation'
 import { archiveRuleWhere, isArchiveRule } from '@/lib/quote-archive'
+import { isDryMonth } from '@/lib/season'
 
 const MAX_TEXT = 20000
 const ROLES = ['ADMIN', 'SUPER_ADMIN', 'CHAUFFEUR'] as const
@@ -203,8 +204,8 @@ export async function saveAdminNotes(quoteId: string, adminNotes: string) {
  * Enregistre la préparation du voyage.
  *
  * La saison est déterminée automatiquement depuis la date de départ :
- * - Mai à octobre : DRY
- * - Novembre à avril : RAINY
+ * - Avril à octobre : DRY
+ * - Novembre à mars : RAINY
  *
  * La durée indicative dépend du circuit, de la saison et de l'état des routes.
  * La durée finale reste librement choisie par l’équipe.
@@ -254,7 +255,7 @@ export async function saveTripPlanning(
   const departureMonth = quote.startDate.getUTCMonth() + 1
 
   const tripSeason: TravelSeason =
-    departureMonth >= 5 && departureMonth <= 10
+    isDryMonth(departureMonth)
       ? 'DRY'
       : 'RAINY'
 

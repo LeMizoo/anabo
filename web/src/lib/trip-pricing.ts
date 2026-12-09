@@ -2,6 +2,7 @@ import { prisma } from '@/lib/prisma'
 import { sanityClient } from '@/lib/sanity'
 import type { RoadCondition, TravelSeason } from '@/generated/prisma/enums'
 import type { NosyBeOption } from '@/lib/nosy-be-option'
+import { isDryMonth } from '@/lib/season'
 
 /**
  * Nouveau moteur tarifaire ANABO.
@@ -320,8 +321,8 @@ export async function getVehicleShippingContext(): Promise<{ circuitSlugs: strin
 
 /**
  * Détermine la saison à partir de la date de départ.
- * DRY : mai à octobre.
- * RAINY : novembre à avril.
+ * DRY : avril à octobre.
+ * RAINY : novembre à mars.
  *
  * Pour une date au format YYYY-MM-DD, le mois est lu directement
  * afin d'éviter les décalages de fuseau horaire.
@@ -349,7 +350,7 @@ export function getTripSeason(departureDate: Date | string): TripSeason {
     throw new Error('Date de départ invalide.')
   }
 
-  return month >= 5 && month <= 10 ? 'DRY' : 'RAINY'
+  return isDryMonth(month) ? 'DRY' : 'RAINY'
 }
 
 /**

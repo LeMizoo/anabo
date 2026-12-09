@@ -16,6 +16,7 @@ import { DEFAULT_EMPTY_RETURN_RULES, splitList } from '@/lib/trip-pricing'
 
 export const dynamic = 'force-dynamic'
 
+import { SeasonMark } from '@/components/ui/SeasonMark'
 const input =
   'mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-accent focus:outline-none focus:ring-2 focus:ring-blue-100'
 
@@ -23,8 +24,8 @@ const button =
   'rounded-lg bg-ink px-4 py-2 text-sm font-semibold text-white hover:bg-ink-soft'
 
 const seasons = [
-  { value: 'DRY', label: 'Saison sèche' },
-  { value: 'RAINY', label: 'Saison des pluies' },
+  { value: 'DRY', label: 'Saison sèche (avril à octobre)' },
+  { value: 'RAINY', label: 'Saison des pluies (novembre à mars)' },
 ] as const
 
 const roadConditions = [
@@ -628,7 +629,8 @@ export default async function PricingPage({ searchParams }: Props) {
 
                   {seasons.map((season) => (
                     <div key={season.value}>
-                      <h4 className="mb-3 font-semibold text-gray-800">
+                      <h4 className="mb-3 flex items-center gap-2 font-semibold text-gray-800">
+                        <SeasonMark season={season.value} />
                         {season.label}
                       </h4>
 

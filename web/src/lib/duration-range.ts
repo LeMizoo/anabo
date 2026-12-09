@@ -3,6 +3,7 @@
 // pour que le montant affiché au client soit exactement celui enregistré avec sa demande.
 
 export type Season = 'DRY' | 'RAINY'
+import { isDryMonth } from '@/lib/season'
 
 export type DurationRow = {
   circuitSlug: string
@@ -23,13 +24,13 @@ export type CircuitDurationRange = {
   season: Season | null
 }
 
-/** Saison sèche de mai à octobre, saison des pluies de novembre à avril (date « AAAA-MM-JJ » ou Date). */
+/** Saison sèche d’avril à octobre, saison des pluies de novembre à mars (date « AAAA-MM-JJ » ou Date). */
 export function seasonOf(date: string | Date | null | undefined): Season | null {
   if (!date) return null
   const d = typeof date === 'string' ? new Date(`${date.slice(0, 10)}T00:00:00Z`) : date
   if (Number.isNaN(d.getTime())) return null
   const month = d.getUTCMonth() + 1
-  return month >= 5 && month <= 10 ? 'DRY' : 'RAINY'
+  return isDryMonth(month) ? 'DRY' : 'RAINY'
 }
 
 /**

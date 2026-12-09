@@ -17,6 +17,8 @@ import { NOSY_BE_DEFAULT_OPTION, type NosyBeOption } from '@/lib/nosy-be-option'
 import { AccentTitle } from '@/components/ui/AccentTitle'
 import { ContactMeButtons } from '@/components/ui/ContactMeButtons'
 import { LinkIcon } from '@/components/ui/LinkIcon'
+import { isDryMonth } from '@/lib/season'
+import { SeasonMark } from '@/components/ui/SeasonMark'
 
 type Circuit = {
   slug: string
@@ -59,21 +61,21 @@ function detectSeasonFromDate(dateStr: string): TravelSeason | null {
   if (!match) return null
   const month = Number(match[1])
   if (month < 1 || month > 12) return null
-  return month >= 5 && month <= 10 ? 'DRY' : 'RAINY'
+  return isDryMonth(month) ? 'DRY' : 'RAINY'
 }
 
 function getSeasonLabel(season: TravelSeason | null, locale: string): string {
   if (!season) return ''
 
   if (locale === 'en') {
-    return season === 'DRY' ? 'Dry season (May–October)' : 'Rainy season (November–April)'
+    return season === 'DRY' ? 'Dry season (April–October)' : 'Rainy season (November–March)'
   }
 
   if (locale === 'it') {
-    return season === 'DRY' ? 'Stagione secca (maggio–ottobre)' : 'Stagione delle piogge (novembre–aprile)'
+    return season === 'DRY' ? 'Stagione secca (aprile–ottobre)' : 'Stagione delle piogge (novembre–marzo)'
   }
 
-  return season === 'DRY' ? 'Saison sèche (mai–octobre)' : 'Saison des pluies (novembre–avril)'
+  return season === 'DRY' ? 'Saison sèche (avril–octobre)' : 'Saison des pluies (novembre–mars)'
 }
 
 function getRoadConditionLabel(condition: RoadCondition, locale: string): string {
@@ -689,6 +691,7 @@ export function ContactForm({
               ) : combinedRange ? (
                 <div className="mt-2 space-y-1">
                   <p className="text-xs text-gray-600">
+                    {detectedSeason && <SeasonMark season={detectedSeason} className="mr-1.5" />}
                     {detectedSeason
                       ? getSeasonLabel(detectedSeason, locale)
                       : locale === 'en' ? 'All seasons (add your departure date to refine)' : locale === 'it' ? 'Tutte le stagioni (indica la data di partenza per affinare)' : 'Toutes saisons (indiquez votre date de départ pour affiner)'}
