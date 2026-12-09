@@ -120,7 +120,7 @@ export function PuzzleGallery({ block, locale }: Props) {
         )}
 
         {block.description && (
-          <p className="mx-auto -mt-2 mb-8 max-w-3xl text-center text-base leading-7 text-ink/65 md:text-lg">
+          <p className="mx-auto -mt-2 mb-8 max-w-3xl text-center text-base leading-7 text-ink/70 md:text-lg">
             {block.description}
           </p>
         )}

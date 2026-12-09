@@ -72,7 +72,7 @@ export default async function ClientDetailPage({ params }: Props) {
                 <div className="min-w-0">
                   <Link href={`/admin/demandes/${q.id}`} className="font-semibold text-blue-700 hover:underline">{q.reference}</Link>
                   <span className={`ml-2 rounded-full px-2 py-0.5 text-xs font-medium ${displayStatus(q).color}`}>{displayStatus(q).label}</span>
-                  {q.archivedAt && <span className="ml-2 text-xs text-gray-400">archivée</span>}
+                  {q.archivedAt && <span className="ml-2 text-xs text-gray-500">archivée</span>}
                   <p className="mt-1 text-gray-700">{q.circuitTitle || SERVICE_TYPE_LABELS[effectiveServiceType(q)].fr}</p>
                   <p className="text-xs text-gray-500">
                     {q.startDate ? `Départ ${formatTripDate(q.startDate)}` : 'Dates à définir'} · {CONTACT_SOURCE_LABELS[effectiveContactSource(q)]} · reçue le {formatTripDate(q.createdAt)}
@@ -100,7 +100,7 @@ export default async function ClientDetailPage({ params }: Props) {
                     <Link href={`/admin/demandes/${i.quoteId}`} className="text-blue-700 hover:underline">{references.get(i.quoteId)}</Link>
                   </p>
                   <p className="mt-1 whitespace-pre-line text-gray-800">{i.summary}</p>
-                  <p className="text-xs text-gray-400">{i.author}</p>
+                  <p className="text-xs text-gray-500">{i.author}</p>
                 </li>
               ))}
             </ol>

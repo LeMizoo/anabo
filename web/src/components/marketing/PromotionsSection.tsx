@@ -45,26 +45,26 @@ export function PromotionCard({ promotion, locale, full = false, fromPrice }: { 
         {promotion.teaser && <p className="mt-2 font-medium text-ink/80">{promotion.teaser}</p>}
         {fromPrice && (
           <p className="mt-3 flex flex-wrap items-baseline gap-x-2 text-ink">
-            <span className="text-sm text-ink/60">{t.from}</span>
+            <span className="text-sm text-ink/70">{t.from}</span>
             <span className="font-accent text-3xl italic text-accent">{formatAmount(fromPrice.special, fromPrice.currency, locale === 'en' ? 'en-GB' : locale === 'it' ? 'it-IT' : 'fr-FR')}</span>
-            <span className="text-sm text-ink/45 line-through">{formatAmount(fromPrice.normal, fromPrice.currency, locale === 'en' ? 'en-GB' : locale === 'it' ? 'it-IT' : 'fr-FR')}</span>
-            <span className="w-full text-xs text-ink/55">{t.fromNote(fromPrice.days)}</span>
+            <span className="text-sm text-ink/70 line-through">{formatAmount(fromPrice.normal, fromPrice.currency, locale === 'en' ? 'en-GB' : locale === 'it' ? 'it-IT' : 'fr-FR')}</span>
+            <span className="w-full text-xs text-ink/70">{t.fromNote(fromPrice.days)}</span>
           </p>
         )}
         {promotion.description && <p className={`mt-3 whitespace-pre-line leading-7 text-ink/70 ${full ? '' : 'line-clamp-4'}`}>{promotion.description}</p>}
-        <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-sm text-ink/60">
+        <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-sm text-ink/70">
           {promotion.endDate && (
             <span className="inline-flex items-center gap-1.5"><CalendarClock className="h-4 w-4 text-accent" aria-hidden="true" />{t.until} {formatDay(promotion.endDate, locale)}</span>
           )}
           <span className="inline-flex items-center gap-1.5"><Tag className="h-4 w-4 text-accent" aria-hidden="true" />{promotion.circuits.length ? `${promotion.circuits.length} circuit${promotion.circuits.length > 1 ? 's' : ''}` : t.all}</span>
         </div>
-        {promotion.conditions && <p className="mt-3 text-xs leading-5 text-ink/50">{promotion.conditions}</p>}
+        {promotion.conditions && <p className="mt-3 text-xs leading-5 text-ink/70">{promotion.conditions}</p>}
         <div className="mt-auto pt-5">
           <Link href={promotionQuoteHref(locale, promotion)} className="btn-accent">
             <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
             {promotion.ctaLabel || t.cta}
           </Link>
-          <p className="mt-2 text-xs text-ink/45">{promotion.showPercent ? t.note : t.noteSpecial}</p>
+          <p className="mt-2 text-xs text-ink/70">{promotion.showPercent ? t.note : t.noteSpecial}</p>
         </div>
       </div>
     </article>
@@ -103,7 +103,7 @@ export async function PromotionsSection({
     <section className="container-custom">
       <div className="mx-auto mb-10 max-w-3xl text-center">
         <h2 className="text-[clamp(1.9rem,4vw,3rem)] font-light text-ink"><AccentTitle text={title || t.title} /></h2>
-        {description && <p className="mt-3 leading-7 text-ink/65">{description}</p>}
+        {description && <p className="mt-3 leading-7 text-ink/70">{description}</p>}
       </div>
       {promotions.length === 0 ? (
         <p className="mx-auto max-w-xl rounded-2xl border border-dashed border-ink/15 bg-white p-6 text-center text-ink/70">{t.empty}</p>

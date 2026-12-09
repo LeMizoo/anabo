@@ -83,10 +83,10 @@ export function PushToggle() {
 
   if (state === 'loading') return null
   if (state === 'unsupported') {
-    return <p className="text-xs text-gray-400">Notifications push indisponibles sur ce navigateur (sur iPhone : ajoutez d’abord le site à l’écran d’accueil).</p>
+    return <p className="text-xs text-gray-500">Notifications push indisponibles sur ce navigateur (sur iPhone : ajoutez d’abord le site à l’écran d’accueil).</p>
   }
   if (state === 'denied') {
-    return <p className="text-xs text-gray-400">Notifications bloquées : autorisez-les dans les réglages du navigateur pour ce site.</p>
+    return <p className="text-xs text-gray-500">Notifications bloquées : autorisez-les dans les réglages du navigateur pour ce site.</p>
   }
 
   return (

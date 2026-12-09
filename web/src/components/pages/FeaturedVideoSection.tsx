@@ -72,7 +72,7 @@ export function FeaturedVideoSection({
         <h2 id={`${id}-title`} className="mt-3 text-[clamp(1.9rem,4.4vw,3.4rem)] font-light text-ink">
           <AccentTitle text={content.title} />
         </h2>
-        <p className="mt-3 leading-7 text-ink/65">{content.description}</p>
+        <p className="mt-3 leading-7 text-ink/70">{content.description}</p>
       </div>
       <div className="overflow-hidden rounded-[1.75rem] bg-ink shadow-[0_30px_60px_-35px_rgba(19,48,42,0.5)] ring-1 ring-ink/10">
         <video

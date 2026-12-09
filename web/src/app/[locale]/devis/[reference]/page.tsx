@@ -226,14 +226,14 @@ export default async function DevisPage({ params, searchParams }: Props) {
             <h2 className="text-lg font-semibold">{mc.title}</h2>
             <p className="mt-1 text-ink/75">{lastModification.kind === 'FORCE_MAJEURE' ? mc.forceMajeure : mc.duringTrip}</p>
             <dl className="mt-3 space-y-1.5">
-              <div><dt className="inline text-ink/55">{mc.reason} : </dt><dd className="inline">{lastModification.reason}</dd></div>
-              <div><dt className="inline text-ink/55">{mc.before} : </dt><dd className="inline">{lastModification.previousCircuitTitle || '—'} · {lastModification.previousStartDate?.toLocaleDateString(intlLocale, { timeZone: 'UTC' })} → {lastModification.previousEndDate?.toLocaleDateString(intlLocale, { timeZone: 'UTC' })}</dd></div>
-              <div><dt className="inline text-ink/55">{mc.after} : </dt><dd className="inline font-semibold">{lastModification.newCircuitTitle || '—'} · {lastModification.newStartDate?.toLocaleDateString(intlLocale, { timeZone: 'UTC' })} → {lastModification.newEndDate?.toLocaleDateString(intlLocale, { timeZone: 'UTC' })}</dd></div>
+              <div><dt className="inline text-ink/70">{mc.reason} : </dt><dd className="inline">{lastModification.reason}</dd></div>
+              <div><dt className="inline text-ink/70">{mc.before} : </dt><dd className="inline">{lastModification.previousCircuitTitle || '—'} · {lastModification.previousStartDate?.toLocaleDateString(intlLocale, { timeZone: 'UTC' })} → {lastModification.previousEndDate?.toLocaleDateString(intlLocale, { timeZone: 'UTC' })}</dd></div>
+              <div><dt className="inline text-ink/70">{mc.after} : </dt><dd className="inline font-semibold">{lastModification.newCircuitTitle || '—'} · {lastModification.newStartDate?.toLocaleDateString(intlLocale, { timeZone: 'UTC' })} → {lastModification.newEndDate?.toLocaleDateString(intlLocale, { timeZone: 'UTC' })}</dd></div>
               {lastModification.newTotalAmount !== lastModification.previousTotalAmount && lastModification.newTotalAmount !== null && (
-                <div><dt className="inline text-ink/55">{mc.amount} : </dt><dd className="inline font-semibold">{lastModification.previousTotalAmount !== null ? `${formatAmount(lastModification.previousTotalAmount, lastModification.currency, intlLocale)} → ` : ''}{formatAmount(lastModification.newTotalAmount, lastModification.currency, intlLocale)}</dd></div>
+                <div><dt className="inline text-ink/70">{mc.amount} : </dt><dd className="inline font-semibold">{lastModification.previousTotalAmount !== null ? `${formatAmount(lastModification.previousTotalAmount, lastModification.currency, intlLocale)} → ` : ''}{formatAmount(lastModification.newTotalAmount, lastModification.currency, intlLocale)}</dd></div>
               )}
             </dl>
-            <p className="mt-3 text-xs text-ink/60">{mc.note}</p>
+            <p className="mt-3 text-xs text-ink/70">{mc.note}</p>
             {lastModification.clientAcceptedAt ? (
               <p className="mt-3 font-medium text-green-800">✓ {mc.accepted} {lastModification.clientAcceptedAt.toLocaleDateString(intlLocale, { timeZone: 'Indian/Antananarivo' })}</p>
             ) : (

@@ -761,7 +761,7 @@ export default async function PricingPage({ searchParams }: Props) {
                         {rule.ferryDays !== null && rule.ferryDays > 0 && rule.ferryDistanceKm === null && <span className="rounded-full bg-amber-50 px-2 py-0.5 text-amber-900">distance retour embarqué à renseigner</span>}
                         <span>{ruleCircuits.length} circuit(s) · {ruleRegions.length} région(s)</span>
                         {!rule.active && <span className="rounded-full bg-gray-200 px-2 py-0.5">inactive</span>}
-                        <span className="text-gray-400 transition group-open:rotate-90">›</span>
+                        <span className="text-gray-500 transition group-open:rotate-90">›</span>
                       </span>
                     )}
                   </summary>

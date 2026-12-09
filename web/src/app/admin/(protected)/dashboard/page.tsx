@@ -141,7 +141,7 @@ export default async function AdminDashboardPage() {
             <div>
               <p className="mb-1 text-sm font-medium text-gray-500">{card.label}</p>
               <p className="text-3xl font-bold text-gray-900">{card.value}</p>
-              {card.hint && <p className="text-xs text-gray-400">{card.hint}</p>}
+              {card.hint && <p className="text-xs text-gray-500">{card.hint}</p>}
             </div>
           </div>
         ))}

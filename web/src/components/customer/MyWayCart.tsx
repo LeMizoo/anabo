@@ -108,7 +108,7 @@ export function MyWayCart({ items: initialItems, locale }: Props) {
             <Link href={`/${locale}/${item.circuitSlug}`} className="font-medium text-[#13302A] underline-offset-4 hover:underline">
               {item.circuitTitle}
             </Link>
-            <button type="button" onClick={() => void remove(item.circuitSlug)} className="inline-flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-sm text-ink/65 transition hover:bg-red-50 hover:text-red-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+            <button type="button" onClick={() => void remove(item.circuitSlug)} className="inline-flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-sm text-ink/70 transition hover:bg-red-50 hover:text-red-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent">
               <Trash2 aria-hidden="true" className="h-4 w-4" />
               <span className="sr-only sm:not-sr-only">{copy.remove}</span>
             </button>

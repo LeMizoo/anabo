@@ -55,7 +55,7 @@ export function GuestMyWayCart({ locale }: { locale: 'fr' | 'en' | 'it' }) {
             <button
               type="button"
               onClick={() => removeFromGuestCart(item.circuitSlug)}
-              className="inline-flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-sm text-ink/65 transition hover:bg-red-50 hover:text-red-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              className="inline-flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-sm text-ink/70 transition hover:bg-red-50 hover:text-red-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
               <Trash2 aria-hidden="true" className="h-4 w-4" />
               <span className="sr-only sm:not-sr-only">{copy.remove}</span>
@@ -67,7 +67,7 @@ export function GuestMyWayCart({ locale }: { locale: 'fr' | 'en' | 'it' }) {
         <LinkIcon href={quoteHref} />
         {copy.quote}
       </Link>
-      <p className="mt-4 flex items-start gap-2 text-sm leading-6 text-ink/60">
+      <p className="mt-4 flex items-start gap-2 text-sm leading-6 text-ink/70">
         <Smartphone aria-hidden="true" className="mt-1 h-4 w-4 shrink-0" />
         {copy.device}
       </p>

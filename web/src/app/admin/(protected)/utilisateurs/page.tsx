@@ -66,7 +66,7 @@ export default async function AdminUsersPage({ searchParams }: Props) {
             {isMe && <input type="hidden" name="role" value={user.role} />}
           </label>
           <label className="text-xs font-medium text-gray-600">
-            Fiche chauffeur liée <span className="font-normal text-gray-400">(rôle Chauffeur)</span>
+            Fiche chauffeur liée <span className="font-normal text-gray-500">(rôle Chauffeur)</span>
             <select name="driverId" defaultValue={user.driverId || ''} className={`mt-1 ${inputClass}`}>
               <option value="">— Aucune —</option>
               {drivers.map((d) => (
@@ -84,7 +84,7 @@ export default async function AdminUsersPage({ searchParams }: Props) {
 
   const deleteForm = (user: User) =>
     user.id === me.id ? (
-      <span className="inline-flex items-center gap-1.5 px-1 py-1.5 text-xs text-gray-400" title="Vous ne pouvez pas supprimer votre propre compte">
+      <span className="inline-flex items-center gap-1.5 px-1 py-1.5 text-xs text-gray-500" title="Vous ne pouvez pas supprimer votre propre compte">
         <Trash2 className="h-3.5 w-3.5" aria-hidden="true" /> Suppression impossible (votre compte)
       </span>
     ) : (
@@ -144,7 +144,7 @@ export default async function AdminUsersPage({ searchParams }: Props) {
                       </div>
                       <div className="break-all text-sm text-gray-600">{user.email}</div>
                       {driverInfo(user)}
-                      <div className="text-xs text-gray-400">Dernière connexion : {lastLogin(user.lastLoginAt)}</div>
+                      <div className="text-xs text-gray-500">Dernière connexion : {lastLogin(user.lastLoginAt)}</div>
                     </div>
                     {roleBadge(user.role as AdminRoleName)}
                   </div>
@@ -175,7 +175,7 @@ export default async function AdminUsersPage({ searchParams }: Props) {
                           {user.name}{user.id === me.id && <span className="ml-1 text-xs font-normal text-gray-500">(vous)</span>}
                         </div>
                         <div className="text-gray-600">{user.email}</div>
-                        <div className="text-xs text-gray-400">Dernière connexion : {lastLogin(user.lastLoginAt)}</div>
+                        <div className="text-xs text-gray-500">Dernière connexion : {lastLogin(user.lastLoginAt)}</div>
                       </td>
                       <td className="px-4 py-3">
                         {roleBadge(user.role as AdminRoleName)}

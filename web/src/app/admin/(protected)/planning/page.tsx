@@ -195,7 +195,7 @@ export default async function PlanningPage({ searchParams }: Props) {
         [...byMonth.entries()].map(([month, monthTrips]) => (
           <section key={month} className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
             <h2 className="border-b border-gray-200 bg-gray-50 px-5 py-3 text-sm font-semibold uppercase tracking-wide text-gray-700">
-              {month} <span className="font-normal text-gray-400">({monthTrips.length})</span>
+              {month} <span className="font-normal text-gray-500">({monthTrips.length})</span>
             </h2>
             <ul className="divide-y divide-gray-100">
               {monthTrips.map((trip) => (
@@ -213,7 +213,7 @@ export default async function PlanningPage({ searchParams }: Props) {
                           {trip.client}
                         </Link>
                       )}{' '}
-                      <span className="text-gray-400">· {trip.reference}</span>
+                      <span className="text-gray-500">· {trip.reference}</span>
                       <p className="text-gray-600">{trip.circuit}</p>
                       <p className="text-xs text-gray-500">
                         {trip.travellers} ·{' '}

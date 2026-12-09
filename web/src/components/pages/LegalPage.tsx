@@ -30,7 +30,7 @@ export function LegalPage({ content }: { content: LegalPageContent }) {
         ))}
       </div>
 
-      <p className="mt-8 text-sm text-ink/50">{content.updated}</p>
+      <p className="mt-8 text-sm text-ink/70">{content.updated}</p>
     </article>
   )
 }

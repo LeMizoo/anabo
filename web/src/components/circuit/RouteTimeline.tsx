@@ -17,7 +17,7 @@ export async function RouteTimeline({ stops, id }: { stops: string[]; id?: strin
               <AccentTitle text={t('routeTitle')} />
             </h2>
           </div>
-          <p className="max-w-sm text-sm leading-6 text-ink/60 md:text-right">{tour('suggestedRoute')}</p>
+          <p className="max-w-sm text-sm leading-6 text-ink/70 md:text-right">{tour('suggestedRoute')}</p>
         </div>
 
         <div className={`route-scroll mt-10 snap-x overflow-x-auto pb-4 ${stops.length > 8 ? '[mask-image:linear-gradient(to_right,black_88%,transparent)]' : ''}`}>

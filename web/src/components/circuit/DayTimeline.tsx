@@ -78,7 +78,7 @@ export function DayTimeline({ id, days, intro, locale, labels }: Props) {
               >
                 <div className="absolute left-0 top-1 md:static md:pt-2 md:text-center">
                   <span className="relative z-10 inline-flex h-11 w-11 items-center justify-center rounded-full bg-ink text-sm font-semibold text-white shadow-[0_0_0_6px_var(--day-ring)] [--day-ring:#f6f1e9] md:h-auto md:w-auto md:flex-col md:bg-transparent md:text-ink md:shadow-none">
-                    <span className="hidden text-[0.65rem] font-semibold uppercase tracking-[0.28em] text-ink/45 md:block">{labels.day}</span>
+                    <span className="hidden text-[0.65rem] font-semibold uppercase tracking-[0.28em] text-ink/70 md:block">{labels.day}</span>
                     <span className="md:mt-1 md:bg-cream md:px-2 md:font-accent md:text-[2.75rem] md:font-medium md:italic md:leading-none md:text-accent">
                       {String(number).padStart(2, '0')}
                     </span>

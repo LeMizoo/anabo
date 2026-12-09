@@ -195,7 +195,7 @@ export default async function DriversPage({ searchParams }: Props) {
                         {upcoming.length > 3 && ` +${upcoming.length - 3}`}
                       </p>
                     ) : (
-                      <p className="mt-1 text-gray-400">Aucun voyage à venir affecté.</p>
+                      <p className="mt-1 text-gray-500">Aucun voyage à venir affecté.</p>
                     )}
                     {conflicts && (
                       <p className="mt-1 font-semibold text-red-700">Double affectation sur des dates qui se chevauchent : {conflicts.join(', ')}</p>

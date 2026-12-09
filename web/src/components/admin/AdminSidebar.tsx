@@ -113,7 +113,7 @@ export function AdminSidebar({ userRole, alerts, mode = 'avance' }: { userRole: 
             </div>
             <p className="text-xs text-white/60 mt-1 uppercase tracking-widest">{isDriver ? 'Espace chauffeur' : 'Administration'}</p>
           </div>
-          <button onClick={closeMenu} className="md:hidden text-white/60 hover:text-white">
+          <button type="button" onClick={closeMenu} aria-label="Fermer le menu" className="md:hidden text-white/60 hover:text-white">
             <X className="w-6 h-6" />
           </button>
         </div>

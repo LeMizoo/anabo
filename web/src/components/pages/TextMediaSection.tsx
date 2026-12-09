@@ -95,9 +95,9 @@ export function getPortableTextComponents(
         const fontClass = headingFont(globalHeadingFont, text)
 
         return (
-          <h4 className={`text-[clamp(1.1rem,2.4vw,1.35rem)] font-medium text-ink mt-6 mb-3 ${fontClass}`}>
+          <h3 className={`text-[clamp(1.1rem,2.4vw,1.35rem)] font-medium text-ink mt-6 mb-3 ${fontClass}`}>
             {children}
-          </h4>
+          </h3>
         )
       },
       blockquote: ({ children }: { children?: ReactNode }) => (

@@ -7,8 +7,9 @@
   :root {
     --brand-navy: #13302A;
     /* Couleur d'accent : orange terre rouge (saison sèche, par défaut), bleu océan en saison des pluies. */
-    --accent-rgb: 210 84 15;
-    --accent-hover-rgb: 180 70 11;
+    /* Orange de marque légèrement approfondi : texte blanc lisible (contraste ≥ 4,5:1 sur blanc et crème). */
+    --accent-rgb: 186 74 12;
+    --accent-hover-rgb: 158 61 10;
     --accent-light-rgb: 247 154 92;
     --brand-gold: rgb(var(--accent-rgb));
     --accent-light: rgb(var(--accent-light-rgb));
@@ -476,4 +477,32 @@
   .animate-kenburns {
     animation: none;
   }
+}
+
+/* Indicateur de chargement : le Prado roule le long de l'onde (immobile si mouvements réduits). */
+.road-loader-car {
+  offset-path: path('M4 36c26-12 46 8 76 0s50-12 76 0');
+  offset-rotate: auto;
+  animation: road-loader-drive 1.6s ease-in-out infinite alternate;
+}
+
+@keyframes road-loader-drive {
+  from { offset-distance: 8%; }
+  to { offset-distance: 92%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .road-loader-car { animation: none; offset-distance: 50%; }
+}
+
+/* Squelettes de chargement (Admin) */
+.skeleton {
+  background: linear-gradient(90deg, rgb(229 231 235) 0%, rgb(243 244 246) 50%, rgb(229 231 235) 100%);
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes skeleton-shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
 }

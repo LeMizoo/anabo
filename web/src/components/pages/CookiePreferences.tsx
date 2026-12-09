@@ -51,7 +51,7 @@ export function CookiePreferences({ copy }: { copy: Copy }) {
         </button>
       </div>
       {saved ? (
-        <p className="mt-3 text-sm text-ink/60">{copy.save}</p>
+        <p className="mt-3 text-sm text-ink/70">{copy.save}</p>
       ) : null}
     </div>
   )

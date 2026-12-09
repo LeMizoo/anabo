@@ -261,7 +261,7 @@ export default async function AdminDemandesPage({ searchParams }: Props) {
           >
             {tab.archive && <Archive className="h-3.5 w-3.5" aria-hidden="true" />}
             {tab.label}
-            {tab.count !== null && <span className={tab.active ? 'text-blue-100' : 'text-gray-400'}>({tab.count})</span>}
+            {tab.count !== null && <span className={tab.active ? 'text-blue-100' : 'text-gray-500'}>({tab.count})</span>}
           </Link>
         ))}
       </nav>
@@ -318,7 +318,7 @@ export default async function AdminDemandesPage({ searchParams }: Props) {
                 ({ruleCounts.reduce((a, b) => a + b, 0)} demande(s) archivable(s))
               </span>
             </span>
-            <ChevronRight className="h-4 w-4 text-gray-400 transition group-open:rotate-90" aria-hidden="true" />
+            <ChevronRight className="h-4 w-4 text-gray-500 transition group-open:rotate-90" aria-hidden="true" />
           </summary>
           <div className="grid gap-3 border-t border-gray-100 p-4 lg:grid-cols-3">
             {ARCHIVE_RULES.map((rule, i) => (
@@ -401,7 +401,7 @@ export default async function AdminDemandesPage({ searchParams }: Props) {
                         {formatMgDateTime(quote.createdAt, 'fr')}
                       </span>
                       {quote.archivedAt && (
-                        <span className="block text-xs text-gray-400" title={quote.archivedBy || ''}>
+                        <span className="block text-xs text-gray-500" title={quote.archivedBy || ''}>
                           Archivée le {formatMgDateTime(quote.archivedAt, 'fr')}
                         </span>
                       )}
@@ -519,7 +519,7 @@ export default async function AdminDemandesPage({ searchParams }: Props) {
               aria-disabled={currentPage <= 1}
               aria-label="Page précédente"
               className={`inline-flex h-9 items-center gap-1 rounded-lg border border-gray-300 px-3 text-sm font-medium ${
-                currentPage <= 1 ? 'pointer-events-none bg-gray-100 text-gray-400' : 'bg-white text-gray-700 hover:bg-gray-50'
+                currentPage <= 1 ? 'pointer-events-none bg-gray-100 text-gray-500' : 'bg-white text-gray-700 hover:bg-gray-50'
               }`}
             >
               <ChevronLeft className="h-4 w-4" aria-hidden="true" />
@@ -527,7 +527,7 @@ export default async function AdminDemandesPage({ searchParams }: Props) {
             </Link>
             {pageWindow(currentPage, totalPages).map((p, i) =>
               p === '…' ? (
-                <span key={`gap-${i}`} className="px-1 text-gray-400">…</span>
+                <span key={`gap-${i}`} className="px-1 text-gray-500">…</span>
               ) : (
                 <Link
                   key={p}
@@ -546,7 +546,7 @@ export default async function AdminDemandesPage({ searchParams }: Props) {
               aria-disabled={currentPage >= totalPages}
               aria-label="Page suivante"
               className={`inline-flex h-9 items-center gap-1 rounded-lg border border-gray-300 px-3 text-sm font-medium ${
-                currentPage >= totalPages ? 'pointer-events-none bg-gray-100 text-gray-400' : 'bg-white text-gray-700 hover:bg-gray-50'
+                currentPage >= totalPages ? 'pointer-events-none bg-gray-100 text-gray-500' : 'bg-white text-gray-700 hover:bg-gray-50'
               }`}
             >
               <span className="hidden sm:inline">Suivant</span>

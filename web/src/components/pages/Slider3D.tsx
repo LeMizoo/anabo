@@ -155,16 +155,22 @@ export function Slider3D({ block, locale }: Props) {
           })}
         </div>
 
-        <div className="mt-8 flex justify-center gap-2">
+        <div className="mt-8 flex justify-center gap-0.5">
           {slides.map((_, i) => (
             <button
               key={i}
+              type="button"
               onClick={() => setActive(i)}
               aria-label={t('slide', { number: i + 1 })}
-              className={`h-2.5 w-2.5 rounded-full transition-colors ${
-                i === active ? 'bg-gray-900' : 'bg-gray-300'
-              }`}
-            />
+              aria-current={i === active ? 'true' : undefined}
+              className="group flex h-6 min-w-6 items-center justify-center"
+            >
+              {/* Zone tactile de 24 px ; le point actif s'allonge, à la couleur de la saison */}
+              <span
+                aria-hidden="true"
+                className={`block h-2.5 rounded-full transition-all ${i === active ? 'w-6 bg-accent' : 'w-2.5 bg-gray-300 group-hover:bg-gray-400'}`}
+              />
+            </button>
           ))}
         </div>
       </div>

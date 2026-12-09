@@ -210,7 +210,7 @@ export default async function CustomerAccountPage({ params }: Props) {
         </div>
 
         <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-ink/10 bg-white px-4 py-3 text-sm">
-          <span className="text-ink/60">{text.account}: <strong className="font-medium text-ink">{account.email}</strong></span>
+          <span className="text-ink/70">{text.account}: <strong className="font-medium text-ink">{account.email}</strong></span>
           <Link href={`/${locale}/my-way`} className="inline-flex items-center gap-2 font-semibold text-[#13302A] underline underline-offset-4"><LinkIcon href="/my-way" />{text.myWay}</Link>
         </div>
 
@@ -229,9 +229,9 @@ export default async function CustomerAccountPage({ params }: Props) {
                 <article key={quote.reference} className="overflow-hidden rounded-2xl border border-ink/10 bg-white shadow-sm">
                   <div className="flex flex-wrap items-start justify-between gap-4 border-b border-ink/10 p-5 sm:p-6">
                     <div>
-                      <p className="text-xs font-semibold uppercase tracking-wide text-ink/45">{quote.reference}</p>
+                      <p className="text-xs font-semibold uppercase tracking-wide text-ink/70">{quote.reference}</p>
                       <h2 className="mt-2 text-xl font-semibold text-[#13302A]">{quote.circuitTitle || text.title}</h2>
-                      <p className="mt-2 text-sm text-ink/55">{text.requested}: {formatTimestamp(quote.createdAt, locale)}</p>
+                      <p className="mt-2 text-sm text-ink/70">{text.requested}: {formatTimestamp(quote.createdAt, locale)}</p>
                     </div>
                     <span className={`rounded-full px-3 py-1.5 text-sm font-semibold ${quote.status === 'CONFIRME' ? 'bg-green-50 text-green-800' : quote.status === 'PERDU' ? 'bg-gray-100 text-gray-600' : 'bg-amber-50 text-amber-900'}`}>
                       {text.status[quote.status]}
@@ -263,14 +263,14 @@ export default async function CustomerAccountPage({ params }: Props) {
                         <div className="mt-3 space-y-2 text-sm">
                           <p className="flex flex-wrap justify-between gap-2">
                             <span>{text.deposit}: {formatAmount(deposit, currency, dateLocale)}</span>
-                            <span className={quote.depositPaidAt ? 'font-medium text-green-800' : 'text-ink/55'}>
+                            <span className={quote.depositPaidAt ? 'font-medium text-green-800' : 'text-ink/70'}>
                               {quote.depositPaidAt ? `${text.received} ${formatMgDate(quote.depositPaidAt, locale)}` : text.pending}
                             </span>
                           </p>
                           {balance !== null && (
                             <p className="flex flex-wrap justify-between gap-2">
                               <span>{text.balance}: {formatAmount(balance, currency, dateLocale)}</span>
-                              <span className={quote.balancePaidAt ? 'font-medium text-green-800' : 'text-ink/55'}>
+                              <span className={quote.balancePaidAt ? 'font-medium text-green-800' : 'text-ink/70'}>
                                 {quote.balancePaidAt ? `${text.received} ${formatMgDate(quote.balancePaidAt, locale)}` : text.pending}
                               </span>
                             </p>
@@ -295,7 +295,7 @@ export default async function CustomerAccountPage({ params }: Props) {
           </div>
         )}
 
-        <p className="mt-8 text-sm text-ink/60">
+        <p className="mt-8 text-sm text-ink/70">
           {text.contact}:{' '}
           <a href={`mailto:${OFFICIAL_CONTACT.companyEmail}`} className="font-medium text-[#13302A] underline underline-offset-4">{OFFICIAL_CONTACT.companyEmail}</a>
         </p>

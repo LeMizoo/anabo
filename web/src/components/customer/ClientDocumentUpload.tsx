@@ -52,7 +52,7 @@ export function ClientDocumentUpload({ reference, token, locale }: { reference: 
   return (
     <form ref={formRef} onSubmit={onSubmit} className="mt-5 space-y-3 border-t border-ink/10 pt-4">
       <p className="font-semibold">{t.title}</p>
-      <p className="text-xs text-ink/65">{t.help}</p>
+      <p className="text-xs text-ink/70">{t.help}</p>
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="block text-sm">
           {t.kind}

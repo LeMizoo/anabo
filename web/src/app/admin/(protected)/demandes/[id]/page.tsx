@@ -607,7 +607,7 @@ export default async function AdminDemandeDetailPage({ params }: Props) {
                           }`}
                         />
                         <div>
-                          <p className={step.done ? 'font-medium text-gray-900' : 'text-gray-400'}>{step.label}</p>
+                          <p className={step.done ? 'font-medium text-gray-900' : 'text-gray-500'}>{step.label}</p>
                           {step.date && (
                             <p className="text-xs text-gray-500">
                               {formatTimestamp(step.date, 'fr')}
@@ -1363,7 +1363,7 @@ export default async function AdminDemandeDetailPage({ params }: Props) {
                     {payments.length > 0 && (
                       <ul className="mb-5 divide-y divide-gray-100 rounded-lg border border-gray-100">
                         {payments.map((p) => (
-                          <li key={p.id} className={`flex flex-wrap items-start justify-between gap-3 px-3 py-2.5 ${p.cancelledAt ? 'bg-gray-50 text-gray-400' : ''}`}>
+                          <li key={p.id} className={`flex flex-wrap items-start justify-between gap-3 px-3 py-2.5 ${p.cancelledAt ? 'bg-gray-50 text-gray-500' : ''}`}>
                             <div className="min-w-0">
                               <p className={`font-semibold ${p.cancelledAt ? 'line-through' : 'text-gray-900'}`}>
                                 {formatAmount(p.amount, p.currency)}
@@ -1515,7 +1515,7 @@ export default async function AdminDemandeDetailPage({ params }: Props) {
                               {isSuperAdmin && (
                                 <form action={removeDocumentAction}>
                                   <input type="hidden" name="documentId" value={d.id} />
-                                  <button className="text-gray-400 hover:text-red-700 hover:underline">Retirer</button>
+                                  <button className="text-gray-500 hover:text-red-700 hover:underline">Retirer</button>
                                 </form>
                               )}
                             </div>
@@ -1568,7 +1568,7 @@ export default async function AdminDemandeDetailPage({ params }: Props) {
                               {isInteractionDirection(i.direction) ? ` · ${INTERACTION_DIRECTION_LABELS[i.direction].toLowerCase()}` : ''}
                             </p>
                             <p className="mt-1 whitespace-pre-line text-gray-800">{i.summary}</p>
-                            <p className="text-xs text-gray-400">{i.author}</p>
+                            <p className="text-xs text-gray-500">{i.author}</p>
                           </li>
                         ))}
                       </ol>

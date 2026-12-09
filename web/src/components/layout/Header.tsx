@@ -132,7 +132,7 @@ export function Header({ settings }: { settings?: SiteSettings | null }) {
                   style={{ ['--logo-h' as string]: `${logoHeight}px`, opacity: logoOpacity }}
                   priority
                 />
-                <span className="mt-0.5 hidden whitespace-nowrap text-center text-[10px] font-semibold tracking-wide text-ink/65 md:block">
+                <span className="mt-0.5 hidden whitespace-nowrap text-center text-[10px] font-semibold tracking-wide text-ink/70 md:block">
                   {BRAND_SLOGAN}
                 </span>
               </Link>

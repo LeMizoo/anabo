@@ -193,9 +193,9 @@ export function CircuitPlacesCarousel({ circuitSlug, locale, videos = [] }: Prop
               <h3 className="text-lg font-medium text-ink">{item.name[locale]}</h3>
               <p className="mt-2 text-sm leading-6 text-ink/70">{item.specialty[locale]}</p>
               <p className="mt-4 text-sm font-semibold text-accent">{item.location.townOrArea}</p>
-              <p className="mt-1 text-xs text-ink/55">{item.location.region}</p>
+              <p className="mt-1 text-xs text-ink/70">{item.location.region}</p>
               {item.location.address?.[locale] && (
-                <p className="mt-2 text-xs leading-5 text-ink/55">{item.location.address[locale]}</p>
+                <p className="mt-2 text-xs leading-5 text-ink/70">{item.location.address[locale]}</p>
               )}
             </div>
           </article>
@@ -229,7 +229,7 @@ export function CircuitPlacesCarousel({ circuitSlug, locale, videos = [] }: Prop
         <h2 id={sectionId} className="mt-3 text-[clamp(1.9rem,4.4vw,3.4rem)] font-light text-ink">
           <AccentTitle text={labels.title} />
         </h2>
-        <p className="mt-3 leading-7 text-ink/65">{labels.subtitle}</p>
+        <p className="mt-3 leading-7 text-ink/70">{labels.subtitle}</p>
       </div>
 
       {items.length > 0 && (

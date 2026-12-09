@@ -85,7 +85,7 @@ export function CardSlideshow({ images, sizes, interval = 4, showArrows = false,
         </>
       )}
       {showDots && count > 1 && (
-        <div className="absolute inset-x-0 bottom-2 z-[3] flex justify-center gap-1.5">
+        <div className="absolute inset-x-0 bottom-0.5 z-[3] flex justify-center gap-0">
           {images.map((image, i) => (
             <button
               key={image.url}
@@ -93,8 +93,11 @@ export function CardSlideshow({ images, sizes, interval = 4, showArrows = false,
               onClick={control(() => setIndex(i))}
               aria-label={`${labels?.goTo || 'Photo'} ${i + 1}`}
               aria-current={i === index ? 'true' : undefined}
-              className={`h-1.5 rounded-full transition-all ${i === index ? 'w-5 bg-white' : 'w-1.5 bg-white/55 hover:bg-white/80'}`}
-            />
+              className="group flex h-6 min-w-6 items-center justify-center"
+            >
+              {/* Zone tactile de 24 px, point visuel discret */}
+              <span aria-hidden="true" className={`block h-1.5 rounded-full transition-all ${i === index ? 'w-5 bg-white' : 'w-1.5 bg-white/55 group-hover:bg-white/80'}`} />
+            </button>
           ))}
         </div>
       )}

@@ -122,7 +122,7 @@ export default async function PromotionsAdminPage({ searchParams }: Props) {
                     <div className="grid gap-3 sm:grid-cols-3">
                       {vehicles.map((vehicle) => (
                         <label key={vehicle.code} className="text-sm text-gray-700">
-                          {vehicle.name} <span className="text-xs text-gray-400">(normal {vehicle.pricePerDay} {vehicle.currency}/j)</span>
+                          {vehicle.name} <span className="text-xs text-gray-500">(normal {vehicle.pricePerDay} {vehicle.currency}/j)</span>
                           <input type="number" name={`rate:${vehicle.code}`} min={1} max={vehicle.pricePerDay - 1} step={1} defaultValue={rate?.specialRates[vehicle.code] ?? ''} disabled={!tableReady} placeholder="—" className="mt-1 block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm" />
                         </label>
                       ))}
@@ -142,13 +142,13 @@ export default async function PromotionsAdminPage({ searchParams }: Props) {
                         <li key={p.slug} className="text-gray-700">
                           {CIRCUIT_NAMES[p.slug] || p.slug} · {p.days} j · {p.vehicleName} :{' '}
                           <strong className="text-accent">{formatAmount(p.special, p.currency)}</strong>{' '}
-                          <span className="text-gray-400 line-through">{formatAmount(p.normal, p.currency)}</span>
+                          <span className="text-gray-500 line-through">{formatAmount(p.normal, p.currency)}</span>
                         </li>
                       ))}
                     </ul>
                   </div>
                 )}
-                {row && <p className="mt-2 text-xs text-gray-400">Modifié le {formatTimestamp(row.updatedAt, 'fr')}{row.updatedBy ? ` par ${row.updatedBy}` : ''}</p>}
+                {row && <p className="mt-2 text-xs text-gray-500">Modifié le {formatTimestamp(row.updatedAt, 'fr')}{row.updatedBy ? ` par ${row.updatedBy}` : ''}</p>}
               </li>
             )
           })}

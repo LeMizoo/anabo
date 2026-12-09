@@ -40,7 +40,7 @@ export function Features({ block, locale, globalHeadingFont, globalHeadingWeight
           </h2>
         )}
         {block.content && (
-          <p className="mx-auto mt-4 max-w-3xl text-center text-ink/65 dark:text-gray-300">
+          <p className="mx-auto mt-4 max-w-3xl text-center text-ink/70 dark:text-gray-300">
             {block.content}
           </p>
         )}
@@ -60,7 +60,7 @@ export function Features({ block, locale, globalHeadingFont, globalHeadingWeight
               <h3 className={`text-[clamp(1rem,2vw,1.25rem)] text-[#13302A] dark:text-white ${titleFont} ${titleWeight}`}>
                 {titleCase(f.title, locale)}
               </h3>
-              <p className="mt-2 text-sm leading-6 text-ink/65 dark:text-gray-400">
+              <p className="mt-2 text-sm leading-6 text-ink/70 dark:text-gray-400">
                 {f.description}
               </p>
             </motion.div>

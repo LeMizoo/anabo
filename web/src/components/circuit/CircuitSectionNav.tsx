@@ -84,7 +84,7 @@ export function CircuitSectionNav({ items, label }: { items: Item[]; label: stri
     <nav aria-label={label} className="border-y border-ink/5 bg-cream-light/90 backdrop-blur-md">
       <div className="container-custom flex items-center gap-3 py-3">
         <span className="hidden shrink-0 items-baseline gap-2 lg:flex">
-          <span className="eyebrow !text-ink/45">{label}</span>
+          <span className="eyebrow !text-ink/70">{label}</span>
           <span className="font-accent text-sm italic text-accent" aria-hidden="true">
             {String(activeIndex + 1).padStart(2, '0')}/{String(items.length).padStart(2, '0')}
           </span>
@@ -120,7 +120,7 @@ export function CircuitSectionNav({ items, label }: { items: Item[]; label: stri
                 <span
                   aria-hidden="true"
                   className={`flex h-6 min-w-6 items-center justify-center rounded-full px-1 text-[0.7rem] font-semibold tabular-nums transition-colors ${
-                    selected ? 'bg-accent text-white' : 'bg-cream text-ink/55 group-hover:bg-accent/15 group-hover:text-accent'
+                    selected ? 'bg-accent text-white' : 'bg-cream text-ink/70 group-hover:bg-accent/15 group-hover:text-accent'
                   }`}
                 >
                   {String(index + 1).padStart(2, '0')}

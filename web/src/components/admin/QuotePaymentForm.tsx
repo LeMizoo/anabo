@@ -74,7 +74,7 @@ export function QuotePaymentForm({ quoteId, currency, suggestedKind, suggestedAm
         Note (imprimée sur le reçu)
         <input name="note" maxLength={500} placeholder="facultatif" className={input} />
       </label>
-      <label className={`flex items-center gap-2 text-sm ${hasEmail ? 'text-gray-700' : 'text-gray-400'}`}>
+      <label className={`flex items-center gap-2 text-sm ${hasEmail ? 'text-gray-700' : 'text-gray-500'}`}>
         <input type="checkbox" name="sendEmail" defaultChecked={hasEmail} disabled={!hasEmail} className="accent-accent" />
         Envoyer le reçu PDF au client par e-mail{hasEmail ? '' : ' (client sans e-mail : envoyez le reçu par WhatsApp)'}
       </label>

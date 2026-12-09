@@ -39,7 +39,7 @@ export function QuoteFilters() {
       {/* Barre de recherche */}
       <form onSubmit={handleSearch} role="search" className="relative flex flex-1 gap-2">
         <label htmlFor="quote-search" className="sr-only">Rechercher une demande</label>
-        <Search aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+        <Search aria-hidden="true" className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
         <input
           id="quote-search"
           type="text"
@@ -50,6 +50,7 @@ export function QuoteFilters() {
         />
         <button
           type="submit"
+          aria-label="Rechercher"
           className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-ink px-4 py-2 text-sm font-medium text-white transition hover:bg-ink-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
         >
           <Search aria-hidden="true" className="h-4 w-4" />

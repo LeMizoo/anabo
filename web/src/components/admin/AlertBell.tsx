@@ -78,7 +78,7 @@ export function AlertBell({ initial }: { initial: AdminAlerts }) {
 
       {open && (
         <div className="absolute left-0 top-11 z-50 w-72 rounded-xl border border-gray-700 bg-gray-800 p-3 shadow-2xl">
-          <p className="mb-2 px-1 text-xs font-semibold uppercase tracking-wide text-gray-400">Actions à faire</p>
+          <p className="mb-2 px-1 text-xs font-semibold uppercase tracking-wide text-gray-500">Actions à faire</p>
           <ul className="space-y-1">
             {items.map((item) => (
               <li key={item.label}>

@@ -41,7 +41,7 @@ export function PasswordField({
       </label>
       <div className="relative">
         {leadingIcon && (
-          <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
+          <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-500">
             {leadingIcon}
           </span>
         )}

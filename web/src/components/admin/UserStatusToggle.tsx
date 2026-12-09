@@ -55,7 +55,7 @@ export function UserStatusToggle({ userId, initialActive }: { userId: string, in
       <button
         onClick={handleResend}
         disabled={isResending}
-        className="p-1.5 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-md transition-colors"
+        className="p-1.5 text-gray-500 hover:text-blue-600 hover:bg-blue-50 rounded-md transition-colors"
         title="Renvoyer les identifiants par email"
       >
         {isResending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Mail className="w-4 h-4" />}

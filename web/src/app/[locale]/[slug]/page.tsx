@@ -236,13 +236,13 @@ export default async function PageBySlug({ params }: Props) {
               <div className="flex items-center py-2">
                 <details className="group relative w-full max-w-md">
                   <summary className="flex cursor-pointer list-none items-center gap-3 rounded-full border border-ink/10 bg-white/80 px-4 py-2.5 transition-colors hover:border-accent/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent [&::-webkit-details-marker]:hidden">
-                    <span className="eyebrow shrink-0 !text-ink/45">{tc('switchCircuit')}</span>
+                    <span className="eyebrow shrink-0 !text-ink/70">{tc('switchCircuit')}</span>
                     <span className="min-w-0 flex-1 truncate text-sm font-medium text-ink">
                       {titleCase(circuits.find((circuit) => circuit.slug === slug)?.title || page.title, locale)}
                     </span>
                     <ChevronDown
                       aria-hidden="true"
-                      className="h-4 w-4 shrink-0 text-ink/55 transition-transform group-open:rotate-180"
+                      className="h-4 w-4 shrink-0 text-ink/70 transition-transform group-open:rotate-180"
                     />
                   </summary>
                   <ul className="absolute left-0 top-full z-[60] mt-2 max-h-[min(70vh,28rem)] w-[min(26rem,calc(100vw-2rem))] overflow-y-auto rounded-xl border border-ink/10 bg-cream-light p-2 shadow-xl">

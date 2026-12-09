@@ -48,7 +48,7 @@ export function SeasonSwitcher({ className }: { className?: string }) {
             aria-label={t(item.labelKey)}
             title={t(item.labelKey)}
             onClick={() => choose(item.id)}
-            className="flex h-5 w-9 items-center justify-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="flex h-6 w-9 items-center justify-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
             <span
               aria-hidden="true"

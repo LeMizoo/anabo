@@ -72,7 +72,7 @@ export default async function CustomerSignInPage({ params, searchParams }: Props
             <p role="status" className="rounded-xl bg-amber-50 p-4 text-sm leading-6 text-amber-900">{text.unavailable}</p>
           )}
         </div>
-        <p className="mt-5 text-xs leading-5 text-ink/55">{text.privacy}</p>
+        <p className="mt-5 text-xs leading-5 text-ink/70">{text.privacy}</p>
         <NoGoogleFallback locale={locale} className="mt-6" />
         <Link href={`/${locale}`} className="mt-7 inline-flex items-center gap-2 text-sm font-medium text-[#13302A] underline underline-offset-4"><LinkIcon href="/" />{text.back}</Link>
       </section>

@@ -70,7 +70,7 @@ export async function CircuitReviews({ slug, locale }: { slug: string; locale: L
               </p>
             )}
             <blockquote className="mt-3 flex-1 font-accent text-lg italic leading-relaxed text-ink/80">« {review.content} »</blockquote>
-            <figcaption className="mt-5 text-sm font-semibold text-ink">{review.authorName}{review.authorCountry ? <span className="font-normal text-ink/55"> · {review.authorCountry}</span> : null}</figcaption>
+            <figcaption className="mt-5 text-sm font-semibold text-ink">{review.authorName}{review.authorCountry ? <span className="font-normal text-ink/70"> · {review.authorCountry}</span> : null}</figcaption>
           </figure>
         ))}
       </div>

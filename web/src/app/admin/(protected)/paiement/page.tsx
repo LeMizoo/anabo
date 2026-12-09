@@ -82,7 +82,7 @@ export default async function PaymentSettingsPage({ searchParams }: Props) {
           {s.accountHolder ? <> — titulaire : <strong>{s.accountHolder}</strong></> : null}.
         </p>
         {s.updatedAt && (
-          <p className="mt-3 text-xs text-gray-400">
+          <p className="mt-3 text-xs text-gray-500">
             Dernière modification : {formatTimestamp(s.updatedAt, 'fr')}{s.updatedBy ? ` par ${s.updatedBy}` : ''}
           </p>
         )}

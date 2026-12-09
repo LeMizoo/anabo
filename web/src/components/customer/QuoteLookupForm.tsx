@@ -59,7 +59,7 @@ export function QuoteLookupForm({ locale, className = '' }: { locale: 'fr' | 'en
         <Search aria-hidden="true" className="h-5 w-5 text-accent" />
         {text.title}
       </h2>
-      <p className="mt-2 text-sm leading-6 text-ink/65">{text.intro}</p>
+      <p className="mt-2 text-sm leading-6 text-ink/70">{text.intro}</p>
       <input type="hidden" name="locale" value={locale} />
       <div className="mt-5 grid gap-4 sm:grid-cols-2">
         <label className="text-sm font-medium text-ink/80">

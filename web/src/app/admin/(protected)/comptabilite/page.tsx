@@ -168,7 +168,7 @@ export default async function AccountingPage({ searchParams }: Props) {
             </thead>
             <tbody className="divide-y divide-gray-100">
               {[...data.months.map((m) => ({ label: MONTHS[m.month], list: m.byCurrency, total: false })), { label: 'Total', list: T, total: true }].map((row) => (
-                <tr key={row.label} className={row.total ? 'bg-gray-50 font-semibold text-gray-900' : row.list.length ? '' : 'text-gray-400'}>
+                <tr key={row.label} className={row.total ? 'bg-gray-50 font-semibold text-gray-900' : row.list.length ? '' : 'text-gray-500'}>
                   <td className="px-4 py-2">{row.label}</td>
                   <td className="px-3 py-2 text-right">{row.list.reduce((n, c) => n + c.trips, 0) || '—'}</td>
                   {row.list.length ? (
@@ -235,7 +235,7 @@ export default async function AccountingPage({ searchParams }: Props) {
                     <span className="font-semibold text-gray-900">{fmtDate(t.date)}</span>
                     {t.dateIsConfirmation && <span className="ml-1 text-xs text-gray-500">(confirmé le, départ non renseigné)</span>}{' '}
                     <Link href={`/admin/demandes/${t.id}`} className="font-semibold text-blue-700 hover:underline">{t.reference}</Link>
-                    {t.archived && <span className="ml-2 text-xs text-gray-400">archivé</span>}
+                    {t.archived && <span className="ml-2 text-xs text-gray-500">archivé</span>}
                   </p>
                   <p className="text-gray-700">{t.client} · <span className="text-gray-500">{t.circuit}</span></p>
                   <p className="text-xs text-gray-500">Chauffeur : {t.driverName || <><span className="text-orange-700">non affecté</span><AssignShortcut href={`/admin/demandes/${t.id}#affectation`} kind="driver" /></>}</p>

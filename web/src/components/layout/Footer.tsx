@@ -90,7 +90,7 @@ export async function Footer({ settings }: { settings?: SiteSettings | null }) {
             )}
 
             {footer?.showDescription !== false && description && (
-              <p className="max-w-xl text-sm leading-7 text-ink/60 dark:text-gray-400">
+              <p className="max-w-xl text-sm leading-7 text-ink/70 dark:text-gray-400">
                 {description}
               </p>
             )}
@@ -131,7 +131,7 @@ export async function Footer({ settings }: { settings?: SiteSettings | null }) {
               </a>
 
               {/* Vonjy, chauffeur-guide : coordonnées directes */}
-              <p className="pt-1 text-xs font-semibold uppercase tracking-wider text-ink/50">{driverLabel}</p>
+              <p className="pt-1 text-xs font-semibold uppercase tracking-wider text-ink/70">{driverLabel}</p>
               <a href={telHref(phone)} className="flex items-start gap-3 text-sm text-ink/70 hover:text-accent dark:text-gray-400 dark:hover:text-white">
                 <Phone className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>{phone}</span>
@@ -179,7 +179,7 @@ export async function Footer({ settings }: { settings?: SiteSettings | null }) {
         <div className="mt-12 border-t border-ink/10 pt-6 dark:border-white/10">
           <nav
             aria-label={t('legal')}
-            className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-center text-xs leading-5 text-ink/60 xl:flex-nowrap xl:whitespace-nowrap dark:text-gray-400"
+            className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-center text-xs leading-5 text-ink/70 xl:flex-nowrap xl:whitespace-nowrap dark:text-gray-400"
           >
             {legalLinks.map((link, index) => (
               <span key={link.key} className="inline-flex items-center gap-3">
@@ -195,7 +195,7 @@ export async function Footer({ settings }: { settings?: SiteSettings | null }) {
             ))}
           </nav>
 
-          <div className="mt-5 flex flex-col items-center gap-2 text-center text-xs uppercase tracking-[0.16em] text-ink/55 sm:flex-row sm:justify-between sm:text-left dark:text-gray-500">
+          <div className="mt-5 flex flex-col items-center gap-2 text-center text-xs uppercase tracking-[0.16em] text-ink/70 sm:flex-row sm:justify-between sm:text-left dark:text-gray-500">
             <p>
               © {new Date().getFullYear()} {SITE_NAME}
             </p>
