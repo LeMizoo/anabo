@@ -1,4 +1,21 @@
-/* Service worker des notifications push de l'administration ANABO Roadtrip. */
+/* Service worker de l'administration ANABO Roadtrip : notifications push et page « hors ligne ».
+   Aucune page n'est mise en cache : l'Admin est toujours chargé depuis internet quand la connexion est là. */
+
+const OFFLINE_CACHE = 'anabo-admin-offline-v1'
+const OFFLINE_FILES = ['/offline.html', '/app-icons/roadtrip-192.png']
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(caches.open(OFFLINE_CACHE).then((cache) => cache.addAll(OFFLINE_FILES)).then(() => self.skipWaiting()))
+})
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(self.clients.claim())
+})
+
+self.addEventListener('fetch', (event) => {
+  if (event.request.mode !== 'navigate') return
+  event.respondWith(fetch(event.request).catch(() => caches.open(OFFLINE_CACHE).then((cache) => cache.match('/offline.html'))))
+})
 
 self.addEventListener('push', (event) => {
   let data = {}

@@ -1,5 +1,7 @@
 {
   "nav": {
+    "offline": "Vous êtes hors ligne. Vérifiez votre connexion internet.",
+    "backOnline": "Connexion rétablie",
     "seasonLabel": "Couleur du site selon la saison",
     "seasonFlamboyant": "Décembre à mars : flamboyants en fleurs (été)",
     "seasonRizieres": "Avril-mai : vert des rizières (automne)",

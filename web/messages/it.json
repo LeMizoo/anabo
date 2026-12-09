@@ -1,5 +1,7 @@
 {
   "nav": {
+    "offline": "Sei offline. Controlla la tua connessione internet.",
+    "backOnline": "Connessione ristabilita",
     "seasonLabel": "Colore del sito secondo la stagione",
     "seasonFlamboyant": "Da dicembre a marzo: flamboyant in fiore (estate)",
     "seasonRizieres": "Aprile-maggio: verde delle risaie (autunno)",

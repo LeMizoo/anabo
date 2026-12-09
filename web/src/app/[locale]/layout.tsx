@@ -1,4 +1,5 @@
 import { seasonInitScript } from '@/lib/season'
+import { OfflineNotice } from '@/components/ui/OfflineNotice'
 import type { Metadata } from 'next'
 import { NextIntlClientProvider } from 'next-intl'
 import {
@@ -114,6 +115,12 @@ export default async function LocaleLayout({ children, params }: Props) {
           
               {/* 👇 Bandeau de cookies ajouté ici 👇 */}
               <CookieBanner />
+              {/* Bandeau « hors ligne » + page hors ligne (service worker) */}
+              <OfflineNotice
+                offlineText={(messages as { nav: Record<string, string> }).nav.offline}
+                backOnlineText={(messages as { nav: Record<string, string> }).nav.backOnline}
+                serviceWorker={{ url: '/sw.js', scope: '/' }}
+              />
             </div>
           </ThemeProvider>
         </NextIntlClientProvider>

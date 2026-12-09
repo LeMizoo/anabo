@@ -1,5 +1,7 @@
 {
   "nav": {
+    "offline": "You are offline. Please check your internet connection.",
+    "backOnline": "Back online",
     "seasonLabel": "Site colour by season",
     "seasonFlamboyant": "December to March: flame trees in bloom (summer)",
     "seasonRizieres": "April–May: rice-field green (autumn)",
