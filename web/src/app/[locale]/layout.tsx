@@ -1,5 +1,6 @@
 import { seasonInitScript } from '@/lib/season'
 import { OfflineNotice } from '@/components/ui/OfflineNotice'
+import { InstallPrompt } from '@/components/ui/InstallPrompt'
 import type { Metadata } from 'next'
 import { NextIntlClientProvider } from 'next-intl'
 import {
@@ -89,6 +90,8 @@ export default async function LocaleLayout({ children, params }: Props) {
     sanityClient.fetch<SiteSettings | null>(siteSettingsQuery),
   ])
 
+  const nav = (messages as { nav: Record<string, string> }).nav
+
   return (
     <html lang={locale} className={fontVariables} suppressHydrationWarning>
       <head>
@@ -117,9 +120,21 @@ export default async function LocaleLayout({ children, params }: Props) {
               <CookieBanner />
               {/* Bandeau « hors ligne » + page hors ligne (service worker) */}
               <OfflineNotice
-                offlineText={(messages as { nav: Record<string, string> }).nav.offline}
-                backOnlineText={(messages as { nav: Record<string, string> }).nav.backOnline}
+                offlineText={nav.offline}
+                backOnlineText={nav.backOnline}
                 serviceWorker={{ url: '/sw.js', scope: '/' }}
+              />
+              {/* Message « Installer sur l'appareil » (reste affiché jusqu'au choix du visiteur) */}
+              <InstallPrompt
+                storageKey="anabo-install-site"
+                icon="/app-icons/roadtrip-192.png"
+                title={nav.installTitle}
+                text={nav.installText}
+                installLabel={nav.installButton}
+                laterLabel={nav.installLater}
+                iosText={nav.installIos}
+                iosOkLabel={nav.installIosOk}
+                waitForCookieConsent
               />
             </div>
           </ThemeProvider>

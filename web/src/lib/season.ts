@@ -5,8 +5,8 @@ export function isDryMonth(month: number) {
   return month >= 4 && month <= 10
 }
 
-/** Couleurs des deux saisons (pastilles du Header, repères dans les circuits et l'Admin). */
-export const SEASON_COLORS = { DRY: 'rgb(210 84 15)', RAINY: 'rgb(15 127 115)' } as const
+/** Couleurs des deux saisons : orange (saison sèche), bleu océan (saison des pluies, la plus chaude) — (pastilles du Header, repères dans les circuits et l'Admin). */
+export const SEASON_COLORS = { DRY: 'rgb(210 84 15)', RAINY: 'rgb(22 110 180)' } as const
 
 // Couleur de saison du site public (pastilles sous les drapeaux du Header).
 export const SEASON_STORAGE_KEY = 'anabo-season'

@@ -6,7 +6,7 @@
   /* Couleurs de marque : lisibles en mode clair comme en mode sombre. */
   :root {
     --brand-navy: #13302A;
-    /* Couleur d'accent : orange terre rouge (saison sèche, par défaut), vert tropical en saison des pluies. */
+    /* Couleur d'accent : orange terre rouge (saison sèche, par défaut), bleu océan en saison des pluies. */
     --accent-rgb: 210 84 15;
     --accent-hover-rgb: 180 70 11;
     --accent-light-rgb: 247 154 92;
@@ -16,11 +16,22 @@
     --brand-white: #ffffff;
   }
 
-  /* Saison des pluies (novembre à mars) : vert tropical, nature verdoyante. */
+  /* Saison des pluies (novembre à mars, la plus chaude) : bleu océan, cartes bleutées et bordures bleu ciel. */
   html[data-season='pluies'] {
-    --accent-rgb: 15 127 115;
-    --accent-hover-rgb: 11 101 92;
-    --accent-light-rgb: 110 205 190;
+    --accent-rgb: 22 110 180;
+    --accent-hover-rgb: 16 88 148;
+    --accent-light-rgb: 125 196 245;
+    --card-bg-rgb: 240 247 255;
+    --card-border-rgb: 186 216 244;
+  }
+
+  /* Cartes et encadrés du site public (mode clair) : fond bleu glacier et bordure bleu ciel. */
+  html[data-season='pluies']:not(.dark) [data-site] .bg-white {
+    background-color: rgb(var(--card-bg-rgb));
+  }
+
+  html[data-season='pluies']:not(.dark) [data-site] :is(.border-ink\/5, .border-ink\/10, .border-ink\/15, .border-ink\/20, .border-gray-100, .border-gray-200, .border-slate-200) {
+    border-color: rgb(var(--card-border-rgb));
   }
 
   .dark {
