@@ -244,7 +244,7 @@ export default async function DevisPage({ params, searchParams }: Props) {
                 <input type="hidden" name="reference" value={quote.reference} />
                 <input type="hidden" name="locale" value={locale} />
                 <label className="flex items-start gap-2">
-                  <input type="checkbox" name="acceptModification" required className="mt-0.5 h-4 w-4 accent-[#D2540F]" />
+                  <input type="checkbox" name="acceptModification" required className="mt-0.5 h-4 w-4 accent-accent" />
                   {mc.accept}
                 </label>
                 <FormSubmitButton className="btn-accent" label={mc.button} pendingLabel={mc.button} />

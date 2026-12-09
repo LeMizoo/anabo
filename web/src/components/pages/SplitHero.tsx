@@ -34,7 +34,7 @@ export function SplitHero({ media, eyebrow, title, subtitle, heightClass, conten
       <div aria-hidden="true" className="contour-lines absolute inset-y-0 left-0 -z-10 hidden w-[52%] lg:block" />
       {/* Prado 4x4 qui roule le long des ondes (grand écran, mouvement réduit respecté) */}
       <svg aria-hidden="true" className="pointer-events-none absolute left-0 top-1 -z-10 hidden h-16 w-[52%] motion-reduce:!hidden lg:block" viewBox="0 0 700 70" preserveAspectRatio="xMidYMid meet" fill="none">
-        <path id="hero-wave-a" d="M-40 50c140-26 260 18 400 0s240-26 380-4" stroke="#D2540F" strokeOpacity=".25" strokeWidth="1.2" />
+        <path id="hero-wave-a" d="M-40 50c140-26 260 18 400 0s240-26 380-4" stroke="rgb(var(--accent-rgb))" strokeOpacity=".25" strokeWidth="1.2" />
         <Prado4x4Icon className="text-accent" transform="scale(.72) translate(-33 -33)">
           <animateMotion dur="18s" repeatCount="indefinite" rotate="auto">
             <mpath href="#hero-wave-a" />
@@ -42,7 +42,7 @@ export function SplitHero({ media, eyebrow, title, subtitle, heightClass, conten
         </Prado4x4Icon>
       </svg>
       <svg aria-hidden="true" className="pointer-events-none absolute bottom-1 left-0 -z-10 hidden h-16 w-[52%] motion-reduce:!hidden lg:block" viewBox="0 0 700 70" preserveAspectRatio="xMidYMid meet" fill="none">
-        <path id="hero-wave-b" d="M-40 52c150-24 250 20 410 2s230-24 370 2" stroke="#D2540F" strokeOpacity=".2" strokeWidth="1.2" />
+        <path id="hero-wave-b" d="M-40 52c150-24 250 20 410 2s230-24 370 2" stroke="rgb(var(--accent-rgb))" strokeOpacity=".2" strokeWidth="1.2" />
         <Prado4x4Icon className="text-ink" opacity=".7" transform="scale(.72) translate(-33 -33)">
           <animateMotion dur="24s" begin="-9s" repeatCount="indefinite" rotate="auto">
             <mpath href="#hero-wave-b" />

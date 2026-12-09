@@ -233,7 +233,7 @@ export function CustomQuoteForm({ block, locale, circuits = [] }: Props) {
 
   /** Pastille d'état sur chaque carte : invite à cliquer, puis confirme la sélection. */
   const selectPill = (active: boolean) => (
-    <span className={`mt-2 inline-flex w-fit items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ${active ? 'bg-[#13302A] text-white' : 'bg-[#D2540F]/10 text-[#D2540F]'}`}>
+    <span className={`mt-2 inline-flex w-fit items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ${active ? 'bg-[#13302A] text-white' : 'bg-accent/10 text-accent'}`}>
       {active ? <Check className="h-3 w-3" aria-hidden="true" /> : <MousePointerClick className="h-3 w-3" aria-hidden="true" />}
       {active ? te('selected') : te('clickToSelect')}
     </span>
@@ -328,13 +328,13 @@ export function CustomQuoteForm({ block, locale, circuits = [] }: Props) {
     return (
       <fieldset className="space-y-4">
         <legend className="flex items-center gap-3 text-lg font-semibold text-[#13302A]">
-          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#D2540F] text-xs font-bold text-white">
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-bold text-white">
             {num}
           </span>
           <span>{title}</span>
         </legend>
         {hint && (
-          <p className="-mt-1 flex items-center gap-1.5 text-sm font-medium text-[#D2540F]">
+          <p className="-mt-1 flex items-center gap-1.5 text-sm font-medium text-accent">
             <MousePointerClick className="h-4 w-4" aria-hidden="true" />
             {hint}
           </p>
@@ -402,7 +402,7 @@ export function CustomQuoteForm({ block, locale, circuits = [] }: Props) {
                 <div className="space-y-3">
                   <p className="text-sm text-gray-600">{te('combineHelp')}</p>
                   <div className="flex gap-3 rounded-xl border border-[#13302A]/15 bg-white/70 p-4 text-sm text-gray-700">
-                    <Info className="mt-0.5 h-5 w-5 shrink-0 text-[#D2540F]" aria-hidden="true" />
+                    <Info className="mt-0.5 h-5 w-5 shrink-0 text-accent" aria-hidden="true" />
                     <p>
                       <strong className="block text-[#13302A]">{te('combineInfoTitle')}</strong>
                       {te('combineInfo')}
@@ -475,7 +475,7 @@ export function CustomQuoteForm({ block, locale, circuits = [] }: Props) {
 
             <fieldset className="space-y-4">
               <legend className="flex items-center gap-3 text-lg font-semibold text-[#13302A]">
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#D2540F] text-xs font-bold text-white">
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-bold text-white">
                   {stepNo.message}
                 </span>
                 <span>{labels.message}</span>

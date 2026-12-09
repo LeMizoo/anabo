@@ -12,6 +12,7 @@ import type { SiteSettings } from '@/lib/types'
 import { BRAND_SLOGAN, SITE_NAME } from '@/lib/site'
 import { ContactMeButtons } from '@/components/ui/ContactMeButtons'
 import { LinkIcon } from '@/components/ui/LinkIcon'
+import { SeasonSwitcher } from '@/components/layout/SeasonSwitcher'
 
 const navigation = [
   { key: 'madagascar', href: '/madagascar' },
@@ -86,7 +87,7 @@ export function Header({ settings }: { settings?: SiteSettings | null }) {
             aria-current={active ? 'true' : undefined}
             title={locale.name}
             className={cn(
-              'flex h-9 w-9 items-center justify-center rounded-full transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2',
+              'flex h-8 w-9 items-center justify-center rounded-full transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2',
               active
                 ? 'text-ink dark:text-white'
                 : 'text-ink/70 hover:bg-ink/5 hover:text-ink dark:text-gray-300 dark:hover:bg-gray-800 dark:hover:text-white',
@@ -136,7 +137,11 @@ export function Header({ settings }: { settings?: SiteSettings | null }) {
                 </span>
               </Link>
             )}
-            {languageSwitcher}
+            {/* Drapeaux des langues et, juste en dessous, les trois couleurs de saison (mêmes colonnes) */}
+            <div className="flex flex-col items-start">
+              {languageSwitcher}
+              <SeasonSwitcher />
+            </div>
           </div>
 
           {/* Navigation (grand écran) */}
@@ -162,7 +167,7 @@ export function Header({ settings }: { settings?: SiteSettings | null }) {
                     <span
                       aria-hidden="true"
                       className={cn(
-                        'absolute inset-x-1.5 -bottom-0.5 h-0.5 origin-left rounded-full bg-[#D2540F] transition-transform duration-300',
+                        'absolute inset-x-1.5 -bottom-0.5 h-0.5 origin-left rounded-full bg-accent transition-transform duration-300',
                         active ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100',
                       )}
                     />

@@ -338,7 +338,7 @@ export default async function PageBySlug({ params }: Props) {
             )}
             <p className="mt-3 text-sm leading-6 text-slate-600">{t('suggestedRoute')}</p>
             <div className="mt-6 flex items-start gap-3">
-              <MapPinned className="mt-1 h-5 w-5 shrink-0 text-[#D2540F]" aria-hidden="true" />
+              <MapPinned className="mt-1 h-5 w-5 shrink-0 text-accent" aria-hidden="true" />
               <ol className="flex flex-wrap gap-2" aria-label={t('itinerary')}>
                 {itineraryStops.map((stop, index) => (
                   <li

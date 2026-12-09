@@ -19,7 +19,7 @@ export default async function NotFound() {
           {t('badge')}
         </span>
 
-        <h1 className="font-script text-6xl text-[#D2540F] md:text-8xl">
+        <h1 className="font-script text-6xl text-accent md:text-8xl">
           404
         </h1>
         
@@ -34,7 +34,7 @@ export default async function NotFound() {
         <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
           <Link
             href={`/${locale}`}
-            className="inline-flex items-center gap-2 rounded-full bg-[#D2540F] px-8 py-4 font-semibold text-white transition hover:bg-[#B4460B] focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            className="inline-flex items-center gap-2 rounded-full bg-accent px-8 py-4 font-semibold text-white transition hover:bg-accent-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
           >
             <ArrowLeft size={18} />
             {t('backHome')}

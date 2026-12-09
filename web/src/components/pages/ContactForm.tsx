@@ -648,8 +648,8 @@ export function ContactForm({
                 })}
               </div>
               {/* Enchaînement de plusieurs circuits : fin en région, retour à vide, relais possible (même texte que Sur mesure) */}
-              <div className={`mt-3 flex gap-3 rounded-xl border p-3.5 text-sm text-gray-700 ${extraCircuits.length > 0 ? 'border-[#D2540F]/40 bg-[#D2540F]/5' : 'border-[#13302A]/15 bg-white'}`}>
-                <Info className="mt-0.5 h-5 w-5 shrink-0 text-[#D2540F]" aria-hidden="true" />
+              <div className={`mt-3 flex gap-3 rounded-xl border p-3.5 text-sm text-gray-700 ${extraCircuits.length > 0 ? 'border-accent/40 bg-accent/5' : 'border-[#13302A]/15 bg-white'}`}>
+                <Info className="mt-0.5 h-5 w-5 shrink-0 text-accent" aria-hidden="true" />
                 <p>
                   <strong className="block text-[#13302A]">{te('combineInfoTitle')}</strong>
                   {te('combineInfo')}

@@ -1,5 +1,9 @@
 {
   "nav": {
+    "seasonLabel": "Site colour by season",
+    "seasonRizieres": "April to June: rice-field green",
+    "seasonTerre": "July–August: red earth",
+    "seasonJacaranda": "September to November: jacarandas in bloom",
     "home": "Home",
     "madagascar": "Madagascar",
     "tourIdeas": "Tour Ideas",

@@ -1,5 +1,9 @@
 {
   "nav": {
+    "seasonLabel": "Couleur du site selon la saison",
+    "seasonRizieres": "Avril à juin : vert des rizières",
+    "seasonTerre": "Juillet-août : terre rouge",
+    "seasonJacaranda": "Septembre à novembre : jacarandas en fleurs",
     "home": "Accueil",
     "madagascar": "Madagascar",
     "tourIdeas": "Idées de circuits",

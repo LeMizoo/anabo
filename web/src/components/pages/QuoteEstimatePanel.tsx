@@ -324,7 +324,7 @@ export function QuoteEstimatePanel({
   return (
     <div className="space-y-4 rounded-2xl border border-[#13302A]/15 bg-[#F6F1E9] p-5">
       <div className="flex items-center gap-2 text-[#13302A]">
-        <Car className="h-5 w-5 text-[#D2540F]" aria-hidden="true" />
+        <Car className="h-5 w-5 text-accent" aria-hidden="true" />
         <h3 className="font-sans text-base font-semibold">{t('title')}</h3>
       </div>
 
@@ -336,7 +336,7 @@ export function QuoteEstimatePanel({
           </p>
         )}
         <p className="flex items-start gap-2" data-testid="fuel-notice">
-          <Fuel className="mt-0.5 h-4 w-4 shrink-0 text-[#D2540F]" aria-hidden="true" />
+          <Fuel className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
           <span>{t('fuelNotice')}</span>
         </p>
         {status !== 'ready' && (
@@ -478,13 +478,13 @@ export function QuoteEstimatePanel({
           {estimate.depositPercent > 0 && depositText && (
             <div className="flex flex-wrap items-baseline justify-between gap-2 border-t border-slate-100 pt-2">
               <span className="text-sm text-slate-600">{t('deposit', { percent: estimate.depositPercent })}</span>
-              <strong className="text-base font-semibold text-[#D2540F]">{depositText}</strong>
+              <strong className="text-base font-semibold text-accent">{depositText}</strong>
             </div>
           )}
 
           <p className="pt-1 text-xs text-slate-500">{t('includes')}</p>
           <p className="flex items-start gap-2 text-xs text-slate-700" data-testid="fuel-estimate">
-            <Fuel className="mt-0.5 h-4 w-4 shrink-0 text-[#D2540F]" aria-hidden="true" />
+            <Fuel className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
             <span>{fuelEstimateText}</span>
           </p>
           {estimate.vehicleFerryNotIncluded && (

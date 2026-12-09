@@ -124,7 +124,7 @@ export function Slider3D({ block, locale }: Props) {
                     {s.title && (
                       <h3
                         className={`${s.titleColor === 'gold' ? 'font-accent italic font-medium' : `${headingFont(s.titleFont, s.title)} ${s.titleWeight || 'font-normal'}`} ${titleSizeClass(s.titleSize)}`}
-                        style={{ color: s.titleColor === 'gold' ? '#F79A5C' : brandTextColor(s.titleColor) }}
+                        style={{ color: s.titleColor === 'gold' ? 'var(--accent-light)' : brandTextColor(s.titleColor) }}
                       >
                         {s.title && titleCase(s.title, locale)}
                       </h3>
@@ -132,7 +132,7 @@ export function Slider3D({ block, locale }: Props) {
                     {s.subtitle && (
                       <p
                         className={`mt-1 ${s.subtitleColor === 'gold' ? 'font-accent italic' : s.subtitleFont || 'font-sans'} ${subtitleSizeClass(s.subtitleSize)}`}
-                        style={{ color: s.subtitleColor === 'gold' ? '#F79A5C' : brandTextColor(s.subtitleColor) }}
+                        style={{ color: s.subtitleColor === 'gold' ? 'var(--accent-light)' : brandTextColor(s.subtitleColor) }}
                       >
                         {s.subtitle && s.subtitle}
                       </p>

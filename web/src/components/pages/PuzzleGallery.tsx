@@ -43,7 +43,7 @@ const overlayClasses: Record<NonNullable<PuzzleItem['overlay']>, string> = {
   none: '',
   dark: 'bg-black/30',
   light: 'bg-white/30',
-  accent: 'bg-[#D2540F]/30',
+  accent: 'bg-accent/30',
 }
 
 /** Nombre pseudo-aléatoire stable (même rendu serveur et navigateur) à partir de la clé de la photo. */

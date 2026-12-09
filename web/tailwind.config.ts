@@ -28,17 +28,22 @@ const config: Config = {
       colors: {
         // Charte : encre vert profond, accent terre rouge, fond crème.
         ink: { DEFAULT: '#13302A', soft: '#1E4A3F', deep: '#0B1F1A' },
-        accent: { DEFAULT: '#D2540F', hover: '#B4460B', light: '#F79A5C' },
+        // L'accent suit la couleur de saison choisie dans le Header (variables CSS, voir globals.css).
+        accent: {
+          DEFAULT: 'rgb(var(--accent-rgb) / <alpha-value>)',
+          hover: 'rgb(var(--accent-hover-rgb) / <alpha-value>)',
+          light: 'rgb(var(--accent-light-rgb) / <alpha-value>)',
+        },
         cream: { DEFAULT: '#F6F1E9', light: '#FAF7F2' },
         primary: {
           50: '#fef7ee',
           100: '#fdecd7',
           200: '#fad5ae',
           300: '#f6b77b',
-          400: '#f18f46',
+          400: 'rgb(var(--accent-light-rgb) / <alpha-value>)',
           500: '#ed7222',
-          600: '#d2540f',
-          700: '#b4460b',
+          600: 'rgb(var(--accent-rgb) / <alpha-value>)',
+          700: 'rgb(var(--accent-hover-rgb) / <alpha-value>)',
           800: '#933519',
           900: '#762e18',
           950: '#40150a',

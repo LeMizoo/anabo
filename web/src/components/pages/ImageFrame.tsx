@@ -5,7 +5,7 @@ const borders: Record<NonNullable<ImagePresentation['border']>, string> = {
   none: 'none',
   light: '1px solid #e5e7eb',
   dark: '1px solid #1f2937',
-  accent: '2px solid #D2540F',
+  accent: '2px solid rgb(var(--accent-rgb))',
 }
 
 const radii: Record<NonNullable<ImagePresentation['radius']>, string> = {

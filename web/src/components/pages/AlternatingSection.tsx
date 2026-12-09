@@ -77,7 +77,7 @@ export function AlternatingSection({
           >
             {block.subtitle && (
               <span
-                className={`${subtitleFont} ${subtitleSizeClass(block.subtitleSize)} block text-[#D2540F] dark:text-[#D2540F]`}
+                className={`${subtitleFont} ${subtitleSizeClass(block.subtitleSize)} block text-accent dark:text-accent`}
                 style={{ color: brandTextColor(block.subtitleColor) }}
               >
                 {block.subtitle && block.subtitle}

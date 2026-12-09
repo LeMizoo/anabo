@@ -6,9 +6,28 @@
   /* Couleurs de marque : lisibles en mode clair comme en mode sombre. */
   :root {
     --brand-navy: #13302A;
-    --brand-gold: #D2540F;
+    /* Couleur d'accent : terre rouge par défaut, changée par les pastilles de saison du Header. */
+    --accent-rgb: 210 84 15;
+    --accent-hover-rgb: 180 70 11;
+    --accent-light-rgb: 247 154 92;
+    --brand-gold: rgb(var(--accent-rgb));
+    --accent-light: rgb(var(--accent-light-rgb));
     --brand-charcoal: #374151;
     --brand-white: #ffffff;
+  }
+
+  /* Avril–juin : vert des rizières après la saison des pluies. */
+  html[data-season='rizieres'] {
+    --accent-rgb: 47 125 60;
+    --accent-hover-rgb: 36 99 47;
+    --accent-light-rgb: 134 199 128;
+  }
+
+  /* Septembre–novembre : jacarandas en fleurs. */
+  html[data-season='jacaranda'] {
+    --accent-rgb: 122 79 176;
+    --accent-hover-rgb: 99 62 147;
+    --accent-light-rgb: 190 160 230;
   }
 
   .dark {
@@ -90,12 +109,12 @@
   }
 
   :focus-visible {
-    outline: 2px solid #D2540F;
+    outline: 2px solid rgb(var(--accent-rgb));
     outline-offset: 2px;
   }
 
   ::selection {
-    background: rgb(210 84 15 / 0.2);
+    background: rgb(var(--accent-rgb) / 0.2);
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -118,16 +137,16 @@
 
   .title-accent-light .title-accent,
   .title-accent.title-accent-light {
-    color: #f79a5c;
+    color: rgb(var(--accent-light-rgb));
   }
 
   .hero-split .title-accent {
-    color: #f79a5c;
+    color: rgb(var(--accent-light-rgb));
   }
 
   @media (min-width: 1024px) {
     .hero-split .title-accent {
-      color: #d2540f;
+      color: rgb(var(--accent-rgb));
     }
   }
 
@@ -136,7 +155,7 @@
   }
 
   .btn-accent {
-    @apply inline-flex items-center justify-center gap-2.5 rounded-full bg-accent px-7 py-3.5 text-sm font-semibold text-white shadow-[0_12px_30px_-10px_rgba(210,84,15,0.7)] transition hover:-translate-y-0.5 hover:bg-accent-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2;
+    @apply inline-flex items-center justify-center gap-2.5 rounded-full bg-accent px-7 py-3.5 text-sm font-semibold text-white shadow-[0_12px_30px_-10px_rgb(var(--accent-rgb)/0.7)] transition hover:-translate-y-0.5 hover:bg-accent-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2;
   }
 
   .btn-ink {

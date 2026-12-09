@@ -73,7 +73,7 @@ export function QuoteReviewDialog({
         onClick={(e) => e.stopPropagation()}
       >
         <h2 id="quote-review-title" className="flex items-center gap-2 font-sans text-xl font-semibold text-[#13302A]">
-          <ShieldCheck className="h-6 w-6 text-[#D2540F]" aria-hidden="true" />
+          <ShieldCheck className="h-6 w-6 text-accent" aria-hidden="true" />
           {t('reviewTitle')}
         </h2>
 
@@ -92,7 +92,7 @@ export function QuoteReviewDialog({
               {percent > 0 && deposit && (
                 <p className="flex flex-wrap justify-between gap-2">
                   <span className="text-slate-600">{t('deposit', { percent })}</span>
-                  <strong className="text-lg text-[#D2540F]">{deposit}</strong>
+                  <strong className="text-lg text-accent">{deposit}</strong>
                 </p>
               )}
               <p className="text-xs text-slate-500">{t('includes')}</p>

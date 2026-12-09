@@ -1,3 +1,4 @@
+import { seasonInitScript } from '@/lib/season'
 import type { Metadata } from 'next'
 import { NextIntlClientProvider } from 'next-intl'
 import {
@@ -87,6 +88,10 @@ export default async function LocaleLayout({ children, params }: Props) {
 
   return (
     <html lang={locale} className={fontVariables} suppressHydrationWarning>
+      <head>
+        {/* Applique la couleur de saison choisie avant l'affichage (pas de clignotement) */}
+        <script dangerouslySetInnerHTML={{ __html: seasonInitScript }} />
+      </head>
       <body className="font-sans antialiased">
         <NextIntlClientProvider messages={messages}>
           {/* 👇 Le ThemeProvider englobe tout le contenu pour gérer le mode sombre 👇 */}

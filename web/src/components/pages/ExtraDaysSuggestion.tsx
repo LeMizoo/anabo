@@ -62,9 +62,9 @@ export function ExtraDaysSuggestion({ locale, days, programme, startDate, season
   const adjustedLabel = new Date(`${adjusted}T00:00:00Z`).toLocaleDateString(intlLocale, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
 
   return (
-    <div className="space-y-3 rounded-2xl border border-[#D2540F]/40 bg-amber-50/60 p-4" data-testid="extra-days">
+    <div className="space-y-3 rounded-2xl border border-accent/40 bg-amber-50/60 p-4" data-testid="extra-days">
       <p className="flex items-start gap-2 text-sm font-semibold text-[#13302A]">
-        <CalendarClock className="mt-0.5 h-4 w-4 shrink-0 text-[#D2540F]" aria-hidden="true" />
+        <CalendarClock className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
         {t('extraTitle', { free })}
       </p>
       <p className="text-xs leading-5 text-slate-700">{t('extraIntro', { days, min: programme.min, max: programme.max, free })}</p>

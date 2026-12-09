@@ -33,7 +33,7 @@ export function ImagePlaceholder({
       <div
         aria-hidden="true"
         className={`absolute -right-8 -top-10 h-40 w-40 rounded-full ${
-          isCover ? 'bg-white/10' : 'bg-[#D2540F]/10'
+          isCover ? 'bg-white/10' : 'bg-accent/10'
         }`}
       />
       <ImageIcon
