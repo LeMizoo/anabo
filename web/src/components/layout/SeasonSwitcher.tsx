@@ -15,7 +15,7 @@ const isSeason = (value: string | undefined): value is SeasonId => seasons.some(
 
 type SeasonId = (typeof seasons)[number]['id']
 
-export function SeasonSwitcher({ className }: { className?: string }) {
+export function SeasonSwitcher({ className, onDark = false }: { className?: string; onDark?: boolean }) {
   const t = useTranslations('nav')
   const [season, setSeason] = useState<SeasonId>('seche')
 
@@ -54,7 +54,7 @@ export function SeasonSwitcher({ className }: { className?: string }) {
               aria-hidden="true"
               className={cn(
                 'block h-3 w-7 rounded-[4px] shadow-sm transition-transform duration-200 hover:scale-110',
-                active && 'ring-2 ring-offset-2 ring-offset-cream-light dark:ring-offset-gray-900',
+                active && (onDark ? 'ring-2 ring-offset-2 ring-offset-ink' : 'ring-2 ring-offset-2 ring-offset-cream-light dark:ring-offset-gray-900'),
               )}
               style={{ backgroundColor: item.color, ['--tw-ring-color' as string]: item.color }}
             />

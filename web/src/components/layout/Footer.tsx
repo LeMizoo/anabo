@@ -76,7 +76,7 @@ export async function Footer({ settings }: { settings?: SiteSettings | null }) {
   ]
 
   return (
-    <footer className="bg-cream text-ink dark:bg-gray-950 dark:text-white">
+    <footer className="bg-ink text-white dark:bg-gray-950">
       <div className="container-custom py-14">
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
           
@@ -84,13 +84,13 @@ export async function Footer({ settings }: { settings?: SiteSettings | null }) {
           {((footer?.showTagline !== false && tagline) ||
             (footer?.showDescription !== false && description)) && <div className="lg:col-span-2 space-y-4">
             {footer?.showTagline !== false && tagline && (
-              <p className="max-w-md text-lg leading-relaxed text-ink/80 dark:text-gray-300">
+              <p className="max-w-md text-lg leading-relaxed text-white/90 dark:text-gray-300">
                 {tagline}
               </p>
             )}
 
             {footer?.showDescription !== false && description && (
-              <p className="max-w-xl text-sm leading-7 text-ink/70 dark:text-gray-400">
+              <p className="max-w-xl text-sm leading-7 text-white/75 dark:text-gray-400">
                 {description}
               </p>
             )}
@@ -98,7 +98,7 @@ export async function Footer({ settings }: { settings?: SiteSettings | null }) {
 
           {/* Liens de navigation */}
           {footer?.showNavigation !== false && <div>
-            <h2 className="eyebrow">
+            <h2 className="eyebrow text-accent-light">
               {titleCase(t('navigation'), locale)}
             </h2>
 
@@ -107,45 +107,45 @@ export async function Footer({ settings }: { settings?: SiteSettings | null }) {
                 <Link
                   key={item.key}
                   href={`/${locale}${item.href}`}
-                  className="inline-flex items-center gap-2 text-sm text-ink/70 transition-colors hover:text-accent dark:text-gray-400 dark:hover:text-white"
+                  className="inline-flex items-center gap-2 text-sm text-white/75 transition-colors hover:text-accent-light dark:text-gray-400 dark:hover:text-white"
                 >
                   <LinkIcon href={item.href || '/'} className="h-3.5 w-3.5 opacity-70" />
                   {item.key === 'promotions' ? { fr: 'Promotions', en: 'Special offers', it: 'Promozioni' }[locale as 'fr' | 'en' | 'it'] || 'Promotions' : nav(item.key)}
                 </Link>
               ))}
-              <Link href={`/${locale}/faq`} className="inline-flex items-center gap-2 text-sm text-ink/70 transition-colors hover:text-accent dark:text-gray-400 dark:hover:text-white"><LinkIcon href="/faq" className="h-3.5 w-3.5 opacity-70" />{t('faq')}</Link>
+              <Link href={`/${locale}/faq`} className="inline-flex items-center gap-2 text-sm text-white/75 transition-colors hover:text-accent-light dark:text-gray-400 dark:hover:text-white"><LinkIcon href="/faq" className="h-3.5 w-3.5 opacity-70" />{t('faq')}</Link>
             </nav>
           </div>}
 
           {/* Contact */}
           {footer?.showContact !== false && <div>
-            <h2 className="eyebrow">
+            <h2 className="eyebrow text-accent-light">
               {titleCase(t('contact'), locale)}
             </h2>
 
             <div className="mt-4 space-y-4">
               {/* Entreprise */}
-              <a href={`mailto:${companyEmail}`} className="flex items-start gap-3 text-sm text-ink/70 hover:text-accent dark:text-gray-400 dark:hover:text-white">
+              <a href={`mailto:${companyEmail}`} className="flex items-start gap-3 text-sm text-white/75 hover:text-accent-light dark:text-gray-400 dark:hover:text-white">
                 <Mail className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>{companyEmail}</span>
               </a>
 
               {/* Vonjy, chauffeur-guide : coordonnées directes */}
-              <p className="pt-1 text-xs font-semibold uppercase tracking-wider text-ink/70">{driverLabel}</p>
-              <a href={telHref(phone)} className="flex items-start gap-3 text-sm text-ink/70 hover:text-accent dark:text-gray-400 dark:hover:text-white">
+              <p className="pt-1 text-xs font-semibold uppercase tracking-wider text-white/75">{driverLabel}</p>
+              <a href={telHref(phone)} className="flex items-start gap-3 text-sm text-white/75 hover:text-accent-light dark:text-gray-400 dark:hover:text-white">
                 <Phone className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>{phone}</span>
               </a>
-              <a href={whatsappHref(whatsapp)} target="_blank" rel="noopener noreferrer" className="flex items-start gap-3 text-sm text-ink/70 hover:text-accent dark:text-gray-400 dark:hover:text-white">
+              <a href={whatsappHref(whatsapp)} target="_blank" rel="noopener noreferrer" className="flex items-start gap-3 text-sm text-white/75 hover:text-accent-light dark:text-gray-400 dark:hover:text-white">
                 <MessageCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>WhatsApp {whatsapp}</span>
               </a>
-              <a href={`mailto:${driverEmail}`} className="flex items-start gap-3 text-sm text-ink/70 hover:text-accent dark:text-gray-400 dark:hover:text-white">
+              <a href={`mailto:${driverEmail}`} className="flex items-start gap-3 text-sm text-white/75 hover:text-accent-light dark:text-gray-400 dark:hover:text-white">
                 <Mail className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>{driverEmail}</span>
               </a>
 
-              <div className="flex items-start gap-3 text-sm text-ink/70 dark:text-gray-400">
+              <div className="flex items-start gap-3 text-sm text-white/75 dark:text-gray-400">
                 <MapPin className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>{settings?.address || OFFICIAL_CONTACT.address}</span>
               </div>
@@ -166,7 +166,7 @@ export async function Footer({ settings }: { settings?: SiteSettings | null }) {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={social.platform}
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-ink/15 bg-white/60 text-ink/70 transition hover:border-accent hover:text-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent dark:bg-transparent dark:text-gray-300"
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/20 bg-white/5 text-white/75 transition hover:border-accent-light hover:text-accent-light focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-light dark:bg-transparent dark:text-gray-300"
                 >
                   <Icon className="h-5 w-5" aria-hidden="true" />
                 </a>
@@ -176,17 +176,17 @@ export async function Footer({ settings }: { settings?: SiteSettings | null }) {
         ) : null}
 
         {/* Sous la ligne : liens juridiques centrés sur une ligne, puis le copyright */}
-        <div className="mt-12 border-t border-ink/10 pt-6 dark:border-white/10">
+        <div className="mt-12 border-t border-white/15 pt-6">
           <nav
             aria-label={t('legal')}
-            className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-center text-xs leading-5 text-ink/70 xl:flex-nowrap xl:whitespace-nowrap dark:text-gray-400"
+            className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-center text-xs leading-5 text-white/75 xl:flex-nowrap xl:whitespace-nowrap dark:text-gray-400"
           >
             {legalLinks.map((link, index) => (
               <span key={link.key} className="inline-flex items-center gap-3">
-                {index > 0 && <span aria-hidden="true" className="text-ink/30">·</span>}
+                {index > 0 && <span aria-hidden="true" className="text-white/35">·</span>}
                 <Link
                   href={`/${locale}${link.href}`}
-                  className="inline-flex items-center gap-1.5 transition-colors hover:text-accent hover:underline"
+                  className="inline-flex items-center gap-1.5 transition-colors hover:text-accent-light hover:underline"
                 >
                   <LinkIcon href={link.href} className="h-3 w-3 opacity-70" />
                   {t(link.key)}
@@ -195,7 +195,7 @@ export async function Footer({ settings }: { settings?: SiteSettings | null }) {
             ))}
           </nav>
 
-          <div className="mt-5 flex flex-col items-center gap-2 text-center text-xs uppercase tracking-[0.16em] text-ink/70 sm:flex-row sm:justify-between sm:text-left dark:text-gray-500">
+          <div className="mt-5 flex flex-col items-center gap-2 text-center text-xs uppercase tracking-[0.16em] text-white/75 sm:flex-row sm:justify-between sm:text-left dark:text-gray-500">
             <p>
               © {new Date().getFullYear()} {SITE_NAME}
             </p>

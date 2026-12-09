@@ -32,6 +32,16 @@ export function Header({ settings }: { settings?: SiteSettings | null }) {
   const pathname = usePathname()
   const t = useTranslations('nav')
   const [mobileOpen, setMobileOpen] = useState(false)
+  // Au défilement, le Header prend le vert forêt de la charte (comme le bloc « Un voyage pensé selon vos envies »).
+  const [scrolled, setScrolled] = useState(false)
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 16)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+  // Menu mobile ouvert : on garde le fond clair pour la lisibilité de la liste.
+  const onDark = scrolled && !mobileOpen
   const header = settings?.header
   const logoUrl = settings?.logo?.asset?.url || '/images/logo.svg'
   const logoHeight = Math.min(100, Math.max(24, header?.logoHeight ?? 48))
@@ -88,9 +98,13 @@ export function Header({ settings }: { settings?: SiteSettings | null }) {
             title={locale.name}
             className={cn(
               'flex h-8 w-9 items-center justify-center rounded-full transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2',
-              active
-                ? 'text-ink dark:text-white'
-                : 'text-ink/70 hover:bg-ink/5 hover:text-ink dark:text-gray-300 dark:hover:bg-gray-800 dark:hover:text-white',
+              onDark
+                ? active
+                  ? 'text-white'
+                  : 'text-white/75 hover:bg-white/10 hover:text-white'
+                : active
+                  ? 'text-ink dark:text-white'
+                  : 'text-ink/70 hover:bg-ink/5 hover:text-ink dark:text-gray-300 dark:hover:bg-gray-800 dark:hover:text-white',
             )}
           >
             <span
@@ -98,7 +112,9 @@ export function Header({ settings }: { settings?: SiteSettings | null }) {
               className={cn(
                 locale.flagClass,
                 'rounded-[3px] shadow-sm',
-                active && 'ring-2 ring-accent ring-offset-2 ring-offset-cream-light dark:ring-offset-gray-900',
+                active && (onDark
+                  ? 'ring-2 ring-accent-light ring-offset-2 ring-offset-ink'
+                  : 'ring-2 ring-accent ring-offset-2 ring-offset-cream-light dark:ring-offset-gray-900'),
               )}
               style={{ width: '18px', height: '12px', backgroundSize: 'cover' }}
             />
@@ -110,7 +126,14 @@ export function Header({ settings }: { settings?: SiteSettings | null }) {
 
   return (
     <header
-      className={`${header?.sticky === false ? 'relative' : 'sticky top-0'} z-50 border-b border-ink/5 bg-cream-light/90 shadow-[0_8px_30px_-18px_rgba(19,48,42,0.35)] backdrop-blur-md dark:border-gray-800 dark:bg-gray-900/90`}
+      data-scrolled={onDark ? '' : undefined}
+      className={cn(
+        header?.sticky === false ? 'relative' : 'sticky top-0',
+        'z-50 border-b backdrop-blur-md transition-[background-color,border-color,box-shadow] duration-300',
+        onDark
+          ? 'border-white/10 bg-ink/95 shadow-[0_10px_30px_-12px_rgba(0,0,0,0.55)]'
+          : 'border-ink/5 bg-cream-light/90 shadow-[0_8px_30px_-18px_rgba(19,48,42,0.35)] dark:border-gray-800 dark:bg-gray-900/90',
+      )}
     >
       <div className="container-custom">
         <div className="flex min-h-16 items-center justify-between gap-3 py-2 sm:min-h-20">
@@ -132,7 +155,7 @@ export function Header({ settings }: { settings?: SiteSettings | null }) {
                   style={{ ['--logo-h' as string]: `${logoHeight}px`, opacity: logoOpacity }}
                   priority
                 />
-                <span className="mt-0.5 hidden whitespace-nowrap text-center text-[10px] font-semibold tracking-wide text-ink/70 md:block">
+                <span className={`mt-0.5 hidden whitespace-nowrap text-center text-[10px] font-semibold tracking-wide transition-colors md:block ${onDark ? 'text-white/75' : 'text-ink/70'}`}>
                   {BRAND_SLOGAN}
                 </span>
               </Link>
@@ -140,7 +163,7 @@ export function Header({ settings }: { settings?: SiteSettings | null }) {
             {/* Drapeaux des langues et, juste en dessous, les quatre couleurs de saison (de la largeur des drapeaux) */}
             <div className="flex w-max flex-col items-stretch">
               {languageSwitcher}
-              <SeasonSwitcher />
+              <SeasonSwitcher onDark={onDark} />
             </div>
           </div>
 
@@ -157,9 +180,13 @@ export function Header({ settings }: { settings?: SiteSettings | null }) {
                     aria-current={active ? 'page' : undefined}
                     className={cn(
                       'group relative inline-flex items-center gap-1 rounded-lg px-1.5 py-2 text-[0.9rem] font-normal leading-tight tracking-wide transition-colors',
-                      active
-                        ? 'text-accent dark:text-primary-400'
-                        : 'text-ink/80 hover:text-accent dark:text-gray-300 dark:hover:text-primary-400',
+                      onDark
+                        ? active
+                          ? 'text-accent-light'
+                          : 'text-white/85 hover:text-accent-light'
+                        : active
+                          ? 'text-accent dark:text-primary-400'
+                          : 'text-ink/80 hover:text-accent dark:text-gray-300 dark:hover:text-primary-400',
                     )}
                   >
                     <LinkIcon href={item.href} className="h-3.5 w-3.5 opacity-70" />
@@ -167,7 +194,8 @@ export function Header({ settings }: { settings?: SiteSettings | null }) {
                     <span
                       aria-hidden="true"
                       className={cn(
-                        'absolute inset-x-1.5 -bottom-0.5 h-0.5 origin-left rounded-full bg-accent transition-transform duration-300',
+                        'absolute inset-x-1.5 -bottom-0.5 h-0.5 origin-left rounded-full transition-transform duration-300',
+                        onDark ? 'bg-accent-light' : 'bg-accent',
                         active ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100',
                       )}
                     />
@@ -182,12 +210,17 @@ export function Header({ settings }: { settings?: SiteSettings | null }) {
               href={getHref('/my-way')}
               aria-label="My Way"
               title="My Way"
-              className="inline-flex items-center gap-2 rounded-full border border-ink/10 bg-white/70 px-3 py-2 text-sm font-semibold text-[#13302A] transition hover:border-accent/50 hover:text-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              className={cn(
+                'inline-flex items-center gap-2 rounded-full border px-3 py-2 text-sm font-semibold transition focus:outline-none focus-visible:ring-2',
+                onDark
+                  ? 'border-white/20 bg-white/10 text-white hover:border-accent-light/60 hover:text-accent-light focus-visible:ring-accent-light'
+                  : 'border-ink/10 bg-white/70 text-[#13302A] hover:border-accent/50 hover:text-accent focus-visible:ring-accent',
+              )}
             >
               <ShoppingBag aria-hidden="true" className="h-4 w-4" />
               <span className="hidden sm:inline">My Way</span>
             </Link>
-            <Link href={getHref('/contact')} className="btn-ink hidden !px-5 !py-2.5 xl:inline-flex">
+            <Link href={getHref('/contact')} className={cn(onDark ? 'btn-accent' : 'btn-ink', 'hidden !px-5 !py-2.5 xl:inline-flex')}>
               <LinkIcon href="/devis" />
               {t('quote')}
             </Link>
@@ -199,7 +232,10 @@ export function Header({ settings }: { settings?: SiteSettings | null }) {
                 aria-expanded={mobileOpen}
                 aria-controls="mobile-menu"
                 onClick={() => setMobileOpen((open) => !open)}
-                className="rounded-lg p-2 text-gray-700 transition-colors hover:bg-gray-100 lg:hidden dark:text-gray-300 dark:hover:bg-gray-800"
+                className={cn(
+                  'rounded-lg p-2 transition-colors lg:hidden',
+                  onDark ? 'text-white hover:bg-white/10' : 'text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800',
+                )}
               >
                 {mobileOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
               </button>
