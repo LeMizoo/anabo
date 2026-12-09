@@ -64,3 +64,6 @@ web/prisma/.env.backup-*
 *.bak
 *.ttf
 web/public/sary/
+
+# Applications Android (APK) : servies depuis l'Admin, pas dans Git
+web/private-apps/

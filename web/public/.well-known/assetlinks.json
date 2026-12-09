@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": { "namespace": "android_app", "package_name": "mg.anabo.roadtrip", "sha256_cert_fingerprints": ["7B:12:2A:C1:EE:0A:40:A8:87:9F:2E:75:C7:ED:26:97:BD:3D:E0:46:44:C9:F1:2E:1B:D0:35:C8:0E:67:BD:1C"] }
+  },
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": { "namespace": "android_app", "package_name": "mg.anabo.roadtrip.admin", "sha256_cert_fingerprints": ["7B:12:2A:C1:EE:0A:40:A8:87:9F:2E:75:C7:ED:26:97:BD:3D:E0:46:44:C9:F1:2E:1B:D0:35:C8:0E:67:BD:1C"] }
+  }
+]

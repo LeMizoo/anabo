@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { LayoutDashboard, FileText, LogOut, Home, Server, Database, ExternalLink, Users, Mail, Menu, X, UserCircle, CircleDollarSign, CalendarDays, Car, Wallet, Calculator, BadgePercent, Contact, ChevronDown, CheckCircle2, type LucideIcon } from 'lucide-react'
+import { LayoutDashboard, FileText, LogOut, Home, Server, Database, ExternalLink, Users, Mail, Menu, X, UserCircle, CircleDollarSign, CalendarDays, Car, Wallet, Calculator, BadgePercent, Contact, ChevronDown, CheckCircle2, Smartphone, type LucideIcon } from 'lucide-react'
 import { signOut } from 'next-auth/react'
 import { AlertBell } from './AlertBell'
 import { AdminModeToggle } from './AdminModeToggle'
@@ -32,6 +32,7 @@ export function AdminSidebar({ userRole, alerts, mode = 'avance' }: { userRole: 
     { label: 'Promotions', href: '/admin/promotions', icon: BadgePercent },
     { label: 'Paiement et acompte', href: '/admin/paiement', icon: Wallet },
     { label: 'Utilisateurs', href: '/admin/utilisateurs', icon: Users },
+    { label: 'Applications Android', href: '/admin/applications', icon: Smartphone },
   ] : []
   const accountItems = [{ label: 'Mon compte', href: '/admin/mon-compte', icon: UserCircle }]
 

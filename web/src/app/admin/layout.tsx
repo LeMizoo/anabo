@@ -3,6 +3,8 @@ import { fontVariables } from '@/lib/fonts'
 
 export const metadata: Metadata = {
   robots: { index: false, follow: false },
+  // Fiche de l'application Android « ANABO Admin »
+  manifest: '/admin.webmanifest',
 }
 
 export default function AdminRootLayout({

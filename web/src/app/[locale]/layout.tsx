@@ -53,6 +53,8 @@ export async function generateMetadata({
       default: SITE_NAME,
     },
     description: t('description'),
+    // Fiche de l'application Android « ANABO Roadtrip »
+    manifest: '/manifest.webmanifest',
     // Pas de canonical ici : chaque page déclare la sienne (sinon toutes
     // les pages pointeraient vers l'accueil et seraient vues comme doublons).
     openGraph: {

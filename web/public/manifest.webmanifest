@@ -1,0 +1,17 @@
+{
+  "name": "ANABO Roadtrip Madagascar",
+  "short_name": "ANABO Roadtrip",
+  "description": "Location de voiture avec chauffeur-guide à Madagascar.",
+  "id": "/",
+  "start_url": "/fr",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#F6F1E9",
+  "theme_color": "#13302A",
+  "lang": "fr",
+  "icons": [
+    { "src": "/app-icons/roadtrip-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/app-icons/roadtrip-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/app-icons/roadtrip-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
