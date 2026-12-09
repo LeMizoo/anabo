@@ -2,7 +2,9 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { useLocale } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
+import { MessageSquareQuote } from 'lucide-react'
+import { allowCategory, useConsent } from '@/lib/consent'
 import { brandTextColor, titleCase, titleSizeClass } from '@/lib/typography'
 import type { BrandTextColor } from '@/lib/types'
 import { AccentTitle } from '@/components/ui/AccentTitle'
@@ -57,15 +59,11 @@ export function JotformWidget({
 
   const containerRef = useRef<HTMLDivElement>(null)
 
-  const [hasConsent, setHasConsent] = useState(false)
+  const c = useTranslations('consent')
+  const { ready, consent } = useConsent()
+  const hasConsent = Boolean(consent?.reviews)
   const [loaded, setLoaded] = useState(false)
   const [failed, setFailed] = useState(false)
-
-  useEffect(() => {
-    setHasConsent(
-      localStorage.getItem('cookie-consent') === 'accepted',
-    )
-  }, [])
 
   useEffect(() => {
     if (!hasConsent || !containerRef.current) return
@@ -107,11 +105,10 @@ export function JotformWidget({
     }
   }, [hasConsent])
 
-  if (!hasConsent) return null
+  // Tant qu'aucun choix n'est fait, le bandeau de cookies s'en occupe : rien à afficher ici.
+  if (!ready || !consent) return null
 
-  return (
-    <section className="bg-white">
-      <div className="container-custom mx-auto max-w-6xl px-4">
+  const heading = (
         <h2
           className={`mb-12 text-center text-[#13302A] ${
             titleFont || 'font-caflisch'
@@ -120,6 +117,33 @@ export function JotformWidget({
         >
           <AccentTitle text={titleCase(title || t.title, locale)} />
         </h2>
+  )
+
+  if (!hasConsent) {
+    return (
+      <section className="bg-white">
+        <div className="container-custom mx-auto max-w-6xl px-4">
+          {heading}
+          <div className="mx-auto flex max-w-xl flex-col items-center gap-3 rounded-3xl border border-ink/10 bg-cream-light px-6 py-8 text-center">
+            <MessageSquareQuote className="h-7 w-7 text-accent" aria-hidden="true" />
+            <p className="text-sm text-ink/70">{c('reviewsBlocked')}</p>
+            <button
+              type="button"
+              onClick={() => allowCategory('reviews')}
+              className="btn-accent"
+            >
+              {c('showReviews')}
+            </button>
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  return (
+    <section className="bg-white">
+      <div className="container-custom mx-auto max-w-6xl px-4">
+        {heading}
 
         <div
           ref={containerRef}
@@ -128,13 +152,13 @@ export function JotformWidget({
           <div id={JOTFORM_CONTAINER_ID} />
 
           {!loaded && !failed && (
-            <p className="text-center text-gray-400">
+            <p className="text-center text-ink/70">
               {t.loading}
             </p>
           )}
 
           {failed && (
-            <p className="text-center text-gray-400">
+            <p className="text-center text-ink/70">
               {t.error}
             </p>
           )}

@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { ConsentMap } from '@/components/pages/ConsentMap'
 import type { Metadata } from 'next'
 import { ChevronDown, ExternalLink, HelpCircle, MapPinned } from 'lucide-react'
 import { setRequestLocale, getTranslations } from 'next-intl/server'
@@ -208,12 +209,9 @@ export default async function TourIdeasPage({ params }: Props) {
                     </summary>
                     <div className="px-3 pb-3">
                       <div className="relative h-44 overflow-hidden rounded-xl bg-cream">
-                        <iframe
+                        <ConsentMap
                           title={`${titleCase(t('itinerary'), locale)} — ${titleCase(tour.title, locale)}`}
                           src={routeUrls.embedUrl}
-                          loading="lazy"
-                          referrerPolicy="no-referrer-when-downgrade"
-                          className="absolute inset-0 h-full w-full border-0"
                         />
                       </div>
                       <a

@@ -61,7 +61,7 @@
     "legal": "Informations légales"
   },
   "cookieBanner": {
-    "description": "Nous utilisons des cookies pour améliorer votre expérience, analyser le trafic et afficher nos avis Tripadvisor. Conformément à la réglementation, nous vous demandons votre autorisation.",
+    "description": "Je n’utilise ni mesure d’audience ni publicité. Avec votre accord, le site peut afficher les avis Tripadvisor et les cartes d’itinéraire (Google Maps), et vous proposer l’installation et une page hors ligne. Vous choisissez.",
     "learnMore": "En savoir plus",
     "reject": "Tout refuser",
     "accept": "Tout accepter"
@@ -114,10 +114,10 @@
     "cookiesWeUse": "Quels cookies utilisons-nous ?",
     "necessaryLabel": "Cookies strictement nécessaires :",
     "necessaryDescription": "Ils sont indispensables au fonctionnement du site (par exemple, pour mémoriser votre choix de langue ou maintenir une session sécurisée My Way ou administrateur). Ils ne nécessitent pas votre consentement.",
-    "thirdPartyLabel": "Contenus tiers (avis Tripadvisor, widget Jotform) :",
-    "thirdPartyDescription": "Si vous les acceptez, nous chargeons un widget Jotform qui affiche les avis de notre page Tripadvisor. Jotform et Tripadvisor peuvent alors déposer leurs propres cookies. Sans votre accord, ce bloc n’est pas chargé. Nous n’utilisons aucun cookie de mesure d’audience ni de publicité.",
+    "thirdPartyLabel": "Contenus tiers (avis Tripadvisor, cartes Google Maps) :",
+    "thirdPartyDescription": "Si vous les acceptez, nous chargeons le widget Jotform qui affiche les avis de notre page Tripadvisor, et les cartes Google Maps des itinéraires. Ces services peuvent alors déposer leurs propres cookies. Sans votre accord, ils ne sont pas chargés. Nous n’utilisons aucun cookie de mesure d’audience ni de publicité, et le site ne demande jamais votre position.",
     "manageChoices": "Comment gérer vos choix ?",
-    "manageChoicesDescription": "Lors de votre première visite, un bandeau vous permet d’accepter ou de refuser ces contenus. Vous pouvez modifier votre choix à tout moment sur la page « Préférences de cookies » (lien en bas de chaque page).",
+    "manageChoicesDescription": "Lors de votre première visite, un bandeau vous permet de tout accepter, tout refuser ou personnaliser case par case (avis Tripadvisor, cartes d’itinéraire, proposition d’installation, page hors ligne). Vous pouvez modifier votre choix à tout moment sur la page « Préférences de cookies » (lien en bas de chaque page).",
     "contact": "Contact",
     "contactDescription": "Pour toute question concernant notre utilisation des cookies, vous pouvez nous contacter à l'adresse : "
   },
@@ -283,5 +283,32 @@
     "dayTitle": "Le voyage, jour par jour",
     "quoteCta": "Demander un devis",
     "quoteHint": "Montant estimé dès le choix du circuit"
+  },
+  "consent": {
+    "necessaryTitle": "Indispensables",
+    "necessaryText": "Votre choix de cookies, la langue, le thème et la saison d’affichage, les circuits My Way sans connexion et la session sécurisée. Ils restent sur cet appareil.",
+    "alwaysOn": "Toujours actifs",
+    "reviewsTitle": "Avis Tripadvisor",
+    "reviewsText": "Affiche les avis de voyageurs grâce à un widget Jotform. Jotform et Tripadvisor peuvent déposer leurs propres cookies.",
+    "mapsTitle": "Cartes d’itinéraire",
+    "mapsText": "Affiche le tracé des circuits sur une carte Google Maps. Google peut déposer ses propres cookies.",
+    "installTitle": "Proposer l’installation",
+    "installText": "Une petite carte vous propose d’installer ANABO Roadtrip sur l’écran d’accueil de votre appareil.",
+    "offlineTitle": "Page hors ligne",
+    "offlineText": "Garde sur cet appareil une petite page « Pas de connexion internet » qui s’affiche si le réseau tombe. Rien n’est envoyé.",
+    "permissionsTitle": "Localisation et notifications",
+    "permissionsText": "Ce site ne demande jamais votre position et ne vous envoie aucune notification. Si votre navigateur vous le propose, vous pouvez refuser sans aucune gêne.",
+    "customize": "Personnaliser",
+    "save": "Enregistrer mes choix",
+    "acceptAll": "Tout accepter",
+    "rejectAll": "Tout refuser",
+    "saved": "Vos choix ont été enregistrés sur cet appareil.",
+    "unset": "Aucun choix n’a encore été enregistré sur cet appareil.",
+    "current": "Choix actuels enregistrés sur cet appareil.",
+    "dialogLabel": "Préférences de cookies",
+    "mapBlocked": "La carte Google Maps s’affiche avec votre accord.",
+    "showMap": "Afficher la carte",
+    "reviewsBlocked": "Les avis de nos voyageurs sur Tripadvisor s’affichent avec votre accord.",
+    "showReviews": "Afficher les avis"
   }
 }

@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { useConsent } from '@/lib/consent'
 import Image from 'next/image'
 import { Download, Share } from 'lucide-react'
 
@@ -64,19 +65,12 @@ export function InstallPrompt({ storageKey, icon, title, text, installLabel, lat
     }
   }, [storageKey])
 
+  // Site public : attendre le choix de cookies, et ne rien proposer si « Proposer l'installation » est décoché.
+  const { consent } = useConsent()
   useEffect(() => {
     if (!waitForCookieConsent) return
-    const check = () => {
-      try { setConsentOk(localStorage.getItem('cookie-consent') !== null) } catch { setConsentOk(true) }
-    }
-    check()
-    window.addEventListener('cookie-consent-change', check)
-    window.addEventListener('storage', check)
-    return () => {
-      window.removeEventListener('cookie-consent-change', check)
-      window.removeEventListener('storage', check)
-    }
-  }, [waitForCookieConsent])
+    setConsentOk(Boolean(consent?.install))
+  }, [waitForCookieConsent, consent])
 
   const later = () => {
     setHidden(true)

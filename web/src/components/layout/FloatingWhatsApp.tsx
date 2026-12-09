@@ -59,7 +59,7 @@ export function FloatingWhatsApp({ phone, callPhone, email, enabled = true, loca
     <div
       role="group"
       aria-label={l.group}
-      className={`fixed right-4 z-[110] flex flex-col items-center gap-2 transition-[bottom] sm:right-5 ${cookieChoiceMade ? 'bottom-5' : 'bottom-56 md:bottom-32'}`}
+      className={`fixed right-4 bottom-5 z-[110] flex flex-col items-center gap-2 transition-opacity sm:right-5 ${cookieChoiceMade ? 'opacity-100' : 'pointer-events-none invisible opacity-0'}`}
     >
       <div className={`${open ? 'flex' : 'hidden'} flex-col items-center gap-2 md:flex`}>
       <button

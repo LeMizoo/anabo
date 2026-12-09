@@ -123,6 +123,7 @@ export default async function LocaleLayout({ children, params }: Props) {
                 offlineText={nav.offline}
                 backOnlineText={nav.backOnline}
                 serviceWorker={{ url: '/sw.js', scope: '/' }}
+                requireConsent
               />
               {/* Message « Installer sur l'appareil » (reste affiché jusqu'au choix du visiteur) */}
               <InstallPrompt

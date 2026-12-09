@@ -2,16 +2,22 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { Wifi, WifiOff } from 'lucide-react'
+import { useConsent } from '@/lib/consent'
 
 type Props = {
   offlineText: string
   backOnlineText: string
   /** Service worker qui affiche la page « hors ligne » si une page est ouverte sans connexion. */
   serviceWorker?: { url: string; scope: string }
+  /** Site public : n'installe la page hors ligne que si le visiteur l'a acceptée (préférences de cookies). */
+  requireConsent?: boolean
 }
 
 /** Bandeau affiché quand la connexion internet est perdue, puis « Connexion rétablie » à son retour. */
-export function OfflineNotice({ offlineText, backOnlineText, serviceWorker }: Props) {
+export function OfflineNotice({ offlineText, backOnlineText, serviceWorker, requireConsent = false }: Props) {
+  const { ready, consent } = useConsent()
+  const swAllowed = !requireConsent || Boolean(consent?.offline)
+  const swRefused = requireConsent && ready && consent !== null && !consent.offline
   const [state, setState] = useState<'online' | 'offline' | 'back'>('online')
   const timer = useRef<ReturnType<typeof setTimeout>>()
 
@@ -35,12 +41,25 @@ export function OfflineNotice({ offlineText, backOnlineText, serviceWorker }: Pr
     }
   }, [])
 
+  const swUrl = serviceWorker?.url
+  const swScope = serviceWorker?.scope
   useEffect(() => {
-    if (!serviceWorker || !('serviceWorker' in navigator)) return
-    navigator.serviceWorker.register(serviceWorker.url, { scope: serviceWorker.scope }).catch(() => {
-      // Sans service worker, le bandeau fonctionne quand même.
-    })
-  }, [serviceWorker])
+    if (!swUrl || !swScope || !('serviceWorker' in navigator)) return
+    if (swAllowed) {
+      navigator.serviceWorker.register(swUrl, { scope: swScope }).catch(() => {
+        // Sans service worker, le bandeau fonctionne quand même.
+      })
+    } else if (swRefused) {
+      // Page hors ligne refusée : on retire ce service worker (et lui seul) et son cache.
+      const scopeUrl = new URL(swScope, window.location.origin).href
+      navigator.serviceWorker.getRegistrations().then((regs) => {
+        for (const reg of regs) if (reg.scope === scopeUrl) reg.unregister()
+      }).catch(() => {})
+      if ('caches' in window) {
+        caches.keys().then((keys) => keys.filter((k) => k.startsWith('anabo-offline-')).forEach((k) => caches.delete(k))).catch(() => {})
+      }
+    }
+  }, [swUrl, swScope, swAllowed, swRefused])
 
   if (state === 'online') return null
   const offline = state === 'offline'

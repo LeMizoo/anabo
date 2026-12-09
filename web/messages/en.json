@@ -61,7 +61,7 @@
     "legal": "Legal information"
   },
   "cookieBanner": {
-    "description": "We use cookies to improve your experience, analyse traffic and display our Tripadvisor reviews. In accordance with regulations, we ask for your consent.",
+    "description": "I use no analytics and no advertising. With your consent, the site can show Tripadvisor reviews and route maps (Google Maps), and offer installation and an offline page. You choose.",
     "learnMore": "Learn more",
     "reject": "Reject all",
     "accept": "Accept all"
@@ -114,10 +114,10 @@
     "cookiesWeUse": "Which cookies do we use?",
     "necessaryLabel": "Strictly necessary cookies:",
     "necessaryDescription": "These are essential for the website to work (for example, to remember your language choice or maintain a secure My Way or administrator session). They do not require your consent.",
-    "thirdPartyLabel": "Third-party content (Tripadvisor reviews, Jotform widget):",
-    "thirdPartyDescription": "If you accept, we load a Jotform widget that displays the reviews from our Tripadvisor page. Jotform and Tripadvisor may then set their own cookies. Without your consent, this block is not loaded. We do not use any analytics or advertising cookies.",
+    "thirdPartyLabel": "Third-party content (Tripadvisor reviews, Google Maps):",
+    "thirdPartyDescription": "If you accept them, we load the Jotform widget that shows the reviews from our Tripadvisor page, and the Google Maps route maps. These services may then set their own cookies. Without your consent, they are not loaded. We use no analytics or advertising cookies, and the site never asks for your location.",
     "manageChoices": "How can I manage my choices?",
-    "manageChoicesDescription": "On your first visit, a banner lets you accept or refuse this content. You can change your choice at any time on the “Cookie Preferences” page (link at the bottom of every page).",
+    "manageChoicesDescription": "On your first visit, a banner lets you accept all, reject all or customise box by box (Tripadvisor reviews, route maps, installation offer, offline page). You can change your choice at any time on the “Cookie Preferences” page (link at the bottom of every page).",
     "contact": "Contact",
     "contactDescription": "If you have questions about our use of cookies, contact us at: "
   },
@@ -283,5 +283,32 @@
     "dayTitle": "The journey, day by day",
     "quoteCta": "Get a quote",
     "quoteHint": "Estimated price as soon as you pick the circuit"
+  },
+  "consent": {
+    "necessaryTitle": "Essential",
+    "necessaryText": "Your cookie choice, language, display theme and season, My Way tours without signing in and the secure session. They stay on this device.",
+    "alwaysOn": "Always active",
+    "reviewsTitle": "Tripadvisor reviews",
+    "reviewsText": "Shows travellers’ reviews through a Jotform widget. Jotform and Tripadvisor may set their own cookies.",
+    "mapsTitle": "Route maps",
+    "mapsText": "Shows the tour route on a Google Maps map. Google may set its own cookies.",
+    "installTitle": "Offer installation",
+    "installText": "A small card offers to install ANABO Roadtrip on your device’s home screen.",
+    "offlineTitle": "Offline page",
+    "offlineText": "Keeps a small “No internet connection” page on this device, shown if the network drops. Nothing is sent.",
+    "permissionsTitle": "Location and notifications",
+    "permissionsText": "This site never asks for your location and sends you no notifications. If your browser offers them, you can simply decline.",
+    "customize": "Customise",
+    "save": "Save my choices",
+    "acceptAll": "Accept all",
+    "rejectAll": "Reject all",
+    "saved": "Your choices have been saved on this device.",
+    "unset": "No choice has been saved on this device yet.",
+    "current": "Current choices saved on this device.",
+    "dialogLabel": "Cookie preferences",
+    "mapBlocked": "The Google Maps map is shown with your consent.",
+    "showMap": "Show the map",
+    "reviewsBlocked": "Our travellers’ Tripadvisor reviews are shown with your consent.",
+    "showReviews": "Show the reviews"
   }
 }
