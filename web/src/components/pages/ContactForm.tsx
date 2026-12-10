@@ -11,6 +11,7 @@ import type { ContactFormBlock } from '@/lib/types'
 import { getPublicCircuitDurations } from '@/lib/circuit-duration-actions'
 import { brandTextColor, titleCase, titleSizeClass, headingFont } from '@/lib/typography'
 import { QuoteEstimatePanel, type QuoteEstimate } from './QuoteEstimatePanel'
+import { QuoteFormGuide } from './QuoteFormGuide'
 import { QuoteReviewDialog } from './QuoteReviewDialog'
 import { QuoteReceivedAt } from './QuoteReceivedAt'
 import { NOSY_BE_DEFAULT_OPTION, type NosyBeOption } from '@/lib/nosy-be-option'
@@ -464,6 +465,8 @@ export function ContactForm({
           {block.description}
         </p>
       )}
+
+      {isQuote && !reference && <QuoteFormGuide locale={locale} />}
 
       {reference ? (
         <div className="rounded-2xl border border-green-200 bg-green-50 p-6 text-center text-green-900">
