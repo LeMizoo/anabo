@@ -3,6 +3,8 @@
 import { useState } from 'react'
 import { signIn } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
+// Capte la proposition d'installation du navigateur dès cette page : elle sera proposée une fois connecté.
+import '@/lib/install-prompt'
 import { Mail, Lock, Loader2, Monitor } from 'lucide-react'
 import { PasswordField } from '@/components/admin/PasswordField'
 

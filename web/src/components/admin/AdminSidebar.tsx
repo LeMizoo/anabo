@@ -7,6 +7,7 @@ import { LayoutDashboard, FileText, LogOut, Home, Server, Database, ExternalLink
 import { signOut } from 'next-auth/react'
 import { AlertBell } from './AlertBell'
 import { AdminModeToggle } from './AdminModeToggle'
+import { AdminInstallButton } from './AdminInstallButton'
 import type { AdminAlerts } from '@/lib/admin-alerts'
 
 export function AdminSidebar({ userRole, alerts, mode = 'avance' }: { userRole: string; alerts: AdminAlerts | null; mode?: 'simple' | 'avance' }) {
@@ -181,6 +182,7 @@ export function AdminSidebar({ userRole, alerts, mode = 'avance' }: { userRole: 
         </nav>
 
         <div className="p-4 border-t border-white/10 space-y-2 mt-auto">
+          <AdminInstallButton />
           <Link href="/fr" onClick={closeMenu} className="flex items-center gap-3 px-4 py-3 text-white/60 hover:text-white transition-colors rounded-lg hover:bg-white/10">
             <Home className="w-5 h-5" />
             <span className="font-medium">Retour au site</span>

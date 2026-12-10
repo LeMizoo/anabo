@@ -1,6 +1,7 @@
 import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { AdminSidebar } from '@/components/admin/AdminSidebar'
+import { InstallPrompt } from '@/components/ui/InstallPrompt'
 import { getAdminAlerts } from '@/lib/admin-alerts'
 import { canAccessPath, getCurrentAdmin, isStaff } from '@/lib/admin-access'
 import { getAdminMode } from '@/lib/admin-mode'
@@ -25,6 +26,17 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       <main className="min-w-0 flex-1 w-full p-4 pt-[4.5rem] md:pt-8 md:p-8">
         {children}
       </main>
+      {/* Proposé une fois connecté seulement (pas sur la page de connexion). */}
+      <InstallPrompt
+        storageKey="anabo-install-admin"
+        icon="/app-icons/admin-192.png"
+        title="Installer ANABO Admin"
+        text="Ajoutez l’Admin à votre écran d’accueil : il s’ouvre en un geste, en plein écran, avec les notifications."
+        installLabel="Installer"
+        laterLabel="Plus tard"
+        iosText="Sur iPhone ou iPad : touchez le bouton Partager, puis « Sur l’écran d’accueil »."
+        iosOkLabel="J’ai compris"
+      />
     </div>
   )
 }

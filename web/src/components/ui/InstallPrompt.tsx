@@ -2,10 +2,9 @@
 
 import { useEffect, useState } from 'react'
 import { useConsent } from '@/lib/consent'
+import { useInstallPrompt } from '@/lib/install-prompt'
 import Image from 'next/image'
 import { Download, Share } from 'lucide-react'
-
-type BeforeInstallPromptEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }> }
 
 type Props = {
   /** Clé de mémorisation (site public et Admin séparés). */
@@ -29,13 +28,12 @@ const SNOOZE_MS = 14 * 24 * 60 * 60 * 1000
  * « Installer » ou « Plus tard ». Masqué si le site est déjà installé (application ou écran d'accueil).
  */
 export function InstallPrompt({ storageKey, icon, title, text, installLabel, laterLabel, iosText, iosOkLabel, waitForCookieConsent }: Props) {
-  const [deferred, setDeferred] = useState<BeforeInstallPromptEvent | null>(null)
-  const [ios, setIos] = useState(false)
+  const { standalone, canPrompt, ios, promptInstall } = useInstallPrompt()
+  const deferred = canPrompt
   const [consentOk, setConsentOk] = useState(!waitForCookieConsent)
   const [hidden, setHidden] = useState(true)
 
   useEffect(() => {
-    const standalone = window.matchMedia('(display-mode: standalone)').matches || (navigator as { standalone?: boolean }).standalone === true
     let snoozed = false
     try {
       const value = localStorage.getItem(storageKey)
@@ -43,27 +41,14 @@ export function InstallPrompt({ storageKey, icon, title, text, installLabel, lat
     } catch {
       // Stockage indisponible : on affiche le message.
     }
-    if (standalone || snoozed) return
-    setHidden(false)
-
-    const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
-    setIos(isIos)
-
-    const onPrompt = (event: Event) => {
-      event.preventDefault()
-      setDeferred(event as BeforeInstallPromptEvent)
-    }
-    const onInstalled = () => {
-      setHidden(true)
-      try { localStorage.setItem(storageKey, 'installed') } catch {}
-    }
-    window.addEventListener('beforeinstallprompt', onPrompt)
-    window.addEventListener('appinstalled', onInstalled)
-    return () => {
-      window.removeEventListener('beforeinstallprompt', onPrompt)
-      window.removeEventListener('appinstalled', onInstalled)
-    }
+    if (!snoozed) setHidden(false)
   }, [storageKey])
+
+  useEffect(() => {
+    if (!standalone) return
+    setHidden(true)
+    try { if (localStorage.getItem(storageKey) !== null) localStorage.setItem(storageKey, 'installed') } catch {}
+  }, [standalone, storageKey])
 
   // Site public : attendre le choix de cookies, et ne rien proposer si « Proposer l'installation » est décoché.
   const { consent } = useConsent()
@@ -78,17 +63,15 @@ export function InstallPrompt({ storageKey, icon, title, text, installLabel, lat
   }
 
   const install = async () => {
-    if (!deferred) return
-    await deferred.prompt()
-    const { outcome } = await deferred.userChoice
-    setDeferred(null)
+    const outcome = await promptInstall()
+    if (!outcome) return
     setHidden(true)
     // Refus dans la fenêtre du navigateur : compté comme « Plus tard ».
     try { localStorage.setItem(storageKey, outcome === 'accepted' ? 'installed' : String(Date.now())) } catch {}
   }
 
   // Le navigateur doit proposer l'installation (Chrome, Edge, Samsung…) ; sur iPhone, on explique la marche à suivre.
-  if (hidden || !consentOk || (!deferred && !ios)) return null
+  if (hidden || standalone || !consentOk || (!deferred && !ios)) return null
 
   return (
     <div
