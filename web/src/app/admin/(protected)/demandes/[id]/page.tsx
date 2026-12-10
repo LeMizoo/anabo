@@ -26,7 +26,7 @@ import { PrintButton } from '@/components/admin/PrintButton'
 import { DeleteQuoteForm } from '@/components/admin/DeleteQuoteForm'
 import { getCancellationStatus } from '@/lib/cancellation'
 import { assignDriver } from '@/app/admin/(protected)/chauffeurs/actions'
-import { shortageForTrip } from '@/lib/fleet-capacity'
+import { driverAvailability, quotePeriod, shortageForTrip } from '@/lib/fleet-capacity'
 import { archiveQuotes, saveQuotePayment, toggleBalancePaid, toggleDepositPaid, toggleDriverPaid, unarchiveQuotes } from '@/app/admin/actions'
 import { estimateSplit } from '@/lib/accounting'
 import { getPaymentSettings, depositAmount, formatAmount } from '@/lib/payment-settings'
@@ -202,6 +202,11 @@ export default async function AdminDemandeDetailPage({ params }: Props) {
     quote.status === 'CONFIRME' ? shortageForTrip(quote.id) : Promise.resolve(null),
   ])
   const assignedDriver = drivers.find((d) => d.id === quote.assignedDriverId) || null
+  // Disponibilité des chauffeurs aux dates du voyage (retour à vide compris), libres en premier.
+  const period = quote.status === 'PERDU' ? null : quotePeriod(quote)
+  const availability = period ? await driverAvailability(period.start, period.end, { excludeQuoteId: quote.id, extraDriverId: quote.assignedDriverId }) : null
+  const freeDrivers = availability?.filter((d) => d.free && d.id !== quote.assignedDriverId) ?? []
+  const shortDay = (d: Date) => d.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', timeZone: 'UTC' })
   const vehicles = await prisma.vehicleType
     .findMany({ where: { OR: [{ active: true }, ...(quote.vehicleCode ? [{ code: quote.vehicleCode }] : [])] }, orderBy: { name: 'asc' }, select: { code: true, name: true, capacity: true } })
     .catch(() => [])
@@ -1689,6 +1694,32 @@ export default async function AdminDemandeDetailPage({ params }: Props) {
                     Capacité insuffisante sur ces dates : {shortage.required} véhicule(s) requis pour {shortage.capacity} place(s)/capacité ({shortage.missing} manquant(s)). Pensez à affecter un chauffeur temporaire.
                   </p>
                 )}
+                {period && availability && (
+                  <div className={`mb-3 rounded-lg p-3 text-xs ${freeDrivers.length ? 'bg-green-50 text-green-900' : 'bg-amber-50 text-amber-900'}`}>
+                    <p className="font-semibold">
+                      {freeDrivers.length
+                        ? `${freeDrivers.length} chauffeur(s) libre(s) du ${shortDay(period.start)} au ${shortDay(period.end)} (retour à vide compris)`
+                        : `Aucun autre chauffeur libre du ${shortDay(period.start)} au ${shortDay(period.end)} : ajoutez un renfort dans Chauffeurs.`}
+                    </p>
+                    {freeDrivers.length > 0 && (
+                      <div className="mt-2 flex flex-wrap gap-2 print:hidden">
+                        {freeDrivers.slice(0, 6).map((d) => (
+                          <form key={d.id} action={assignDriver}>
+                            <input type="hidden" name="quoteId" value={quote.id} />
+                            <input type="hidden" name="driverId" value={d.id} />
+                            <button type="submit" className="rounded-full border border-green-300 bg-white px-3 py-1 font-semibold text-green-800 hover:bg-green-100">
+                              {assignedDriver ? 'Remplacer par' : 'Affecter'} {d.name}
+                              <span className="font-normal text-green-700">{d.vehicleSeats ? ` · ${d.vehicleSeats} pl.` : ''}{d.isTemporary ? ' · renfort' : ''}</span>
+                            </button>
+                          </form>
+                        ))}
+                      </div>
+                    )}
+                    {!freeDrivers.length && (
+                      <Link href="/admin/chauffeurs" className="mt-1 inline-block font-semibold underline print:hidden">Ajouter un chauffeur</Link>
+                    )}
+                  </div>
+                )}
                 <EditDisclosure label={assignedDriver ? 'Changer le chauffeur ou le véhicule' : 'Affecter le chauffeur et le véhicule'} kind={assignedDriver ? 'edit' : 'add'} open={!assignedDriver && quote.status === 'CONFIRME'}>
                 <form action={assignDriver} className="space-y-2 print:hidden">
                     <input type="hidden" name="quoteId" value={quote.id} />
@@ -1699,11 +1730,18 @@ export default async function AdminDemandeDetailPage({ params }: Props) {
                       className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm"
                     >
                       <option value="">— Aucun chauffeur —</option>
-                      {drivers.map((d) => (
-                        <option key={d.id} value={d.id}>
-                          {d.name}{d.isTemporary ? ' (temporaire)' : ''}{d.vehicleSeats ? ` — ${d.vehicleSeats} pl.` : ''}
-                        </option>
-                      ))}
+                      {availability
+                        ? availability.map((d) => (
+                            <option key={d.id} value={d.id}>
+                              {d.free ? '✓ Libre — ' : '✗ Occupé — '}{d.name}{d.isTemporary ? ' (temporaire)' : ''}{d.vehicleSeats ? ` — ${d.vehicleSeats} pl.` : ''}
+                              {d.busyWith.length ? ` (${d.busyWith.map((t) => `${t.reference.split('-')[1] || t.reference} du ${shortDay(t.start)} au ${shortDay(t.end)}`).join(', ')})` : ''}
+                            </option>
+                          ))
+                        : drivers.map((d) => (
+                            <option key={d.id} value={d.id}>
+                              {d.name}{d.isTemporary ? ' (temporaire)' : ''}{d.vehicleSeats ? ` — ${d.vehicleSeats} pl.` : ''}
+                            </option>
+                          ))}
                     </select>
                     <select
                       name="vehicleCode"

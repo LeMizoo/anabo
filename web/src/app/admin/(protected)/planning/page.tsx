@@ -5,7 +5,7 @@ import { getCurrentAdmin } from '@/lib/admin-access'
 import { formatAmount } from '@/lib/payment-settings'
 import { prisma } from '@/lib/prisma'
 import { quoteStatusColor, quoteStatusLabel } from '@/lib/quote-status'
-import { getCapacityReport } from '@/lib/fleet-capacity'
+import { driverAvailability, getCapacityReport } from '@/lib/fleet-capacity'
 
 export const dynamic = 'force-dynamic'
 
@@ -37,7 +37,7 @@ function tripEnd(start: Date, end: Date | null, duration: number | null) {
 // Dates de voyage calendaires : UTC pour ne pas décaler d'un jour.
 const fmt = (d: Date) => d.toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', timeZone: 'UTC' })
 
-type Props = { searchParams: Promise<{ passes?: string }> }
+type Props = { searchParams: Promise<{ passes?: string; du?: string; au?: string }> }
 
 export default async function PlanningPage({ searchParams }: Props) {
   const user = await getCurrentAdmin()
@@ -45,7 +45,13 @@ export default async function PlanningPage({ searchParams }: Props) {
   // Compte Chauffeur : uniquement ses voyages confirmés, sans accès aux fiches ni aux alertes.
   const isDriver = user.role === 'CHAUFFEUR'
 
-  const { passes } = await searchParams
+  const { passes, du, au } = await searchParams
+  // « Qui est libre ? » : chauffeurs disponibles sur une période choisie (retour à vide compris).
+  const parseDay = (v?: string) => (v && /^\d{4}-\d{2}-\d{2}$/.test(v) ? new Date(`${v}T00:00:00.000Z`) : null)
+  const askFrom = parseDay(du)
+  const askTo = parseDay(au) ?? askFrom
+  const askValid = !!askFrom && !!askTo && askTo >= askFrom
+  const availability = !isDriver && askValid ? await driverAvailability(askFrom!, askTo!) : null
   const showPast = passes === '1'
   const today = new Date(new Date().toISOString().slice(0, 10) + 'T00:00:00.000Z')
 
@@ -144,6 +150,46 @@ export default async function PlanningPage({ searchParams }: Props) {
           </p>
         </div>
       </div>
+
+      {!isDriver && (
+        <section className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:p-5" aria-labelledby="free-drivers-title">
+          <h2 id="free-drivers-title" className="text-lg font-semibold text-gray-900">Qui est libre ?</h2>
+          <p className="mt-1 text-xs text-gray-500">Chauffeurs actifs sans voyage confirmé sur la période (jours de retour à vide compris).</p>
+          <form method="get" className="mt-3 grid grid-cols-2 items-end gap-2 sm:flex sm:flex-wrap sm:gap-3">
+            {showPast && <input type="hidden" name="passes" value="1" />}
+            <label className="text-xs font-medium text-gray-600">Du
+              <input type="date" name="du" defaultValue={du || ''} required className="mt-1 block w-full rounded-lg border border-gray-300 px-2 py-1.5 text-sm" />
+            </label>
+            <label className="text-xs font-medium text-gray-600">Au
+              <input type="date" name="au" defaultValue={au || ''} className="mt-1 block w-full rounded-lg border border-gray-300 px-2 py-1.5 text-sm" />
+            </label>
+            <button type="submit" className="col-span-2 rounded-lg bg-ink px-4 py-2 text-sm font-semibold text-white hover:bg-ink-soft sm:col-span-1">Chercher</button>
+          </form>
+          {du && !askValid && <p className="mt-3 text-sm text-red-700">Dates invalides : la date de fin doit suivre la date de début.</p>}
+          {availability && (
+            <ul className="mt-4 divide-y divide-gray-100 rounded-lg border border-gray-100">
+              {availability.length === 0 && <li className="p-3 text-sm text-gray-500">Aucun chauffeur actif.</li>}
+              {availability.map((d) => (
+                <li key={d.id} className="flex flex-col gap-1 p-3 text-sm sm:flex-row sm:items-center sm:justify-between">
+                  <span>
+                    <span className={`mr-2 rounded-full px-2 py-0.5 text-xs font-semibold ${d.free ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>{d.free ? 'Libre' : 'Occupé'}</span>
+                    <strong className="text-gray-900">{d.name}</strong>
+                    {d.isTemporary && <span className="ml-1 text-xs text-amber-800">(renfort)</span>}
+                    <span className="text-gray-500">{d.vehicleLabel ? ` · ${d.vehicleLabel}` : ''}{d.vehicleSeats ? ` · ${d.vehicleSeats} pl.` : ''}</span>
+                  </span>
+                  <span className="text-xs text-gray-600">
+                    {d.free
+                      ? d.phone && <a href={`tel:${d.phone.replace(/[^\d+]/g, '')}`} className="font-semibold text-blue-700 hover:underline">{d.phone}</a>
+                      : d.busyWith.map((t, i) => (
+                          <span key={t.id}>{i > 0 && ', '}<Link href={`/admin/demandes/${t.id}`} className="text-blue-700 hover:underline">{t.client}</Link> du {fmt(t.start)} au {fmt(t.end)}</span>
+                        ))}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
 
       {isDriver && !user.driverId && (
         <p role="alert" className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">

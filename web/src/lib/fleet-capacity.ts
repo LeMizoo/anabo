@@ -137,3 +137,80 @@ export async function shortageForTrip(quoteId: string) {
   const report = await getCapacityReport()
   return report.shortages.find((s) => s.trips.some((t) => t.id === quoteId)) || null
 }
+
+export type DriverAvailability = {
+  id: string
+  name: string
+  phone: string | null
+  vehicleLabel: string | null
+  vehicleSeats: number | null
+  isTemporary: boolean
+  /** Voyages confirmés du chauffeur qui chevauchent la période (retour à vide compris) */
+  busyWith: { id: string; reference: string; client: string; start: Date; end: Date }[]
+  free: boolean
+}
+
+/** Jours de retour à vide enregistrés dans l'estimation de la demande (0 si inconnus). */
+function returnDaysOf(estimateDetails: string | null) {
+  if (!estimateDetails) return 0
+  try {
+    const days = JSON.parse(estimateDetails)?.emptyReturn?.returnDays
+    return typeof days === 'number' && days > 0 ? Math.round(days) : 0
+  } catch {
+    return 0
+  }
+}
+
+/**
+ * Chauffeurs actifs libres ou occupés sur une période (voyages confirmés, retour à vide compris).
+ * Tri : libres d'abord (équipe permanente avant les renforts), puis occupés.
+ */
+export async function driverAvailability(start: Date, end: Date, options: { excludeQuoteId?: string; extraDriverId?: string | null } = {}): Promise<DriverAvailability[]> {
+  const from = utcDay(start)
+  const to = Math.max(from, utcDay(end))
+  const [drivers, quotes] = await Promise.all([
+    prisma.driver.findMany({
+      where: { OR: [{ active: true }, ...(options.extraDriverId ? [{ id: options.extraDriverId }] : [])] },
+      select: { id: true, name: true, phone: true, vehicleLabel: true, vehicleSeats: true, isTemporary: true },
+    }),
+    prisma.quoteRequest.findMany({
+      where: {
+        status: 'CONFIRME',
+        assignedDriverId: { not: null },
+        startDate: { not: null, lte: new Date(to) },
+        ...(options.excludeQuoteId ? { id: { not: options.excludeQuoteId } } : {}),
+      },
+      select: { id: true, reference: true, firstName: true, lastName: true, startDate: true, endDate: true, selectedDurationDays: true, assignedDriverId: true, estimateDetails: true },
+    }),
+  ])
+  const busy = quotes
+    .map((q) => {
+      const s = q.startDate as Date
+      const e = tripEnd(s, q.endDate, q.selectedDurationDays)
+      const withReturn = new Date(utcDay(e) + returnDaysOf(q.estimateDetails) * DAY)
+      return { id: q.id, reference: q.reference, client: `${q.firstName} ${q.lastName}`, driverId: q.assignedDriverId as string, start: s, end: withReturn }
+    })
+    .filter((t) => utcDay(t.end) >= from)
+
+  return drivers
+    .map((d) => {
+      const busyWith = busy.filter((t) => t.driverId === d.id).map((t) => ({ id: t.id, reference: t.reference, client: t.client, start: t.start, end: t.end }))
+      return { ...d, busyWith, free: busyWith.length === 0 }
+    })
+    .sort((a, b) => Number(b.free) - Number(a.free) || Number(a.isTemporary) - Number(b.isTemporary) || a.name.localeCompare(b.name))
+}
+
+/** Période d'une demande (dates acceptées, sinon demandées), retour à vide compris. */
+export function quotePeriod(q: {
+  startDate: Date | null
+  endDate: Date | null
+  acceptedStartDate?: Date | null
+  acceptedEndDate?: Date | null
+  selectedDurationDays: number | null
+  estimateDetails: string | null
+}) {
+  const start = q.acceptedStartDate ?? q.startDate
+  if (!start) return null
+  const end = tripEnd(start, q.acceptedEndDate ?? q.endDate, q.selectedDurationDays)
+  return { start, end: new Date(utcDay(end) + returnDaysOf(q.estimateDetails) * DAY) }
+}
