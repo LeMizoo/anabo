@@ -229,12 +229,10 @@ Les migrations Prisma sont dans `web/prisma/migrations/` (0001 à 0023) et les s
 3. L’envoyer dans `~/roadtrip.anabo.mg/` sur le serveur, puis :
 
 ```bash
-cd ~/roadtrip.anabo.mg
-rm -rf .next.old && mv .next .next.old
-tar -xzf next-build-AAAAMMJJ.tar.gz
-cat .next/BUILD_ID
-: > stderr.log && touch tmp/restart.txt && sleep 15 && tail -n 20 stderr.log
+cd ~/roadtrip.anabo.mg && A=next-build-AAAAMMJJ.tar.gz && test -f "$A" && { if [ -d .next ]; then rm -rf .next.old && mv .next .next.old; fi; } && tar -xzf "$A" && { [ -d .next.old/static ] && cp -rn .next.old/static/. .next/static/ || true; } && cat .next/BUILD_ID && : > stderr.log && touch tmp/restart.txt && sleep 15 && tail -n 20 stderr.log
 ```
+
+La copie `cp -rn .next.old/static/. .next/static/` garde les fichiers JavaScript de la version précédente : un onglet ou l’application installée ouverts avant la mise à jour continuent de fonctionner (sinon : « Refused to execute script… MIME type ('text/html') », car le fichier demandé n’existe plus et le serveur renvoie une page 404). Les noms de fichiers étant uniques, rien n’est écrasé.
 
 En cas de problème : `rm -rf .next && mv .next.old .next && touch tmp/restart.txt`.
 
