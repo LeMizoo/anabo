@@ -2,7 +2,7 @@ import { redirect } from 'next/navigation'
 import { auth } from '@/lib/auth'
 import { sanityClient } from '@/lib/sanity'
 import { FormSubmitButton } from '@/components/admin/FormSubmitButton'
-import { getPromotionRates, promotionsQuery, PROMOTION_MAX_PERCENT, PROMOTION_MIN_PERCENT, type SanityPromotion } from '@/lib/marketing'
+import { effectivePromotionPercent, getPromotionRates, promotionsQuery, PROMOTION_MAX_PERCENT, PROMOTION_MIN_PERCENT, type SanityPromotion } from '@/lib/marketing'
 import { formatTimestamp } from '@/lib/datetime'
 import { prisma } from '@/lib/prisma'
 import { savePromotionRate } from './actions'
@@ -40,7 +40,7 @@ export default async function PromotionsAdminPage({ searchParams }: Props) {
   const previews = new Map<string, { slug: string; normal: number; special: number; days: number; vehicleName: string; currency: string }[]>()
   for (const promotion of promotions) {
     const rate = rates.get(promotion._id)
-    const settings = { percent: rate?.percent ?? 10, specialRates: rate?.specialRates ?? {} }
+    const settings = { percent: effectivePromotionPercent(rate?.percent ?? 10), specialRates: rate?.specialRates ?? {} }
     const slugs = (promotion.circuits || []).slice(0, 4)
     const items = []
     for (const slug of slugs) {
@@ -59,6 +59,9 @@ export default async function PromotionsAdminPage({ searchParams }: Props) {
           Le contenu des offres (titre, texte, visuel, circuits, dates) se rédige dans Sanity Studio, rubrique « Promotion ».
           Ici, vous réglez la réduction ({PROMOTION_MIN_PERCENT} à {PROMOTION_MAX_PERCENT} %) ou des tarifs promotionnels par véhicule, l’affichage « dès X € » et l’activation. Le tarif spécial est calculé automatiquement dans l’estimation des devis pour les circuits de l’offre. Une offre n’apparaît sur le site
           que si elle est publiée dans Sanity, active ici et dans ses dates.
+        </p>
+        <p className="mt-3 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-950">
+          <strong>Réduction autorisée : de {PROMOTION_MIN_PERCENT} à {PROMOTION_MAX_PERCENT} % seulement.</strong> Elle s’applique à la location du véhicule et à l’indemnité du chauffeur, jamais au carburant.
         </p>
       </div>
       {ok && <p role="status" className="rounded-lg bg-green-50 p-3 text-sm text-green-800">{ok}</p>}
@@ -93,9 +96,14 @@ export default async function PromotionsAdminPage({ searchParams }: Props) {
                     </p>
                   </div>
                   <span className={`rounded-full px-3 py-1 text-xs font-semibold ${live ? 'bg-green-100 text-green-800' : expired ? 'bg-gray-100 text-gray-600' : 'bg-amber-100 text-amber-900'}`}>
-                    {live ? `En ligne · −${rate?.percent} %` : expired ? 'Terminée' : upcoming ? 'À venir' : 'Désactivée'}
+                    {live ? `En ligne · −${effectivePromotionPercent(rate?.percent ?? 0)} %` : expired ? 'Terminée' : upcoming ? 'À venir' : 'Désactivée'}
                   </span>
                 </div>
+                {rate && rate.percent > PROMOTION_MAX_PERCENT && (
+                  <p role="alert" className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">
+                    Réduction enregistrée : {rate.percent} %. Elle est appliquée à {PROMOTION_MAX_PERCENT} % maximum : cliquez sur « Enregistrer » pour confirmer {PROMOTION_MAX_PERCENT} % ou choisir une autre valeur.
+                  </p>
+                )}
                 <form action={savePromotionRate} className="mt-4 flex flex-wrap items-end gap-4">
                   <input type="hidden" name="promotionId" value={promotion._id} />
                   <label className="text-sm font-medium text-gray-700">
@@ -107,7 +115,7 @@ export default async function PromotionsAdminPage({ searchParams }: Props) {
                       max={PROMOTION_MAX_PERCENT}
                       step={1}
                       required
-                      defaultValue={rate?.percent ?? 10}
+                      defaultValue={rate ? Math.max(PROMOTION_MIN_PERCENT, effectivePromotionPercent(rate.percent)) : 10}
                       disabled={!tableReady}
                       className="mt-1 block w-28 rounded-lg border border-gray-300 px-3 py-2 text-sm"
                     />

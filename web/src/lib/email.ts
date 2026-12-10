@@ -5,6 +5,7 @@ import { signQuoteToken } from '@/lib/quote-token'
 import { depositAmount, formatAmount, getPaymentSettings, type PaymentSettingsData } from '@/lib/payment-settings'
 import { formatTimestamp, formatTripDate } from '@/lib/datetime'
 import { OFFICIAL_CONTACT, phoneDigits } from '@/lib/contact'
+import { buildFollowUpMessage, type FollowUpQuote } from '@/lib/follow-up-message'
 
 const resend = new Resend(process.env.RESEND_API_KEY)
 
@@ -687,6 +688,32 @@ export async function sendClientDocumentAdminEmail(data: { quoteId: string; refe
       <p>${escapeHtml(data.clientName)} a envoyé un document depuis son lien de suivi : <strong>${escapeHtml(data.kindLabel)}</strong>.</p>
       <p style="margin: 24px 0;"><a href="${SITE_URL}/admin/demandes/${encodeURIComponent(data.quoteId)}#documents" style="background-color: #13302A; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: bold; display: inline-block;">Voir le document</a></p>
       <p style="font-size: 13px; color: #6b7280;">S’il s’agit d’une preuve de paiement, vérifiez la réception puis enregistrez le paiement dans « Paiements et reçus ».</p>
+    `,
+  })
+}
+
+/**
+ * Relance automatique d'une demande incomplète (règle « sans nouvelles », quote-expiry) :
+ * ce qui manque, dans la langue du client, avec le lien de suivi. Réponse directe à l'équipe.
+ */
+export async function sendFollowUpEmail(q: FollowUpQuote & { id: string; email: string }) {
+  const m = buildFollowUpMessage(q)
+  const url = `${SITE_URL}/${m.lang}/devis/${encodeURIComponent(q.reference)}?token=${encodeURIComponent(signQuoteToken(q.id))}`
+  await sendMail({
+    from: FROM_EMAIL,
+    to: q.email,
+    replyTo: ADMIN_EMAIL,
+    subject: m.subject,
+    html: `
+      <p>${escapeHtml(m.hello)}</p>
+      <p>${escapeHtml(m.intro)}</p>
+      <ul>${m.items.map((i) => `<li>${escapeHtml(i)}</li>`).join('')}</ul>
+      <p>${escapeHtml(m.outro)}</p>
+      <p style="margin: 24px 0;">
+        <a href="${url}" style="background-color: #13302A; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: bold; display: inline-block;">${escapeHtml(m.link)}</a>
+      </p>
+      <p>${escapeHtml(m.bye)}<br/>${escapeHtml(m.sign)}</p>
+      ${contactFooterHtml(m.lang)}
     `,
   })
 }

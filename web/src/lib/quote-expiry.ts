@@ -1,6 +1,7 @@
 import type { Prisma } from '@/generated/prisma/client'
 import { prisma } from '@/lib/prisma'
 import { NOT_ARCHIVED } from '@/lib/quote-archive'
+import { sendFollowUpEmail } from '@/lib/email'
 
 /**
  * Règle « date de départ dépassée » :
@@ -12,8 +13,9 @@ import { NOT_ARCHIVED } from '@/lib/quote-archive'
  * Pour la relancer : changer d'abord les dates du voyage dans la fiche, puis le statut.
  *
  * Règle « sans nouvelles » : une demande Nouveau ou Contacté sans date de départ ni montant
- * est « à relancer » après 7 jours sans signe de vie (création, échange noté au journal, modification de la fiche),
- * puis classée « Perdu » automatiquement après 30 jours, avec une note. Aucun e-mail n'est envoyé au client.
+ * est « à relancer » après 7 jours sans signe de vie (création, échange noté au journal, modification de la fiche) :
+ * un e-mail de relance part alors automatiquement, une seule fois (ce qui manque, dans la langue du client).
+ * Sans nouvelles après 30 jours, elle est classée « Perdu » automatiquement, avec une note.
  */
 
 export const EXPIRY_AUTHOR = 'Règle automatique'
@@ -40,6 +42,8 @@ const DAY = 86_400_000
 const fmtMg = (d: Date) => new Intl.DateTimeFormat('fr-FR', { timeZone: 'Indian/Antananarivo', day: '2-digit', month: '2-digit', year: 'numeric' }).format(d)
 export const STALE_FOLLOW_UP_DAYS = 7
 export const STALE_LOST_DAYS = 30
+const AUTO_FOLLOW_UP_PREFIX = 'Relance automatique'
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 /** Demandes Nouveau ou Contacté sans date de départ ni montant (candidates à la relance). */
 export function incompleteQuoteWhere(): Prisma.QuoteRequestWhereInput {
@@ -55,7 +59,17 @@ export type StaleQuote = {
   email: string
   status: string
   circuitTitle: string | null
+  circuitSlug: string | null
+  serviceType: string | null
+  locale: string
+  startDate: Date | null
+  endDate: Date | null
+  selectedDurationDays: number | null
+  adults: number
+  children: number
   lastActivity: Date
+  /** E-mail de relance automatique envoyé depuis le dernier signe de vie */
+  autoFollowUpAt: Date | null
   idleDays: number
   /** Date à laquelle la demande passera en « Perdu » sans nouvel échange */
   lostOn: Date
@@ -68,7 +82,7 @@ export type StaleQuote = {
 export async function findStaleIncompleteQuotes(minDays = STALE_FOLLOW_UP_DAYS, now = new Date()): Promise<StaleQuote[]> {
   const quotes = await prisma.quoteRequest.findMany({
     where: { ...incompleteQuoteWhere(), updatedAt: { lt: new Date(now.getTime() - minDays * DAY) } },
-    select: { id: true, reference: true, firstName: true, lastName: true, phone: true, email: true, status: true, circuitTitle: true, createdAt: true, updatedAt: true, contactedAt: true },
+    select: { id: true, reference: true, firstName: true, lastName: true, phone: true, email: true, status: true, circuitTitle: true, circuitSlug: true, serviceType: true, locale: true, startDate: true, endDate: true, selectedDurationDays: true, adults: true, children: true, createdAt: true, updatedAt: true, contactedAt: true },
     orderBy: { updatedAt: 'asc' },
   })
   if (!quotes.length) return []
@@ -76,12 +90,19 @@ export async function findStaleIncompleteQuotes(minDays = STALE_FOLLOW_UP_DAYS, 
     .groupBy({ by: ['quoteId'], where: { quoteId: { in: quotes.map((q) => q.id) }, author: { not: EXPIRY_AUTHOR } }, _max: { occurredAt: true } })
     .catch(() => [] as { quoteId: string; _max: { occurredAt: Date | null } }[])
   const lastNote = new Map(latest.map((r) => [r.quoteId, r._max.occurredAt]))
+  const autoSent = await prisma.quoteInteraction
+    .groupBy({ by: ['quoteId'], where: { quoteId: { in: quotes.map((q) => q.id) }, author: EXPIRY_AUTHOR, summary: { startsWith: AUTO_FOLLOW_UP_PREFIX } }, _max: { occurredAt: true } })
+    .catch(() => [] as { quoteId: string; _max: { occurredAt: Date | null } }[])
+  const lastAuto = new Map(autoSent.map((r) => [r.quoteId, r._max.occurredAt]))
   return quotes
     .map((q) => {
       const lastActivity = new Date(Math.max(q.createdAt.getTime(), q.updatedAt.getTime(), q.contactedAt?.getTime() ?? 0, lastNote.get(q.id)?.getTime() ?? 0))
+      const auto = lastAuto.get(q.id)
       return {
         id: q.id, reference: q.reference, firstName: q.firstName, lastName: q.lastName, phone: q.phone, email: q.email, status: q.status, circuitTitle: q.circuitTitle,
+        circuitSlug: q.circuitSlug, serviceType: q.serviceType, locale: q.locale, startDate: q.startDate, endDate: q.endDate, selectedDurationDays: q.selectedDurationDays, adults: q.adults, children: q.children,
         lastActivity,
+        autoFollowUpAt: auto && auto.getTime() >= lastActivity.getTime() ? auto : null,
         idleDays: Math.floor((now.getTime() - lastActivity.getTime()) / DAY),
         lostOn: new Date(lastActivity.getTime() + STALE_LOST_DAYS * DAY),
       }
@@ -137,8 +158,22 @@ export function expireOutdatedQuotes(force = false): Promise<number> {
           })
         })
       }
+      // Sans nouvelles depuis 7 jours : un e-mail de relance automatique, une seule fois.
+      const toRemind = (await findStaleIncompleteQuotes(STALE_FOLLOW_UP_DAYS, now)).filter((q) => q.idleDays < STALE_LOST_DAYS && !q.autoFollowUpAt && EMAIL_RE.test(q.email))
+      for (const q of toRemind) {
+        // Note d'abord (évite un double envoi si la règle tourne deux fois), puis envoi.
+        const note = await prisma.quoteInteraction.create({
+          data: { quoteId: q.id, occurredAt: now, channel: 'EMAIL', direction: 'SORTANT', author: EXPIRY_AUTHOR, summary: `${AUTO_FOLLOW_UP_PREFIX} envoyée par e-mail à ${q.email} : informations manquantes demandées au client.` },
+        })
+        try {
+          await sendFollowUpEmail(q)
+        } catch (error) {
+          console.error('[quote-expiry] Relance automatique non envoyée :', q.reference, error)
+          await prisma.quoteInteraction.update({ where: { id: note.id }, data: { summary: `${AUTO_FOLLOW_UP_PREFIX} : l’e-mail à ${q.email} n’a pas pu partir. Relancez le client vous-même (WhatsApp ou téléphone).` } }).catch(() => {})
+        }
+      }
       lastRun = Date.now()
-      return quotes.length + stale.length
+      return quotes.length + stale.length + toRemind.length
     } catch (error) {
       console.error('[quote-expiry] Règle « date dépassée » non appliquée :', error)
       return 0

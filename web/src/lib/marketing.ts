@@ -3,8 +3,10 @@ import { prisma } from '@/lib/prisma'
 import type { Locale } from '@/lib/i18n'
 
 /** Réduction autorisée pour une promotion (règle commerciale ANABO). */
-export const PROMOTION_MIN_PERCENT = 10
-export const PROMOTION_MAX_PERCENT = 20
+export const PROMOTION_MIN_PERCENT = 1
+export const PROMOTION_MAX_PERCENT = 12
+/** Réduction appliquée : une ancienne valeur au-dessus du plafond est ramenée à 12 %. */
+export const effectivePromotionPercent = (percent: number) => Math.min(PROMOTION_MAX_PERCENT, percent)
 
 type LocalizedPromotion = { title?: string; teaser?: string; description?: string; conditions?: string; ctaLabel?: string }
 
@@ -110,7 +112,7 @@ export async function getPromotionRates(): Promise<Map<string, PromotionRateSett
   }
 }
 
-/** Promotions affichées sur le site : publiées dans Sanity, actives dans l’Admin (10–20 %), dans leurs dates. */
+/** Promotions affichées sur le site : publiées dans Sanity, actives dans l’Admin (1 à 12 %), dans leurs dates. */
 export async function getActivePromotions(locale: Locale, options: { circuitSlug?: string } = {}): Promise<ActivePromotion[]> {
   const [promotions, rates] = await Promise.all([
     sanityClient.fetch<SanityPromotion[]>(promotionsQuery, {}, { next: { revalidate: 300 } }).catch(() => []),
@@ -119,7 +121,7 @@ export async function getActivePromotions(locale: Locale, options: { circuitSlug
   const today = todayIso()
   return promotions.flatMap((promotion) => {
     const rate = rates.get(promotion._id)
-    if (!rate?.active || rate.percent < PROMOTION_MIN_PERCENT || rate.percent > PROMOTION_MAX_PERCENT) return []
+    if (!rate?.active || rate.percent < PROMOTION_MIN_PERCENT) return []
     if (promotion.startDate && promotion.startDate > today) return []
     if (promotion.endDate && promotion.endDate < today) return []
     const circuits = promotion.circuits || []
@@ -141,7 +143,7 @@ export async function getActivePromotions(locale: Locale, options: { circuitSlug
       imageAlt: promotion.image?.alt,
       objectPosition: hotspot ? `${Math.round(hotspot.x * 100)}% ${Math.round(hotspot.y * 100)}%` : undefined,
       circuits,
-      percent: rate.percent,
+      percent: effectivePromotionPercent(rate.percent),
       showPercent: promotion.showPercent === true,
       endDate: promotion.endDate,
       travelStart: promotion.travelStart,

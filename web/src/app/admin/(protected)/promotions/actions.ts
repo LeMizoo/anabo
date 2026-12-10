@@ -10,7 +10,7 @@ function back(message: string, isError = false): never {
   redirect(`/admin/promotions?${isError ? 'erreur' : 'ok'}=${encodeURIComponent(message)}`)
 }
 
-/** Réduction et activation d’une promotion : réservé au SUPER_ADMIN, pourcentage limité à 10–20 %. */
+/** Réduction et activation d’une promotion : réservé au SUPER_ADMIN, pourcentage limité à 1–12 %. */
 export async function savePromotionRate(formData: FormData) {
   const user = await getCurrentAdmin()
   if (user?.role !== 'SUPER_ADMIN') back('Seul un SUPER_ADMIN peut régler les promotions.', true)

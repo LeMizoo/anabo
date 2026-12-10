@@ -32,7 +32,7 @@ const GUIDES: Record<string, AdminGuide> = {
     intro: 'La liste de tout ce qui attend votre clic. La plateforme prépare, vous validez : aucun e-mail ne part au client sans votre bouton.',
     sections: [
       { heading: 'Les rubriques', items: [
-        'À relancer (en orange, s’il y en a) : demandes sans date de départ ni montant, sans nouvelles depuis 7 jours. Contactez le client (boutons WhatsApp, E-mail) puis cliquez sur « J’ai relancé » : la relance est notée dans le journal.',
+        'À relancer (en orange, s’il y en a) : demandes sans date de départ ni montant, sans nouvelles depuis 7 jours. Un e-mail de relance est déjà parti automatiquement (ce qui manque, dans la langue du client). Le bouton WhatsApp ouvre le même message déjà rédigé ; après une relance de votre part, cliquez sur « J’ai relancé ».',
         'Devis à préparer : montant calculé et brouillon du devis. « Valider et envoyer » envoie le devis au client ; « Modifier » ouvre la fiche.',
         'Acomptes attendus : voyages confirmés dont l’acompte n’est pas encore reçu. « Enregistrer un paiement » ouvre la saisie du paiement et du reçu.',
         'Documents reçus des clients : pièces envoyées par le client, à consulter.',
@@ -41,7 +41,7 @@ const GUIDES: Record<string, AdminGuide> = {
       { heading: 'Règles automatiques', items: [
         'Une demande Nouveau, Contacté ou Devis envoyé dont la date de départ est passée sans confirmation est classée « Perdu » le lendemain du départ (aucun message au client, note dans l’historique).',
         'Pour relancer une telle demande : changez d’abord les dates du voyage, puis le statut.',
-        'Une demande sans date de départ ni montant passe « à relancer » après 7 jours sans échange, puis « Perdu » automatiquement après 30 jours (aucun message au client, note dans l’historique). Chaque relance notée, échange au journal ou modification de la fiche repart pour 30 jours.',
+        'Une demande sans date de départ ni montant passe « à relancer » après 7 jours sans échange : un e-mail de relance part automatiquement, une seule fois, et c’est noté au journal. Sans réponse, elle passe « Perdu » automatiquement après 30 jours (note dans l’historique). Chaque relance notée par l’équipe, échange au journal ou modification de la fiche repart pour 30 jours.',
       ] },
     ],
   },
@@ -211,9 +211,9 @@ const GUIDES: Record<string, AdminGuide> = {
     intro: 'Le réglage des offres du moment. Le contenu des offres (titre, texte, visuel, circuits, dates) se rédige dans Sanity Studio.',
     sections: [
       { heading: 'Ce que vous pouvez faire', items: [
-        'Régler la réduction en pourcentage et activer l’offre sur le site.',
+        'Régler la réduction en pourcentage, de 1 à 12 % seulement, et activer l’offre sur le site. Une ancienne valeur plus élevée est ramenée à 12 %.',
         'Facultatif : un tarif spécial par jour pour chaque véhicule, et l’affichage « Tarif spécial dès X € ».',
-        'La réduction ne s’applique qu’à la location : l’indemnité du chauffeur et le carburant ne changent pas.',
+        'Le pourcentage s’applique à la part A (location et indemnité du chauffeur), jamais au carburant. Un tarif spécial par jour ne remplace que le prix de la location.',
         'Une offre n’apparaît que si elle est publiée dans Sanity, active ici et dans ses dates.',
       ] },
     ],

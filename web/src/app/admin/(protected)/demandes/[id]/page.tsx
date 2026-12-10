@@ -384,7 +384,7 @@ export default async function AdminDemandeDetailPage({ params }: Props) {
     const last = Math.max(quote.createdAt.getTime(), quote.updatedAt.getTime(), quote.contactedAt?.getTime() ?? 0, lastNote?.getTime() ?? 0)
     const idle = Math.floor((Date.now() - last) / 86_400_000)
     if (idle >= STALE_FOLLOW_UP_DAYS) {
-      staleHint = `Sans nouvelles depuis ${idle} jours : relancez le client et notez-le dans le journal. Sinon, la demande sera classée « Perdu » automatiquement le ${formatMgDate(new Date(last + STALE_LOST_DAYS * 86_400_000))}.`
+      staleHint = `Sans nouvelles depuis ${idle} jours : un e-mail de relance part automatiquement (une seule fois, voir le journal). Sans réponse, la demande sera classée « Perdu » automatiquement le ${formatMgDate(new Date(last + STALE_LOST_DAYS * 86_400_000))}.`
     }
   }
 

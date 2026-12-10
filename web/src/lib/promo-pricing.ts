@@ -7,7 +7,7 @@ import { getActivePromotions, type ActivePromotion } from '@/lib/marketing'
  * Tarif spécial d’une promotion.
  * - Si un tarif promotionnel par jour est défini pour le véhicule (Admin > Promotions), il remplace
  *   le prix journalier du véhicule (voyage + retour à vide) ; l’indemnité du chauffeur ne change pas.
- * - Sinon, le pourcentage interne (10–20 %) est appliqué au montant total.
+ * - Sinon, le pourcentage interne (1 à 12 %) est appliqué au montant total.
  */
 export type AppliedPromotion = {
   id: string

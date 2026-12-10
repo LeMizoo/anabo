@@ -1,5 +1,6 @@
 import { STALE_FOLLOW_UP_DAYS, STALE_LOST_DAYS, expireOutdatedQuotes, findStaleIncompleteQuotes } from '@/lib/quote-expiry'
 import { noteFollowUpAction } from '@/lib/follow-up-actions'
+import { buildFollowUpMessage, missingFollowUpInfo } from '@/lib/follow-up-message'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { CheckCircle2 } from 'lucide-react'
@@ -68,7 +69,7 @@ export default async function AValiderPage({ searchParams }: { searchParams: Pro
         <p className="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900">
           <strong>Règle des dates dépassées :</strong> une demande Nouveau, Contacté ou Devis envoyé dont la date de départ est passée sans confirmation est classée « Perdu » automatiquement le lendemain du départ (aucun message au client, note dans l’historique). Pour la relancer : changez d’abord les dates, puis le statut.
           <br />
-          <strong>Règle sans nouvelles :</strong> une demande sans date de départ ni montant est « à relancer » après {STALE_FOLLOW_UP_DAYS} jours sans échange, puis classée « Perdu » automatiquement après {STALE_LOST_DAYS} jours (aucun message au client, note dans l’historique). Noter une relance repart pour {STALE_LOST_DAYS} jours.
+          <strong>Règle sans nouvelles :</strong> une demande sans date de départ ni montant est « à relancer » après {STALE_FOLLOW_UP_DAYS} jours sans échange : un e-mail de relance part alors automatiquement, une seule fois, avec ce qui manque, dans la langue du client. Sans réponse, elle est classée « Perdu » automatiquement après {STALE_LOST_DAYS} jours (note dans l’historique). Noter une relance repart pour {STALE_LOST_DAYS} jours.
         </p>
       </div>
 
@@ -87,11 +88,13 @@ export default async function AValiderPage({ searchParams }: { searchParams: Pro
                     <Link href={`/admin/demandes/${q.id}`} className="font-semibold text-blue-700 hover:underline">{q.firstName} {q.lastName}</Link>
                     <span className={`ml-2 rounded-full px-2 py-0.5 text-xs font-medium ${quoteStatusColor(q.status)}`}>{quoteStatusLabel(q.status)}</span>
                     <p className="text-gray-700">{q.circuitTitle || 'Circuit à définir'} · sans nouvelles depuis {q.idleDays} jours</p>
+                    <p className="text-xs text-gray-600">Manque : {missingFollowUpInfo(q).join(', ') || 'précisions du client'}</p>
+                    <p className="text-xs text-gray-600">{q.autoFollowUpAt ? `E-mail de relance envoyé automatiquement le ${formatMgDate(q.autoFollowUpAt)}.` : /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(q.email) ? 'E-mail de relance automatique en cours d’envoi.' : 'Pas d’e-mail valide : relancez par WhatsApp ou téléphone.'}</p>
                     <p className="text-xs text-amber-800">Classée « Perdu » automatiquement le {formatMgDate(q.lostOn)} sans nouvel échange.</p>
                   </div>
                   <div className="flex shrink-0 flex-wrap items-center gap-2">
                     {digits && (
-                      <a href={`https://wa.me/${digits}`} target="_blank" rel="noopener noreferrer" className="rounded-lg border border-green-300 bg-white px-3 py-1.5 text-xs font-semibold text-green-800 hover:bg-green-50">WhatsApp</a>
+                      <a href={`https://wa.me/${digits}?text=${encodeURIComponent(buildFollowUpMessage(q).text)}`} title="Ouvre WhatsApp avec le message de relance déjà rédigé" target="_blank" rel="noopener noreferrer" className="rounded-lg border border-green-300 bg-white px-3 py-1.5 text-xs font-semibold text-green-800 hover:bg-green-50">WhatsApp</a>
                     )}
                     <a href={`mailto:${q.email}`} className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50">E-mail</a>
                     <form action={noteFollowUpAction} className="flex items-center gap-1">

@@ -29,7 +29,7 @@ const localized = (code: 'fr' | 'en' | 'it', title: string) => ({
 
 /**
  * Promotion : contenu marketing dans Sanity.
- * Le pourcentage de réduction (10 à 20 %) et l’activation se règlent dans l’Admin > Promotions.
+ * Le pourcentage de réduction (1 à 12 %) et l’activation se règlent dans l’Admin > Promotions.
  */
 export default {
   name: 'promotion',
