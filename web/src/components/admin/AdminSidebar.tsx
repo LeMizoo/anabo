@@ -24,7 +24,7 @@ export function AdminSidebar({ userRole, alerts, mode = 'avance' }: { userRole: 
         { label: 'Demandes de devis', href: '/admin/demandes', icon: FileText },
         { label: 'Clients', href: '/admin/clients', icon: Contact },
         { label: 'Planning', href: '/admin/planning', icon: CalendarDays },
-        { label: 'Chauffeurs', href: '/admin/chauffeurs', icon: Car },
+        { label: 'Chauffeurs & véhicules', href: '/admin/chauffeurs', icon: Car },
       ]
 
   const adminItems = userRole === 'SUPER_ADMIN' ? [

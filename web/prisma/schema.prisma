@@ -116,6 +116,8 @@ model QuoteRequest {
 
   // Chauffeur(-guide) affecté au voyage
   assignedDriverId String? @db.VarChar(30)
+  /// Véhicule de la flotte affecté (FleetVehicle) ; son chauffeur titulaire est proposé par défaut
+  assignedVehicleId String? @db.VarChar(30)
 
   // Montant total du devis (pour calculer l'acompte) et suivi du paiement de l'acompte
   quoteTotalAmount Int?
@@ -143,6 +145,7 @@ model QuoteRequest {
   @@index([email])
   @@index([circuitSlug])
   @@index([assignedDriverId])
+  @@index([assignedVehicleId])
   @@index([archivedAt])
   @@index([serviceType])
   @@index([contactSource])
@@ -349,6 +352,24 @@ model Driver {
   updatedAt     DateTime @updatedAt
 
   @@index([active])
+}
+
+/// Un véhicule réel de la flotte : modèle (VehicleType.code), immatriculation, chauffeur titulaire.
+/// Le nombre de véhicules d'un modèle (VehicleType.fleetCount) est recalculé à partir de cette liste.
+model FleetVehicle {
+  id              String   @id @default(cuid()) @db.VarChar(30)
+  vehicleTypeCode String   @db.VarChar(120)
+  registration    String   @unique @db.VarChar(30)
+  nickname        String?  @db.VarChar(80)
+  defaultDriverId String?  @db.VarChar(30)
+  active          Boolean  @default(true)
+  notes           String?  @db.Text
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([active])
+  @@index([vehicleTypeCode])
+  @@index([defaultDriverId])
 }
 
 /// Paramètres de paiement de l'acompte (une seule ligne, id = "default"). Modifiables par le SUPER_ADMIN.

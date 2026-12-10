@@ -1,0 +1,268 @@
+/**
+ * Guides repliables affichés en haut de chaque page de l'Admin (composant AdminPageGuide).
+ * Un guide par page : à quoi sert la page, ce qu'on y voit, ce qu'on peut y faire.
+ */
+
+export type AdminGuide = {
+  title: string
+  intro: string
+  sections: { heading: string; items: string[] }[]
+}
+
+const GUIDES: Record<string, AdminGuide> = {
+  dashboard: {
+    title: 'Tableau de bord',
+    intro: 'Vue d’ensemble de l’activité : ce qui demande votre attention aujourd’hui et les chiffres des derniers mois.',
+    sections: [
+      { heading: 'Ce que vous voyez', items: [
+        'Les compteurs : total des demandes, demandes du mois, nouvelles demandes à traiter, taux de conversion (demandes confirmées).',
+        'Les alertes : nouvelles demandes, devis à relancer (envoyés depuis plus de 7 jours sans réponse), départs des 60 prochains jours, chevauchements de voyages qui demandent un renfort.',
+        'Les graphiques : demandes par mois, par statut, par prestation et par origine (12 derniers mois).',
+        'Les dernières demandes reçues.',
+      ] },
+      { heading: 'Ce que vous pouvez faire', items: [
+        'Cliquer sur une demande pour ouvrir sa fiche.',
+        'Ouvrir le Planning, ou ajouter un chauffeur de renfort quand deux voyages se chevauchent.',
+        'Pour le travail du jour, la page « À valider » regroupe tout ce qui attend un clic.',
+      ] },
+    ],
+  },
+  'a-valider': {
+    title: 'À valider',
+    intro: 'La liste de tout ce qui attend votre clic. La plateforme prépare, vous validez : aucun e-mail ne part au client sans votre bouton.',
+    sections: [
+      { heading: 'Les rubriques', items: [
+        'Devis à préparer : montant calculé et brouillon du devis. « Valider et envoyer » envoie le devis au client ; « Modifier » ouvre la fiche.',
+        'Acomptes attendus : voyages confirmés dont l’acompte n’est pas encore reçu. « Enregistrer un paiement » ouvre la saisie du paiement et du reçu.',
+        'Documents reçus des clients : pièces envoyées par le client, à consulter.',
+        'Voyages terminés : à archiver quand tout est réglé (solde, indemnité du chauffeur).',
+      ] },
+      { heading: 'Règles automatiques', items: [
+        'Une demande Nouveau, Contacté ou Devis envoyé dont la date de départ est passée sans confirmation est classée « Perdu » le lendemain du départ (aucun message au client, note dans l’historique).',
+        'Pour relancer une telle demande : changez d’abord les dates du voyage, puis le statut.',
+      ] },
+    ],
+  },
+  'demandes-nouvelle': {
+    title: 'Nouveau dossier',
+    intro: 'Créer une demande à la main, pour un client qui vous a contacté par WhatsApp, téléphone, e-mail ou de vive voix.',
+    sections: [
+      { heading: 'Comment faire', items: [
+        'Renseignez le client (nom, téléphone, e-mail si vous l’avez), la prestation, le circuit ou le besoin, les dates et le nombre de voyageurs.',
+        'Indiquez l’origine du contact : elle sert aux statistiques du tableau de bord.',
+        'Après l’enregistrement, la fiche s’ouvre : calculez le montant, préparez le devis et suivez le dossier comme une demande arrivée par le site.',
+        'Sans e-mail, rien n’est envoyé automatiquement : partagez le lien client par WhatsApp.',
+      ] },
+    ],
+  },
+  'demandes-fiche': {
+    title: 'Fiche d’une demande',
+    intro: 'Tout le dossier d’un client sur une seule page : le voyage, le devis, les paiements, les documents, les échanges, le chauffeur et le véhicule.',
+    sections: [
+      { heading: 'En haut, toujours visible', items: [
+        'Client, statut, référence, résumé du voyage, montant, reste à payer, chauffeur.',
+        'Boutons WhatsApp, Appeler, E-mail. Sur téléphone, Imprimer, Devis PDF et Archiver sont dans « Autres actions ».',
+      ] },
+      { heading: 'Les 7 rubriques', items: [
+        '01 Vue d’ensemble : prochaines actions, résumé, changement de statut (« Devis envoyé » et « Confirmé » préviennent le client par e-mail).',
+        '02 Voyage et devis : circuit, dates, durée, texte du devis.',
+        '03 Paiements et comptabilité : le montant total et sa ventilation (location, indemnité, carburant, autres frais), le montant calculé par la plateforme, les paiements et reçus, l’indemnité du chauffeur.',
+        '04 Documents : pièces du client et documents envoyés.',
+        '05 Échanges et client : journal des échanges, notes privées, fiche client.',
+        '06 Organisation : véhicule et chauffeur. Choisir un véhicule affecte son chauffeur titulaire ; vous pouvez mettre un autre chauffeur (renfort) à tout moment. Les véhicules et chauffeurs libres aux dates du voyage s’affichent en premier.',
+        '07 Informations administratives : prestation, origine, historique, opérations sensibles.',
+      ] },
+      { heading: 'Montant du devis', items: [
+        'Total = A + B. A = jours du devis × (location du véhicule + indemnité du chauffeur 30 €). B = carburant : (distance du circuit + retour à vide + 200 km) × 16 L/100 km × prix du litre, converti au taux « 1 € = … Ar » de Prix et véhicules.',
+        'Les droits d’accès aux visites et entrées de parcs sont à la charge du client.',
+      ] },
+    ],
+  },
+  demandes: {
+    title: 'Demandes de devis',
+    intro: 'Toutes les demandes, du premier contact au voyage terminé.',
+    sections: [
+      { heading: 'Trouver une demande', items: [
+        'Filtres par statut et vues de suivi (à relancer, acompte en attente, terminés, archivées) : boutons sur ordinateur, liste « Afficher » sur téléphone.',
+        'Recherche par référence, nom ou e-mail ; filtres Prestation et Origine ; tri par date de réception ou par départ le plus proche.',
+      ] },
+      { heading: 'Ce que vous pouvez faire', items: [
+        '« Nouveau dossier » : créer une demande reçue par WhatsApp, téléphone ou e-mail.',
+        '« Exporter en CSV » : la liste affichée, pour un tableur.',
+        'Cocher plusieurs demandes puis « Archiver la sélection », ou « Archivage rapide » par règle (perdues, voyages terminés, sans suite). Une demande archivée reste consultable et peut être désarchivée.',
+      ] },
+      { heading: 'Statuts', items: [
+        'Nouveau → Contacté → Devis envoyé → Confirmé (ou Perdu).',
+        'Une demande non confirmée dont la date de départ est passée devient « Perdu » automatiquement le lendemain.',
+      ] },
+    ],
+  },
+  'clients-fiche': {
+    title: 'Fiche client',
+    intro: 'Toutes les demandes et tous les échanges d’un même client.',
+    sections: [
+      { heading: 'Ce que vous voyez', items: [
+        'Les coordonnées du client, ses demandes (statut, montant) et le journal de tous ses échanges.',
+        'Cliquez sur une demande pour ouvrir sa fiche.',
+      ] },
+    ],
+  },
+  clients: {
+    title: 'Clients',
+    intro: 'Les demandes regroupées par client : même e-mail, ou même téléphone pour les dossiers sans e-mail.',
+    sections: [
+      { heading: 'Ce que vous pouvez faire', items: [
+        'Rechercher un client par nom, e-mail ou téléphone.',
+        'Voir combien de demandes il a faites, combien sont confirmées, le montant confirmé et la dernière activité.',
+        'Ouvrir sa fiche pour retrouver toutes ses demandes et ses échanges.',
+      ] },
+    ],
+  },
+  planning: {
+    title: 'Planning',
+    intro: 'Les voyages confirmés et les devis envoyés qui ont une date de départ, mois par mois.',
+    sections: [
+      { heading: 'Ce que vous voyez', items: [
+        'Les chiffres : voyages confirmés à venir, jours de route réservés, prochain départ.',
+        'Chaque voyage : dates, client, circuit, voyageurs, véhicule, chauffeur. Une icône orange signale un chauffeur ou un véhicule à affecter.',
+        'Les chevauchements : plusieurs voyages en même temps pour trop peu de chauffeurs.',
+      ] },
+      { heading: 'Qui est libre ?', items: [
+        'Choisissez des dates : la liste montre les véhicules et les chauffeurs libres ou occupés (jours de retour à vide compris).',
+        'Utile pour répondre à un client avant même qu’il confirme.',
+      ] },
+    ],
+  },
+  'planning-chauffeur': {
+    title: 'Mes voyages',
+    intro: 'Les voyages confirmés qui vous sont affectés.',
+    sections: [
+      { heading: 'Ce que vous voyez', items: [
+        'Pour chaque voyage : dates, client, circuit, voyageurs, véhicule et téléphone du client.',
+        'Votre indemnité et si elle est déjà versée.',
+      ] },
+    ],
+  },
+  chauffeurs: {
+    title: 'Chauffeurs et véhicules',
+    intro: 'L’équipe des chauffeurs-guides (permanents et renforts) et les véhicules de la flotte, chacun avec son immatriculation et son chauffeur titulaire.',
+    sections: [
+      { heading: 'Véhicules de la flotte', items: [
+        'Un véhicule = une ligne : modèle (pris dans Prix et véhicules), immatriculation, chauffeur titulaire.',
+        'Dans une demande, choisir un véhicule affecte automatiquement son chauffeur titulaire : plus besoin de choisir les deux à chaque fois.',
+        'Le nombre « Véhicules dans la flotte » de Prix et véhicules se calcule tout seul à partir de cette liste.',
+        'Désactivez un véhicule vendu ou en panne longue : il n’est plus proposé.',
+      ] },
+      { heading: 'Chauffeurs', items: [
+        '« Ajouter un chauffeur » : permanent ou renfort temporaire. Chaque chauffeur actif compte pour un véhicule disponible dans le planning.',
+        'Un renfort peut conduire n’importe quel véhicule : dans la fiche d’une demande, changez simplement le chauffeur.',
+        'Véhicule et chauffeur se changent à tout moment (Admin et Super admin) ; changer le titulaire d’un véhicule ne modifie pas les voyages déjà affectés.',
+      ] },
+    ],
+  },
+  comptabilite: {
+    title: 'Comptabilité',
+    intro: 'Les voyages confirmés de l’année : chiffre d’affaires, encaissements et indemnités des chauffeurs.',
+    sections: [
+      { heading: 'Ce que vous voyez', items: [
+        'Chiffre d’affaires confirmé, ventilé en location, indemnités, carburant et autres frais.',
+        'Encaissé (acomptes et soldes reçus) et reste à encaisser.',
+        'Les totaux par mois, les indemnités par chauffeur et la liste des voyages confirmés.',
+      ] },
+      { heading: 'Ce que vous pouvez faire', items: [
+        'Changer d’année, exporter en CSV.',
+        'Marquer un solde reçu ou une indemnité versée (ou l’annuler).',
+        'Un voyage sans montant ou non ventilé est signalé : complétez la ventilation dans sa fiche (rubrique 03).',
+      ] },
+    ],
+  },
+  prix: {
+    title: 'Prix et véhicules',
+    intro: 'Les tarifs qui servent au calcul automatique des devis. Réservé au Super admin.',
+    sections: [
+      { heading: 'Onglet Véhicules', items: [
+        'Un modèle par ligne : places, prix par jour, devise. Le nombre de véhicules de la flotte vient de la liste des véhicules (Chauffeurs et véhicules).',
+        'Carburant : prix du litre, consommation moyenne et taux fixe « 1 € = … Ar ». Tant que le taux est vide, le carburant n’est pas ajouté aux devis en euros.',
+      ] },
+      { heading: 'Calcul du devis', items: [
+        'Une journée = prix du véhicule + indemnité du chauffeur (30 €), comptée aussi les jours de retour à vide : c’est la part A.',
+        'Carburant (part B) = (distance du circuit + retour à vide + 200 km de visites) × consommation × prix du litre.',
+        'Total du devis = A + B.',
+      ] },
+      { heading: 'Autres onglets', items: [
+        'Durées : durée de chaque circuit selon la saison et l’état des routes.',
+        'Retours à vide : jours et distances du retour vers Antananarivo selon la fin du circuit.',
+      ] },
+    ],
+  },
+  promotions: {
+    title: 'Promotions',
+    intro: 'Le réglage des offres du moment. Le contenu des offres (titre, texte, visuel, circuits, dates) se rédige dans Sanity Studio.',
+    sections: [
+      { heading: 'Ce que vous pouvez faire', items: [
+        'Régler la réduction en pourcentage et activer l’offre sur le site.',
+        'Facultatif : un tarif spécial par jour pour chaque véhicule, et l’affichage « Tarif spécial dès X € ».',
+        'La réduction ne s’applique qu’à la location : l’indemnité du chauffeur et le carburant ne changent pas.',
+        'Une offre n’apparaît que si elle est publiée dans Sanity, active ici et dans ses dates.',
+      ] },
+    ],
+  },
+  paiement: {
+    title: 'Paiement et acompte',
+    intro: 'Les informations de paiement montrées aux clients (devis, page de suivi, e-mails).',
+    sections: [
+      { heading: 'Ce que vous pouvez faire', items: [
+        'Régler le pourcentage d’acompte, le moyen de paiement (Mobile Money), le numéro, le titulaire et les instructions.',
+        'Vérifier le rendu dans « Aperçu côté client ».',
+        'Un changement s’applique aux prochains devis ; les devis déjà envoyés gardent leurs montants.',
+      ] },
+    ],
+  },
+  utilisateurs: {
+    title: 'Utilisateurs',
+    intro: 'Les comptes qui ont accès à l’Admin.',
+    sections: [
+      { heading: 'Les rôles', items: [
+        'Super admin : tout, y compris les prix, la comptabilité et les utilisateurs.',
+        'Admin : demandes, clients, planning, chauffeurs et véhicules.',
+        'Chauffeur : uniquement ses voyages et son compte.',
+      ] },
+      { heading: 'Ce que vous pouvez faire', items: [
+        'Inviter un utilisateur, changer son rôle, désactiver ou réactiver un compte (un compte désactivé est déconnecté aussitôt).',
+      ] },
+    ],
+  },
+  'mon-compte': {
+    title: 'Mon compte',
+    intro: 'Vos informations de connexion et vos notifications.',
+    sections: [
+      { heading: 'Ce que vous pouvez faire', items: [
+        'Changer votre mot de passe.',
+        'Activer les notifications sur cet appareil pour recevoir les rappels (nouvelles demandes, devis à relancer, acomptes…).',
+        'Installer l’Admin sur cet appareil : bouton « Installer sur l’appareil » en bas du menu.',
+      ] },
+    ],
+  },
+  applications: {
+    title: 'Applications Android',
+    intro: 'Les applications « ANABO Roadtrip » (voyageurs) et « ANABO Admin » à installer sur un téléphone Android.',
+    sections: [
+      { heading: 'Comment faire', items: [
+        'Ouvrez cette page sur le téléphone (connecté à l’Admin) et touchez « Télécharger l’APK », puis autorisez l’installation.',
+        'Les applications affichent le site en ligne : elles se mettent à jour toutes seules à chaque déploiement.',
+        'Sur iPhone ou sans APK : bouton « Installer sur l’appareil » en bas du menu.',
+      ] },
+    ],
+  },
+}
+
+/** Guide de la page ouverte (null si la page n'en a pas). */
+export function guideForPath(pathname: string, role?: string): AdminGuide | null {
+  const p = pathname.replace(/\/+$/, '')
+  if (p === '/admin/planning' && role === 'CHAUFFEUR') return GUIDES['planning-chauffeur']
+  if (p === '/admin/demandes/nouvelle') return GUIDES['demandes-nouvelle']
+  if (/^\/admin\/demandes\/[^/]+$/.test(p)) return GUIDES['demandes-fiche']
+  if (/^\/admin\/clients\/[^/]+$/.test(p)) return GUIDES['clients-fiche']
+  const key = p.split('/')[2]
+  return (key && GUIDES[key]) || null
+}

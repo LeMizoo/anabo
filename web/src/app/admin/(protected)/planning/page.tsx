@@ -5,7 +5,7 @@ import { getCurrentAdmin } from '@/lib/admin-access'
 import { formatAmount } from '@/lib/payment-settings'
 import { prisma } from '@/lib/prisma'
 import { quoteStatusColor, quoteStatusLabel } from '@/lib/quote-status'
-import { driverAvailability, getCapacityReport } from '@/lib/fleet-capacity'
+import { driverAvailability, fleetLabel, getCapacityReport, vehicleAvailability } from '@/lib/fleet-capacity'
 
 export const dynamic = 'force-dynamic'
 
@@ -52,6 +52,7 @@ export default async function PlanningPage({ searchParams }: Props) {
   const askTo = parseDay(au) ?? askFrom
   const askValid = !!askFrom && !!askTo && askTo >= askFrom
   const availability = !isDriver && askValid ? await driverAvailability(askFrom!, askTo!) : null
+  const vehiclesFree = !isDriver && askValid ? await vehicleAvailability(askFrom!, askTo!).catch(() => null) : null
   const showPast = passes === '1'
   const today = new Date(new Date().toISOString().slice(0, 10) + 'T00:00:00.000Z')
 
@@ -64,7 +65,7 @@ export default async function PlanningPage({ searchParams }: Props) {
       id: true, reference: true, status: true, firstName: true, lastName: true,
       circuitTitle: true, circuitSlug: true, startDate: true, endDate: true,
       selectedDurationDays: true, adults: true, children: true,
-      vehicleLabel: true, vehicleCount: true, assignedDriverId: true, phone: true,
+      vehicleLabel: true, vehicleCount: true, assignedDriverId: true, assignedVehicleId: true, phone: true,
       driverAmount: true, driverPaidAt: true, quoteCurrency: true,
     },
   })
@@ -73,6 +74,8 @@ export default async function PlanningPage({ searchParams }: Props) {
     prisma.driver.findMany({ select: { id: true, name: true } }),
   ])
   const driverName = new Map(drivers.map((d) => [d.id, d.name]))
+  const units = await prisma.fleetVehicle.findMany({ select: { id: true, registration: true } }).catch(() => [] as { id: string; registration: string }[])
+  const registrationOf = new Map(units.map((u) => [u.id, u.registration]))
 
   const trips: Trip[] = quotes
     .map((q) => {
@@ -88,7 +91,7 @@ export default async function PlanningPage({ searchParams }: Props) {
         end,
         days: Math.round((end.getTime() - start.getTime()) / DAY) + 1,
         travellers: `${q.adults} ad.${q.children ? ` / ${q.children} enf.` : ''}`,
-        vehicle: q.vehicleLabel ? `${q.vehicleLabel}${q.vehicleCount > 1 ? ` ×${q.vehicleCount}` : ''}` : '—',
+        vehicle: q.vehicleLabel ? `${q.vehicleLabel}${q.assignedVehicleId && registrationOf.get(q.assignedVehicleId) ? ` · ${registrationOf.get(q.assignedVehicleId)}` : ''}${q.vehicleCount > 1 ? ` ×${q.vehicleCount}` : ''}` : '—',
         driver: q.assignedDriverId ? driverName.get(q.assignedDriverId) || null : null,
         phone: q.phone,
         allowance: q.driverAmount ? formatAmount(q.driverAmount, q.quoteCurrency) : null,
@@ -166,6 +169,30 @@ export default async function PlanningPage({ searchParams }: Props) {
             <button type="submit" className="col-span-2 rounded-lg bg-ink px-4 py-2 text-sm font-semibold text-white hover:bg-ink-soft sm:col-span-1">Chercher</button>
           </form>
           {du && !askValid && <p className="mt-3 text-sm text-red-700">Dates invalides : la date de fin doit suivre la date de début.</p>}
+          {vehiclesFree && vehiclesFree.length > 0 && (
+            <>
+              <h3 className="mt-4 text-xs font-semibold uppercase tracking-wide text-gray-500">Véhicules</h3>
+              <ul className="mt-2 divide-y divide-gray-100 rounded-lg border border-gray-100">
+                {vehiclesFree.map((v) => (
+                  <li key={v.id} className="flex flex-col gap-1 p-3 text-sm sm:flex-row sm:items-center sm:justify-between">
+                    <span>
+                      <span className={`mr-2 rounded-full px-2 py-0.5 text-xs font-semibold ${v.free ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>{v.free ? 'Libre' : 'Occupé'}</span>
+                      <strong className="text-gray-900">{fleetLabel(v)}</strong>
+                      <span className="text-gray-500">{v.seats ? ` · ${v.seats} pl.` : ''}{v.defaultDriverName ? ` · titulaire ${v.defaultDriverName}${v.defaultDriverFree ? '' : ' (occupé)'}` : ' · sans titulaire'}</span>
+                    </span>
+                    {!v.free && (
+                      <span className="text-xs text-gray-600">
+                        {v.busyWith.map((t, i) => (
+                          <span key={t.id}>{i > 0 && ', '}<Link href={`/admin/demandes/${t.id}`} className="text-blue-700 hover:underline">{t.client}</Link> du {fmt(t.start)} au {fmt(t.end)}</span>
+                        ))}
+                      </span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+              <h3 className="mt-4 text-xs font-semibold uppercase tracking-wide text-gray-500">Chauffeurs</h3>
+            </>
+          )}
           {availability && (
             <ul className="mt-4 divide-y divide-gray-100 rounded-lg border border-gray-100">
               {availability.length === 0 && <li className="p-3 text-sm text-gray-500">Aucun chauffeur actif.</li>}

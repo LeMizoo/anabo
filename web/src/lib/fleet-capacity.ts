@@ -214,3 +214,78 @@ export function quotePeriod(q: {
   const end = tripEnd(start, q.acceptedEndDate ?? q.endDate, q.selectedDurationDays)
   return { start, end: new Date(utcDay(end) + returnDaysOf(q.estimateDetails) * DAY) }
 }
+
+export type VehicleAvailability = {
+  id: string
+  registration: string
+  nickname: string | null
+  typeCode: string
+  typeName: string
+  seats: number | null
+  active: boolean
+  defaultDriverId: string | null
+  defaultDriverName: string | null
+  /** Le chauffeur titulaire est lui-même libre sur la période */
+  defaultDriverFree: boolean
+  busyWith: { id: string; reference: string; client: string; start: Date; end: Date }[]
+  free: boolean
+}
+
+/**
+ * Véhicules actifs de la flotte libres ou occupés sur une période (voyages confirmés, retour à vide compris).
+ * Tri : libres avec titulaire libre d'abord, puis libres, puis occupés.
+ */
+export async function vehicleAvailability(start: Date, end: Date, options: { excludeQuoteId?: string; extraVehicleId?: string | null } = {}): Promise<VehicleAvailability[]> {
+  const from = utcDay(start)
+  const to = Math.max(from, utcDay(end))
+  const [units, types, drivers, quotes] = await Promise.all([
+    prisma.fleetVehicle.findMany({ where: { OR: [{ active: true }, ...(options.extraVehicleId ? [{ id: options.extraVehicleId }] : [])] } }),
+    prisma.vehicleType.findMany({ select: { code: true, name: true, capacity: true } }),
+    prisma.driver.findMany({ select: { id: true, name: true } }),
+    prisma.quoteRequest.findMany({
+      where: {
+        status: 'CONFIRME',
+        startDate: { not: null, lte: new Date(to) },
+        OR: [{ assignedVehicleId: { not: null } }, { assignedDriverId: { not: null } }],
+        ...(options.excludeQuoteId ? { id: { not: options.excludeQuoteId } } : {}),
+      },
+      select: { id: true, reference: true, firstName: true, lastName: true, startDate: true, endDate: true, selectedDurationDays: true, assignedVehicleId: true, assignedDriverId: true, estimateDetails: true },
+    }),
+  ])
+  const typeOf = new Map(types.map((t) => [t.code, t]))
+  const driverName = new Map(drivers.map((d) => [d.id, d.name]))
+  const trips = quotes
+    .map((q) => {
+      const s = q.startDate as Date
+      const e = tripEnd(s, q.endDate, q.selectedDurationDays)
+      return { id: q.id, reference: q.reference, client: `${q.firstName} ${q.lastName}`, vehicleId: q.assignedVehicleId, driverId: q.assignedDriverId, start: s, end: new Date(utcDay(e) + returnDaysOf(q.estimateDetails) * DAY) }
+    })
+    .filter((t) => utcDay(t.end) >= from)
+
+  return units
+    .map((u) => {
+      const type = typeOf.get(u.vehicleTypeCode)
+      const busyWith = trips.filter((t) => t.vehicleId === u.id).map((t) => ({ id: t.id, reference: t.reference, client: t.client, start: t.start, end: t.end }))
+      const defaultDriverFree = !!u.defaultDriverId && !trips.some((t) => t.driverId === u.defaultDriverId)
+      return {
+        id: u.id,
+        registration: u.registration,
+        nickname: u.nickname,
+        typeCode: u.vehicleTypeCode,
+        typeName: type?.name || u.vehicleTypeCode,
+        seats: type?.capacity ?? null,
+        active: u.active,
+        defaultDriverId: u.defaultDriverId,
+        defaultDriverName: u.defaultDriverId ? driverName.get(u.defaultDriverId) || null : null,
+        defaultDriverFree,
+        busyWith,
+        free: busyWith.length === 0,
+      }
+    })
+    .sort((a, b) => Number(b.free) - Number(a.free) || Number(b.defaultDriverFree) - Number(a.defaultDriverFree) || a.typeName.localeCompare(b.typeName) || a.registration.localeCompare(b.registration))
+}
+
+/** Libellé court d'un véhicule de la flotte : « Toyota Prado (4x4) · 1234 TBA (« Le blanc ») ». */
+export function fleetLabel(v: { typeName: string; registration: string; nickname: string | null }) {
+  return `${v.typeName} · ${v.registration}${v.nickname ? ` (${v.nickname})` : ''}`
+}

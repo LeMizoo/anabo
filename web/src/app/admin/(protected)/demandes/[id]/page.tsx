@@ -26,7 +26,7 @@ import { PrintButton } from '@/components/admin/PrintButton'
 import { DeleteQuoteForm } from '@/components/admin/DeleteQuoteForm'
 import { getCancellationStatus } from '@/lib/cancellation'
 import { assignDriver } from '@/app/admin/(protected)/chauffeurs/actions'
-import { driverAvailability, quotePeriod, shortageForTrip } from '@/lib/fleet-capacity'
+import { driverAvailability, fleetLabel, quotePeriod, shortageForTrip, vehicleAvailability, type VehicleAvailability } from '@/lib/fleet-capacity'
 import { archiveQuotes, saveQuotePayment, toggleBalancePaid, toggleDepositPaid, toggleDriverPaid, unarchiveQuotes } from '@/app/admin/actions'
 import { estimateSplit } from '@/lib/accounting'
 import { getPaymentSettings, depositAmount, formatAmount } from '@/lib/payment-settings'
@@ -206,6 +206,18 @@ export default async function AdminDemandeDetailPage({ params }: Props) {
   const period = quote.status === 'PERDU' ? null : quotePeriod(quote)
   const availability = period ? await driverAvailability(period.start, period.end, { excludeQuoteId: quote.id, extraDriverId: quote.assignedDriverId }) : null
   const freeDrivers = availability?.filter((d) => d.free && d.id !== quote.assignedDriverId) ?? []
+  // Véhicules de la flotte (immatriculation + chauffeur titulaire). null : flotte pas encore enregistrée (ou migration 0024 absente).
+  let fleet: VehicleAvailability[] | null = null
+  try {
+    if ((await prisma.fleetVehicle.count()) > 0) {
+      const range = period ?? { start: new Date(), end: new Date() }
+      fleet = await vehicleAvailability(range.start, range.end, { excludeQuoteId: quote.id, extraVehicleId: quote.assignedVehicleId })
+    }
+  } catch (error) {
+    console.error('[demande] Flotte indisponible (migration 0024 ?) :', error)
+  }
+  const assignedUnit = fleet?.find((u) => u.id === quote.assignedVehicleId) ?? null
+  const freeUnits = period && fleet ? fleet.filter((u) => u.free && u.id !== quote.assignedVehicleId) : []
   const shortDay = (d: Date) => d.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', timeZone: 'UTC' })
   const vehicles = await prisma.vehicleType
     .findMany({ where: { OR: [{ active: true }, ...(quote.vehicleCode ? [{ code: quote.vehicleCode }] : [])] }, orderBy: { name: 'asc' }, select: { code: true, name: true, capacity: true } })
@@ -1671,22 +1683,34 @@ export default async function AdminDemandeDetailPage({ params }: Props) {
           organisation: (
             <>
               <section id="affectation" className="scroll-mt-6 rounded-xl border border-gray-200 bg-white p-6 shadow-sm text-sm target:border-orange-400 target:ring-4 target:ring-orange-200">
-                <h2 className="mb-3 text-lg font-semibold">Chauffeur et véhicule</h2>
-                {assignedDriver && (
+                <h2 className="mb-3 text-lg font-semibold">Véhicule et chauffeur</h2>
+                {(assignedDriver || assignedUnit) && (
                   <div className="mb-3 rounded-lg bg-blue-50 p-3">
-                    <p className="font-semibold text-blue-950">
-                      {assignedDriver.name}
-                      {assignedDriver.isTemporary && (
-                        <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-[11px] font-semibold text-amber-900">
-                          Renfort / temporaire
-                        </span>
-                      )}
-                    </p>
-                    <p className="text-xs text-blue-900">
-                      {assignedDriver.vehicleLabel || <>Véhicule non précisé<AssignShortcut href={`/admin/chauffeurs?modifier=${assignedDriver.id}#chauffeur-${assignedDriver.id}`} kind="vehicle" label="Préciser le véhicule du chauffeur" /></>}
-                      {assignedDriver.vehicleSeats ? ` · ${assignedDriver.vehicleSeats} places` : ''}
-                      {assignedDriver.phone ? ` · ${assignedDriver.phone}` : ''}
-                    </p>
+                    {assignedUnit && (
+                      <p className="font-semibold text-blue-950">
+                        🚙 {fleetLabel(assignedUnit)}{assignedUnit.seats ? <span className="font-normal"> · {assignedUnit.seats} places</span> : null}
+                      </p>
+                    )}
+                    {assignedDriver ? (
+                      <p className={assignedUnit ? 'mt-0.5 text-blue-950' : 'font-semibold text-blue-950'}>
+                        👤 {assignedDriver.name}
+                        {assignedDriver.isTemporary && (
+                          <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-[11px] font-semibold text-amber-900">Renfort / temporaire</span>
+                        )}
+                        {assignedDriver.phone ? <span className="text-xs font-normal text-blue-900"> · {assignedDriver.phone}</span> : null}
+                        {assignedUnit && assignedUnit.defaultDriverId && assignedUnit.defaultDriverId !== assignedDriver.id && (
+                          <span className="ml-1 text-xs font-normal text-blue-900">(remplace le titulaire {assignedUnit.defaultDriverName || ''})</span>
+                        )}
+                      </p>
+                    ) : (
+                      <p className="mt-0.5 text-xs font-semibold text-orange-700">Chauffeur non affecté</p>
+                    )}
+                    {!assignedUnit && assignedDriver && (
+                      <p className="text-xs text-blue-900">
+                        {assignedDriver.vehicleLabel || (fleet ? 'Véhicule de la flotte non choisi' : <>Véhicule non précisé<AssignShortcut href={`/admin/chauffeurs?modifier=${assignedDriver.id}#chauffeur-${assignedDriver.id}`} kind="vehicle" label="Préciser le véhicule du chauffeur" /></>)}
+                        {assignedDriver.vehicleSeats ? ` · ${assignedDriver.vehicleSeats} places` : ''}
+                      </p>
+                    )}
                   </div>
                 )}
                 {shortage && 'missing' in shortage && shortage.missing > 0 && (
@@ -1694,11 +1718,37 @@ export default async function AdminDemandeDetailPage({ params }: Props) {
                     Capacité insuffisante sur ces dates : {shortage.required} véhicule(s) requis pour {shortage.capacity} place(s)/capacité ({shortage.missing} manquant(s)). Pensez à affecter un chauffeur temporaire.
                   </p>
                 )}
-                {period && availability && (
+                {period && fleet && (
+                  <div className={`mb-3 rounded-lg p-3 text-xs ${freeUnits.length ? 'bg-green-50 text-green-900' : 'bg-amber-50 text-amber-900'}`}>
+                    <p className="font-semibold">
+                      {freeUnits.length
+                        ? `${freeUnits.length} véhicule(s) libre(s) du ${shortDay(period.start)} au ${shortDay(period.end)} (retour à vide compris) : un clic affecte le véhicule et son chauffeur titulaire.`
+                        : `Aucun autre véhicule libre du ${shortDay(period.start)} au ${shortDay(period.end)}.`}
+                    </p>
+                    {freeUnits.length > 0 && (
+                      <div className="mt-2 flex flex-wrap gap-2 print:hidden">
+                        {freeUnits.slice(0, 8).map((u) => (
+                          <form key={u.id} action={assignDriver}>
+                            <input type="hidden" name="quoteId" value={quote.id} />
+                            <input type="hidden" name="fleetVehicleId" value={u.id} />
+                            <input type="hidden" name="driverId" value="__auto__" />
+                            <button type="submit" className="rounded-full border border-green-300 bg-white px-3 py-1 text-left font-semibold text-green-800 hover:bg-green-100">
+                              {fleetLabel(u)}
+                              <span className="font-normal text-green-700">
+                                {u.defaultDriverName ? ` · ${u.defaultDriverName}${u.defaultDriverFree ? '' : ' (occupé : choisir un renfort)'}` : ' · sans titulaire'}
+                              </span>
+                            </button>
+                          </form>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
+                {period && availability && (!fleet || freeDrivers.length > 0) && (
                   <div className={`mb-3 rounded-lg p-3 text-xs ${freeDrivers.length ? 'bg-green-50 text-green-900' : 'bg-amber-50 text-amber-900'}`}>
                     <p className="font-semibold">
                       {freeDrivers.length
-                        ? `${freeDrivers.length} chauffeur(s) libre(s) du ${shortDay(period.start)} au ${shortDay(period.end)} (retour à vide compris)`
+                        ? `${freeDrivers.length} chauffeur(s) libre(s) du ${shortDay(period.start)} au ${shortDay(period.end)}${fleet ? ' (pour remplacer le chauffeur, renfort compris)' : ' (retour à vide compris)'}`
                         : `Aucun autre chauffeur libre du ${shortDay(period.start)} au ${shortDay(period.end)} : ajoutez un renfort dans Chauffeurs.`}
                     </p>
                     {freeDrivers.length > 0 && (
@@ -1709,7 +1759,7 @@ export default async function AdminDemandeDetailPage({ params }: Props) {
                             <input type="hidden" name="driverId" value={d.id} />
                             <button type="submit" className="rounded-full border border-green-300 bg-white px-3 py-1 font-semibold text-green-800 hover:bg-green-100">
                               {assignedDriver ? 'Remplacer par' : 'Affecter'} {d.name}
-                              <span className="font-normal text-green-700">{d.vehicleSeats ? ` · ${d.vehicleSeats} pl.` : ''}{d.isTemporary ? ' · renfort' : ''}</span>
+                              <span className="font-normal text-green-700">{d.isTemporary ? ' · renfort' : ''}</span>
                             </button>
                           </form>
                         ))}
@@ -1720,41 +1770,62 @@ export default async function AdminDemandeDetailPage({ params }: Props) {
                     )}
                   </div>
                 )}
-                <EditDisclosure label={assignedDriver ? 'Changer le chauffeur ou le véhicule' : 'Affecter le chauffeur et le véhicule'} kind={assignedDriver ? 'edit' : 'add'} open={!assignedDriver && quote.status === 'CONFIRME'}>
+                <EditDisclosure label={assignedDriver || assignedUnit ? 'Changer le véhicule ou le chauffeur' : 'Affecter le véhicule et le chauffeur'} kind={assignedDriver || assignedUnit ? 'edit' : 'add'} open={!assignedDriver && !assignedUnit && quote.status === 'CONFIRME'}>
                 <form action={assignDriver} className="space-y-2 print:hidden">
                     <input type="hidden" name="quoteId" value={quote.id} />
-                    <select
-                      name="driverId"
-                      defaultValue={quote.assignedDriverId || ''}
-                      aria-label="Chauffeur"
-                      className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm"
-                    >
-                      <option value="">— Aucun chauffeur —</option>
-                      {availability
-                        ? availability.map((d) => (
-                            <option key={d.id} value={d.id}>
-                              {d.free ? '✓ Libre — ' : '✗ Occupé — '}{d.name}{d.isTemporary ? ' (temporaire)' : ''}{d.vehicleSeats ? ` — ${d.vehicleSeats} pl.` : ''}
-                              {d.busyWith.length ? ` (${d.busyWith.map((t) => `${t.reference.split('-')[1] || t.reference} du ${shortDay(t.start)} au ${shortDay(t.end)}`).join(', ')})` : ''}
-                            </option>
-                          ))
-                        : drivers.map((d) => (
-                            <option key={d.id} value={d.id}>
-                              {d.name}{d.isTemporary ? ' (temporaire)' : ''}{d.vehicleSeats ? ` — ${d.vehicleSeats} pl.` : ''}
+                    {fleet ? (
+                      <label className="block text-xs font-medium text-gray-600">
+                        Véhicule de la flotte
+                        <select
+                          name="fleetVehicleId"
+                          defaultValue={quote.assignedVehicleId || ''}
+                          className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900"
+                        >
+                          <option value="">— Aucun véhicule précis —</option>
+                          {fleet.map((u) => (
+                            <option key={u.id} value={u.id}>
+                              {period ? (u.free ? '✓ Libre — ' : '✗ Occupé — ') : ''}{fleetLabel(u)}{u.defaultDriverName ? ` — titulaire ${u.defaultDriverName}` : ''}
+                              {u.busyWith.length ? ` (${u.busyWith.map((t) => `${t.client} du ${shortDay(t.start)} au ${shortDay(t.end)}`).join(', ')})` : ''}
                             </option>
                           ))}
-                    </select>
-                    <select
-                      name="vehicleCode"
-                      defaultValue={quote.vehicleCode || ''}
-                      aria-label="Véhicule"
-                      className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm"
-                    >
-                      <option value="">{quote.vehicleCode ? '— Garder le véhicule actuel —' : '— Véhicule à choisir —'}</option>
-                      {vehicles.map((v) => (
-                        <option key={v.code} value={v.code}>{v.name}{v.capacity ? ` — ${v.capacity} pl.` : ''}</option>
-                      ))}
-                    </select>
+                        </select>
+                      </label>
+                    ) : (
+                      <label className="block text-xs font-medium text-gray-600">
+                        Modèle de véhicule
+                        <select
+                          name="vehicleCode"
+                          defaultValue={quote.vehicleCode || ''}
+                          className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900"
+                        >
+                          <option value="">{quote.vehicleCode ? '— Garder le véhicule actuel —' : '— Véhicule à choisir —'}</option>
+                          {vehicles.map((v) => (
+                            <option key={v.code} value={v.code}>{v.name}{v.capacity ? ` — ${v.capacity} pl.` : ''}</option>
+                          ))}
+                        </select>
+                        <span className="mt-1 block font-normal text-gray-500">Enregistrez les véhicules (immatriculation, chauffeur titulaire) dans <Link href="/admin/chauffeurs#vehicules" className="text-blue-700 underline">Chauffeurs et véhicules</Link> pour les affecter en un clic.</span>
+                      </label>
+                    )}
+                    <label className="block text-xs font-medium text-gray-600">
+                      Chauffeur
+                      <select
+                        name="driverId"
+                        defaultValue={fleet ? '__auto__' : quote.assignedDriverId || ''}
+                        className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900"
+                      >
+                        {fleet && <option value="__auto__">— Chauffeur titulaire du véhicule choisi{assignedDriver ? ` (sinon : garder ${assignedDriver.name})` : ''} —</option>}
+                        <option value="">— Aucun chauffeur —</option>
+                        {(availability ?? drivers.map((d) => ({ ...d, free: true, busyWith: [] as { reference: string; start: Date; end: Date }[] }))).map((d) => (
+                          <option key={d.id} value={d.id}>
+                            {availability ? (d.free ? '✓ Libre — ' : '✗ Occupé — ') : ''}{d.name}{d.isTemporary ? ' (renfort)' : ''}
+                            {d.busyWith.length ? ` (${d.busyWith.map((t) => `${t.reference.split('-')[1] || t.reference} du ${shortDay(t.start)} au ${shortDay(t.end)}`).join(', ')})` : ''}
+                            {fleet && d.id === quote.assignedDriverId ? ' — actuel' : ''}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
                     <FormSubmitButton label="Enregistrer" pendingLabel="…" className="w-full rounded-lg bg-ink px-3 py-1.5 text-sm font-semibold text-white disabled:opacity-60" />
+                    <p className="text-xs text-gray-500">Véhicule et chauffeur se changent à tout moment (Admin et Super admin), par exemple pour mettre un renfort.</p>
                   </form>
               </EditDisclosure>
               </section>

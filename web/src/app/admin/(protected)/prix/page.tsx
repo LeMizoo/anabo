@@ -92,6 +92,14 @@ export default async function PricingPage({ searchParams }: Props) {
     console.error('[admin/prix] Paramètres carburant indisponibles :', error)
   }
 
+  // Véhicules enregistrés un par un (Chauffeurs et véhicules) : le nombre par modèle en est déduit.
+  let unitCounts: Map<string, number> | null = null
+  try {
+    const groups = await prisma.fleetVehicle.groupBy({ by: ['vehicleTypeCode'], where: { active: true }, _count: { _all: true } })
+    unitCounts = new Map(groups.map((g) => [g.vehicleTypeCode, g._count._all]))
+  } catch {
+    unitCounts = null
+  }
   const fleetTotal = vehicles.filter((v) => v.active).reduce((sum, v) => sum + v.fleetCount, 0)
 
   let catalogueAvailable = true
@@ -232,9 +240,10 @@ export default async function PricingPage({ searchParams }: Props) {
             Véhicules
           </h2>
           <p className="mt-1 text-sm text-gray-500">
-            Une ligne par <strong>modèle</strong> de véhicule, commune à tous les circuits ; indiquez combien vous en avez dans
-            « Véhicules dans la flotte » (flotte actuelle : {fleetTotal} véhicule(s)). Les véhicules de renfort du même modèle
-            se gèrent dans la page Chauffeurs. Ne créez pas de deuxième ligne pour un même modèle.
+            Une ligne par <strong>modèle</strong> de véhicule, commune à tous les circuits (flotte actuelle : {fleetTotal} véhicule(s)).
+            Chaque véhicule réel (immatriculation, chauffeur titulaire) s’enregistre dans{' '}
+            <Link href="/admin/chauffeurs#vehicules" className="text-blue-700 underline">Chauffeurs et véhicules</Link> : le nombre
+            « Véhicules dans la flotte » se calcule alors tout seul. Ne créez pas de deuxième ligne pour un même modèle.
           </p>
         </div>
 
@@ -356,18 +365,29 @@ export default async function PricingPage({ searchParams }: Props) {
                   />
                 </label>
 
-                <label className="text-sm font-medium text-gray-700">
-                  Véhicules dans la flotte
-                  <input
-                    className={input}
-                    name="fleetCount"
-                    type="number"
-                    min="0"
-                    max="500"
-                    defaultValue={vehicle.fleetCount}
-                    required
-                  />
-                </label>
+                {unitCounts && unitCounts.has(vehicle.code) ? (
+                  <div className="text-sm font-medium text-gray-700">
+                    Véhicules dans la flotte
+                    <input type="hidden" name="fleetCount" value={unitCounts.get(vehicle.code)} />
+                    <p className="mt-1 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-gray-900">
+                      {unitCounts.get(vehicle.code)}{' '}
+                      <Link href="/admin/chauffeurs#vehicules" className="text-xs font-normal text-blue-700 underline">voir la liste</Link>
+                    </p>
+                  </div>
+                ) : (
+                  <label className="text-sm font-medium text-gray-700">
+                    Véhicules dans la flotte
+                    <input
+                      className={input}
+                      name="fleetCount"
+                      type="number"
+                      min="0"
+                      max="500"
+                      defaultValue={vehicle.fleetCount}
+                      required
+                    />
+                  </label>
+                )}
 
                 <label className="text-sm font-medium text-gray-700">
                   Prix par jour

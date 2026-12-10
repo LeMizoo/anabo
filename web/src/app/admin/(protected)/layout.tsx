@@ -1,6 +1,7 @@
 import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { AdminSidebar } from '@/components/admin/AdminSidebar'
+import { AdminPageGuide } from '@/components/admin/AdminPageGuide'
 import { InstallPrompt } from '@/components/ui/InstallPrompt'
 import { getAdminAlerts } from '@/lib/admin-alerts'
 import { canAccessPath, getCurrentAdmin, isStaff } from '@/lib/admin-access'
@@ -24,6 +25,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       <AdminSidebar userRole={userRole} alerts={alerts} mode={mode} />
       {/* pt-20 sur mobile pour laisser passer le bouton menu. Pas d’overflow ici : c’est la fenêtre qui défile, ce qui permet aux barres « sticky » de rester visibles. */}
       <main className="min-w-0 flex-1 w-full p-4 pt-[4.5rem] md:pt-8 md:p-8">
+        <AdminPageGuide role={userRole} />
         {children}
       </main>
       {/* Proposé une fois connecté seulement (pas sur la page de connexion). */}

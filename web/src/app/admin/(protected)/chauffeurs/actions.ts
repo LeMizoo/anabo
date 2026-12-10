@@ -85,28 +85,141 @@ export async function deleteDriver(formData: FormData) {
   back('Chauffeur supprimé.')
 }
 
-/** Affecte (ou retire) un chauffeur à une demande depuis sa fiche. */
+/**
+ * Affecte le véhicule et le chauffeur d'une demande depuis sa fiche (Admin et Super admin, à tout moment).
+ * - fleetVehicleId (si présent) : véhicule de la flotte ; vide = aucun véhicule précis.
+ * - driverId : '__auto__' = chauffeur titulaire du véhicule choisi ; vide = aucun ; sinon le chauffeur choisi (renfort…).
+ * - Chauffeur seul (bouton rapide) : si la demande n'a pas encore de véhicule, son véhicule titulaire est pris.
+ * - vehicleCode : modèle seul, quand la flotte n'est pas encore enregistrée.
+ */
 export async function assignDriver(formData: FormData) {
   await requireSession()
   const quoteId = text(formData, 'quoteId', 30)
-  const driverId = text(formData, 'driverId', 30)
   if (!quoteId) throw new Error('Demande introuvable.')
-  if (driverId) {
-    const driver = await prisma.driver.findUnique({ where: { id: driverId }, select: { id: true } })
-    if (!driver) throw new Error('Chauffeur introuvable.')
+  const quote = await prisma.quoteRequest.findUnique({ where: { id: quoteId }, select: { assignedDriverId: true, assignedVehicleId: true } })
+  if (!quote) throw new Error('Demande introuvable.')
+
+  const data: { assignedDriverId?: string | null; assignedVehicleId?: string | null; vehicleCode?: string; vehicleLabel?: string } = {}
+  const setUnit = async (unitId: string) => {
+    const unit = await prisma.fleetVehicle.findUnique({ where: { id: unitId } })
+    if (!unit) throw new Error('Véhicule introuvable.')
+    const type = await prisma.vehicleType.findUnique({ where: { code: unit.vehicleTypeCode }, select: { code: true, name: true } })
+    data.assignedVehicleId = unit.id
+    if (type) {
+      data.vehicleCode = type.code
+      data.vehicleLabel = type.name
+    }
+    return unit
   }
-  // Véhicule (modèle) : facultatif ; vide = on garde le véhicule actuel de la demande
+
+  let unit: { id: string; defaultDriverId: string | null } | null = null
+  const hasUnitField = formData.has('fleetVehicleId')
+  if (hasUnitField) {
+    const unitId = text(formData, 'fleetVehicleId', 30)
+    if (unitId) unit = await setUnit(unitId)
+    else data.assignedVehicleId = null
+  }
+
+  const rawDriver = text(formData, 'driverId', 30)
+  if (rawDriver === '__auto__') {
+    // Titulaire du véhicule quand on change de véhicule ; même véhicule ou aucun : on garde le chauffeur actuel (renfort compris).
+    if (unit && (unit.id !== quote.assignedVehicleId || !quote.assignedDriverId)) data.assignedDriverId = unit.defaultDriverId ?? quote.assignedDriverId
+  } else {
+    if (rawDriver) {
+      const driver = await prisma.driver.findUnique({ where: { id: rawDriver }, select: { id: true } })
+      if (!driver) throw new Error('Chauffeur introuvable.')
+    }
+    data.assignedDriverId = rawDriver
+    if (!hasUnitField && rawDriver && !quote.assignedVehicleId) {
+      const own = await prisma.fleetVehicle.findFirst({ where: { defaultDriverId: rawDriver, active: true }, select: { id: true } })
+      if (own) await setUnit(own.id)
+    }
+  }
+
+  // Modèle seul (flotte pas encore enregistrée) : vide = on garde le modèle actuel.
   const vehicleCode = text(formData, 'vehicleCode', 120)
-  let vehicle: { code: string; name: string } | null = null
-  if (vehicleCode) {
-    vehicle = await prisma.vehicleType.findUnique({ where: { code: vehicleCode }, select: { code: true, name: true } })
+  if (vehicleCode && !data.assignedVehicleId) {
+    const vehicle = await prisma.vehicleType.findUnique({ where: { code: vehicleCode }, select: { code: true, name: true } })
     if (!vehicle) throw new Error('Véhicule introuvable.')
+    data.vehicleCode = vehicle.code
+    data.vehicleLabel = vehicle.name
   }
-  await prisma.quoteRequest.update({
-    where: { id: quoteId },
-    data: { assignedDriverId: driverId, ...(vehicle ? { vehicleCode: vehicle.code, vehicleLabel: vehicle.name } : {}) },
-  })
+
+  await prisma.quoteRequest.update({ where: { id: quoteId }, data })
   revalidatePath(`/admin/demandes/${quoteId}`)
   refresh()
   redirect(`/admin/demandes/${quoteId}`)
+}
+
+// ---------- Véhicules de la flotte ----------
+
+/** Recalcule « Véhicules dans la flotte » (VehicleType.fleetCount) d'après les véhicules actifs enregistrés. */
+async function syncFleetCount(code: string) {
+  const count = await prisma.fleetVehicle.count({ where: { vehicleTypeCode: code, active: true } })
+  await prisma.vehicleType.updateMany({ where: { code }, data: { fleetCount: count } })
+  revalidatePath('/admin/prix')
+}
+
+export async function saveFleetVehicle(formData: FormData) {
+  await requireSession()
+  const id = text(formData, 'id', 30)
+  const vehicleTypeCode = text(formData, 'vehicleTypeCode', 120)
+  const registration = text(formData, 'registration', 30)?.toUpperCase().replace(/\s+/g, ' ')
+  if (!vehicleTypeCode) back('Choisissez le modèle du véhicule.', true)
+  if (!registration) back('L’immatriculation est obligatoire.', true)
+  const type = await prisma.vehicleType.findUnique({ where: { code: vehicleTypeCode as string }, select: { code: true } })
+  if (!type) back('Modèle introuvable : créez-le d’abord dans Prix et véhicules.', true)
+  const defaultDriverId = text(formData, 'defaultDriverId', 30)
+  if (defaultDriverId) {
+    const driver = await prisma.driver.findUnique({ where: { id: defaultDriverId }, select: { id: true } })
+    if (!driver) back('Chauffeur titulaire introuvable.', true)
+  }
+  const duplicate = await prisma.fleetVehicle.findFirst({ where: { registration: registration as string, ...(id ? { NOT: { id } } : {}) }, select: { id: true } })
+  if (duplicate) back(`L’immatriculation « ${registration} » existe déjà.`, true)
+
+  const data = {
+    vehicleTypeCode: type.code,
+    registration: registration as string,
+    nickname: text(formData, 'nickname', 80),
+    defaultDriverId,
+    notes: text(formData, 'notes', 5000),
+  }
+  let previousCode: string | null = null
+  if (id) {
+    const before = await prisma.fleetVehicle.findUnique({ where: { id }, select: { vehicleTypeCode: true } })
+    if (!before) back('Véhicule introuvable.', true)
+    previousCode = before.vehicleTypeCode
+    await prisma.fleetVehicle.update({ where: { id }, data })
+  } else {
+    await prisma.fleetVehicle.create({ data })
+  }
+  await syncFleetCount(type.code)
+  if (previousCode && previousCode !== type.code) await syncFleetCount(previousCode)
+  refresh()
+  redirect(`/admin/chauffeurs?ok=${encodeURIComponent(id ? `Véhicule ${data.registration} mis à jour.` : `Véhicule ${data.registration} ajouté.`)}#vehicules`)
+}
+
+export async function toggleFleetVehicle(formData: FormData) {
+  await requireSession()
+  const id = text(formData, 'id', 30)
+  const unit = id ? await prisma.fleetVehicle.findUnique({ where: { id } }) : null
+  if (!unit) back('Véhicule introuvable.', true)
+  await prisma.fleetVehicle.update({ where: { id: unit.id }, data: { active: !unit.active } })
+  await syncFleetCount(unit.vehicleTypeCode)
+  refresh()
+  redirect(`/admin/chauffeurs?ok=${encodeURIComponent(`Véhicule ${unit.registration} ${unit.active ? 'désactivé' : 'réactivé'}.`)}#vehicules`)
+}
+
+export async function deleteFleetVehicle(formData: FormData) {
+  const session = await requireSession()
+  if ((session.user as { role?: string }).role !== 'SUPER_ADMIN') back('Seul un SUPER_ADMIN peut supprimer un véhicule. Vous pouvez le désactiver.', true)
+  const id = text(formData, 'id', 30)
+  const unit = id ? await prisma.fleetVehicle.findUnique({ where: { id } }) : null
+  if (!unit) back('Véhicule introuvable.', true)
+  const used = await prisma.quoteRequest.count({ where: { assignedVehicleId: unit.id } })
+  if (used > 0) back(`Ce véhicule est affecté à ${used} voyage(s) : désactivez-le plutôt, pour garder l’historique.`, true)
+  await prisma.fleetVehicle.delete({ where: { id: unit.id } })
+  await syncFleetCount(unit.vehicleTypeCode)
+  refresh()
+  redirect(`/admin/chauffeurs?ok=${encodeURIComponent(`Véhicule ${unit.registration} supprimé.`)}#vehicules`)
 }
