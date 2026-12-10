@@ -90,7 +90,7 @@ export function AdminSidebar({ userRole, alerts, mode = 'avance' }: { userRole: 
           <Menu className="h-6 w-6" />
         </button>
         <span className="flex-1 text-lg font-bold tracking-tight">ANABO</span>
-        {alerts && <AlertBell initial={alerts} />}
+        {alerts && <AlertBell initial={alerts} align="right" />}
       </div>
 
       {/* Overlay sombre (Mobile uniquement) */}
@@ -111,7 +111,8 @@ export function AdminSidebar({ userRole, alerts, mode = 'avance' }: { userRole: 
           <div>
             <div className="flex items-center gap-2">
               <h2 className="text-2xl font-bold tracking-tight text-white">ANABO</h2>
-              {alerts && <AlertBell initial={alerts} />}
+              {/* Sur mobile, la cloche reste dans la barre du haut : pas de doublon dans le menu. */}
+              {alerts && <div className="hidden md:block"><AlertBell initial={alerts} /></div>}
             </div>
             <p className="text-xs text-white/60 mt-1 uppercase tracking-widest">{isDriver ? 'Espace chauffeur' : 'Administration'}</p>
           </div>

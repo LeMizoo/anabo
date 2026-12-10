@@ -8,7 +8,8 @@ import { PushToggle } from './PushToggle'
 
 const REFRESH_MS = 60_000
 
-export function AlertBell({ initial }: { initial: AdminAlerts }) {
+/** align « right » : liste ouverte vers la gauche (cloche au bord droit de l'écran, barre du haut mobile). */
+export function AlertBell({ initial, align = 'left' }: { initial: AdminAlerts; align?: 'left' | 'right' }) {
   const [alerts, setAlerts] = useState(initial)
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
@@ -77,7 +78,7 @@ export function AlertBell({ initial }: { initial: AdminAlerts }) {
       </button>
 
       {open && (
-        <div className="absolute left-0 top-11 z-50 w-72 rounded-xl border border-gray-700 bg-gray-800 p-3 shadow-2xl">
+        <div className={`absolute top-11 z-50 max-h-[calc(100vh-5rem)] w-72 max-w-[calc(100vw-1.5rem)] overflow-y-auto rounded-xl border border-gray-700 bg-gray-800 p-3 shadow-2xl ${align === 'right' ? 'right-0' : 'left-0'}`}>
           <p className="mb-2 px-1 text-xs font-semibold uppercase tracking-wide text-gray-500">Actions à faire</p>
           <ul className="space-y-1">
             {items.map((item) => (
