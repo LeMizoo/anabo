@@ -211,6 +211,7 @@ export async function POST(request: Request) {
               estimatedLitres: estimateSnapshot.fuelEstimate.estimatedLitres,
               vehicleCount: estimateSnapshot.fuelEstimate.vehicleCount,
               totalCostMGA: estimateSnapshot.fuelEstimate.totalCostMGA,
+              included: !!estimateSnapshot.fuelIncluded,
             }
           : null,
       }

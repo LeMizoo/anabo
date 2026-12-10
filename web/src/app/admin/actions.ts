@@ -610,9 +610,10 @@ export async function saveQuotePayment(formData: FormData) {
   // Ventilation (comptabilité) : si au moins une part est saisie, le total en est la somme.
   const vehicleAmount = amount('vehicleAmount', 'Montant de la location')
   const driverAmount = amount('driverAmount', 'Indemnité chauffeur')
+  const fuelAmount = amount('fuelAmount', 'Carburant')
   const otherAmount = amount('otherAmount', 'Autres frais')
-  const hasSplit = vehicleAmount !== null || driverAmount !== null || otherAmount !== null
-  const total = hasSplit ? (vehicleAmount ?? 0) + (driverAmount ?? 0) + (otherAmount ?? 0) : raw ? Number(raw) : null
+  const hasSplit = vehicleAmount !== null || driverAmount !== null || fuelAmount !== null || otherAmount !== null
+  const total = hasSplit ? (vehicleAmount ?? 0) + (driverAmount ?? 0) + (fuelAmount ?? 0) + (otherAmount ?? 0) : raw ? Number(raw) : null
   if (total !== null && (!Number.isSafeInteger(total) || total < 0 || total > 1_000_000_000)) {
     throw new Error('Montant du devis invalide.')
   }
@@ -625,6 +626,7 @@ export async function saveQuotePayment(formData: FormData) {
       quoteCurrency: total === null ? null : currency,
       vehicleAmount: hasSplit ? vehicleAmount ?? 0 : null,
       driverAmount: hasSplit ? driverAmount ?? 0 : null,
+      fuelAmount: hasSplit ? fuelAmount ?? 0 : null,
       otherAmount: hasSplit ? otherAmount ?? 0 : null,
     },
   })

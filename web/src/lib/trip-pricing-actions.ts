@@ -130,6 +130,7 @@ export async function calculateTripVehiclePriceAction(
           estimatedLitres: result.fuelEstimate.estimatedLitres,
           vehicleCount: result.fuelEstimate.vehicleCount,
           totalCostMGA: result.fuelEstimate.totalCostMGA,
+          included: !!result.fuelIncluded,
         }
       : null,
     promotion: applied

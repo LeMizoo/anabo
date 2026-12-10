@@ -17,9 +17,9 @@ const COPY = {
     ref: 'Référence', issued: 'Établi le', client: 'Client', trip: 'Votre voyage', details: 'Détail du devis', amounts: 'Montants', payment: 'Paiement de l’acompte', conditions: 'Conditions',
     name: 'Nom', email: 'E-mail', phone: 'Téléphone', country: 'Pays', service: 'Prestation', circuit: 'Circuit', dates: 'Dates', duration: 'Durée', travellers: 'Voyageurs', vehicle: 'Véhicule', driver: 'Chauffeur-guide',
     days: (n: number) => `${n} jour${n > 1 ? 's' : ''}`, adults: (a: number, c: number) => `${a} adulte${a > 1 ? 's' : ''}${c ? `, ${c} enfant${c > 1 ? 's' : ''}` : ''}`,
-    toDefine: 'à définir', vehicleRental: 'Location du véhicule', driverAllowance: 'Indemnité du chauffeur-guide', otherFees: 'Autres frais', total: 'Montant total', deposit: (p: number) => `Acompte (${p} %)`, balance: 'Solde', notSet: 'Montant communiqué par message',
+    toDefine: 'à définir', vehicleRental: 'Location du véhicule', driverAllowance: 'Indemnité du chauffeur-guide', fuelLine: 'Carburant', otherFees: 'Autres frais', total: 'Montant total', deposit: (p: number) => `Acompte (${p} %)`, balance: 'Solde', notSet: 'Montant communiqué par message',
     method: 'Moyen de paiement', number: 'Numéro', holder: 'Titulaire', payRef: 'Motif à indiquer', depositFinal: 'La réservation devient définitive à réception de l’acompte.',
-    fuel: 'Le carburant n’est pas inclus : il reste à la charge du client, y compris pendant les éventuels jours de retour à vide.', fuelEstimate: (a: string, l: string, d: string) => `Estimation indicative du carburant : ${a} (environ ${l} L pour ${d} km).`,
+    fuel: 'Le carburant est compris dans le montant (circuit, retour à vide et déplacements pendant les visites). Les droits d’accès aux visites et les entrées de parcs restent à la charge du client.', fuelEstimate: (a: string, l: string, d: string) => `Carburant calculé : ${a} (environ ${l} L pour ${d} km).`,
     cancel: 'Annulation : possible selon la procédure si le devis est accepté au moins 15 jours calendaires avant le départ. En cas de départ anticipé, les jours non utilisés ne sont pas remboursés. Conditions complètes : roadtrip.anabo.mg/fr/annulation',
     change: 'Après acceptation, un changement de circuit ou de dates n’est possible qu’en cas de force majeure ; pendant le séjour, uniquement d’un commun accord.',
     receiptNo: 'Reçu n°', paymentDetail: 'Détail du paiement', paidOn: 'Date du paiement', receivedFrom: 'Reçu de', forQuote: 'Pour le devis', kind: 'Nature', amount: 'Montant', received: 'Montant encaissé', txRef: 'Référence de la transaction', note: 'Note', mobileMoney: 'Mobile Money',
@@ -32,9 +32,9 @@ const COPY = {
     ref: 'Reference', issued: 'Issued on', client: 'Client', trip: 'Your trip', details: 'Quote details', amounts: 'Amounts', payment: 'Deposit payment', conditions: 'Terms',
     name: 'Name', email: 'Email', phone: 'Phone', country: 'Country', service: 'Service', circuit: 'Tour', dates: 'Dates', duration: 'Duration', travellers: 'Travellers', vehicle: 'Vehicle', driver: 'Driver-guide',
     days: (n: number) => `${n} day${n > 1 ? 's' : ''}`, adults: (a: number, c: number) => `${a} adult${a > 1 ? 's' : ''}${c ? `, ${c} child${c > 1 ? 'ren' : ''}` : ''}`,
-    toDefine: 'to be confirmed', vehicleRental: 'Vehicle rental', driverAllowance: 'Driver-guide allowance', otherFees: 'Other fees', total: 'Total amount', deposit: (p: number) => `Deposit (${p}%)`, balance: 'Balance', notSet: 'Amount sent by message',
+    toDefine: 'to be confirmed', vehicleRental: 'Vehicle rental', driverAllowance: 'Driver-guide allowance', fuelLine: 'Fuel', otherFees: 'Other fees', total: 'Total amount', deposit: (p: number) => `Deposit (${p}%)`, balance: 'Balance', notSet: 'Amount sent by message',
     method: 'Payment method', number: 'Number', holder: 'Account holder', payRef: 'Reference to quote', depositFinal: 'Your booking becomes final once the deposit is received.',
-    fuel: 'Fuel is not included: it is paid by the client, including during any empty-return days.', fuelEstimate: (a: string, l: string, d: string) => `Indicative fuel estimate: ${a} (about ${l} L for ${d} km).`,
+    fuel: 'Fuel is included in the amount (tour, empty return and driving during visits). Entrance fees for visits and parks are paid by the client.', fuelEstimate: (a: string, l: string, d: string) => `Fuel calculated: ${a} (about ${l} L for ${d} km).`,
     cancel: 'Cancellation: possible under the procedure if the quote is accepted at least 15 calendar days before departure. Unused days are not refunded in case of early departure. Full terms: roadtrip.anabo.mg/en/annulation',
     change: 'After acceptance, a change of tour or dates is only possible in case of force majeure; during the stay, only by mutual agreement.',
     receiptNo: 'Receipt no.', paymentDetail: 'Payment details', paidOn: 'Payment date', receivedFrom: 'Received from', forQuote: 'For quote', kind: 'Type', amount: 'Amount', received: 'Amount received', txRef: 'Transaction reference', note: 'Note', mobileMoney: 'Mobile Money',
@@ -47,9 +47,9 @@ const COPY = {
     ref: 'Riferimento', issued: 'Emesso il', client: 'Cliente', trip: 'Il tuo viaggio', details: 'Dettaglio del preventivo', amounts: 'Importi', payment: 'Pagamento dell’acconto', conditions: 'Condizioni',
     name: 'Nome', email: 'E-mail', phone: 'Telefono', country: 'Paese', service: 'Servizio', circuit: 'Circuito', dates: 'Date', duration: 'Durata', travellers: 'Viaggiatori', vehicle: 'Veicolo', driver: 'Autista-guida',
     days: (n: number) => `${n} giorn${n > 1 ? 'i' : 'o'}`, adults: (a: number, c: number) => `${a} adult${a > 1 ? 'i' : 'o'}${c ? `, ${c} bambin${c > 1 ? 'i' : 'o'}` : ''}`,
-    toDefine: 'da definire', vehicleRental: 'Noleggio del veicolo', driverAllowance: 'Indennità dell’autista-guida', otherFees: 'Altre spese', total: 'Importo totale', deposit: (p: number) => `Acconto (${p}%)`, balance: 'Saldo', notSet: 'Importo comunicato via messaggio',
+    toDefine: 'da definire', vehicleRental: 'Noleggio del veicolo', driverAllowance: 'Indennità dell’autista-guida', fuelLine: 'Carburante', otherFees: 'Altre spese', total: 'Importo totale', deposit: (p: number) => `Acconto (${p}%)`, balance: 'Saldo', notSet: 'Importo comunicato via messaggio',
     method: 'Metodo di pagamento', number: 'Numero', holder: 'Intestatario', payRef: 'Causale da indicare', depositFinal: 'La prenotazione diventa definitiva al ricevimento dell’acconto.',
-    fuel: 'Il carburante non è incluso: è a carico del cliente, anche durante gli eventuali giorni di rientro a vuoto.', fuelEstimate: (a: string, l: string, d: string) => `Stima indicativa del carburante: ${a} (circa ${l} L per ${d} km).`,
+    fuel: 'Il carburante è compreso nell’importo (circuito, rientro a vuoto e spostamenti durante le visite). I biglietti d’ingresso alle visite e ai parchi sono a carico del cliente.', fuelEstimate: (a: string, l: string, d: string) => `Carburante calcolato: ${a} (circa ${l} L per ${d} km).`,
     cancel: 'Cancellazione: possibile secondo la procedura se il preventivo è accettato almeno 15 giorni di calendario prima della partenza. In caso di partenza anticipata, i giorni non usufruiti non sono rimborsati. Condizioni complete: roadtrip.anabo.mg/it/annulation',
     change: 'Dopo l’accettazione, un cambio di circuito o di date è possibile solo in caso di forza maggiore; durante il soggiorno, solo di comune accordo.',
     receiptNo: 'Ricevuta n.', paymentDetail: 'Dettaglio del pagamento', paidOn: 'Data del pagamento', receivedFrom: 'Ricevuto da', forQuote: 'Per il preventivo', kind: 'Tipo', amount: 'Importo', received: 'Importo incassato', txRef: 'Riferimento della transazione', note: 'Nota', mobileMoney: 'Mobile Money',
@@ -133,9 +133,10 @@ export async function buildQuotePdf(ctx: QuoteDocumentContext) {
   if (typeof q.quoteTotalAmount === 'number') {
     const deposit = depositAmount(q.quoteTotalAmount, ctx.settings.depositPercent)
     const lines: [string, string, ('strong' | 'accent')?][] = []
-    if (q.vehicleAmount !== null || q.driverAmount !== null || q.otherAmount !== null) {
+    if (q.vehicleAmount !== null || q.driverAmount !== null || q.fuelAmount !== null || q.otherAmount !== null) {
       if (q.vehicleAmount) lines.push([t.vehicleRental, money(q.vehicleAmount)])
       if (q.driverAmount) lines.push([t.driverAllowance, money(q.driverAmount)])
+      if (q.fuelAmount) lines.push([t.fuelLine, money(q.fuelAmount)])
       if (q.otherAmount) lines.push([t.otherFees, money(q.otherAmount)])
     }
     lines.push([t.total, money(q.quoteTotalAmount), 'strong'])

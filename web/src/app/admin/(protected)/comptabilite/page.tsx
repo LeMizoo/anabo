@@ -80,7 +80,7 @@ export default async function AccountingPage({ searchParams }: Props) {
           <h1 className="mt-1 text-3xl font-bold text-gray-900">Comptabilité</h1>
           <p className="mt-1 max-w-3xl text-sm text-gray-500">
             Voyages au statut « Confirmé » dont le départ a lieu dans l’année. Acompte = {data.depositPercent} % du total ; solde = total − acompte ;
-            encaissé = acomptes et soldes marqués reçus. La ventilation (location, indemnité, autres frais) se saisit dans la fiche de chaque demande.
+            encaissé = acomptes et soldes marqués reçus. Total d’un devis = location + indemnité du chauffeur (part A) + carburant (part B). La ventilation (location, indemnité, carburant, autres frais) se saisit dans la fiche de chaque demande.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -104,6 +104,7 @@ export default async function AccountingPage({ searchParams }: Props) {
           lines={[
             ['Location véhicules', multi(T, 'vehicle')],
             ['Indemnités chauffeurs', multi(T, 'driver')],
+            ['Carburant', multi(T, 'fuel')],
             ['Autres frais', multi(T, 'other')],
             ...(hasUnsplit ? [['Non ventilé', multi(T, 'unsplit')] as [string, string]] : []),
             ['Voyages', `${counted}`],
@@ -142,7 +143,7 @@ export default async function AccountingPage({ searchParams }: Props) {
       )}
       {data.unsplitTrips.length > 0 && (
         <div className="rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-blue-950">
-          <strong>{data.unsplitTrips.length} voyage(s) non ventilé(s)</strong> : leur montant compte dans le chiffre d’affaires, mais pas dans la location, les indemnités ni les autres frais.
+          <strong>{data.unsplitTrips.length} voyage(s) non ventilé(s)</strong> : leur montant compte dans le chiffre d’affaires, mais pas dans la location, les indemnités, le carburant ni les autres frais.
           Renseignez la ventilation dans la fiche :{' '}
           {data.unsplitTrips.map((t, i) => (
             <span key={t.id}>{i > 0 && ', '}<Link href={`/admin/demandes/${t.id}`} className="font-semibold underline">{t.reference}</Link></span>
@@ -152,8 +153,25 @@ export default async function AccountingPage({ searchParams }: Props) {
 
       <section className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
         <h2 className="border-b border-gray-200 bg-gray-50 px-5 py-3 text-sm font-semibold uppercase tracking-wide text-gray-700">Par mois ({year})</h2>
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[820px] text-left text-sm">
+        <ul className="divide-y divide-gray-100 sm:hidden">
+          {[...data.months.filter((m) => m.byCurrency.length).map((m) => ({ label: MONTHS[m.month], list: m.byCurrency, total: false })), { label: 'Total', list: T, total: true }].map((row) => (
+            <li key={row.label} className={`px-4 py-3 text-sm ${row.total ? 'bg-gray-50' : ''}`}>
+              <div className="flex items-baseline justify-between gap-3 font-semibold text-gray-900">
+                <span>{row.label} <span className="font-normal text-gray-500">· {row.list.reduce((n, c) => n + c.trips, 0)} voyage(s)</span></span>
+                <span>{row.list.length ? multi(row.list, 'total') : '—'}</span>
+              </div>
+              {row.list.length > 0 && (
+                <dl className="mt-1 grid grid-cols-2 gap-x-4 text-xs text-gray-600">
+                  {([['Location', 'vehicle'], ['Indemnités', 'driver'], ['Carburant', 'fuel'], ['Autres', 'other'], ['Encaissé', 'collected'], ['Reste', 'remaining']] as const).map(([label, key]) => (
+                    <div key={key} className="flex justify-between gap-2"><dt>{label}</dt><dd className="text-gray-900">{multi(row.list, key)}</dd></div>
+                  ))}
+                </dl>
+              )}
+            </li>
+          ))}
+        </ul>
+        <div className="hidden overflow-x-auto sm:block">
+          <table className="w-full min-w-[900px] text-left text-sm">
             <thead className="text-xs uppercase text-gray-500">
               <tr>
                 <th className="px-4 py-2 font-medium">Mois</th>
@@ -161,6 +179,7 @@ export default async function AccountingPage({ searchParams }: Props) {
                 <th className="px-3 py-2 text-right font-medium">Chiffre d’affaires</th>
                 <th className="px-3 py-2 text-right font-medium">Location</th>
                 <th className="px-3 py-2 text-right font-medium">Indemnités</th>
+                <th className="px-3 py-2 text-right font-medium">Carburant</th>
                 <th className="px-3 py-2 text-right font-medium">Autres</th>
                 <th className="px-3 py-2 text-right font-medium">Encaissé</th>
                 <th className="px-4 py-2 text-right font-medium">Reste</th>
@@ -176,12 +195,13 @@ export default async function AccountingPage({ searchParams }: Props) {
                       <td className="px-3 py-2 text-right">{multi(row.list, 'total')}</td>
                       <td className="px-3 py-2 text-right">{multi(row.list, 'vehicle')}</td>
                       <td className="px-3 py-2 text-right">{multi(row.list, 'driver')}</td>
+                      <td className="px-3 py-2 text-right">{multi(row.list, 'fuel')}</td>
                       <td className="px-3 py-2 text-right">{multi(row.list, 'other')}</td>
                       <td className="px-3 py-2 text-right">{multi(row.list, 'collected')}</td>
                       <td className="px-4 py-2 text-right">{multi(row.list, 'remaining')}</td>
                     </>
                   ) : (
-                    Array.from({ length: 6 }, (_, i) => <td key={i} className="px-3 py-2 text-right">—</td>)
+                    Array.from({ length: 7 }, (_, i) => <td key={i} className="px-3 py-2 text-right">—</td>)
                   )}
                 </tr>
               ))}
@@ -246,7 +266,7 @@ export default async function AccountingPage({ searchParams }: Props) {
                       <p className="text-xs text-gray-600">
                         Total <strong className="text-gray-900">{money(t.total, t.currency)}</strong>
                         {t.split ? (
-                          <> = location {money(t.vehicle, t.currency)} + indemnité {money(t.driverPart, t.currency)}{t.other ? <> + autres {money(t.other, t.currency)}</> : null}</>
+                          <> = location {money(t.vehicle, t.currency)} + indemnité {money(t.driverPart, t.currency)}{t.fuel ? <> + carburant {money(t.fuel, t.currency)}</> : null}{t.other ? <> + autres {money(t.other, t.currency)}</> : null}</>
                         ) : (
                           <span className="text-blue-800"> · non ventilé</span>
                         )}

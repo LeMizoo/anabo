@@ -72,17 +72,19 @@ export default async function PricingPage({ searchParams }: Props) {
   let fuelSettings: {
     pricePerLitreMGA: number
     averageConsumptionLPer100Km: number
+    mgaPerEur: number | null
   } | null = null
   let fuelSettingsUnavailable = false
   try {
     const storedFuelSettings = await prisma.fuelPricingSettings.findUnique({
       where: { id: 'default' },
-      select: { pricePerLitreMGA: true, averageConsumptionLPer100Km: true },
+      select: { pricePerLitreMGA: true, averageConsumptionLPer100Km: true, mgaPerEur: true },
     })
     fuelSettings = storedFuelSettings
       ? {
           pricePerLitreMGA: storedFuelSettings.pricePerLitreMGA,
           averageConsumptionLPer100Km: Number(storedFuelSettings.averageConsumptionLPer100Km),
+          mgaPerEur: storedFuelSettings.mgaPerEur,
         }
       : null
   } catch (error) {
@@ -238,22 +240,27 @@ export default async function PricingPage({ searchParams }: Props) {
 
         <form action={saveFuelPricingSettings} className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4">
           <div className="mb-3">
-            <h3 className="font-semibold text-amber-950">Paramètres de l’estimation carburant</h3>
+            <h3 className="font-semibold text-amber-950">Carburant (compris dans le prix)</h3>
             <p className="mt-1 text-sm text-amber-900">
-              Estimation affichée à part du prix de location. Distance estimée = distances des circuits choisis (champ Sanity « Distance totale du circuit ») + distance du retour à vide + 200 km par circuit pour les visites et déplacements locaux.
+              Une journée = location du véhicule + indemnité du chauffeur (30 €) : c’est la part A. Le carburant (part B) s’y ajoute : total du devis = A + B. Distance = distances des circuits choisis (champ Sanity « Distance totale du circuit ») + distance du retour à vide + 200 km par circuit pour les visites et déplacements locaux.
             </p>
             {fuelSettingsUnavailable && (
               <p className="mt-2 text-sm font-medium text-red-800">
-                Paramètres non disponibles : exécutez d’abord la migration 0014 dans phpMyAdmin.
+                Paramètres non disponibles : exécutez d’abord les migrations 0014 et 0023 dans phpMyAdmin.
               </p>
             )}
             {!fuelSettingsUnavailable && !fuelSettings && (
               <p className="mt-2 text-sm font-medium text-amber-900">
-                Valeurs initiales proposées : 4 800 MGA/L et 16 L/100 km. Enregistrez-les pour activer le calcul.
+                Valeurs initiales proposées : 4 200 MGA/L et 16 L/100 km. Enregistrez-les pour activer le calcul.
               </p>
             )}
           </div>
-          <div className="grid gap-3 sm:grid-cols-3 sm:items-end">
+          {fuelSettings && !fuelSettings.mgaPerEur && (
+            <p className="mb-3 rounded-lg bg-white p-2 text-sm font-semibold text-red-800">
+              Taux « 1 € = … Ar » vide : le carburant n’est pas encore ajouté aux devis en euros.
+            </p>
+          )}
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 sm:items-end">
             <label className="text-sm font-medium text-gray-700">
               Prix du litre (MGA)
               <input
@@ -263,7 +270,7 @@ export default async function PricingPage({ searchParams }: Props) {
                 min="1"
                 max="1000000"
                 step="1"
-                defaultValue={fuelSettings?.pricePerLitreMGA ?? 4800}
+                defaultValue={fuelSettings?.pricePerLitreMGA ?? 4200}
                 required
               />
             </label>
@@ -280,6 +287,20 @@ export default async function PricingPage({ searchParams }: Props) {
                 required
               />
             </label>
+            <label className="text-sm font-medium text-gray-700">
+              Taux fixe : 1 € = … Ar
+              <input
+                className={input}
+                name="mgaPerEur"
+                type="number"
+                min="1"
+                max="1000000"
+                step="1"
+                inputMode="numeric"
+                placeholder="À renseigner"
+                defaultValue={fuelSettings?.mgaPerEur ?? ''}
+              />
+            </label>
             <button className={button}>Enregistrer les paramètres carburant</button>
           </div>
         </form>
@@ -292,7 +313,7 @@ export default async function PricingPage({ searchParams }: Props) {
             >
               <form
                 action={saveVehicleType}
-                className="grid gap-3 md:grid-cols-2 xl:grid-cols-7 xl:items-end"
+                className="grid grid-cols-2 gap-3 xl:grid-cols-7 xl:items-end"
               >
                 <input
                   type="hidden"
@@ -311,7 +332,7 @@ export default async function PricingPage({ searchParams }: Props) {
                   />
                 </label>
 
-                <label className="text-sm font-medium text-gray-700">
+                <label className="col-span-2 text-sm font-medium text-gray-700 xl:col-span-1">
                   Catégorie
                   <input
                     className={input}
@@ -379,7 +400,7 @@ export default async function PricingPage({ searchParams }: Props) {
                   </select>
                 </label>
 
-                <div className="flex flex-wrap items-center gap-3">
+                <div className="col-span-2 flex flex-wrap items-center gap-3 xl:col-span-1">
                   <label className="flex items-center gap-2 text-sm text-gray-700">
                     <input
                       type="checkbox"
@@ -399,7 +420,7 @@ export default async function PricingPage({ searchParams }: Props) {
                   </label>
                 </div>
 
-                <div className="flex flex-wrap gap-2 md:col-span-2 xl:col-span-7">
+                <div className="col-span-2 flex flex-wrap gap-2 xl:col-span-7">
                   <button className={button}>
                     Enregistrer
                   </button>
@@ -447,7 +468,7 @@ export default async function PricingPage({ searchParams }: Props) {
 
           <form
             action={saveVehicleType}
-            className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-6 xl:items-end"
+            className="mt-4 grid grid-cols-2 gap-3 xl:grid-cols-6 xl:items-end"
           >
             <label className="text-sm font-medium text-gray-700">
               Code interne
@@ -460,7 +481,7 @@ export default async function PricingPage({ searchParams }: Props) {
               />
             </label>
 
-            <label className="text-sm font-medium text-gray-700">
+            <label className="col-span-2 text-sm font-medium text-gray-700 xl:col-span-1">
               Catégorie
               <input
                 className={input}
@@ -528,7 +549,7 @@ export default async function PricingPage({ searchParams }: Props) {
               </select>
             </label>
 
-            <div className="flex flex-wrap items-center gap-4 md:col-span-2 xl:col-span-6">
+            <div className="col-span-2 flex flex-wrap items-center gap-4 xl:col-span-6">
               <label className="flex items-center gap-2 text-sm text-gray-700">
                 <input
                   type="checkbox"

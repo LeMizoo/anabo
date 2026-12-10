@@ -20,7 +20,7 @@ export async function validateCalculatedAmountAction(formData: FormData) {
   if (!calc) throw new Error('Montant impossible à calculer : choisissez le véhicule et la durée.')
   await prisma.quoteRequest.update({
     where: { id: quoteId },
-    data: { quoteTotalAmount: calc.total, quoteCurrency: calc.currency, vehicleAmount: calc.vehicle, driverAmount: calc.driver, otherAmount: 0 },
+    data: { quoteTotalAmount: calc.total, quoteCurrency: calc.currency, vehicleAmount: calc.vehicle, driverAmount: calc.driver, fuelAmount: calc.fuel, otherAmount: 0 },
   })
   revalidatePath(`/admin/demandes/${quoteId}`)
   revalidatePath('/admin/demandes')

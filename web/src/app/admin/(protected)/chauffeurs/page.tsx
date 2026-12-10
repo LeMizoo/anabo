@@ -135,17 +135,17 @@ export default async function DriversPage({ searchParams }: Props) {
         </form>
       </details>
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
-          <p className="text-sm text-gray-500">Chauffeurs actifs</p>
+      <div className="grid grid-cols-3 gap-2 sm:gap-3">
+        <div className="rounded-xl border border-gray-200 bg-white p-3 shadow-sm sm:p-4">
+          <p className="text-xs leading-tight text-gray-500 sm:text-sm">Chauffeurs actifs</p>
           <p className="text-2xl font-bold text-gray-900">{report.activeDrivers}</p>
         </div>
-        <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
-          <p className="text-sm text-gray-500">Dont renforts temporaires</p>
+        <div className="rounded-xl border border-gray-200 bg-white p-3 shadow-sm sm:p-4">
+          <p className="text-xs leading-tight text-gray-500 sm:text-sm">Dont renforts temporaires</p>
           <p className="text-2xl font-bold text-gray-900">{drivers.filter((d) => d.active && d.isTemporary).length}</p>
         </div>
-        <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
-          <p className="text-sm text-gray-500">Voyages à venir affectés</p>
+        <div className="rounded-xl border border-gray-200 bg-white p-3 shadow-sm sm:p-4">
+          <p className="text-xs leading-tight text-gray-500 sm:text-sm">Voyages à venir affectés</p>
           <p className="text-2xl font-bold text-gray-900">{drivers.reduce((n, d) => n + upcomingFor(d.id).length, 0)}</p>
         </div>
       </div>

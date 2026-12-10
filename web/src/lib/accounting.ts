@@ -6,7 +6,7 @@ import { parseVehicleEstimateSnapshot } from '@/lib/trip-pricing'
  * Ventilation proposée d'après l'estimation enregistrée avec la demande
  * (location et indemnité, retours à vide compris). null si aucune estimation exploitable.
  */
-export function estimateSplit(estimateDetails: string | null): { vehicle: number; driver: number } | null {
+export function estimateSplit(estimateDetails: string | null): { vehicle: number; driver: number; fuel: number } | null {
   if (!estimateDetails) return null
   let e
   try {
@@ -22,7 +22,7 @@ export function estimateSplit(estimateDetails: string | null): { vehicle: number
   const returnDays = e.emptyReturn?.returnDays ?? 0
   const returnVehicle = typeof e.emptyReturn?.vehicleCost === 'number' ? e.emptyReturn.vehicleCost : returnDays * e.pricePerDay * count
   const returnDriver = typeof e.emptyReturn?.driverCost === 'number' ? e.emptyReturn.driverCost : returnDays * rate * count
-  return { vehicle: Math.round(vehicleCost + returnVehicle), driver: Math.round(driverCost + returnDriver) }
+  return { vehicle: Math.round(vehicleCost + returnVehicle), driver: Math.round(driverCost + returnDriver), fuel: Math.round(e.fuelCost ?? 0) }
 }
 
 /** Ligne comptable d'un voyage confirmé (montants entiers, dans la devise du devis). */
@@ -40,6 +40,7 @@ export type AccountingTrip = {
   split: boolean
   vehicle: number
   driverPart: number
+  fuel: number
   other: number
   deposit: number
   depositPaidAt: Date | null
@@ -59,6 +60,7 @@ export type CurrencyTotals = {
   total: number
   vehicle: number
   driver: number
+  fuel: number
   other: number
   unsplit: number
   depositCollected: number
@@ -76,7 +78,7 @@ function sumByCurrency(list: AccountingTrip[]): CurrencyTotals[] {
   for (const t of list) {
     if (t.total === null) continue
     const c = map.get(t.currency) || {
-      currency: t.currency, trips: 0, total: 0, vehicle: 0, driver: 0, other: 0, unsplit: 0,
+      currency: t.currency, trips: 0, total: 0, vehicle: 0, driver: 0, fuel: 0, other: 0, unsplit: 0,
       depositCollected: 0, balanceCollected: 0, collected: 0, remaining: 0, driverPaid: 0, driverDue: 0,
     }
     c.trips += 1
@@ -84,6 +86,7 @@ function sumByCurrency(list: AccountingTrip[]): CurrencyTotals[] {
     if (t.split) {
       c.vehicle += t.vehicle
       c.driver += t.driverPart
+      c.fuel += t.fuel
       c.other += t.other
       if (t.driverPaidAt) c.driverPaid += t.driverPart
       else c.driverDue += t.driverPart
@@ -119,7 +122,7 @@ export async function getAccounting(year: number) {
       select: {
         id: true, reference: true, firstName: true, lastName: true, circuitTitle: true, circuitSlug: true,
         startDate: true, confirmedAt: true, createdAt: true, quoteTotalAmount: true, quoteCurrency: true,
-        vehicleAmount: true, driverAmount: true, otherAmount: true, driverPaidAt: true, assignedDriverId: true,
+        vehicleAmount: true, driverAmount: true, fuelAmount: true, otherAmount: true, driverPaidAt: true, assignedDriverId: true,
         depositPaidAt: true, balancePaidAt: true, archivedAt: true,
       },
     }),
@@ -129,7 +132,7 @@ export async function getAccounting(year: number) {
 
   const trips: AccountingTrip[] = quotes.map((q) => {
     const total = q.quoteTotalAmount ?? null
-    const split = total !== null && (q.vehicleAmount !== null || q.driverAmount !== null || q.otherAmount !== null)
+    const split = total !== null && (q.vehicleAmount !== null || q.driverAmount !== null || q.fuelAmount !== null || q.otherAmount !== null)
     const deposit = total ? depositAmount(total, settings.depositPercent) ?? 0 : 0
     const balance = total ? Math.max(total - deposit, 0) : 0
     const collected = (q.depositPaidAt ? deposit : 0) + (q.balancePaidAt ? balance : 0)
@@ -145,6 +148,7 @@ export async function getAccounting(year: number) {
       split,
       vehicle: q.vehicleAmount ?? 0,
       driverPart: q.driverAmount ?? 0,
+      fuel: q.fuelAmount ?? 0,
       other: q.otherAmount ?? 0,
       deposit,
       depositPaidAt: q.depositPaidAt,

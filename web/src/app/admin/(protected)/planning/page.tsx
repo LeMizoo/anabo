@@ -128,17 +128,17 @@ export default async function PlanningPage({ searchParams }: Props) {
         </Link>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
-          <p className="text-sm text-gray-500">Voyages confirmés à venir</p>
-          <p className="mt-1 text-3xl font-bold text-gray-900">{upcomingConfirmed.length}</p>
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-4">
+        <div className="rounded-xl border border-gray-200 bg-white p-3 shadow-sm sm:p-5">
+          <p className="text-xs leading-tight text-gray-500 sm:text-sm">Voyages confirmés à venir</p>
+          <p className="mt-1 text-2xl font-bold sm:text-3xl text-gray-900">{upcomingConfirmed.length}</p>
         </div>
-        <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
-          <p className="text-sm text-gray-500">Jours de route réservés</p>
-          <p className="mt-1 text-3xl font-bold text-gray-900">{busyDays}</p>
+        <div className="rounded-xl border border-gray-200 bg-white p-3 shadow-sm sm:p-5">
+          <p className="text-xs leading-tight text-gray-500 sm:text-sm">Jours de route réservés</p>
+          <p className="mt-1 text-2xl font-bold sm:text-3xl text-gray-900">{busyDays}</p>
         </div>
-        <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
-          <p className="text-sm text-gray-500">Prochain départ</p>
+        <div className="col-span-2 rounded-xl border border-gray-200 bg-white p-3 shadow-sm sm:col-span-1 sm:p-5">
+          <p className="text-xs leading-tight text-gray-500 sm:text-sm">Prochain départ</p>
           <p className="mt-1 text-lg font-bold text-gray-900">
             {next ? `${fmt(next.start)} — ${next.client}` : 'Aucun'}
           </p>

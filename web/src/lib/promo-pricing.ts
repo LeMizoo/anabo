@@ -25,10 +25,13 @@ export function specialTotalFor(snapshot: TripVehiclePriceSnapshot, promotion: P
   const rate = promotion.specialRates[snapshot.vehicleCode]
   if (Number.isInteger(rate) && rate > 0 && rate < snapshot.pricePerDay) {
     const vehicleDays = snapshot.days + snapshot.emptyReturn.returnDays
-    const total = vehicleDays * rate * snapshot.vehicleCount + snapshot.driverCost + snapshot.emptyReturn.driverCost
+    // Le carburant (B) n'est jamais remisé : il est ajouté tel quel
+    const total = vehicleDays * rate * snapshot.vehicleCount + snapshot.driverCost + snapshot.emptyReturn.driverCost + (snapshot.fuelCost ?? 0)
     return { total, basis: 'rate' }
   }
-  return { total: snapshot.total - Math.round((snapshot.total * promotion.percent) / 100), basis: 'percent' }
+  const fuel = snapshot.fuelCost ?? 0
+  const rental = snapshot.total - fuel
+  return { total: rental - Math.round((rental * promotion.percent) / 100) + fuel, basis: 'percent' }
 }
 
 /** Promotion applicable : tous les circuits choisis sont couverts (ou offre valable pour tous les circuits). */

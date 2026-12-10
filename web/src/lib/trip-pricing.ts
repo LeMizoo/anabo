@@ -57,12 +57,19 @@ export type FuelEstimateSnapshot = {
   consumptionLPer100Km: number
   vehicleCount: number
   totalCostMGA: number
+  /** Taux fixe du super-admin (1 € = mgaPerEur Ar) ; null si non réglé */
+  mgaPerEur?: number | null
+  /** Carburant converti dans la devise du devis (arrondi à l'unité) ; null si aucun taux */
+  totalCostEUR?: number | null
 }
 
 export type PublicFuelEstimate = Pick<
   FuelEstimateSnapshot,
   'totalDistanceKm' | 'estimatedLitres' | 'vehicleCount' | 'totalCostMGA'
->
+> & {
+  /** true : le carburant est déjà compris dans le total affiché */
+  included?: boolean
+}
 
 export type TripVehiclePriceSnapshot = {
   vehicleId: string
@@ -79,6 +86,10 @@ export type TripVehiclePriceSnapshot = {
   driverCost: number
   emptyReturn: EmptyReturnBreakdown
   fuelEstimate: FuelEstimateSnapshot | null
+  /** Part carburant comprise dans le total (devise du devis) ; 0 si non calculable (B) */
+  fuelCost?: number
+  /** true : le carburant est compris dans total ; false : il sera ajouté au devis final */
+  fuelIncluded?: boolean
   total: number
 }
 
@@ -414,6 +425,7 @@ async function calculateFuelEstimate(
         select: {
           pricePerLitreMGA: true,
           averageConsumptionLPer100Km: true,
+          mgaPerEur: true,
         },
       }),
     ])
@@ -460,6 +472,9 @@ async function calculateFuelEstimate(
       throw new Error('Résultat du calcul carburant invalide.')
     }
 
+    const mgaPerEur = Number.isSafeInteger(settings.mgaPerEur) && (settings.mgaPerEur ?? 0) > 0 ? settings.mgaPerEur : null
+    const totalCostEUR = mgaPerEur ? Math.round(totalCostMGA / mgaPerEur) : null
+
     return {
       circuitDistanceKm,
       emptyReturnDistanceKm,
@@ -470,6 +485,8 @@ async function calculateFuelEstimate(
       consumptionLPer100Km,
       vehicleCount: input.vehicleCount,
       totalCostMGA,
+      mgaPerEur,
+      totalCostEUR,
     }
   } catch (error) {
     console.error('[trip-pricing] Échec du calcul carburant ; estimation à confirmer manuellement :', error)
@@ -525,10 +542,12 @@ export async function getTripDurationEstimate(input: {
 
 /**
  * Calcule le prix complet côté serveur :
- * - vehicleCost = days * pricePerDay * vehicleCount
- * - driverCost = days * 30 * vehicleCount
- * - returnCost = (returnDays * pricePerDay + returnDays * 30) * vehicleCount
- * - total = vehicleCost + driverCost + returnCost
+ * - (A) une journée = location du véhicule + indemnité du chauffeur (30 €), pour le nombre total de jours :
+ *   vehicleCost = days * pricePerDay * vehicleCount ; driverCost = days * 30 * vehicleCount
+ *   returnCost = (returnDays * pricePerDay + returnDays * 30) * vehicleCount
+ * - (B) carburant = (distance des circuits + retour à vide + 200 km de visites par circuit)
+ *   × consommation (16 L/100 km) × prix du litre (4 200 Ar), converti au taux fixe du super-admin
+ * - total = A + B (B vaut 0 et fuelIncluded = false tant qu'il n'est pas calculable)
  *
  * La capacité du véhicule est informative uniquement.
  * Le nombre de véhicules n'est jamais augmenté automatiquement.
@@ -603,7 +622,9 @@ export async function calculateTripVehiclePrice(input: {
     returnInfo.returnDays * DRIVER_DAILY_RATE_EUR * input.vehicleCount
   const returnTotal = returnVehicleCost + returnDriverCost
 
-  const total = vehicleCost + driverCost + returnTotal
+  const fuelCost = vehicle.currency === 'EUR' && typeof fuelEstimate?.totalCostEUR === 'number' ? fuelEstimate.totalCostEUR : 0
+  const fuelIncluded = fuelCost > 0
+  const total = vehicleCost + driverCost + returnTotal + fuelCost
 
   if (
     !Number.isSafeInteger(vehicleCost) ||
@@ -641,6 +662,8 @@ export async function calculateTripVehiclePrice(input: {
       total: returnTotal,
     },
     fuelEstimate,
+    fuelCost,
+    fuelIncluded,
     total,
   }
 }

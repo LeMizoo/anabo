@@ -54,10 +54,14 @@ export async function saveFuelPricingSettings(formData: FormData) {
     throw new Error('Consommation invalide (0,01 à 100 L/100 km, deux décimales maximum).')
   }
 
+  // Taux fixe 1 € = … Ar : vide = carburant non ajouté aux devis en euros.
+  const rateRaw = readText(formData, 'mgaPerEur').replace(/\s/g, '')
+  const mgaPerEur = rateRaw ? readPositiveInteger(rateRaw, 'Taux 1 € = … Ar', 1_000_000) : null
+
   await prisma.fuelPricingSettings.upsert({
     where: { id: 'default' },
-    create: { id: 'default', pricePerLitreMGA, averageConsumptionLPer100Km },
-    update: { pricePerLitreMGA, averageConsumptionLPer100Km },
+    create: { id: 'default', pricePerLitreMGA, averageConsumptionLPer100Km, mgaPerEur },
+    update: { pricePerLitreMGA, averageConsumptionLPer100Km, mgaPerEur },
   })
 
   revalidatePath('/admin/prix')

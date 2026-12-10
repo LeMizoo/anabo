@@ -1,3 +1,4 @@
+import { LinkSelect } from '@/components/admin/LinkSelect'
 import { formatMgDateTime, formatTimestamp, formatTripDate } from '@/lib/datetime'
 import { auth } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
@@ -245,7 +246,12 @@ export default async function AdminDemandesPage({ searchParams }: Props) {
         </div>
       </div>
 
-      <nav aria-label="Filtrer les demandes" className="mb-4 flex flex-wrap gap-2">
+      <LinkSelect
+        label="Afficher"
+        className="mb-3 sm:hidden"
+        options={tabs.map((tab) => ({ label: `${tab.label}${tab.count !== null ? ` (${tab.count})` : ''}`, href: tab.href, active: tab.active }))}
+      />
+      <nav aria-label="Filtrer les demandes" className="mb-4 hidden flex-wrap gap-2 sm:flex">
         {tabs.map((tab) => (
           <Link
             key={tab.label}
@@ -269,28 +275,37 @@ export default async function AdminDemandesPage({ searchParams }: Props) {
       <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
         <div className="flex-1">
           <QuoteFilters />
-          <form method="get" className="-mt-3 mb-2 flex flex-wrap items-end gap-3 rounded-xl border border-gray-200 bg-white p-3 text-sm shadow-sm">
+          <form method="get" className="-mt-3 mb-2 grid grid-cols-2 items-end gap-2 rounded-xl border border-gray-200 bg-white p-3 text-sm shadow-sm sm:flex sm:flex-wrap sm:gap-3">
             {archivesView && <input type="hidden" name="vue" value="archives" />}
             {search && <input type="hidden" name="q" value={search} />}
             {isQuoteStatus(status) && <input type="hidden" name="status" value={status} />}
-            <label className="text-gray-600">Prestation
-              <select name="type" defaultValue={typeFilter || ''} className="ml-2 rounded-lg border border-gray-300 px-2 py-1.5">
+            <label className="text-xs text-gray-600 sm:text-sm">Prestation
+              <select name="type" defaultValue={typeFilter || ''} className="mt-1 block w-full rounded-lg border border-gray-300 px-2 py-1.5 sm:ml-2 sm:mt-0 sm:inline-block sm:w-auto">
                 <option value="">Toutes</option>
                 {SERVICE_TYPES.map((value) => <option key={value} value={value}>{SERVICE_TYPE_LABELS[value].fr}</option>)}
               </select>
             </label>
-            <label className="text-gray-600">Origine
-              <select name="source" defaultValue={sourceFilter || ''} className="ml-2 rounded-lg border border-gray-300 px-2 py-1.5">
+            <label className="text-xs text-gray-600 sm:text-sm">Origine
+              <select name="source" defaultValue={sourceFilter || ''} className="mt-1 block w-full rounded-lg border border-gray-300 px-2 py-1.5 sm:ml-2 sm:mt-0 sm:inline-block sm:w-auto">
                 <option value="">Toutes</option>
                 {CONTACT_SOURCES.map((value) => <option key={value} value={value}>{CONTACT_SOURCE_LABELS[value]}</option>)}
               </select>
             </label>
-            <button type="submit" className="rounded-lg bg-ink px-3 py-1.5 font-semibold text-white hover:bg-ink-soft">Filtrer</button>
+            <button type="submit" className="col-span-2 rounded-lg bg-ink px-3 py-2 font-semibold text-white hover:bg-ink-soft sm:col-span-1 sm:py-1.5">Filtrer</button>
             {(typeFilter || sourceFilter) && <a href={buildUrl({ type: null, source: null, page: null })} className="text-gray-500 underline">Effacer</a>}
           </form>
         </div>
         {!archivesView && (
-          <div className="flex flex-wrap items-center gap-2 text-sm">
+          <>
+          <LinkSelect
+            label="Trier"
+            className="sm:hidden"
+            options={[
+              { label: 'Plus récentes', href: buildUrl({ sort: null, page: null }), active: sortMode === 'recent' },
+              { label: 'Départ le plus proche', href: buildUrl({ sort: 'depart', page: null }), active: sortMode === 'depart' },
+            ]}
+          />
+          <div className="hidden flex-wrap items-center gap-2 text-sm sm:flex">
             <span className="text-gray-500">Trier :</span>
             <Link
               href={buildUrl({ sort: null, page: null })}
@@ -305,6 +320,7 @@ export default async function AdminDemandesPage({ searchParams }: Props) {
               Départ le plus proche
             </Link>
           </div>
+          </>
         )}
       </div>
 

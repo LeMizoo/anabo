@@ -1,5 +1,6 @@
 import { calculateTripVehiclePrice, parseVehicleEstimateSnapshot, type TripVehiclePriceSnapshot, type VehicleEstimateSnapshot } from '@/lib/trip-pricing'
 import { applyPromotionToEstimate } from '@/lib/promo-pricing'
+import { prisma } from '@/lib/prisma'
 
 /**
  * Montant calculé par la plateforme pour une demande (proposé, jamais enregistré sans validation).
@@ -10,6 +11,12 @@ export type CalculatedAmount = {
   total: number
   vehicle: number
   driver: number
+  /** (B) carburant compris dans le total ; 0 si non calculable */
+  fuel: number
+  /** Détail du carburant : litres, distance et montant en ariary ; null si la distance du circuit est inconnue */
+  fuelDetail: { litres: number; distanceKm: number; costMGA: number; mgaPerEur: number | null } | null
+  /** Raison pour laquelle le carburant n'est pas compris : distance inconnue ou taux de change non réglé */
+  fuelMissing: 'distance' | 'rate' | null
   currency: string
   days: number
   vehicleName: string
@@ -61,6 +68,12 @@ function split(e: TripVehiclePriceSnapshot) {
   return { vehicle, driver }
 }
 
+/** Taux fixe du super-admin (Prix et véhicules) : 1 € = mgaPerEur Ar. */
+async function currentMgaPerEur(): Promise<number | null> {
+  const settings = await prisma.fuelPricingSettings.findUnique({ where: { id: 'default' }, select: { mgaPerEur: true } }).catch(() => null)
+  return settings?.mgaPerEur && settings.mgaPerEur > 0 ? settings.mgaPerEur : null
+}
+
 export async function calculateQuoteAmount(q: QuoteForAmount): Promise<CalculatedAmount | null> {
   const snapshot = parseSnapshot(q.estimateDetails)
   const days = currentDays(q, snapshot)
@@ -85,33 +98,52 @@ export async function calculateQuoteAmount(q: QuoteForAmount): Promise<Calculate
   }
   if (!estimate) return null
 
-  // Tarif spécial : départ éligible seulement
+  // (A) location + indemnité, sans carburant
+  const rentalTotal = estimate.total - (estimate.fuelCost ?? 0)
+
+  // (B) carburant : ne dépend pas de la durée ; repris de la demande si le recalcul ne peut pas l'estimer
+  const fuelSource = estimate.fuelEstimate ?? snapshot?.fuelEstimate ?? null
+  const fuelScale = fuelSource && fuelSource.vehicleCount > 0 ? vehicleCount / fuelSource.vehicleCount : 1
+  const mgaPerEur = await currentMgaPerEur()
+  const fuelMGA = fuelSource ? Math.round(fuelSource.totalCostMGA * fuelScale) : null
+  const fuel = fuelMGA !== null && mgaPerEur && estimate.currency === 'EUR' ? Math.round(fuelMGA / mgaPerEur) : 0
+  const fuelDetail = fuelSource && fuelMGA !== null
+    ? { litres: Math.round(fuelSource.estimatedLitres * fuelScale * 10) / 10, distanceKm: fuelSource.totalDistanceKm, costMGA: fuelMGA, mgaPerEur }
+    : null
+  const fuelMissing: CalculatedAmount['fuelMissing'] = fuel > 0 ? null : fuelSource ? 'rate' : 'distance'
+
+  // Tarif spécial : départ éligible seulement ; la remise porte sur la location, jamais sur le carburant
   const start = q.acceptedStartDate || q.startDate
   let promotion: CalculatedAmount['promotion'] = null
-  let total = estimate.total
-  const applied = unchanged && snapshot?.promotion
-    ? snapshot.promotion
-    : await applyPromotionToEstimate(estimate, { circuitSlugs: q.circuitSlug ? [q.circuitSlug] : [], startDate: start ? start.toISOString().slice(0, 10) : null }).catch(() => null)
-  if (applied && applied.eligible === true && applied.specialTotal < estimate.total) {
-    promotion = { title: applied.title, normalTotal: estimate.total }
-    total = applied.specialTotal
+  let rental = rentalTotal
+  const stored = unchanged && snapshot?.promotion ? snapshot.promotion : null
+  const applied = stored
+    ? { ...stored, specialTotal: stored.specialTotal - (snapshot?.fuelCost ?? 0) }
+    : await applyPromotionToEstimate({ ...estimate, fuelCost: 0, total: rentalTotal }, { circuitSlugs: q.circuitSlug ? [q.circuitSlug] : [], startDate: start ? start.toISOString().slice(0, 10) : null }).catch(() => null)
+  if (applied && applied.eligible === true && applied.specialTotal < rentalTotal) {
+    promotion = { title: applied.title, normalTotal: rentalTotal + fuel }
+    rental = applied.specialTotal
   }
+  const total = rental + fuel
 
   const parts = split(estimate)
   // Avec un tarif spécial, l'indemnité du chauffeur reste entière : la réduction porte sur la location
-  const driver = Math.min(parts.driver, total)
-  const vehicle = Math.max(0, total - driver)
+  const driver = Math.min(parts.driver, rental)
+  const vehicle = Math.max(0, rental - driver)
   const emptyReturnDays = estimate.emptyReturn?.returnDays ?? 0
   return {
     total,
     vehicle,
     driver,
+    fuel,
+    fuelDetail,
+    fuelMissing,
     currency: estimate.currency,
     days,
     vehicleName: estimate.vehicleName,
     emptyReturnDays,
     promotion,
     recalculated: !unchanged,
-    basis: `${days} j × ${vehicleCount} ${estimate.vehicleName}${emptyReturnDays ? ` + ${emptyReturnDays} j de retour à vide` : ''}${promotion ? ` · tarif spécial « ${promotion.title} »` : ''}`,
+    basis: `${days} j × ${vehicleCount} ${estimate.vehicleName}${emptyReturnDays ? ` + ${emptyReturnDays} j de retour à vide` : ''}${fuel ? ` + carburant` : ''}${promotion ? ` · tarif spécial « ${promotion.title} »` : ''}`,
   }
 }

@@ -127,6 +127,8 @@ model QuoteRequest {
   vehicleAmount    Int?
   driverAmount     Int?
   otherAmount      Int?
+  /// Part carburant du montant total (même devise que le devis)
+  fuelAmount       Int?
   // Indemnité reversée au chauffeur affecté
   driverPaidAt     DateTime?
 
@@ -209,8 +211,10 @@ model EmptyReturnRule {
 
 model FuelPricingSettings {
   id                         String   @id @default("default") @db.VarChar(30)
-  pricePerLitreMGA           Int      @default(4800)
+  pricePerLitreMGA           Int      @default(4200)
   averageConsumptionLPer100Km Decimal  @default(16.00) @db.Decimal(6, 2)
+  /// Taux fixe saisi par le super-admin : 1 € = mgaPerEur Ar (carburant converti et ajouté au devis). Vide : carburant non converti.
+  mgaPerEur                  Int?
   updatedAt                  DateTime @updatedAt
 }
 

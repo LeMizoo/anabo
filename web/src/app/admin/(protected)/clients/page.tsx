@@ -36,14 +36,14 @@ export default async function ClientsPage({ searchParams }: Props) {
         <p className="mt-1 text-sm text-gray-500">Toutes les demandes regroupées par client (même e-mail, ou même téléphone pour les dossiers sans e-mail).</p>
       </div>
 
-      <dl className="grid gap-4 sm:grid-cols-3">
+      <dl className="grid grid-cols-3 gap-2 sm:gap-4">
         {[
           ['Clients', clients.length],
           ['Avec au moins un voyage confirmé', withTrip],
           ['Plusieurs demandes', repeat],
         ].map(([label, value]) => (
-          <div key={label} className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
-            <dt className="text-xs font-medium uppercase tracking-wide text-gray-500">{label}</dt>
+          <div key={label} className="rounded-xl border border-gray-200 bg-white p-3 shadow-sm sm:p-4">
+            <dt className="text-[11px] font-medium uppercase leading-tight tracking-wide text-gray-500 sm:text-xs">{label}</dt>
             <dd className="mt-1 text-2xl font-bold text-gray-900">{value}</dd>
           </div>
         ))}
@@ -57,7 +57,24 @@ export default async function ClientsPage({ searchParams }: Props) {
         </button>
       </form>
 
-      <div className="overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm">
+      <ul className="divide-y divide-gray-100 rounded-xl border border-gray-200 bg-white shadow-sm sm:hidden">
+        {rows.length === 0 && <li className="px-4 py-8 text-center text-sm text-gray-500">Aucun client{search ? ' ne correspond à cette recherche' : ''}.</li>}
+        {rows.map((c) => (
+          <li key={c.key}>
+            <Link href={`/admin/clients/${encodeURIComponent(c.key)}`} className="block px-4 py-3 text-sm hover:bg-gray-50">
+              <span className="flex items-center justify-between gap-2">
+                <span className="inline-flex min-w-0 items-center gap-2 font-semibold text-blue-700"><UserRound className="h-4 w-4 shrink-0" aria-hidden="true" /> <span className="truncate">{c.name || '—'}</span></span>
+                <span className="shrink-0 text-xs text-gray-500">{formatTripDate(c.lastActivity)}</span>
+              </span>
+              <span className="mt-0.5 block truncate text-xs text-gray-600">{[c.email, c.phone, c.country].filter(Boolean).join(' · ')}</span>
+              <span className="mt-1 block text-xs text-gray-700">
+                {c.quotes} demande(s) · {c.confirmed} confirmée(s){Object.keys(c.revenue).length ? ` · ${Object.entries(c.revenue).map(([cur, total]) => formatAmount(total, cur)).join(' + ')}` : ''}
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <div className="hidden overflow-x-auto rounded-xl border border-gray-200 bg-white shadow-sm sm:block">
         <table className="min-w-full divide-y divide-gray-200 text-sm">
           <thead className="bg-gray-50 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
             <tr>

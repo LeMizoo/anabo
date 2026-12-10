@@ -249,11 +249,12 @@ export default async function AdminDemandeDetailPage({ params }: Props) {
       (quote.acceptedEndDate?.getTime() ?? null) !== (quote.endDate?.getTime() ?? null))
 
   // Ventilation comptable : saisie, sinon proposée d'après l'estimation.
-  const hasSplit = quote.vehicleAmount !== null || quote.driverAmount !== null || quote.otherAmount !== null
+  const hasSplit = quote.vehicleAmount !== null || quote.driverAmount !== null || quote.fuelAmount !== null || quote.otherAmount !== null
   const proposedSplit = hasSplit ? null : estimateSplit(quote.estimateDetails)
   const splitDefault = {
     vehicle: quote.vehicleAmount ?? proposedSplit?.vehicle ?? '',
     driver: quote.driverAmount ?? proposedSplit?.driver ?? '',
+    fuel: quote.fuelAmount ?? proposedSplit?.fuel ?? '',
     other: quote.otherAmount ?? (proposedSplit ? 0 : ''),
   }
 
@@ -385,7 +386,7 @@ export default async function AdminDemandeDetailPage({ params }: Props) {
             </p>
           </div>
           <div className="flex shrink-0 flex-col gap-2 print:hidden">
-            <div className="flex flex-wrap gap-2 lg:justify-end">
+            <div className="grid grid-cols-3 gap-2 text-center sm:flex sm:flex-wrap lg:justify-end">
               <a
                 href={`https://wa.me/${whatsappDigits(quote.phone)}?text=${encodeURIComponent(`Bonjour ${quote.firstName}, je reviens vers vous concernant votre demande ${quote.reference}.`)}`}
                 target="_blank"
@@ -399,7 +400,7 @@ export default async function AdminDemandeDetailPage({ params }: Props) {
                 <a href={`mailto:${quote.email}?subject=${encodeURIComponent(`Votre demande ${quote.reference}`)}`} className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50">E-mail</a>
               )}
             </div>
-            <div className="flex flex-wrap gap-2 lg:justify-end">
+            <div className="hidden flex-wrap gap-2 sm:flex lg:justify-end">
               <PrintButton />
               <a href={`/admin/demandes/${quote.id}/pdf/devis`} target="_blank" rel="noopener" className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50">Devis PDF</a>
               {quote.depositPaidAt && (
@@ -411,6 +412,24 @@ export default async function AdminDemandeDetailPage({ params }: Props) {
                 <button type="submit" className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50">{quote.archivedAt ? 'Désarchiver' : 'Archiver'}</button>
               </form>
             </div>
+            <details className="group relative sm:hidden">
+              <summary className="flex cursor-pointer list-none items-center justify-between rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-semibold text-gray-700">
+                Autres actions (PDF, archiver…)
+                <span aria-hidden="true" className="transition group-open:rotate-180">▾</span>
+              </summary>
+              <div className="mt-2 grid grid-cols-2 gap-2 [&>*]:w-full [&_button]:w-full [&_a]:block [&_a]:text-center">
+                <PrintButton />
+                <a href={`/admin/demandes/${quote.id}/pdf/devis`} target="_blank" rel="noopener" className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50">Devis PDF</a>
+                {quote.depositPaidAt && (
+                  <a href={`/admin/demandes/${quote.id}/pdf/reservation`} target="_blank" rel="noopener" className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50">Réservation PDF</a>
+                )}
+                <form action={quote.archivedAt ? unarchiveQuotes : archiveQuotes}>
+                  <input type="hidden" name="ids" value={quote.id} />
+                  <input type="hidden" name="returnTo" value={`/admin/demandes/${quote.id}`} />
+                  <button type="submit" className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50">{quote.archivedAt ? 'Désarchiver' : 'Archiver'}</button>
+                </form>
+              </div>
+            </details>
           </div>
         </div>
       </header>
@@ -522,6 +541,7 @@ export default async function AdminDemandeDetailPage({ params }: Props) {
                     {hasSplit && quote.quoteTotalAmount !== null && (
                       <p className="text-xs text-gray-700">
                         Location {formatAmount(quote.vehicleAmount ?? 0, currencyCode)} · indemnité {formatAmount(quote.driverAmount ?? 0, currencyCode)}
+                        {quote.fuelAmount ? ` · carburant ${formatAmount(quote.fuelAmount, currencyCode)}` : ''}
                         {quote.otherAmount ? ` · autres ${formatAmount(quote.otherAmount, currencyCode)}` : ''}
                       </p>
                     )}
@@ -1008,16 +1028,15 @@ export default async function AdminDemandeDetailPage({ params }: Props) {
                         </p>
                       )}
                       <div className="mt-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
-                        <p>⛽ Carburant non inclus dans la location : à la charge du client pendant tout le voyage, y compris les transferts et les jours de retour à vide.</p>
                         {vehicleEstimate.fuelEstimate ? (
-                          <p className="mt-1 font-semibold">
-                            Estimation séparée : {formatMoney(vehicleEstimate.fuelEstimate.totalCostMGA, 'MGA')} (environ {vehicleEstimate.fuelEstimate.estimatedLitres} L pour {vehicleEstimate.fuelEstimate.totalDistanceKm} km, {vehicleEstimate.fuelEstimate.vehicleCount} véhicule(s)). À confirmer avant envoi du devis.
+                          <p className="font-semibold">
+                            ⛽ Carburant : {formatMoney(vehicleEstimate.fuelEstimate.totalCostMGA, 'MGA')} (environ {vehicleEstimate.fuelEstimate.estimatedLitres} L pour {vehicleEstimate.fuelEstimate.totalDistanceKm} km, {vehicleEstimate.fuelEstimate.vehicleCount} véhicule(s))
+                            {vehicleEstimate.fuelIncluded ? ` · compris dans le total : ${formatMoney(vehicleEstimate.fuelCost ?? 0, vehicleEstimate.currency)}` : ' · pas encore ajouté au total (taux « 1 € = … Ar » manquant dans Prix et véhicules)'}
                           </p>
                         ) : (
-                          <p className="mt-1 font-semibold">
-                            À confirmer par Vonjy dans le devis : une distance ou un paramètre carburant manque.
-                          </p>
+                          <p className="font-semibold">⛽ Carburant à calculer à la main : distance du circuit inconnue.</p>
                         )}
+                        <p className="mt-1">Droits d&apos;accès aux visites et entrées de parcs : à la charge du client.</p>
                       </div>
                     </section>
                   )}
@@ -1239,10 +1258,11 @@ export default async function AdminDemandeDetailPage({ params }: Props) {
               <section id="montant" className="scroll-mt-24 rounded-xl border border-gray-200 bg-white p-6 shadow-sm text-sm">
                 <h2 className="text-lg font-semibold">Montant du devis</h2>
                 <p className="mb-3 text-xs text-gray-500">Le seul endroit où se règle le montant total : il sert à l’acompte, aux reçus, aux PDF et à la comptabilité.</p>
-                <dl className="grid gap-3 sm:grid-cols-4">
-                  <div className="rounded-lg bg-blue-50 p-3"><dt className="text-xs text-blue-900">Montant total</dt><dd className="mt-1 text-xl font-bold text-blue-900">{quote.quoteTotalAmount !== null ? formatAmount(quote.quoteTotalAmount, currencyCode) : <span className="text-base text-red-700">non saisi</span>}</dd></div>
+                <dl className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+                  <div className="col-span-2 rounded-lg bg-blue-50 p-3 lg:col-span-1"><dt className="text-xs text-blue-900">Montant total</dt><dd className="mt-1 text-xl font-bold text-blue-900">{quote.quoteTotalAmount !== null ? formatAmount(quote.quoteTotalAmount, currencyCode) : <span className="text-base text-red-700">non saisi</span>}</dd></div>
                   <div className="rounded-lg bg-gray-50 p-3"><dt className="text-xs text-gray-500">Location véhicule</dt><dd className="mt-1 font-semibold text-gray-900">{hasSplit ? formatAmount(quote.vehicleAmount ?? 0, currencyCode) : '—'}</dd></div>
                   <div className="rounded-lg bg-gray-50 p-3"><dt className="text-xs text-gray-500">Indemnité chauffeur</dt><dd className="mt-1 font-semibold text-gray-900">{hasSplit ? formatAmount(quote.driverAmount ?? 0, currencyCode) : '—'}</dd></div>
+                  <div className="rounded-lg bg-gray-50 p-3"><dt className="text-xs text-gray-500">Carburant</dt><dd className="mt-1 font-semibold text-gray-900">{hasSplit ? formatAmount(quote.fuelAmount ?? 0, currencyCode) : '—'}</dd></div>
                   <div className="rounded-lg bg-gray-50 p-3"><dt className="text-xs text-gray-500">Autres frais</dt><dd className="mt-1 font-semibold text-gray-900">{hasSplit ? formatAmount(quote.otherAmount ?? 0, currencyCode) : '—'}</dd></div>
                 </dl>
                 <p className="mt-3 text-gray-700">
@@ -1259,8 +1279,21 @@ export default async function AdminDemandeDetailPage({ params }: Props) {
                   </p>
                   <p className="mt-1 text-xs text-blue-900">
                     {calculated.basis} · location {formatAmount(calculated.vehicle, calculated.currency)} · indemnité {formatAmount(calculated.driver, calculated.currency)}
+                    {calculated.fuel > 0 ? ` · carburant ${formatAmount(calculated.fuel, calculated.currency)}` : ''}
                     {calculated.recalculated ? ' · recalculé avec la durée et le véhicule actuels de la fiche' : ' · estimation de la demande'}
                   </p>
+                  {calculated.fuelDetail && (
+                    <p className="mt-1 text-xs text-blue-900">
+                      Carburant : {calculated.fuelDetail.distanceKm.toLocaleString('fr-FR')} km (circuit + retour à vide + 200 km de visites) · {calculated.fuelDetail.litres.toLocaleString('fr-FR')} L · {formatAmount(calculated.fuelDetail.costMGA, 'MGA')}
+                      {calculated.fuelDetail.mgaPerEur ? ` · 1 € = ${calculated.fuelDetail.mgaPerEur.toLocaleString('fr-FR')} Ar` : ''}
+                    </p>
+                  )}
+                  {calculated.fuelMissing === 'rate' && (
+                    <p className="mt-1 text-xs font-semibold text-amber-800">Carburant non compris : réglez le taux « 1 € = … Ar » dans Prix et véhicules (super admin).</p>
+                  )}
+                  {calculated.fuelMissing === 'distance' && (
+                    <p className="mt-1 text-xs font-semibold text-amber-800">Carburant non compris : distance du circuit inconnue (sur mesure). Saisissez-le à la main dans la ventilation.</p>
+                  )}
                   {quote.quoteTotalAmount !== null && (
                     <p className="mt-1 text-xs font-semibold text-amber-800">
                       Différent du montant enregistré ({formatAmount(quote.quoteTotalAmount, currencyCode)}) : validez le montant calculé ou gardez le vôtre (remise, sur mesure, extras…).
@@ -1298,6 +1331,11 @@ export default async function AdminDemandeDetailPage({ params }: Props) {
                         <label className="text-xs font-medium text-gray-700">
                           Indemnité chauffeur
                           <input name="driverAmount" type="number" min={0} step={1} defaultValue={splitDefault.driver}
+                            className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-2 py-1.5 text-sm" />
+                        </label>
+                        <label className="text-xs font-medium text-gray-700">
+                          Carburant
+                          <input name="fuelAmount" type="number" min={0} step={1} defaultValue={splitDefault.fuel}
                             className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-2 py-1.5 text-sm" />
                         </label>
                         <label className="text-xs font-medium text-gray-700">

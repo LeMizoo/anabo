@@ -8,6 +8,7 @@ type PrepQuote = Parameters<typeof calculateQuoteAmount>[0] &
     quoteCurrency: string | null
     vehicleAmount: number | null
     driverAmount: number | null
+    fuelAmount: number | null
     otherAmount: number | null
   }
 
@@ -16,9 +17,9 @@ export async function quoteDraftFor(q: PrepQuote, calculated?: CalculatedAmount 
   const settings = await getPaymentSettings()
   const calc = calculated === undefined ? await calculateQuoteAmount(q).catch(() => null) : calculated
   const amount = q.quoteTotalAmount !== null
-    ? { total: q.quoteTotalAmount, currency: q.quoteCurrency || 'EUR', vehicle: q.vehicleAmount, driver: q.driverAmount, other: q.otherAmount, emptyReturnDays: calc?.emptyReturnDays ?? null }
+    ? { total: q.quoteTotalAmount, currency: q.quoteCurrency || 'EUR', vehicle: q.vehicleAmount, driver: q.driverAmount, fuel: q.fuelAmount, other: q.otherAmount, emptyReturnDays: calc?.emptyReturnDays ?? null }
     : calc
-      ? { total: calc.total, currency: calc.currency, vehicle: calc.vehicle, driver: calc.driver, other: 0, emptyReturnDays: calc.emptyReturnDays }
+      ? { total: calc.total, currency: calc.currency, vehicle: calc.vehicle, driver: calc.driver, fuel: calc.fuel, other: 0, emptyReturnDays: calc.emptyReturnDays }
       : null
   return buildQuoteDraft(q, amount, settings)
 }

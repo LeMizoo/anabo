@@ -116,9 +116,10 @@ export default async function PromotionsAdminPage({ searchParams }: Props) {
                     <input type="checkbox" name="active" defaultChecked={rate?.active ?? false} disabled={!tableReady} className="h-4 w-4 accent-[#D2540F]" />
                     Active sur le site
                   </label>
-                  <fieldset className="w-full rounded-lg border border-gray-200 p-3">
-                    <legend className="px-1 text-xs font-semibold uppercase tracking-wide text-gray-500">Tarifs promotionnels par jour (facultatif)</legend>
-                    <p className="mb-2 text-xs text-gray-500">Remplace le prix journalier du véhicule (voyage et retour à vide). Laisser vide pour appliquer la réduction en pourcentage. L’indemnité du chauffeur ne change pas.</p>
+                  <details className="group w-full rounded-lg border border-gray-200 p-3" open={Object.keys(rate?.specialRates ?? {}).length > 0 || !!rate?.showSpecialPrice}>
+                    <summary className="flex cursor-pointer list-none items-center justify-between text-xs font-semibold uppercase tracking-wide text-gray-500">Tarifs promotionnels par jour (facultatif)<span aria-hidden="true" className="transition group-open:rotate-180">▾</span></summary>
+                    <div className="mt-2">
+                    <p className="mb-2 text-xs text-gray-500">Remplace le prix journalier du véhicule (voyage et retour à vide). Laisser vide pour appliquer la réduction en pourcentage. L’indemnité du chauffeur et le carburant ne changent pas.</p>
                     <div className="grid gap-3 sm:grid-cols-3">
                       {vehicles.map((vehicle) => (
                         <label key={vehicle.code} className="text-sm text-gray-700">
@@ -131,7 +132,8 @@ export default async function PromotionsAdminPage({ searchParams }: Props) {
                       <input type="checkbox" name="showSpecialPrice" defaultChecked={rate?.showSpecialPrice ?? false} disabled={!tableReady} className="h-4 w-4 accent-[#D2540F]" />
                       Afficher « Tarif spécial dès X € » sur le site
                     </label>
-                  </fieldset>
+                    </div>
+                  </details>
                   <FormSubmitButton label="Enregistrer" pendingLabel="Enregistrement…" className="rounded-lg bg-ink px-4 py-2 text-sm font-semibold text-white hover:bg-ink-soft disabled:opacity-60" />
                 </form>
                 {(previews.get(promotion._id) || []).length > 0 && (

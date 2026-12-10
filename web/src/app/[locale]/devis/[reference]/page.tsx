@@ -123,9 +123,12 @@ export default async function DevisPage({ params, searchParams }: Props) {
   // qu'avec le lien signé envoyé par e-mail.
   const hasValidToken = !!token && verifyQuoteToken(quote.id, token)
   let fuelEstimate: FuelEstimateSnapshot | null = null
+  let fuelIncluded = false
   if (hasValidToken && quote.estimateDetails) {
     try {
-      fuelEstimate = parseVehicleEstimateSnapshot(JSON.parse(quote.estimateDetails))?.fuelEstimate ?? null
+      const snapshot = parseVehicleEstimateSnapshot(JSON.parse(quote.estimateDetails))
+      fuelEstimate = snapshot?.fuelEstimate ?? null
+      fuelIncluded = !!snapshot?.fuelIncluded
     } catch (error) {
       console.error('[devis] Impossible de lire l’estimation carburant du devis :', error)
     }
@@ -210,7 +213,7 @@ export default async function DevisPage({ params, searchParams }: Props) {
             <p>⛽ {tq('fuelNotice')}</p>
             <p className="mt-1 font-medium">
               {fuelEstimate
-                ? tq('fuelEstimate', {
+                ? tq(quote.quoteTotalAmount !== null || fuelIncluded ? 'fuelEstimate' : 'fuelPending', {
                     amount: formatAmount(fuelEstimate.totalCostMGA, 'MGA', intlLocale),
                     litres: new Intl.NumberFormat(intlLocale, { maximumFractionDigits: 1 }).format(fuelEstimate.estimatedLitres),
                     distance: new Intl.NumberFormat(intlLocale).format(fuelEstimate.totalDistanceKm),

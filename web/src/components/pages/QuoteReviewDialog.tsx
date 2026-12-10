@@ -51,7 +51,7 @@ export function QuoteReviewDialog({
   const percent = estimate?.depositPercent ?? 30
   const intlLocale = locale === 'en' ? 'en-GB' : locale === 'it' ? 'it-IT' : 'fr-FR'
   const fuelEstimateText = estimate?.fuelEstimate
-    ? t('fuelEstimate', {
+    ? t(estimate.fuelEstimate.included ? 'fuelEstimate' : 'fuelPending', {
         amount: new Intl.NumberFormat(intlLocale, { style: 'currency', currency: 'MGA', maximumFractionDigits: 0 }).format(estimate.fuelEstimate.totalCostMGA),
         litres: new Intl.NumberFormat(intlLocale, { maximumFractionDigits: 1 }).format(estimate.fuelEstimate.estimatedLitres),
         distance: new Intl.NumberFormat(intlLocale).format(estimate.fuelEstimate.totalDistanceKm),

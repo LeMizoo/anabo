@@ -9,7 +9,6 @@ export function QuoteFilters() {
   const searchParams = useSearchParams()
   
   const [search, setSearch] = useState(searchParams.get('q') || '')
-  const currentStatus = searchParams.get('status') || ''
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault()
@@ -20,18 +19,12 @@ export function QuoteFilters() {
     router.push(`?${params.toString()}`)
   }
 
-  const handleStatusChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    const params = new URLSearchParams(searchParams.toString())
-    if (e.target.value) params.set('status', e.target.value)
-    else params.delete('status')
-    params.delete('suivi') // Un statut choisi remplace la vue « À relancer »
-    params.set('page', '1') // Retour à la page 1 lors d'un changement de filtre
-    router.push(`?${params.toString()}`)
-  }
-
   const clearFilters = () => {
     setSearch('')
-    router.push('/admin/demandes')
+    const params = new URLSearchParams(searchParams.toString())
+    params.delete('q')
+    params.delete('page')
+    router.push(`?${params.toString()}`)
   }
 
   return (
@@ -58,22 +51,7 @@ export function QuoteFilters() {
         </button>
       </form>
 
-      {/* Filtre par statut */}
-      <label htmlFor="quote-status-filter" className="sr-only">Filtrer les demandes par statut</label>
-      <select
-        id="quote-status-filter"
-        value={currentStatus}
-        onChange={handleStatusChange}
-        className="w-full cursor-pointer rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/20 sm:w-48"
-      >
-        <option value="">Tous les statuts</option>
-        <option value="NOUVEAU">Nouveau</option>
-        <option value="CONTACTE">Contacté</option>
-        <option value="DEVIS_ENVOYE">Devis envoyé</option>
-        <option value="CONFIRME">Confirmé</option>
-        <option value="PERDU">Perdu</option>
-      </select>
-      {(search || currentStatus) && (
+      {search && (
         <button
           type="button"
           onClick={clearFilters}

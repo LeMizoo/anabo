@@ -313,7 +313,7 @@ export function QuoteEstimatePanel({
   const depositText = estimate ? formatRange(estimate.depositMin, estimate.depositMax, estimate.currency, locale) : null
   const intlLocale = locale === 'en' ? 'en-GB' : locale === 'it' ? 'it-IT' : 'fr-FR'
   const fuelEstimateText = estimate?.fuelEstimate
-    ? t('fuelEstimate', {
+    ? t(estimate.fuelEstimate.included ? 'fuelEstimate' : 'fuelPending', {
         amount: formatMoney(estimate.fuelEstimate.totalCostMGA, 'MGA', locale),
         litres: new Intl.NumberFormat(intlLocale, { maximumFractionDigits: 1 }).format(estimate.fuelEstimate.estimatedLitres),
         distance: new Intl.NumberFormat(intlLocale).format(estimate.fuelEstimate.totalDistanceKm),
