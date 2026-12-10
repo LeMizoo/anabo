@@ -13,7 +13,7 @@ Site web multilingue (FR / EN / IT) de **roadtrip.anabo.mg** : location de voitu
 - **Alias** : `madagascar-roadtrip.anabo.mg`
 - **Adresse** : Antananarivo 102, Madagascar
 - **Téléphone / WhatsApp** : +261 34 14 914 54
-- **E-mail** : mytrip.mada@gmail.com
+- **E-mail** : <mytrip.mada@gmail.com>
 - **NIF / STAT** : 2000644400 / 11 2011 0 06 705
 - **Hébergeur** : Simafri (Madagascar)
 
@@ -51,9 +51,9 @@ Site web multilingue (FR / EN / IT) de **roadtrip.anabo.mg** : location de voitu
 ### Administration (`/admin`)
 
 | Page | Rôle |
-|---|---|
+| --- | --- |
 | Tableau de bord | Chiffres clés, alertes de capacité, dernières demandes, interrupteur « Protection du clic droit » (super-admin) |
-| Demandes de devis | Liste paginée (10 par page), filtres (listes déroulantes sur mobile), archivage manuel ou par règle, règle des dates dépassées (`src/lib/quote-expiry.ts` : Nouveau, Contacté ou Devis envoyé dont la date de départ est passée → « Perdu » automatiquement le lendemain, heure de Madagascar, sans message au client, note « Règle automatique » dans l’historique ; appliquée à l’ouverture de l’Admin et par le cron de rappel ; pour relancer : changer d’abord les dates, puis le statut), fiche détaillée avec « Résumé du voyage » (séjour, montant ventilé, écart avec l’estimation, acompte, solde, reste) |
+| Demandes de devis | Liste paginée (10 par page), filtres (listes déroulantes sur mobile), archivage manuel ou par règle, règle des dates dépassées (`src/lib/quote-expiry.ts` : Nouveau, Contacté ou Devis envoyé dont la date de départ est passée → « Perdu » automatiquement le lendemain, heure de Madagascar, sans message au client, note « Règle automatique » dans l’historique ; appliquée à l’ouverture de l’Admin et par le cron de rappel ; pour relancer : changer d’abord les dates, puis le statut), fiche détaillée avec « Résumé du voyage » (séjour, montant ventilé, écart avec l’estimation, acompte, solde, reste) ; règle **sans nouvelles** (même fichier) : Nouveau ou Contacté sans date de départ ni montant → liste « À relancer » de À valider après 7 jours sans signe de vie (création, modification de la fiche, échange au journal ; bouton « J’ai relancé », `src/lib/follow-up-actions.ts`), puis Perdu automatique avec note après 30 jours |
 | Nouveau dossier | Saisie d’un client arrivé par WhatsApp, téléphone, e-mail, rencontre ou recommandation (sans e-mail automatique) ; journal des échanges et négociation (prix proposé, remise, motif) sur chaque demande |
 | Clients | Demandes regroupées par client (e-mail, sinon téléphone), fiche client avec ses demandes et le journal de ses échanges |
 | Planning | Voyages confirmés et chevauchements véhicules/chauffeurs (« Mes voyages » pour un chauffeur) ; outil **Qui est libre ?** (dates du / au → chauffeurs libres ou occupés, retour à vide compris, `driverAvailability` dans `src/lib/fleet-capacity.ts`). Dans la fiche (rubrique 06), la liste des chauffeurs indique « ✓ Libre » / « ✗ Occupé » aux dates du voyage, libres en premier, avec des boutons « Affecter … » en un clic |
@@ -66,7 +66,7 @@ Site web multilingue (FR / EN / IT) de **roadtrip.anabo.mg** : location de voitu
 ### Rôles
 
 | Rôle | Accès |
-|---|---|
+| --- | --- |
 | Super-administrateur | Tout, y compris Comptabilité, Gestion du parc (prix), Paiement et acompte, Utilisateurs |
 | Administrateur | Tableau de bord, Demandes, Planning, Chauffeurs, Mon compte |
 | Chauffeur | « Mes voyages » (ses voyages confirmés et son indemnité, relié à une fiche chauffeur) et Mon compte |
@@ -78,7 +78,7 @@ Le contrôle d’accès est centralisé dans `web/src/lib/admin-access.ts` : le 
 Objectif : faire d’ANABO une véritable entreprise touristique et de location de véhicules, avec un site qui attire les clients, Sanity qui pilote les contenus marketing et un Admin qui centralise ventes et opérations.
 
 | Brique | Rôle visé |
-|---|---|
+| --- | --- |
 | Site public | Marketing, circuits, promotions, circuit de l’année, acquisition |
 | Sanity Studio | Contenus, promotions, galeries, circuit de l’année, avis |
 | My Way | Panier, comptes clients, suivi des demandes |
@@ -96,6 +96,7 @@ Objectif : faire d’ANABO une véritable entreprise touristique et de location 
 7. Tests complets et déploiement progressif.
 
 **Phase 2 réalisée (marketing)** :
+
 - **Promotions** : document Sanity « Promotion » (type d’offre, visuel, circuits, dates, textes FR/EN/IT, conditions) ; réduction **10 à 20 %** et activation dans **Admin > Promotions** (super-admin, table `PromotionRate`, migration 0017). Une offre s’affiche si elle est publiée, active et dans ses dates (`web/src/lib/marketing.ts`). Affichage : page `/[locale]/promotions` (sitemap, données structurées Offer), accueil, pastille sur les cartes, bandeau sur les circuits, module Studio « Promotions » ; le devis s’ouvre avec l’offre rappelée dans le message (`?promo=`). Réductions appliquées par Vonjy dans le devis (calcul automatique prévu en phase 3).
 - **Tarif spécial** (`web/src/lib/promo-pricing.ts`) : calculé automatiquement dans l’estimation du devis (formulaire et recalcul serveur enregistré dans `estimateDetails.promotion`, affiché dans la fiche Admin) quand tous les circuits choisis sont couverts par une promotion active. Base : **tarif promotionnel par jour du véhicule** saisi dans Admin > Promotions (remplace le prix journalier du voyage et du retour à vide ; indemnité chauffeur inchangée), sinon le pourcentage interne. **Départs éligibles** (Sanity : « Départs éligibles à partir du / jusqu’au ») : hors période, le formulaire le signale sans afficher le montant. Par défaut aucun pourcentage n’est annoncé (« Tarif spécial ») ; l’affichage « Tarif spécial dès X € » (durée de programme la plus courte, véhicule le moins cher, 1 véhicule) s’active par promotion dans l’Admin. Colonnes `specialRates` et `showSpecialPrice` : migration 0018 (le site fonctionne avant le script, avec le pourcentage).
 - **Promotions publiées** (04/12/2026) : « Saison verte : partez au Sud » (Sud et RN7, départs 15/01–31/03/2027), « Lacs et cascades : escapade à Ampefy » (départs 01/04–30/06/2027), « La saison des oiseaux » (Birding, départs 01/09–15/12/2027), en FR / EN / IT.
@@ -105,12 +106,14 @@ Objectif : faire d’ANABO une véritable entreprise touristique et de location 
 - **SEO** : données structurées TouristTrip sur chaque circuit.
 
 **Phase 3 réalisée (architecture commerciale)** (`web/src/lib/commercial.ts`) :
+
 - **Types de prestation** : Circuit, Voyage sur mesure, Location de voiture avec chauffeur, Transfert, Autre. Le formulaire de devis propose Circuit / Location avec chauffeur (estimation sur les dates, sans circuit) / Transfert (lieux de prise en charge et de dépose, tarif communiqué sur devis) ; la page Sur mesure marque ses demandes « Voyage sur mesure ».
 - **Origine du contact** : Site internet, WhatsApp, Téléphone, E-mail, Contact direct, Recommandation, Autre (+ précision). Les demandes du site sont enregistrées « Site internet ».
 - **Admin** : encadré « Prestation et origine » modifiable sur chaque demande (équipe), pastilles et filtres Prestation / Origine dans la liste, répartition sur 12 mois au tableau de bord, colonnes dans l’export CSV.
 - Demandes antérieures : colonnes vides interprétées (type déduit du circuit ou du véhicule, origine = site).
 
 **Phase 4 réalisée (suivi client et négociation)** (`web/src/lib/crm.ts`, `crm-actions.ts`, `crm-clients.ts`) :
+
 - **Nouveau dossier** (`/admin/demandes/nouvelle`, bouton dans la liste des demandes, équipe uniquement) : saisie d’un client arrivé par WhatsApp, téléphone, e-mail, rencontre ou recommandation ; e-mail facultatif (téléphone ou e-mail obligatoire), circuit, dates, voyageurs, véhicule, statut de départ « Client contacté » ou « Nouveau ». Aucun e-mail n’est envoyé à la création ; le premier échange est ajouté au journal. Le dossier suit ensuite le parcours habituel.
 - **Journal des échanges** sur chaque demande : canal (WhatsApp, Téléphone, E-mail, Rencontre, Autre), sens (le client nous a contactés / nous l’avons contacté), date (heure de Madagascar), résumé, auteur. Historique non modifiable.
 - **Négociation** sur chaque demande : prix proposé, remise et motif (obligatoire en cas de remise) ; option pour reporter « prix − remise » comme montant total du devis (base de l’acompte et de la comptabilité). Colonnes ajoutées à l’export CSV.
@@ -221,7 +224,7 @@ Les migrations Prisma sont dans `web/prisma/migrations/` (0001 à 0024) et les s
 
 ## Déploiement (production)
 
-> **Nouveau serveur depuis le 07/12/2026** : l’hébergement Simafri est passé de cPanel à **DirectAdmin** (https://web3.simafri.cloud/evo/). Le site accède à la base sur `localhost`. Le port MySQL n’est plus ouvert sur Internet : depuis un poste de développement, la base se joint par un tunnel SSH (`ssh -N -L 3307:127.0.0.1:3306 anabomg1@anabo.mg`, puis hôte `127.0.0.1`, port `3307`), après avoir ajouté sa clé dans DirectAdmin → Advanced Features → SSH Keys.
+> **Nouveau serveur depuis le 07/12/2026** : l’hébergement Simafri est passé de cPanel à **DirectAdmin** (<https://web3.simafri.cloud/evo/>). Le site accède à la base sur `localhost`. Le port MySQL n’est plus ouvert sur Internet : depuis un poste de développement, la base se joint par un tunnel SSH (`ssh -N -L 3307:127.0.0.1:3306 anabomg1@anabo.mg`, puis hôte `127.0.0.1`, port `3307`), après avoir ajouté sa clé dans DirectAdmin → Advanced Features → SSH Keys.
 >
 > **Tâche planifiée** (DirectAdmin → Cron Jobs, créée le 07/12/2026) : chaque jour à 8 h (heure de Madagascar), `curl --silent -H "x-cron-key: …" https://roadtrip.anabo.mg/api/cron/admin-reminders`. La valeur de `CRON_SECRET` est uniquement dans le `.env` du serveur.
 

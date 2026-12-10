@@ -32,6 +32,7 @@ const GUIDES: Record<string, AdminGuide> = {
     intro: 'La liste de tout ce qui attend votre clic. La plateforme prépare, vous validez : aucun e-mail ne part au client sans votre bouton.',
     sections: [
       { heading: 'Les rubriques', items: [
+        'À relancer (en orange, s’il y en a) : demandes sans date de départ ni montant, sans nouvelles depuis 7 jours. Contactez le client (boutons WhatsApp, E-mail) puis cliquez sur « J’ai relancé » : la relance est notée dans le journal.',
         'Devis à préparer : montant calculé et brouillon du devis. « Valider et envoyer » envoie le devis au client ; « Modifier » ouvre la fiche.',
         'Acomptes attendus : voyages confirmés dont l’acompte n’est pas encore reçu. « Enregistrer un paiement » ouvre la saisie du paiement et du reçu.',
         'Documents reçus des clients : pièces envoyées par le client, à consulter.',
@@ -40,6 +41,7 @@ const GUIDES: Record<string, AdminGuide> = {
       { heading: 'Règles automatiques', items: [
         'Une demande Nouveau, Contacté ou Devis envoyé dont la date de départ est passée sans confirmation est classée « Perdu » le lendemain du départ (aucun message au client, note dans l’historique).',
         'Pour relancer une telle demande : changez d’abord les dates du voyage, puis le statut.',
+        'Une demande sans date de départ ni montant passe « à relancer » après 7 jours sans échange, puis « Perdu » automatiquement après 30 jours (aucun message au client, note dans l’historique). Chaque relance notée, échange au journal ou modification de la fiche repart pour 30 jours.',
       ] },
     ],
   },

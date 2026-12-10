@@ -1,4 +1,5 @@
-import { expireOutdatedQuotes } from '@/lib/quote-expiry'
+import { STALE_FOLLOW_UP_DAYS, STALE_LOST_DAYS, expireOutdatedQuotes, findStaleIncompleteQuotes } from '@/lib/quote-expiry'
+import { noteFollowUpAction } from '@/lib/follow-up-actions'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { CheckCircle2 } from 'lucide-react'
@@ -11,7 +12,7 @@ import { sendQuoteAction, validateDraftAction } from '@/lib/quote-prep-actions'
 import { archiveQuotes } from '@/app/admin/actions'
 import { isReadyToArchive, isTripFinished } from '@/lib/trip-status'
 import { formatAmount } from '@/lib/payment-settings'
-import { formatTripDate } from '@/lib/datetime'
+import { formatMgDate, formatTripDate } from '@/lib/datetime'
 import { quoteStatusColor, quoteStatusLabel } from '@/lib/quote-status'
 import { FormSubmitButton } from '@/components/admin/FormSubmitButton'
 
@@ -25,22 +26,26 @@ const btnSend = 'rounded-lg bg-green-700 px-3 py-1.5 text-xs font-semibold text-
  * « À valider » : la plateforme prépare (montant calculé, brouillon du devis, voyages terminés, documents, acomptes),
  * l'équipe valide en un clic. Aucun e-mail ne part au client sans le bouton « Valider et envoyer ».
  */
-export default async function AValiderPage() {
+export default async function AValiderPage({ searchParams }: { searchParams: Promise<{ ok?: string; erreur?: string }> }) {
+  const { ok, erreur } = await searchParams
   const admin = await getCurrentAdmin()
   if (!admin) redirect('/admin/login')
   if (!isStaff(admin.role)) redirect('/admin/planning')
 
   await expireOutdatedQuotes()
-  const [toPrepare, confirmed, docs] = await Promise.all([
+  const [toPrepare, confirmed, docs, stale] = await Promise.all([
     prisma.quoteRequest.findMany({ where: { ...NOT_ARCHIVED, status: { in: ['NOUVEAU', 'CONTACTE'] } }, orderBy: { createdAt: 'asc' }, take: 30 }),
     prisma.quoteRequest.findMany({ where: { ...NOT_ARCHIVED, status: 'CONFIRME' }, orderBy: { startDate: 'asc' } }),
     prisma.quoteDocument
       .findMany({ where: { source: 'CLIENT', seenAt: null, deletedAt: null }, select: { quoteId: true }, distinct: ['quoteId'] })
       .catch(() => [] as { quoteId: string }[]),
+    findStaleIncompleteQuotes().catch(() => []),
   ])
+  // Les demandes à relancer ont leur propre liste : elles ne sont pas répétées dans « Devis à préparer ».
+  const staleIds = new Set(stale.map((q) => q.id))
 
   const prepared = await Promise.all(
-    toPrepare.map(async (q) => ({ q, calc: await calculateQuoteAmount(q).catch(() => null) })),
+    toPrepare.filter((q) => !staleIds.has(q.id)).map(async (q) => ({ q, calc: await calculateQuoteAmount(q).catch(() => null) })),
   )
   const toArchive = confirmed.filter((q) => isReadyToArchive(q))
   const depositsPending = confirmed.filter((q) => !q.depositPaidAt && !isTripFinished(q))
@@ -48,7 +53,7 @@ export default async function AValiderPage() {
     ? await prisma.quoteRequest.findMany({ where: { id: { in: docs.map((d) => d.quoteId) } }, select: { id: true, reference: true, firstName: true, lastName: true } })
     : []
 
-  const total = prepared.length + toArchive.length + depositsPending.length + docQuotes.length
+  const total = prepared.length + stale.length + toArchive.length + depositsPending.length + docQuotes.length
   const card = 'rounded-xl border border-gray-200 bg-white shadow-sm'
 
   return (
@@ -62,8 +67,49 @@ export default async function AValiderPage() {
         </p>
         <p className="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900">
           <strong>Règle des dates dépassées :</strong> une demande Nouveau, Contacté ou Devis envoyé dont la date de départ est passée sans confirmation est classée « Perdu » automatiquement le lendemain du départ (aucun message au client, note dans l’historique). Pour la relancer : changez d’abord les dates, puis le statut.
+          <br />
+          <strong>Règle sans nouvelles :</strong> une demande sans date de départ ni montant est « à relancer » après {STALE_FOLLOW_UP_DAYS} jours sans échange, puis classée « Perdu » automatiquement après {STALE_LOST_DAYS} jours (aucun message au client, note dans l’historique). Noter une relance repart pour {STALE_LOST_DAYS} jours.
         </p>
       </div>
+
+      {ok && <p role="status" className="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-900">{ok}</p>}
+      {erreur && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-900">{erreur}</p>}
+
+      {stale.length > 0 && (
+        <section id="av-relances" className={`${card} scroll-mt-20 border-amber-200`} aria-labelledby="av-relances-titre">
+          <h2 id="av-relances-titre" className="border-b border-amber-100 bg-amber-50/60 px-5 py-3 text-lg font-semibold">À relancer : sans date ni montant ({stale.length})</h2>
+          <ul className="divide-y divide-gray-100">
+            {stale.map((q) => {
+              const digits = q.phone.replace(/\D/g, '')
+              return (
+                <li key={q.id} className="flex flex-col gap-3 px-5 py-4 text-sm lg:flex-row lg:items-center lg:justify-between">
+                  <div className="min-w-0">
+                    <Link href={`/admin/demandes/${q.id}`} className="font-semibold text-blue-700 hover:underline">{q.firstName} {q.lastName}</Link>
+                    <span className={`ml-2 rounded-full px-2 py-0.5 text-xs font-medium ${quoteStatusColor(q.status)}`}>{quoteStatusLabel(q.status)}</span>
+                    <p className="text-gray-700">{q.circuitTitle || 'Circuit à définir'} · sans nouvelles depuis {q.idleDays} jours</p>
+                    <p className="text-xs text-amber-800">Classée « Perdu » automatiquement le {formatMgDate(q.lostOn)} sans nouvel échange.</p>
+                  </div>
+                  <div className="flex shrink-0 flex-wrap items-center gap-2">
+                    {digits && (
+                      <a href={`https://wa.me/${digits}`} target="_blank" rel="noopener noreferrer" className="rounded-lg border border-green-300 bg-white px-3 py-1.5 text-xs font-semibold text-green-800 hover:bg-green-50">WhatsApp</a>
+                    )}
+                    <a href={`mailto:${q.email}`} className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50">E-mail</a>
+                    <form action={noteFollowUpAction} className="flex items-center gap-1">
+                      <input type="hidden" name="quoteId" value={q.id} />
+                      <select name="channel" aria-label="Canal de la relance" defaultValue="WHATSAPP" className="rounded-lg border border-gray-300 bg-white px-2 py-1.5 text-xs">
+                        <option value="WHATSAPP">WhatsApp</option>
+                        <option value="EMAIL">E-mail</option>
+                        <option value="TELEPHONE">Téléphone</option>
+                      </select>
+                      <FormSubmitButton label="J’ai relancé" pendingLabel="…" className={btn} />
+                    </form>
+                  </div>
+                </li>
+              )
+            })}
+          </ul>
+        </section>
+      )}
 
       <section className={card} aria-labelledby="av-devis">
         <h2 id="av-devis" className="border-b border-gray-100 px-5 py-3 text-lg font-semibold">Devis à préparer ({prepared.length})</h2>

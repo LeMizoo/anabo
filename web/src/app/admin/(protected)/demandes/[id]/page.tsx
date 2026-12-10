@@ -1,4 +1,5 @@
-import { formatMgDateTime, formatTimestamp, formatTripDate } from '@/lib/datetime'
+import { formatMgDate, formatMgDateTime, formatTimestamp, formatTripDate } from '@/lib/datetime'
+import { EXPIRY_AUTHOR, STALE_FOLLOW_UP_DAYS, STALE_LOST_DAYS } from '@/lib/quote-expiry'
 import { auth } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { redirect, notFound } from 'next/navigation'
@@ -376,6 +377,16 @@ export default async function AdminDemandeDetailPage({ params }: Props) {
     quote.status === 'CONFIRME' && !quote.assignedDriverId && 'aucun chauffeur affecté',
     quote.status === 'CONFIRME' && quote.quoteTotalAmount !== null && !quote.depositPaidAt && 'acompte non reçu',
   ].filter(Boolean) as string[]
+  // Règle « sans nouvelles » (quote-expiry) : sans date ni montant, à relancer après 7 jours, Perdu après 30.
+  let staleHint: string | null = null
+  if (['NOUVEAU', 'CONTACTE'].includes(quote.status) && !quote.startDate && quote.quoteTotalAmount === null && !quote.archivedAt) {
+    const lastNote = (interactions || []).find((i) => i.author !== EXPIRY_AUTHOR)?.occurredAt
+    const last = Math.max(quote.createdAt.getTime(), quote.updatedAt.getTime(), quote.contactedAt?.getTime() ?? 0, lastNote?.getTime() ?? 0)
+    const idle = Math.floor((Date.now() - last) / 86_400_000)
+    if (idle >= STALE_FOLLOW_UP_DAYS) {
+      staleHint = `Sans nouvelles depuis ${idle} jours : relancez le client et notez-le dans le journal. Sinon, la demande sera classée « Perdu » automatiquement le ${formatMgDate(new Date(last + STALE_LOST_DAYS * 86_400_000))}.`
+    }
+  }
 
   return (
     <div className="max-w-6xl mx-auto space-y-6">
@@ -506,6 +517,11 @@ export default async function AdminDemandeDetailPage({ params }: Props) {
                 {summaryWarnings.length > 0 && (
                   <p role="alert" className="mb-4 rounded-lg bg-red-50 p-2.5 text-sm font-medium text-red-800">
                     À compléter : {summaryWarnings.join(' · ')}.
+                  </p>
+                )}
+                {staleHint && (
+                  <p className="-mt-2 mb-4 rounded-lg bg-amber-50 p-2.5 text-sm text-amber-900">
+                    {staleHint} <Link href="#rubrique-echanges" className="font-semibold underline">Noter une relance</Link>
                   </p>
                 )}
                 <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
