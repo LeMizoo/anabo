@@ -123,8 +123,21 @@ export async function saveVehicleType(formData: FormData) {
     active,
   }
 
+  // Jamais moins que les véhicules actifs déjà enregistrés (immatriculations) pour ce modèle.
+  const previous = id ? await prisma.vehicleType.findUnique({ where: { id }, select: { code: true } }) : null
+  try {
+    const registered = await prisma.fleetVehicle.count({ where: { vehicleTypeCode: previous?.code ?? code, active: true } })
+    if (data.fleetCount < registered) data.fleetCount = registered
+  } catch {
+    // Table de la flotte absente (migration 0024) : nombre saisi tel quel.
+  }
+
   if (id) {
     await prisma.vehicleType.update({ where: { id }, data })
+    // Code interne modifié : les véhicules de la flotte suivent leur modèle.
+    if (previous && previous.code !== code) {
+      await prisma.fleetVehicle.updateMany({ where: { vehicleTypeCode: previous.code }, data: { vehicleTypeCode: code } }).catch(() => null)
+    }
   } else {
     await prisma.vehicleType.create({ data })
   }

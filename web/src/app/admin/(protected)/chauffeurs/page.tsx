@@ -5,7 +5,7 @@ import { auth } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { getCapacityReport, tripEnd } from '@/lib/fleet-capacity'
 import { FormSubmitButton } from '@/components/admin/FormSubmitButton'
-import { deleteDriver, deleteFleetVehicle, saveDriver, saveFleetVehicle, toggleDriver, toggleFleetVehicle } from './actions'
+import { deleteDriver, saveDriver, toggleDriver } from './actions'
 
 export const dynamic = 'force-dynamic'
 
@@ -66,48 +66,6 @@ function DriverFields({ values = {} }: { values?: DriverFormValues }) {
       <label className="text-sm font-medium text-gray-700 sm:col-span-2">
         Notes internes
         <textarea name="notes" rows={2} maxLength={5000} defaultValue={values.notes || ''} className={input} />
-      </label>
-    </div>
-  )
-}
-
-function FleetFields({
-  values,
-  types,
-  drivers,
-}: {
-  values?: { id: string; vehicleTypeCode: string; registration: string; nickname: string | null; defaultDriverId: string | null; notes: string | null }
-  types: { code: string; name: string; capacity: number }[]
-  drivers: { id: string; name: string; active: boolean; isTemporary: boolean }[]
-}) {
-  return (
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-      {values?.id && <input type="hidden" name="id" value={values.id} />}
-      <label className="text-sm font-medium text-gray-700">
-        Modèle *
-        <select name="vehicleTypeCode" required defaultValue={values?.vehicleTypeCode || ''} className={input}>
-          <option value="" disabled>Choisir…</option>
-          {types.map((t) => <option key={t.code} value={t.code}>{t.name} — {t.capacity} pl.</option>)}
-        </select>
-      </label>
-      <label className="text-sm font-medium text-gray-700">
-        Immatriculation *
-        <input name="registration" required maxLength={30} placeholder="1234 TBA" defaultValue={values?.registration || ''} className={`${input} font-mono uppercase`} />
-      </label>
-      <label className="text-sm font-medium text-gray-700">
-        Chauffeur titulaire
-        <select name="defaultDriverId" defaultValue={values?.defaultDriverId || ''} className={input}>
-          <option value="">— Aucun —</option>
-          {drivers.filter((d) => d.active || d.id === values?.defaultDriverId).map((d) => <option key={d.id} value={d.id}>{d.name}{d.isTemporary ? ' (renfort)' : ''}</option>)}
-        </select>
-      </label>
-      <label className="text-sm font-medium text-gray-700">
-        Surnom (facultatif)
-        <input name="nickname" maxLength={80} placeholder="Le blanc, n° 2…" defaultValue={values?.nickname || ''} className={input} />
-      </label>
-      <label className="text-sm font-medium text-gray-700 sm:col-span-2">
-        Notes internes (entretien, assurance…)
-        <textarea name="notes" rows={2} maxLength={5000} defaultValue={values?.notes || ''} className={input} />
       </label>
     </div>
   )
@@ -187,7 +145,9 @@ export default async function DriversPage({ searchParams }: Props) {
       <section id="vehicules" className="scroll-mt-6 rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
         <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
           <h2 className="text-lg font-semibold text-gray-900">Véhicules de la flotte {units ? <span className="font-normal text-gray-500">({units.filter((u) => u.active).length} actif(s))</span> : null}</h2>
-          <p className="text-xs text-gray-500">Le nombre de véhicules par modèle (Prix et véhicules) se met à jour tout seul.</p>
+          {isSuperAdmin
+            ? <Link href="/admin/prix" className="text-sm font-semibold text-blue-700 hover:underline">Gérer les véhicules dans Prix et véhicules →</Link>
+            : <p className="text-xs text-gray-500">Les véhicules sont enregistrés par le super admin, sous chaque catégorie de Prix et véhicules.</p>}
         </div>
         {units === null ? (
           <p className="mt-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">Exécutez d’abord le script <code>0024_fleet_vehicles_phpmyadmin.sql</code> dans phpMyAdmin pour enregistrer les véhicules.</p>
@@ -195,7 +155,7 @@ export default async function DriversPage({ searchParams }: Props) {
           <>
             {units.length === 0 && (
               <p className="mt-3 rounded-lg border border-dashed border-gray-300 p-4 text-sm text-gray-600">
-                Aucun véhicule enregistré. Ajoutez chaque véhicule avec son immatriculation et son chauffeur titulaire : dans une demande, choisir le véhicule affectera aussi son chauffeur.
+                Aucun véhicule enregistré. Ils se renseignent sous chaque catégorie de Prix et véhicules (immatriculation, chauffeur titulaire) : dans une demande, choisir le véhicule affectera aussi son chauffeur.
               </p>
             )}
             {units.length > 0 && (
@@ -221,42 +181,15 @@ export default async function DriversPage({ searchParams }: Props) {
                               : 'Aucun voyage à venir.'}
                           </p>
                         </div>
-                        <div className="flex shrink-0 flex-wrap gap-2">
-                          <form action={toggleFleetVehicle}>
-                            <input type="hidden" name="id" value={u.id} />
-                            <button className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50">{u.active ? 'Désactiver' : 'Réactiver'}</button>
-                          </form>
-                          {isSuperAdmin && (
-                            <form action={deleteFleetVehicle}>
-                              <input type="hidden" name="id" value={u.id} />
-                              <button className="rounded-lg border border-red-200 bg-white px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-50">Supprimer</button>
-                            </form>
-                          )}
-                        </div>
+                        {isSuperAdmin && (
+                          <Link href={`/admin/prix?vehicule=${u.id}#categorie-${u.vehicleTypeCode}`} className="shrink-0 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50">Modifier</Link>
+                        )}
                       </div>
-                      <details className="mt-2" open={modifier === u.id}>
-                        <summary className="cursor-pointer text-sm font-medium text-blue-700">Modifier</summary>
-                        <form action={saveFleetVehicle} className="mt-3 space-y-3">
-                          <FleetFields values={u} types={vehicleTypes} drivers={drivers} />
-                          <FormSubmitButton label="Enregistrer" pendingLabel="Enregistrement…" className="rounded-lg bg-ink px-4 py-2 text-sm font-semibold text-white hover:bg-ink-soft disabled:opacity-60" />
-                        </form>
-                      </details>
                     </li>
                   )
                 })}
               </ul>
             )}
-            <details className="mt-3 rounded-lg bg-gray-50 p-3" open={units.length === 0}>
-              <summary className="cursor-pointer text-sm font-semibold text-gray-900">+ Ajouter un véhicule</summary>
-              {vehicleTypes.length === 0 ? (
-                <p className="mt-2 text-sm text-amber-800">Créez d’abord le modèle (places, prix par jour) dans Prix et véhicules.</p>
-              ) : (
-                <form action={saveFleetVehicle} className="mt-3 space-y-3">
-                  <FleetFields types={vehicleTypes} drivers={drivers} />
-                  <FormSubmitButton label="Ajouter le véhicule" pendingLabel="Ajout…" className="rounded-lg bg-ink px-4 py-2 text-sm font-semibold text-white hover:bg-ink-soft disabled:opacity-60" />
-                </form>
-              )}
-            </details>
           </>
         )}
       </section>

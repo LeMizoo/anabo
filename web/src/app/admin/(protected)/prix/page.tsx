@@ -2,6 +2,7 @@
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { auth } from '@/lib/auth'
+import { deleteFleetVehicle, saveFleetVehicle, toggleFleetVehicle } from '@/app/admin/(protected)/chauffeurs/actions'
 import { prisma } from '@/lib/prisma'
 import { sanityClient } from '@/lib/sanity'
 import {
@@ -42,7 +43,112 @@ const currencies = [
 ]
 
 type Tab = 'vehicules' | 'durees' | 'retours'
-type Props = { searchParams: Promise<{ onglet?: string; circuit?: string }> }
+type Props = { searchParams: Promise<{ onglet?: string; circuit?: string; ok?: string; erreur?: string; vehicule?: string }> }
+
+
+type FleetUnit = { id: string; vehicleTypeCode: string; registration: string; nickname: string | null; defaultDriverId: string | null; active: boolean; notes: string | null }
+type FleetDriver = { id: string; name: string; active: boolean; isTemporary: boolean }
+const fleetInput = 'mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900'
+
+function UnitFields({ code, unit, drivers }: { code: string; unit?: FleetUnit; drivers: FleetDriver[] }) {
+  return (
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      {unit && <input type="hidden" name="id" value={unit.id} />}
+      <input type="hidden" name="vehicleTypeCode" value={code} />
+      <input type="hidden" name="returnTo" value={`/admin/prix#categorie-${code}`} />
+      <label className="text-sm font-medium text-gray-700">
+        Immatriculation *
+        <input name="registration" required maxLength={30} placeholder="1234 TBA" defaultValue={unit?.registration || ''} className={`${fleetInput} font-mono uppercase`} />
+      </label>
+      <label className="text-sm font-medium text-gray-700">
+        Chauffeur titulaire
+        <select name="defaultDriverId" defaultValue={unit?.defaultDriverId || ''} className={fleetInput}>
+          <option value="">— Aucun —</option>
+          {drivers.filter((d) => d.active || d.id === unit?.defaultDriverId).map((d) => <option key={d.id} value={d.id}>{d.name}{d.isTemporary ? ' (renfort)' : ''}</option>)}
+        </select>
+      </label>
+      <label className="text-sm font-medium text-gray-700">
+        Surnom (facultatif)
+        <input name="nickname" maxLength={80} placeholder="Le blanc, n° 2…" defaultValue={unit?.nickname || ''} className={fleetInput} />
+      </label>
+      <label className="text-sm font-medium text-gray-700">
+        Notes (entretien, assurance…)
+        <input name="notes" maxLength={5000} defaultValue={unit?.notes || ''} className={fleetInput} />
+      </label>
+    </div>
+  )
+}
+
+/** Véhicules d'une catégorie : un bloc repliable par véhicule, plus un emplacement « à renseigner » par véhicule prévu. */
+function CategoryFleet({ vehicle, units, drivers, driverNameOf, openId }: {
+  vehicle: { code: string; name: string; fleetCount: number }
+  units: FleetUnit[]
+  drivers: FleetDriver[]
+  driverNameOf: Map<string, string>
+  openId?: string
+}) {
+  const activeUnits = units.filter((u) => u.active)
+  const missing = Math.max(0, vehicle.fleetCount - activeUnits.length)
+  const toFill = activeUnits.length < vehicle.fleetCount
+  return (
+    <details id={`categorie-${vehicle.code}`} className="group/fleet mt-3 scroll-mt-24 rounded-lg border border-blue-100 bg-blue-50/50" open={toFill || units.some((u) => u.id === openId)}>
+      <summary className="flex cursor-pointer list-none items-center gap-2 px-3 py-2 text-sm font-semibold text-blue-950">
+        <span className="flex-1">
+          Véhicules de cette catégorie : {activeUnits.length} / {vehicle.fleetCount} renseigné(s)
+          {missing > 0 && <span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-900">{missing} à renseigner</span>}
+        </span>
+        <span className="text-xs font-medium text-blue-700 group-open/fleet:hidden">Afficher</span>
+        <span className="hidden text-xs font-medium text-blue-700 group-open/fleet:inline">Masquer</span>
+        <span aria-hidden="true" className="text-blue-700 transition group-open/fleet:rotate-180">▾</span>
+      </summary>
+      <div className="space-y-2 border-t border-blue-100 p-3">
+        {units.map((u, i) => (
+          <details key={u.id} className={`group/unit rounded-lg border border-gray-200 bg-white ${u.active ? '' : 'opacity-60'}`} open={u.id === openId}>
+            <summary className="flex cursor-pointer list-none flex-wrap items-center gap-x-2 gap-y-1 px-3 py-2 text-sm">
+              <span className="font-semibold text-gray-900">🚙 Véhicule {i + 1} · <span className="font-mono">{u.registration}</span>{u.nickname ? <span className="font-normal text-gray-600"> ({u.nickname})</span> : null}</span>
+              <span className={u.defaultDriverId ? 'text-gray-600' : 'text-orange-700'}>· {u.defaultDriverId ? `titulaire ${driverNameOf.get(u.defaultDriverId) || '?'}` : 'sans titulaire'}</span>
+              {!u.active && <span className="rounded-full bg-gray-200 px-2 py-0.5 text-xs font-semibold text-gray-700">Inactif</span>}
+              <span aria-hidden="true" className="ml-auto text-gray-500 transition group-open/unit:rotate-180">▾</span>
+            </summary>
+            <div className="border-t border-gray-100 p-3">
+              <form action={saveFleetVehicle} className="space-y-3">
+                <UnitFields code={vehicle.code} unit={u} drivers={drivers} />
+                <button className="rounded-lg bg-ink px-4 py-2 text-sm font-semibold text-white hover:bg-ink-soft">Enregistrer</button>
+              </form>
+              <div className="mt-3 flex flex-wrap gap-3 border-t border-gray-100 pt-3 text-sm">
+                <form action={toggleFleetVehicle}>
+                  <input type="hidden" name="id" value={u.id} />
+                  <input type="hidden" name="returnTo" value={`/admin/prix#categorie-${vehicle.code}`} />
+                  <button className="font-medium text-gray-700 hover:underline">{u.active ? 'Désactiver (vendu, en panne…)' : 'Réactiver'}</button>
+                </form>
+                <form action={deleteFleetVehicle}>
+                  <input type="hidden" name="id" value={u.id} />
+                  <input type="hidden" name="returnTo" value={`/admin/prix#categorie-${vehicle.code}`} />
+                  <button className="font-medium text-red-700 hover:underline">Supprimer</button>
+                </form>
+              </div>
+            </div>
+          </details>
+        ))}
+        {Array.from({ length: missing }, (_, k) => (
+          <details key={`new-${k}`} className="group/unit rounded-lg border border-dashed border-amber-300 bg-white" open={k === 0 && units.length === 0}>
+            <summary className="flex cursor-pointer list-none items-center gap-2 px-3 py-2 text-sm">
+              <span className="font-semibold text-amber-900">🚙 Véhicule {units.length + k + 1} · à renseigner</span>
+              <span aria-hidden="true" className="ml-auto text-gray-500 transition group-open/unit:rotate-180">▾</span>
+            </summary>
+            <form action={saveFleetVehicle} className="space-y-3 border-t border-gray-100 p-3">
+              <UnitFields code={vehicle.code} drivers={drivers} />
+              <button className="rounded-lg bg-ink px-4 py-2 text-sm font-semibold text-white hover:bg-ink-soft">Enregistrer ce véhicule</button>
+            </form>
+          </details>
+        ))}
+        {missing === 0 && (
+          <p className="text-xs text-blue-900">Pour ajouter un véhicule, augmentez « Véhicules dans la flotte » puis enregistrez la catégorie.</p>
+        )}
+      </div>
+    </details>
+  )
+}
 
 export default async function PricingPage({ searchParams }: Props) {
   const params = await searchParams
@@ -92,14 +198,15 @@ export default async function PricingPage({ searchParams }: Props) {
     console.error('[admin/prix] Paramètres carburant indisponibles :', error)
   }
 
-  // Véhicules enregistrés un par un (Chauffeurs et véhicules) : le nombre par modèle en est déduit.
-  let unitCounts: Map<string, number> | null = null
+  // Véhicules de la flotte, un par immatriculation, saisis sous chaque catégorie. null : migration 0024 absente.
+  let units: Awaited<ReturnType<typeof prisma.fleetVehicle.findMany>> | null = null
   try {
-    const groups = await prisma.fleetVehicle.groupBy({ by: ['vehicleTypeCode'], where: { active: true }, _count: { _all: true } })
-    unitCounts = new Map(groups.map((g) => [g.vehicleTypeCode, g._count._all]))
+    units = await prisma.fleetVehicle.findMany({ orderBy: [{ active: 'desc' }, { createdAt: 'asc' }] })
   } catch {
-    unitCounts = null
+    units = null
   }
+  const fleetDrivers = await prisma.driver.findMany({ orderBy: [{ active: 'desc' }, { isTemporary: 'asc' }, { name: 'asc' }], select: { id: true, name: true, active: true, isTemporary: true } })
+  const driverNameOf = new Map(fleetDrivers.map((d) => [d.id, d.name]))
   const fleetTotal = vehicles.filter((v) => v.active).reduce((sum, v) => sum + v.fleetCount, 0)
 
   let catalogueAvailable = true
@@ -209,6 +316,9 @@ export default async function PricingPage({ searchParams }: Props) {
         </p>
       </header>
 
+      {params.ok && <p role="status" className="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-900">{params.ok}</p>}
+      {params.erreur && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-900">{params.erreur}</p>}
+
       {/* Onglets : barre segmentée de 3 colonnes égales, toujours sur une ligne (libellés courts sur mobile). */}
       <nav aria-label="Rubriques" className="sticky top-0 z-30 -mx-4 border-b border-gray-200 bg-gray-50/95 py-2 pl-16 pr-4 shadow-sm backdrop-blur md:mx-0 md:px-0 md:shadow-none">
         <div className="grid grid-cols-3 gap-1 rounded-xl bg-gray-200/70 p-1 sm:gap-1.5">
@@ -240,10 +350,9 @@ export default async function PricingPage({ searchParams }: Props) {
             Véhicules
           </h2>
           <p className="mt-1 text-sm text-gray-500">
-            Une ligne par <strong>modèle</strong> de véhicule, commune à tous les circuits (flotte actuelle : {fleetTotal} véhicule(s)).
-            Chaque véhicule réel (immatriculation, chauffeur titulaire) s’enregistre dans{' '}
-            <Link href="/admin/chauffeurs#vehicules" className="text-blue-700 underline">Chauffeurs et véhicules</Link> : le nombre
-            « Véhicules dans la flotte » se calcule alors tout seul. Ne créez pas de deuxième ligne pour un même modèle.
+            Une ligne par <strong>catégorie</strong> de véhicule, commune à tous les circuits (flotte actuelle : {fleetTotal} véhicule(s)).
+            Indiquez le nombre de véhicules dans « Véhicules dans la flotte », puis dépliez « Véhicules de cette catégorie » pour
+            renseigner chacun : immatriculation et chauffeur titulaire. Ne créez pas de deuxième ligne pour une même catégorie.
           </p>
         </div>
 
@@ -365,29 +474,18 @@ export default async function PricingPage({ searchParams }: Props) {
                   />
                 </label>
 
-                {unitCounts && unitCounts.has(vehicle.code) ? (
-                  <div className="text-sm font-medium text-gray-700">
-                    Véhicules dans la flotte
-                    <input type="hidden" name="fleetCount" value={unitCounts.get(vehicle.code)} />
-                    <p className="mt-1 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-gray-900">
-                      {unitCounts.get(vehicle.code)}{' '}
-                      <Link href="/admin/chauffeurs#vehicules" className="text-xs font-normal text-blue-700 underline">voir la liste</Link>
-                    </p>
-                  </div>
-                ) : (
-                  <label className="text-sm font-medium text-gray-700">
-                    Véhicules dans la flotte
-                    <input
-                      className={input}
-                      name="fleetCount"
-                      type="number"
-                      min="0"
-                      max="500"
-                      defaultValue={vehicle.fleetCount}
-                      required
-                    />
-                  </label>
-                )}
+                <label className="text-sm font-medium text-gray-700">
+                  Véhicules dans la flotte
+                  <input
+                    className={input}
+                    name="fleetCount"
+                    type="number"
+                    min={units ? units.filter((u) => u.active && u.vehicleTypeCode === vehicle.code).length : 0}
+                    max="500"
+                    defaultValue={vehicle.fleetCount}
+                    required
+                  />
+                </label>
 
                 <label className="text-sm font-medium text-gray-700">
                   Prix par jour
@@ -470,6 +568,16 @@ export default async function PricingPage({ searchParams }: Props) {
                     Désactiver cette catégorie
                   </button>
                 </form>
+              )}
+
+              {units && (
+                <CategoryFleet
+                  vehicle={vehicle}
+                  units={units.filter((u) => u.vehicleTypeCode === vehicle.code)}
+                  drivers={fleetDrivers}
+                  driverNameOf={driverNameOf}
+                  openId={params.vehicule}
+                />
               )}
             </article>
           ))}

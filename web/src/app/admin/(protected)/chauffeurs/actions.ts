@@ -153,29 +153,46 @@ export async function assignDriver(formData: FormData) {
 
 // ---------- Véhicules de la flotte ----------
 
-/** Recalcule « Véhicules dans la flotte » (VehicleType.fleetCount) d'après les véhicules actifs enregistrés. */
+/**
+ * « Véhicules dans la flotte » (VehicleType.fleetCount) ne descend jamais sous le nombre de véhicules actifs enregistrés :
+ * ajouter un véhicule au-delà du nombre prévu l'augmente.
+ */
 async function syncFleetCount(code: string) {
   const count = await prisma.fleetVehicle.count({ where: { vehicleTypeCode: code, active: true } })
-  await prisma.vehicleType.updateMany({ where: { code }, data: { fleetCount: count } })
+  await prisma.vehicleType.updateMany({ where: { code, fleetCount: { lt: count } }, data: { fleetCount: count } })
   revalidatePath('/admin/prix')
 }
 
+/** Page de retour après une action sur un véhicule (Prix et véhicules par défaut). */
+function fleetBack(formData: FormData, message: string, isError = false): never {
+  const raw = String(formData.get('returnTo') || '')
+  const target = raw.startsWith('/admin/') && !raw.startsWith('//') ? raw : '/admin/prix'
+  const [path, hash] = target.split('#')
+  redirect(`${path}${path.includes('?') ? '&' : '?'}${isError ? 'erreur' : 'ok'}=${encodeURIComponent(message)}${hash ? `#${hash}` : ''}`)
+}
+
+/** La flotte se gère dans Prix et véhicules, page réservée au super admin. */
+async function requireFleetManager(formData: FormData) {
+  const session = await requireSession()
+  if ((session.user as { role?: string }).role !== 'SUPER_ADMIN') fleetBack(formData, 'Seul un SUPER_ADMIN peut modifier les véhicules de la flotte.', true)
+}
+
 export async function saveFleetVehicle(formData: FormData) {
-  await requireSession()
+  await requireFleetManager(formData)
   const id = text(formData, 'id', 30)
   const vehicleTypeCode = text(formData, 'vehicleTypeCode', 120)
   const registration = text(formData, 'registration', 30)?.toUpperCase().replace(/\s+/g, ' ')
-  if (!vehicleTypeCode) back('Choisissez le modèle du véhicule.', true)
-  if (!registration) back('L’immatriculation est obligatoire.', true)
+  if (!vehicleTypeCode) fleetBack(formData, 'Choisissez le modèle du véhicule.', true)
+  if (!registration) fleetBack(formData, 'L’immatriculation est obligatoire.', true)
   const type = await prisma.vehicleType.findUnique({ where: { code: vehicleTypeCode as string }, select: { code: true } })
-  if (!type) back('Modèle introuvable : créez-le d’abord dans Prix et véhicules.', true)
+  if (!type) fleetBack(formData, 'Modèle introuvable : créez-le d’abord dans Prix et véhicules.', true)
   const defaultDriverId = text(formData, 'defaultDriverId', 30)
   if (defaultDriverId) {
     const driver = await prisma.driver.findUnique({ where: { id: defaultDriverId }, select: { id: true } })
-    if (!driver) back('Chauffeur titulaire introuvable.', true)
+    if (!driver) fleetBack(formData, 'Chauffeur titulaire introuvable.', true)
   }
   const duplicate = await prisma.fleetVehicle.findFirst({ where: { registration: registration as string, ...(id ? { NOT: { id } } : {}) }, select: { id: true } })
-  if (duplicate) back(`L’immatriculation « ${registration} » existe déjà.`, true)
+  if (duplicate) fleetBack(formData, `L’immatriculation « ${registration} » existe déjà.`, true)
 
   const data = {
     vehicleTypeCode: type.code,
@@ -187,7 +204,7 @@ export async function saveFleetVehicle(formData: FormData) {
   let previousCode: string | null = null
   if (id) {
     const before = await prisma.fleetVehicle.findUnique({ where: { id }, select: { vehicleTypeCode: true } })
-    if (!before) back('Véhicule introuvable.', true)
+    if (!before) fleetBack(formData, 'Véhicule introuvable.', true)
     previousCode = before.vehicleTypeCode
     await prisma.fleetVehicle.update({ where: { id }, data })
   } else {
@@ -196,30 +213,30 @@ export async function saveFleetVehicle(formData: FormData) {
   await syncFleetCount(type.code)
   if (previousCode && previousCode !== type.code) await syncFleetCount(previousCode)
   refresh()
-  redirect(`/admin/chauffeurs?ok=${encodeURIComponent(id ? `Véhicule ${data.registration} mis à jour.` : `Véhicule ${data.registration} ajouté.`)}#vehicules`)
+  fleetBack(formData, id ? `Véhicule ${data.registration} mis à jour.` : `Véhicule ${data.registration} ajouté.`)
 }
 
 export async function toggleFleetVehicle(formData: FormData) {
-  await requireSession()
+  await requireFleetManager(formData)
   const id = text(formData, 'id', 30)
   const unit = id ? await prisma.fleetVehicle.findUnique({ where: { id } }) : null
-  if (!unit) back('Véhicule introuvable.', true)
+  if (!unit) fleetBack(formData, 'Véhicule introuvable.', true)
   await prisma.fleetVehicle.update({ where: { id: unit.id }, data: { active: !unit.active } })
   await syncFleetCount(unit.vehicleTypeCode)
   refresh()
-  redirect(`/admin/chauffeurs?ok=${encodeURIComponent(`Véhicule ${unit.registration} ${unit.active ? 'désactivé' : 'réactivé'}.`)}#vehicules`)
+  fleetBack(formData, `Véhicule ${unit.registration} ${unit.active ? 'désactivé' : 'réactivé'}.`)
 }
 
 export async function deleteFleetVehicle(formData: FormData) {
   const session = await requireSession()
-  if ((session.user as { role?: string }).role !== 'SUPER_ADMIN') back('Seul un SUPER_ADMIN peut supprimer un véhicule. Vous pouvez le désactiver.', true)
+  if ((session.user as { role?: string }).role !== 'SUPER_ADMIN') fleetBack(formData, 'Seul un SUPER_ADMIN peut supprimer un véhicule. Vous pouvez le désactiver.', true)
   const id = text(formData, 'id', 30)
   const unit = id ? await prisma.fleetVehicle.findUnique({ where: { id } }) : null
-  if (!unit) back('Véhicule introuvable.', true)
+  if (!unit) fleetBack(formData, 'Véhicule introuvable.', true)
   const used = await prisma.quoteRequest.count({ where: { assignedVehicleId: unit.id } })
-  if (used > 0) back(`Ce véhicule est affecté à ${used} voyage(s) : désactivez-le plutôt, pour garder l’historique.`, true)
+  if (used > 0) fleetBack(formData, `Ce véhicule est affecté à ${used} voyage(s) : désactivez-le plutôt, pour garder l’historique.`, true)
   await prisma.fleetVehicle.delete({ where: { id: unit.id } })
   await syncFleetCount(unit.vehicleTypeCode)
   refresh()
-  redirect(`/admin/chauffeurs?ok=${encodeURIComponent(`Véhicule ${unit.registration} supprimé.`)}#vehicules`)
+  fleetBack(formData, `Véhicule ${unit.registration} supprimé.`)
 }

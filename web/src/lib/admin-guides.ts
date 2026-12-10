@@ -145,13 +145,12 @@ const GUIDES: Record<string, AdminGuide> = {
   },
   chauffeurs: {
     title: 'Chauffeurs et véhicules',
-    intro: 'L’équipe des chauffeurs-guides (permanents et renforts) et les véhicules de la flotte, chacun avec son immatriculation et son chauffeur titulaire.',
+    intro: 'L’équipe des chauffeurs-guides (permanents et renforts), et la liste des véhicules de la flotte à consulter.',
     sections: [
       { heading: 'Véhicules de la flotte', items: [
-        'Un véhicule = une ligne : modèle (pris dans Prix et véhicules), immatriculation, chauffeur titulaire.',
+        'Cette liste sert à consulter : chaque véhicule avec son immatriculation, son chauffeur titulaire et ses prochains voyages.',
+        'Les véhicules se renseignent sous leur catégorie dans Prix et véhicules (Super admin) : bouton « Gérer les véhicules » ou « Modifier » sur un véhicule.',
         'Dans une demande, choisir un véhicule affecte automatiquement son chauffeur titulaire : plus besoin de choisir les deux à chaque fois.',
-        'Le nombre « Véhicules dans la flotte » de Prix et véhicules se calcule tout seul à partir de cette liste.',
-        'Désactivez un véhicule vendu ou en panne longue : il n’est plus proposé.',
       ] },
       { heading: 'Chauffeurs', items: [
         '« Ajouter un chauffeur » : permanent ou renfort temporaire. Chaque chauffeur actif compte pour un véhicule disponible dans le planning.',
@@ -181,7 +180,12 @@ const GUIDES: Record<string, AdminGuide> = {
     intro: 'Les tarifs qui servent au calcul automatique des devis. Réservé au Super admin.',
     sections: [
       { heading: 'Onglet Véhicules', items: [
-        'Un modèle par ligne : places, prix par jour, devise. Le nombre de véhicules de la flotte vient de la liste des véhicules (Chauffeurs et véhicules).',
+        'Une catégorie par ligne (par exemple « van », Hyundai County, 14 places) : places, prix par jour, devise et « Véhicules dans la flotte ».',
+        'Sous chaque catégorie, dépliez « Véhicules de cette catégorie » : un bloc à plier ou déplier par véhicule. Si la flotte compte 2 véhicules, il y a 2 blocs.',
+        'Pour chaque véhicule : immatriculation, chauffeur titulaire, surnom et notes, puis « Enregistrer ». Un bloc orange « à renseigner » indique un véhicule pas encore saisi.',
+        'Pour ajouter un véhicule, augmentez « Véhicules dans la flotte » et enregistrez la catégorie : un nouveau bloc apparaît. Ce nombre ne descend pas sous le nombre de véhicules actifs.',
+        'Désactivez un véhicule vendu ou en panne longue : il n’est plus proposé. « Supprimer » n’est possible que s’il n’a jamais servi.',
+        'Ces véhicules apparaissent ensuite dans Chauffeurs et véhicules, le Planning et la fiche de chaque demande.',
         'Carburant : prix du litre, consommation moyenne et taux fixe « 1 € = … Ar ». Tant que le taux est vide, le carburant n’est pas ajouté aux devis en euros.',
       ] },
       { heading: 'Calcul du devis', items: [
