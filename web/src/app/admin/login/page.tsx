@@ -3,8 +3,7 @@
 import { useState } from 'react'
 import { signIn } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
-// Capte la proposition d'installation du navigateur dès cette page : elle sera proposée une fois connecté.
-import '@/lib/install-prompt'
+import { AdminInstallButton } from '@/components/admin/AdminInstallButton'
 import { Mail, Lock, Loader2, Monitor } from 'lucide-react'
 import { PasswordField } from '@/components/admin/PasswordField'
 
@@ -108,6 +107,10 @@ export default function LoginPage() {
             {isLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : 'Se connecter'}
           </button>
         </form>
+
+        <div className="border-t border-gray-100 pt-6 empty:hidden">
+          <AdminInstallButton variant="light" />
+        </div>
       </div>
     </div>
   )
