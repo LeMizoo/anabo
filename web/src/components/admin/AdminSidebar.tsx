@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { LayoutDashboard, FileText, LogOut, Home, Server, Database, ExternalLink, Users, Mail, Menu, X, UserCircle, CircleDollarSign, CalendarDays, Car, Wallet, Calculator, BadgePercent, Contact, ChevronDown, CheckCircle2, Smartphone, type LucideIcon } from 'lucide-react'
+import { LayoutDashboard, FileText, LogOut, Home, Server, Database, ExternalLink, Users, Mail, Menu, X, UserCircle, CalendarDays, Car, Wallet, Calculator, BadgePercent, Contact, ChevronDown, CheckCircle2, Smartphone, type LucideIcon } from 'lucide-react'
 import { signOut } from 'next-auth/react'
 import { AlertBell } from './AlertBell'
 import { AdminModeToggle } from './AdminModeToggle'
@@ -24,12 +24,13 @@ export function AdminSidebar({ userRole, alerts, mode = 'avance' }: { userRole: 
         { label: 'Demandes de devis', href: '/admin/demandes', icon: FileText },
         { label: 'Clients', href: '/admin/clients', icon: Contact },
         { label: 'Planning', href: '/admin/planning', icon: CalendarDays },
-        { label: 'Chauffeurs & véhicules', href: '/admin/chauffeurs', icon: Car },
+        // Le Super admin trouve Gestion du parc dans Administration ; l'Admin y gère les chauffeurs.
+        ...(userRole === 'SUPER_ADMIN' ? [] : [{ label: 'Chauffeurs', href: '/admin/parc', icon: Car }]),
       ]
 
   const adminItems = userRole === 'SUPER_ADMIN' ? [
     { label: 'Comptabilité', href: '/admin/comptabilite', icon: Calculator },
-    { label: 'Prix et véhicules', href: '/admin/prix', icon: CircleDollarSign },
+    { label: 'Gestion du parc', href: '/admin/parc', icon: Car },
     { label: 'Promotions', href: '/admin/promotions', icon: BadgePercent },
     { label: 'Paiement et acompte', href: '/admin/paiement', icon: Wallet },
     { label: 'Utilisateurs', href: '/admin/utilisateurs', icon: Users },

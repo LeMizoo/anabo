@@ -64,7 +64,7 @@ export async function saveFuelPricingSettings(formData: FormData) {
     update: { pricePerLitreMGA, averageConsumptionLPer100Km, mgaPerEur },
   })
 
-  revalidatePath('/admin/prix')
+  revalidatePath('/admin/parc')
 }
 
 // ======================================================
@@ -142,7 +142,7 @@ export async function saveVehicleType(formData: FormData) {
     await prisma.vehicleType.create({ data })
   }
 
-  revalidatePath('/admin/prix')
+  revalidatePath('/admin/parc')
 }
 
 export async function deactivateVehicleType(formData: FormData) {
@@ -156,7 +156,7 @@ export async function deactivateVehicleType(formData: FormData) {
     data: { active: false },
   })
 
-  revalidatePath('/admin/prix')
+  revalidatePath('/admin/parc')
 }
 
 // ======================================================
@@ -227,7 +227,7 @@ export async function saveCircuitDurations(formData: FormData) {
     }
   }
 
-  revalidatePath('/admin/prix')
+  revalidatePath('/admin/parc')
 }
 
 // ======================================================
@@ -296,7 +296,7 @@ export async function saveEmptyReturnRule(formData: FormData) {
   }
   if (id) await prisma.emptyReturnRule.update({ where: { id }, data })
   else await prisma.emptyReturnRule.create({ data })
-  revalidatePath('/admin/prix')
+  revalidatePath('/admin/parc')
 }
 
 export async function deleteEmptyReturnRule(formData: FormData) {
@@ -304,7 +304,7 @@ export async function deleteEmptyReturnRule(formData: FormData) {
   const id = readText(formData, 'id')
   if (!id) throw new Error('Règle introuvable.')
   await prisma.emptyReturnRule.delete({ where: { id } })
-  revalidatePath('/admin/prix')
+  revalidatePath('/admin/parc')
 }
 
 // ======================================================
@@ -335,7 +335,7 @@ export async function savePricing(formData: FormData) {
   if (id) await prisma.pricingConfig.update({ where: { id }, data })
   else await prisma.pricingConfig.create({ data })
 
-  revalidatePath('/admin/prix')
+  revalidatePath('/admin/parc')
 }
 
 export async function deletePricing(formData: FormData) {
@@ -343,7 +343,7 @@ export async function deletePricing(formData: FormData) {
   const id = readText(formData, 'id')
   if (!id) throw new Error('Circuit introuvable.')
   await prisma.pricingConfig.delete({ where: { id } })
-  revalidatePath('/admin/prix')
+  revalidatePath('/admin/parc')
 }
 
 export async function saveVehicle(formData: FormData) {
@@ -390,7 +390,7 @@ export async function saveVehicle(formData: FormData) {
   if (id) await prisma.pricingVehicle.update({ where: { id }, data })
   else await prisma.pricingVehicle.create({ data: { ...data, configId } })
 
-  revalidatePath('/admin/prix')
+  revalidatePath('/admin/parc')
 }
 
 export async function deleteVehicle(formData: FormData) {
@@ -398,7 +398,7 @@ export async function deleteVehicle(formData: FormData) {
   const id = readText(formData, 'id')
   if (!id) throw new Error('Véhicule introuvable.')
   await prisma.pricingVehicle.delete({ where: { id } })
-  revalidatePath('/admin/prix')
+  revalidatePath('/admin/parc')
 }
 
 const packageServices = {
@@ -439,7 +439,7 @@ export async function savePricingPackage(formData: FormData) {
     await prisma.pricingPackage.create({ data: { ...data, configId } })
   }
 
-  revalidatePath('/admin/prix')
+  revalidatePath('/admin/parc')
 }
 
 export async function savePricingPackageItems(formData: FormData) {
@@ -509,7 +509,7 @@ export async function savePricingPackageItems(formData: FormData) {
     })
   }
 
-  revalidatePath('/admin/prix')
+  revalidatePath('/admin/parc')
 }
 
 export async function deletePricingPackage(formData: FormData) {
@@ -517,7 +517,7 @@ export async function deletePricingPackage(formData: FormData) {
   const id = readText(formData, 'id')
   if (!id) throw new Error('Package introuvable.')
   await prisma.pricingPackage.delete({ where: { id } })
-  revalidatePath('/admin/prix')
+  revalidatePath('/admin/parc')
 }
 
 export async function savePricingRule(formData: FormData) {
@@ -549,7 +549,7 @@ export async function savePricingRule(formData: FormData) {
   if (id) await prisma.pricingRule.update({ where: { id }, data })
   else await prisma.pricingRule.create({ data })
 
-  revalidatePath('/admin/prix')
+  revalidatePath('/admin/parc')
 }
 
 export async function deletePricingRule(formData: FormData) {
@@ -557,5 +557,5 @@ export async function deletePricingRule(formData: FormData) {
   const id = readText(formData, 'id')
   if (!id) throw new Error('Réduction introuvable.')
   await prisma.pricingRule.delete({ where: { id } })
-  revalidatePath('/admin/prix')
+  revalidatePath('/admin/parc')
 }

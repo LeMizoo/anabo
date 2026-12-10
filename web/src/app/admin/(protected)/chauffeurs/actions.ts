@@ -15,11 +15,11 @@ const text = (formData: FormData, key: string, max: number) => {
 }
 
 function back(message: string, isError = false): never {
-  redirect(`/admin/chauffeurs?${isError ? 'erreur' : 'ok'}=${encodeURIComponent(message)}`)
+  redirect(`/admin/parc?onglet=chauffeurs&${isError ? 'erreur' : 'ok'}=${encodeURIComponent(message)}`)
 }
 
 function refresh() {
-  revalidatePath('/admin/chauffeurs')
+  revalidatePath('/admin/parc')
   revalidatePath('/admin/planning')
   revalidatePath('/admin/dashboard')
 }
@@ -160,18 +160,18 @@ export async function assignDriver(formData: FormData) {
 async function syncFleetCount(code: string) {
   const count = await prisma.fleetVehicle.count({ where: { vehicleTypeCode: code, active: true } })
   await prisma.vehicleType.updateMany({ where: { code, fleetCount: { lt: count } }, data: { fleetCount: count } })
-  revalidatePath('/admin/prix')
+  revalidatePath('/admin/parc')
 }
 
-/** Page de retour après une action sur un véhicule (Prix et véhicules par défaut). */
+/** Page de retour après une action sur un véhicule (Gestion du parc par défaut). */
 function fleetBack(formData: FormData, message: string, isError = false): never {
   const raw = String(formData.get('returnTo') || '')
-  const target = raw.startsWith('/admin/') && !raw.startsWith('//') ? raw : '/admin/prix'
+  const target = raw.startsWith('/admin/') && !raw.startsWith('//') ? raw : '/admin/parc'
   const [path, hash] = target.split('#')
   redirect(`${path}${path.includes('?') ? '&' : '?'}${isError ? 'erreur' : 'ok'}=${encodeURIComponent(message)}${hash ? `#${hash}` : ''}`)
 }
 
-/** La flotte se gère dans Prix et véhicules, page réservée au super admin. */
+/** La flotte se gère dans l'onglet Véhicules de Gestion du parc (super admin). */
 async function requireFleetManager(formData: FormData) {
   const session = await requireSession()
   if ((session.user as { role?: string }).role !== 'SUPER_ADMIN') fleetBack(formData, 'Seul un SUPER_ADMIN peut modifier les véhicules de la flotte.', true)
@@ -185,7 +185,7 @@ export async function saveFleetVehicle(formData: FormData) {
   if (!vehicleTypeCode) fleetBack(formData, 'Choisissez le modèle du véhicule.', true)
   if (!registration) fleetBack(formData, 'L’immatriculation est obligatoire.', true)
   const type = await prisma.vehicleType.findUnique({ where: { code: vehicleTypeCode as string }, select: { code: true } })
-  if (!type) fleetBack(formData, 'Modèle introuvable : créez-le d’abord dans Prix et véhicules.', true)
+  if (!type) fleetBack(formData, 'Modèle introuvable : créez-le d’abord dans Gestion du parc.', true)
   const defaultDriverId = text(formData, 'defaultDriverId', 30)
   if (defaultDriverId) {
     const driver = await prisma.driver.findUnique({ where: { id: defaultDriverId }, select: { id: true } })

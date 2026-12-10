@@ -68,7 +68,7 @@ function split(e: TripVehiclePriceSnapshot) {
   return { vehicle, driver }
 }
 
-/** Taux fixe du super-admin (Prix et véhicules) : 1 € = mgaPerEur Ar. */
+/** Taux fixe du super-admin (Gestion du parc) : 1 € = mgaPerEur Ar. */
 async function currentMgaPerEur(): Promise<number | null> {
   const settings = await prisma.fuelPricingSettings.findUnique({ where: { id: 'default' }, select: { mgaPerEur: true } }).catch(() => null)
   return settings?.mgaPerEur && settings.mgaPerEur > 0 ? settings.mgaPerEur : null

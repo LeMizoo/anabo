@@ -207,7 +207,7 @@ export const splitList = (value: string | null | undefined) =>
     .filter(Boolean)
 
 /**
- * Règles actives, lues dans Admin > Prix et véhicules > Retours à vide.
+ * Règles actives, lues dans Admin > Gestion du parc > Retours à vide.
  * Repli sur les valeurs de secours si la table n'existe pas encore (migration 0009 non exécutée).
  */
 let fallbackWarned = false

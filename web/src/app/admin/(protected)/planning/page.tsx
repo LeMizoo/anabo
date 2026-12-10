@@ -242,10 +242,10 @@ export default async function PlanningPage({ searchParams }: Props) {
             ))}
           </ul>
           <div className="mt-4 flex flex-wrap gap-2">
-            <Link href="/admin/chauffeurs?new=1&temporaire=1" className="rounded-lg bg-red-700 px-4 py-2 text-sm font-semibold text-white hover:bg-red-800">
+            <Link href="/admin/parc?onglet=chauffeurs&new=1&temporaire=1" className="rounded-lg bg-red-700 px-4 py-2 text-sm font-semibold text-white hover:bg-red-800">
               Ajouter un chauffeur / véhicule de renfort
             </Link>
-            <Link href="/admin/chauffeurs" className="rounded-lg border border-red-300 bg-white px-4 py-2 text-sm font-semibold text-red-800 hover:bg-red-100">
+            <Link href="/admin/parc?onglet=chauffeurs" className="rounded-lg border border-red-300 bg-white px-4 py-2 text-sm font-semibold text-red-800 hover:bg-red-100">
               Gérer les chauffeurs
             </Link>
           </div>

@@ -129,7 +129,7 @@ export default async function AdminDashboardPage() {
           </div>
           <div className="flex flex-wrap gap-2 lg:shrink-0">
             <Link href="/admin/planning" className="rounded-lg border border-red-300 bg-white px-3 py-2 font-semibold text-red-800 hover:bg-red-100">Voir le planning</Link>
-            <Link href="/admin/chauffeurs?new=1&temporaire=1" className="rounded-lg bg-red-700 px-3 py-2 font-semibold text-white hover:bg-red-800">Ajouter un renfort</Link>
+            <Link href="/admin/parc?onglet=chauffeurs&new=1&temporaire=1" className="rounded-lg bg-red-700 px-3 py-2 font-semibold text-white hover:bg-red-800">Ajouter un renfort</Link>
           </div>
         </div>
       )}

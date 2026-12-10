@@ -541,7 +541,7 @@ export default async function AdminDemandeDetailPage({ params }: Props) {
                       {assignedDriver && !assignedDriver.vehicleLabel && (
                         <span className="ml-2 text-xs text-orange-700">
                           véhicule non précisé
-                          <AssignShortcut href={`/admin/chauffeurs?modifier=${assignedDriver.id}#chauffeur-${assignedDriver.id}`} kind="vehicle" label="Préciser le véhicule du chauffeur" />
+                          <AssignShortcut href={`/admin/parc?onglet=chauffeurs&modifier=${assignedDriver.id}#chauffeur-${assignedDriver.id}`} kind="vehicle" label="Préciser le véhicule du chauffeur" />
                         </span>
                       )}
                     </p>
@@ -1048,7 +1048,7 @@ export default async function AdminDemandeDetailPage({ params }: Props) {
                         {vehicleEstimate.fuelEstimate ? (
                           <p className="font-semibold">
                             ⛽ Carburant : {formatMoney(vehicleEstimate.fuelEstimate.totalCostMGA, 'MGA')} (environ {vehicleEstimate.fuelEstimate.estimatedLitres} L pour {vehicleEstimate.fuelEstimate.totalDistanceKm} km, {vehicleEstimate.fuelEstimate.vehicleCount} véhicule(s))
-                            {vehicleEstimate.fuelIncluded ? ` · compris dans le total : ${formatMoney(vehicleEstimate.fuelCost ?? 0, vehicleEstimate.currency)}` : ' · pas encore ajouté au total (taux « 1 € = … Ar » manquant dans Prix et véhicules)'}
+                            {vehicleEstimate.fuelIncluded ? ` · compris dans le total : ${formatMoney(vehicleEstimate.fuelCost ?? 0, vehicleEstimate.currency)}` : ' · pas encore ajouté au total (taux « 1 € = … Ar » manquant dans Gestion du parc)'}
                           </p>
                         ) : (
                           <p className="font-semibold">⛽ Carburant à calculer à la main : distance du circuit inconnue.</p>
@@ -1191,7 +1191,7 @@ export default async function AdminDemandeDetailPage({ params }: Props) {
                   <p className="mt-1">
                     Vérifiez que le circuit « sur-mesure » possède un tarif et
                     que la clé du véhicule sélectionné correspond à une clé ou
-                    à un alias configuré dans Prix et véhicules.
+                    à un alias configuré dans Gestion du parc.
                   </p>
                 </section>
               )}
@@ -1306,7 +1306,7 @@ export default async function AdminDemandeDetailPage({ params }: Props) {
                     </p>
                   )}
                   {calculated.fuelMissing === 'rate' && (
-                    <p className="mt-1 text-xs font-semibold text-amber-800">Carburant non compris : réglez le taux « 1 € = … Ar » dans Prix et véhicules (super admin).</p>
+                    <p className="mt-1 text-xs font-semibold text-amber-800">Carburant non compris : réglez le taux « 1 € = … Ar » dans Gestion du parc (super admin).</p>
                   )}
                   {calculated.fuelMissing === 'distance' && (
                     <p className="mt-1 text-xs font-semibold text-amber-800">Carburant non compris : distance du circuit inconnue (sur mesure). Saisissez-le à la main dans la ventilation.</p>
@@ -1707,7 +1707,7 @@ export default async function AdminDemandeDetailPage({ params }: Props) {
                     )}
                     {!assignedUnit && assignedDriver && (
                       <p className="text-xs text-blue-900">
-                        {assignedDriver.vehicleLabel || (fleet ? 'Véhicule de la flotte non choisi' : <>Véhicule non précisé<AssignShortcut href={`/admin/chauffeurs?modifier=${assignedDriver.id}#chauffeur-${assignedDriver.id}`} kind="vehicle" label="Préciser le véhicule du chauffeur" /></>)}
+                        {assignedDriver.vehicleLabel || (fleet ? 'Véhicule de la flotte non choisi' : <>Véhicule non précisé<AssignShortcut href={`/admin/parc?onglet=chauffeurs&modifier=${assignedDriver.id}#chauffeur-${assignedDriver.id}`} kind="vehicle" label="Préciser le véhicule du chauffeur" /></>)}
                         {assignedDriver.vehicleSeats ? ` · ${assignedDriver.vehicleSeats} places` : ''}
                       </p>
                     )}
@@ -1766,7 +1766,7 @@ export default async function AdminDemandeDetailPage({ params }: Props) {
                       </div>
                     )}
                     {!freeDrivers.length && (
-                      <Link href="/admin/chauffeurs" className="mt-1 inline-block font-semibold underline print:hidden">Ajouter un chauffeur</Link>
+                      <Link href="/admin/parc?onglet=chauffeurs" className="mt-1 inline-block font-semibold underline print:hidden">Ajouter un chauffeur</Link>
                     )}
                   </div>
                 )}
@@ -1803,7 +1803,7 @@ export default async function AdminDemandeDetailPage({ params }: Props) {
                             <option key={v.code} value={v.code}>{v.name}{v.capacity ? ` — ${v.capacity} pl.` : ''}</option>
                           ))}
                         </select>
-                        <span className="mt-1 block font-normal text-gray-500">Enregistrez les véhicules (immatriculation, chauffeur titulaire) dans <Link href="/admin/chauffeurs#vehicules" className="text-blue-700 underline">Chauffeurs et véhicules</Link> pour les affecter en un clic.</span>
+                        <span className="mt-1 block font-normal text-gray-500">Enregistrez les véhicules (immatriculation, chauffeur titulaire) dans <Link href="/admin/parc" className="text-blue-700 underline">Gestion du parc</Link> pour les affecter en un clic.</span>
                       </label>
                     )}
                     <label className="block text-xs font-medium text-gray-600">

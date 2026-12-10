@@ -73,7 +73,7 @@ const GUIDES: Record<string, AdminGuide> = {
         '07 Informations administratives : prestation, origine, historique, opérations sensibles.',
       ] },
       { heading: 'Montant du devis', items: [
-        'Total = A + B. A = jours du devis × (location du véhicule + indemnité du chauffeur 30 €). B = carburant : (distance du circuit + retour à vide + 200 km) × 16 L/100 km × prix du litre, converti au taux « 1 € = … Ar » de Prix et véhicules.',
+        'Total = A + B. A = jours du devis × (location du véhicule + indemnité du chauffeur 30 €). B = carburant : (distance du circuit + retour à vide + 200 km) × 16 L/100 km × prix du litre, converti au taux « 1 € = … Ar » de Gestion du parc.',
         'Les droits d’accès aux visites et entrées de parcs sont à la charge du client.',
       ] },
     ],
@@ -143,19 +143,19 @@ const GUIDES: Record<string, AdminGuide> = {
       ] },
     ],
   },
-  chauffeurs: {
-    title: 'Chauffeurs et véhicules',
+  'parc-admin': {
+    title: 'Chauffeurs',
     intro: 'L’équipe des chauffeurs-guides (permanents et renforts), et la liste des véhicules de la flotte à consulter.',
     sections: [
-      { heading: 'Véhicules de la flotte', items: [
-        'Cette liste sert à consulter : chaque véhicule avec son immatriculation, son chauffeur titulaire et ses prochains voyages.',
-        'Les véhicules se renseignent sous leur catégorie dans Prix et véhicules (Super admin) : bouton « Gérer les véhicules » ou « Modifier » sur un véhicule.',
-        'Dans une demande, choisir un véhicule affecte automatiquement son chauffeur titulaire : plus besoin de choisir les deux à chaque fois.',
-      ] },
       { heading: 'Chauffeurs', items: [
         '« Ajouter un chauffeur » : permanent ou renfort temporaire. Chaque chauffeur actif compte pour un véhicule disponible dans le planning.',
         'Un renfort peut conduire n’importe quel véhicule : dans la fiche d’une demande, changez simplement le chauffeur.',
         'Véhicule et chauffeur se changent à tout moment (Admin et Super admin) ; changer le titulaire d’un véhicule ne modifie pas les voyages déjà affectés.',
+      ] },
+      { heading: 'Véhicules de la flotte', items: [
+        'Cette liste sert à consulter : chaque véhicule avec son immatriculation, son chauffeur titulaire et ses prochains voyages.',
+        'Les véhicules sont enregistrés par le Super admin.',
+        'Dans une demande, choisir un véhicule affecte automatiquement son chauffeur titulaire : plus besoin de choisir les deux à chaque fois.',
       ] },
     ],
   },
@@ -175,9 +175,9 @@ const GUIDES: Record<string, AdminGuide> = {
       ] },
     ],
   },
-  prix: {
-    title: 'Prix et véhicules',
-    intro: 'Les tarifs qui servent au calcul automatique des devis. Réservé au Super admin.',
+  parc: {
+    title: 'Gestion du parc',
+    intro: 'Tout le parc sur une seule page, en quatre onglets : Véhicules, Chauffeurs, Durées des circuits, Retours à vide. Les prix servent au calcul automatique des devis.',
     sections: [
       { heading: 'Onglet Véhicules', items: [
         'Une catégorie par ligne (par exemple « van », Hyundai County, 14 places) : places, prix par jour, devise et « Véhicules dans la flotte ».',
@@ -185,8 +185,13 @@ const GUIDES: Record<string, AdminGuide> = {
         'Pour chaque véhicule : immatriculation, chauffeur titulaire, surnom et notes, puis « Enregistrer ». Un bloc orange « à renseigner » indique un véhicule pas encore saisi.',
         'Pour ajouter un véhicule, augmentez « Véhicules dans la flotte » et enregistrez la catégorie : un nouveau bloc apparaît. Ce nombre ne descend pas sous le nombre de véhicules actifs.',
         'Désactivez un véhicule vendu ou en panne longue : il n’est plus proposé. « Supprimer » n’est possible que s’il n’a jamais servi.',
-        'Ces véhicules apparaissent ensuite dans Chauffeurs et véhicules, le Planning et la fiche de chaque demande.',
+        'Ces véhicules apparaissent ensuite dans l’onglet Chauffeurs (« Titulaire de… »), le Planning et la fiche de chaque demande.',
         'Carburant : prix du litre, consommation moyenne et taux fixe « 1 € = … Ar ». Tant que le taux est vide, le carburant n’est pas ajouté aux devis en euros.',
+      ] },
+      { heading: 'Onglet Chauffeurs', items: [
+        '« Ajouter un chauffeur » : permanent ou renfort temporaire. Chaque chauffeur actif compte pour un véhicule disponible dans le planning.',
+        'Un renfort peut conduire n’importe quel véhicule : dans la fiche d’une demande, changez simplement le chauffeur.',
+        'Véhicule et chauffeur se changent à tout moment (Admin et Super admin). L’Admin voit seulement cet onglet, sans les prix.',
       ] },
       { heading: 'Calcul du devis', items: [
         'Une journée = prix du véhicule + indemnité du chauffeur (30 €), comptée aussi les jours de retour à vide : c’est la part A.',
@@ -267,6 +272,7 @@ export function guideForPath(pathname: string, role?: string): AdminGuide | null
   if (p === '/admin/demandes/nouvelle') return GUIDES['demandes-nouvelle']
   if (/^\/admin\/demandes\/[^/]+$/.test(p)) return GUIDES['demandes-fiche']
   if (/^\/admin\/clients\/[^/]+$/.test(p)) return GUIDES['clients-fiche']
+  if (p === '/admin/parc' && role !== 'SUPER_ADMIN') return GUIDES['parc-admin']
   const key = p.split('/')[2]
   return (key && GUIDES[key]) || null
 }
