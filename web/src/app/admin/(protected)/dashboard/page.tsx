@@ -1,3 +1,4 @@
+import { expireOutdatedQuotes } from '@/lib/quote-expiry'
 import { NOT_ARCHIVED } from '@/lib/quote-archive'
 import { formatMgDateTime, formatTripDate } from '@/lib/datetime'
 import { prisma } from '@/lib/prisma'
@@ -27,6 +28,7 @@ export default async function AdminDashboardPage() {
   const monthStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1))
   const twelveMonthsAgo = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 11, 1))
 
+  await expireOutdatedQuotes()
   const [
     totalQuotes, newQuotes, thisMonth, confirmedCount, lostCount,
     toReply, toFollowUp, upcoming, recentQuotes, lastYear, statusCounts,

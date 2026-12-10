@@ -27,7 +27,7 @@ export const ARCHIVE_RULES: { value: ArchiveRule; label: string; help: string }[
   {
     value: 'sans-suite',
     label: 'Demandes sans suite',
-    help: 'Nouveau, contacté ou devis envoyé, dont la date de départ est passée (ou sans date depuis plus de 60 jours).',
+    help: 'Nouveau, contacté ou devis envoyé sans date de départ depuis plus de 60 jours (celles dont la date est passée sont classées « Perdu » automatiquement).',
   },
 ]
 

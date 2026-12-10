@@ -1,3 +1,4 @@
+import { expireOutdatedQuotes } from '@/lib/quote-expiry'
 import { LinkSelect } from '@/components/admin/LinkSelect'
 import { formatMgDateTime, formatTimestamp, formatTripDate } from '@/lib/datetime'
 import { auth } from '@/lib/auth'
@@ -102,6 +103,7 @@ export default async function AdminDemandesPage({ searchParams }: Props) {
       ? [{ startDate: { sort: 'asc', nulls: 'last' } }, { createdAt: 'desc' }]
       : [{ createdAt: 'desc' }]
 
+  await expireOutdatedQuotes()
   const [totalQuotes, statusGroups, totalAll, followUpCount, depositCount, archivedCount, ruleCounts] = await Promise.all([
     prisma.quoteRequest.count({ where: whereClause }),
     prisma.quoteRequest.groupBy({ by: ['status'], where: baseWhere, _count: { status: true } }),

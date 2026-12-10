@@ -53,7 +53,7 @@ Site web multilingue (FR / EN / IT) de **roadtrip.anabo.mg** : location de voitu
 | Page | Rôle |
 |---|---|
 | Tableau de bord | Chiffres clés, alertes de capacité, dernières demandes, interrupteur « Protection du clic droit » (super-admin) |
-| Demandes de devis | Liste paginée (10 par page), filtres, archivage manuel ou par règle, fiche détaillée avec « Résumé du voyage » (séjour, montant ventilé, écart avec l’estimation, acompte, solde, reste) |
+| Demandes de devis | Liste paginée (10 par page), filtres (listes déroulantes sur mobile), archivage manuel ou par règle, règle des dates dépassées (`src/lib/quote-expiry.ts` : Nouveau, Contacté ou Devis envoyé dont la date de départ est passée → « Perdu » automatiquement le lendemain, heure de Madagascar, sans message au client, note « Règle automatique » dans l’historique ; appliquée à l’ouverture de l’Admin et par le cron de rappel ; pour relancer : changer d’abord les dates, puis le statut), fiche détaillée avec « Résumé du voyage » (séjour, montant ventilé, écart avec l’estimation, acompte, solde, reste) |
 | Nouveau dossier | Saisie d’un client arrivé par WhatsApp, téléphone, e-mail, rencontre ou recommandation (sans e-mail automatique) ; journal des échanges et négociation (prix proposé, remise, motif) sur chaque demande |
 | Clients | Demandes regroupées par client (e-mail, sinon téléphone), fiche client avec ses demandes et le journal de ses échanges |
 | Planning | Voyages confirmés et chevauchements véhicules/chauffeurs (« Mes voyages » pour un chauffeur) |

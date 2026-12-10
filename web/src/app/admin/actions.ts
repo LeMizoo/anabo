@@ -1,6 +1,7 @@
 
 'use server'
 
+import { isDeparturePast } from '@/lib/quote-expiry'
 import { randomBytes } from 'node:crypto'
 import bcrypt from 'bcryptjs'
 import { revalidatePath } from 'next/cache'
@@ -50,11 +51,25 @@ export async function updateQuoteStatus(
 
   const existingQuote = await prisma.quoteRequest.findUnique({
     where: { id: quoteId },
-    select: { status: true },
+    select: { status: true, startDate: true },
   })
 
   if (!existingQuote) {
     throw new Error('Demande introuvable')
+  }
+
+  // Règle « date de départ dépassée » : sinon la demande serait aussitôt reclassée « Perdu ».
+  if (
+    (newStatus === 'NOUVEAU' || newStatus === 'CONTACTE' || newStatus === 'DEVIS_ENVOYE') &&
+    existingQuote.status !== newStatus &&
+    isDeparturePast(existingQuote.startDate)
+  ) {
+    return {
+      success: false,
+      emailSent: false,
+      emailError: 'La date de départ est dépassée : changez d’abord les dates du voyage (rubrique 02), puis le statut.',
+      statusChanged: false,
+    }
   }
 
   const now = new Date()

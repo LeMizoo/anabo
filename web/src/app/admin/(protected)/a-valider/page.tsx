@@ -1,3 +1,4 @@
+import { expireOutdatedQuotes } from '@/lib/quote-expiry'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { CheckCircle2 } from 'lucide-react'
@@ -29,6 +30,7 @@ export default async function AValiderPage() {
   if (!admin) redirect('/admin/login')
   if (!isStaff(admin.role)) redirect('/admin/planning')
 
+  await expireOutdatedQuotes()
   const [toPrepare, confirmed, docs] = await Promise.all([
     prisma.quoteRequest.findMany({ where: { ...NOT_ARCHIVED, status: { in: ['NOUVEAU', 'CONTACTE'] } }, orderBy: { createdAt: 'asc' }, take: 30 }),
     prisma.quoteRequest.findMany({ where: { ...NOT_ARCHIVED, status: 'CONFIRME' }, orderBy: { startDate: 'asc' } }),
@@ -57,6 +59,9 @@ export default async function AValiderPage() {
         </h1>
         <p className="mt-1 text-sm text-gray-500">
           La plateforme prépare, vous validez. Aucun e-mail ne part au client sans le bouton « Valider et envoyer ». {total === 0 && 'Rien à valider pour le moment.'}
+        </p>
+        <p className="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900">
+          <strong>Règle des dates dépassées :</strong> une demande Nouveau, Contacté ou Devis envoyé dont la date de départ est passée sans confirmation est classée « Perdu » automatiquement le lendemain du départ (aucun message au client, note dans l’historique). Pour la relancer : changez d’abord les dates, puis le statut.
         </p>
       </div>
 

@@ -1,3 +1,4 @@
+import { expireOutdatedQuotes } from '@/lib/quote-expiry'
 import { NOT_ARCHIVED } from '@/lib/quote-archive'
 import { prisma } from '@/lib/prisma'
 import { getCapacityReport } from '@/lib/fleet-capacity'
@@ -26,6 +27,7 @@ export type AdminAlerts = {
  * - devis envoyés depuis plus de 7 jours sans réponse (à relancer).
  */
 export async function getAdminAlerts(): Promise<AdminAlerts> {
+  await expireOutdatedQuotes()
   const [newRequests, quotesToSend, quotesToFollowUp, capacity, depositsPending, documentsToReview, tripsToArchive] = await Promise.all([
     prisma.quoteRequest.count({ where: { ...NOT_ARCHIVED, status: 'NOUVEAU' } }),
     prisma.quoteRequest.count({ where: { ...NOT_ARCHIVED, status: 'CONTACTE' } }),
