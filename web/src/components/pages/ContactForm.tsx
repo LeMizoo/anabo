@@ -907,6 +907,8 @@ export function ContactForm({
             </h2>
           )}
           {block.description && <p className="mx-auto mb-8 max-w-2xl text-gray-600">{block.description}</p>}
+          {/* « Contactez-moi » et « Écrivez-moi » d'abord, côte à côte en mobile */}
+          <ContactMeButtons locale={locale} className="mb-3 justify-center sm:mb-4" />
           <div className="flex flex-col justify-center gap-3 sm:flex-row sm:gap-4">
             <button
               type="button"
@@ -929,7 +931,6 @@ export function ContactForm({
               {t('openQuote')}
             </button>
           </div>
-          <ContactMeButtons locale={locale} className="mt-4 justify-center" />
         </div>
         {modalOpen && renderModal()}
       </section>

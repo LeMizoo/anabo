@@ -51,15 +51,15 @@ export async function VonjyIntroduction({ locale, intro }: Props) {
               </li>
             ))}
           </ul>
-          <div className="mt-7 flex flex-wrap items-center gap-3">
+          <div className="mt-7 flex flex-col items-stretch gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+            <ContactMeButtons locale={locale} />
             <Link
               href={`/${locale}/about-us`}
-              className="btn-ink inline-flex w-fit"
+              className="btn-ink inline-flex w-full sm:w-fit"
             >
               <LinkIcon href="/about-us" />
               {texts.linkLabel || t('vonjyAboutLink')}
             </Link>
-            <ContactMeButtons locale={locale} />
           </div>
         </div>
       </div>

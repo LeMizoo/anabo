@@ -269,11 +269,11 @@ export function Header({ settings }: { settings?: SiteSettings | null }) {
                     </Link>
                   )
                 })}
+                <ContactMeButtons locale={currentLocale} className="mt-2 justify-center" />
                 <Link href={getHref('/contact')} onClick={() => setMobileOpen(false)} className="btn-accent mt-2 w-full">
                   <LinkIcon href="/devis" />
                   {t('quote')}
                 </Link>
-                <ContactMeButtons locale={currentLocale} className="mt-2 justify-center" />
               </nav>
             )}
             {showThemeToggle && (

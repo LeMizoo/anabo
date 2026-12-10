@@ -45,17 +45,18 @@ export function CtaSection({ block, locale }: Props) {
           </p>
         )}
 
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-        {block.buttonLabel && block.buttonLink && (
-          <Link
-            href={localizeInternalPath(block.buttonLink, locale)}
-            className={secondary ? 'btn-ink' : 'btn-accent'}
-          >
-            <LinkIcon href={block.buttonLink} label={block.buttonLabel} />
-            {block.buttonLabel}
-          </Link>
-        )}
+        {/* « Contactez-moi » et « Écrivez-moi » d'abord ; en mobile, côte à côte au-dessus du bouton principal */}
+        <div className="mx-auto mt-8 flex max-w-md flex-col items-stretch gap-3 sm:max-w-none sm:flex-row sm:flex-wrap sm:items-center sm:justify-center">
           <ContactMeButtons locale={locale} tone={secondary ? 'dark' : 'light'} existingHrefs={[block.buttonLink]} />
+          {block.buttonLabel && block.buttonLink && (
+            <Link
+              href={localizeInternalPath(block.buttonLink, locale)}
+              className={`${secondary ? 'btn-ink' : 'btn-accent'} w-full sm:w-auto`}
+            >
+              <LinkIcon href={block.buttonLink} label={block.buttonLabel} />
+              {block.buttonLabel}
+            </Link>
+          )}
         </div>
       </div>
     </section>

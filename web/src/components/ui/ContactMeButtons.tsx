@@ -53,8 +53,15 @@ export function ContactMeButtons({ locale, tone = 'dark', existingHrefs = [], co
 
   if (items.length === 0) return null
 
+  // Sur mobile, « Contactez-moi » et « Écrivez-moi » sont alignés côte à côte, à parts égales,
+  // au-dessus du bouton d'action qui suit (voir les blocs qui les utilisent).
+  const pair = !compact && items.length === 2
   return (
-    <div role="group" aria-label={l.group} className={`flex flex-wrap items-center gap-2 ${className}`}>
+    <div
+      role="group"
+      aria-label={l.group}
+      className={`${pair ? 'grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center' : 'flex flex-wrap items-center gap-2'} ${className}`}
+    >
       {items.map(({ key, href, label, Icon, external }) => (
         <a
           key={key}
@@ -63,7 +70,7 @@ export function ContactMeButtons({ locale, tone = 'dark', existingHrefs = [], co
           aria-label={compact ? label : undefined}
           title={compact ? label : undefined}
           className={`inline-flex items-center justify-center gap-2 rounded-full border font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
-            compact ? 'h-10 w-10' : 'px-5 py-3 text-sm'
+            compact ? 'h-10 w-10' : pair ? 'min-w-0 px-3 py-3 text-sm sm:px-5' : 'px-5 py-3 text-sm'
           } ${TONES[tone]}`}
         >
           <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
