@@ -109,3 +109,43 @@ export function buildFollowUpMessage(q: FollowUpQuote) {
     text: [t.hello(name), '', t.intro(q.circuitTitle?.trim() || null), ...items.map((i) => `• ${i}`), '', t.outroChat, '', t.bye, t.sign].join('\n'),
   }
 }
+
+/** Lettre de remerciement envoyée automatiquement le lendemain du retour (voyage « Terminé »). */
+const THANKS = {
+  fr: {
+    subject: (ref: string) => `Merci pour ce voyage à Madagascar ! (Réf : ${ref})`,
+    hello: (name: string) => `Bonjour ${name},`,
+    lines: (circuit: string | null) => [
+      `Votre voyage${circuit ? ` « ${circuit} »` : ''} vient de se terminer. Mon équipe et moi tenons à vous remercier chaleureusement de nous avoir fait confiance pour vous faire découvrir Madagascar.`,
+      'J’espère que vous gardez de beaux souvenirs de la route, des paysages et des rencontres.',
+      'Votre avis compte beaucoup pour moi : n’hésitez pas à répondre à cet e-mail pour me dire ce que vous avez aimé, ou ce que je pourrais améliorer. Et si vos proches rêvent de Madagascar, je serai heureux de les accueillir à leur tour.',
+    ],
+    bye: 'Misaotra betsaka (merci beaucoup, en malgache) et à bientôt, j’espère !',
+  },
+  en: {
+    subject: (ref: string) => `Thank you for travelling in Madagascar! (Ref: ${ref})`,
+    hello: (name: string) => `Hello ${name},`,
+    lines: (circuit: string | null) => [
+      `Your trip${circuit ? ` “${circuit}”` : ''} has just come to an end. My team and I would like to thank you warmly for trusting us to show you Madagascar.`,
+      'I hope you keep wonderful memories of the road, the landscapes and the people you met.',
+      'Your opinion means a lot to me: feel free to reply to this e-mail and tell me what you enjoyed, or what I could improve. And if your friends and family dream of Madagascar, I will be happy to welcome them too.',
+    ],
+    bye: 'Misaotra betsaka (thank you very much, in Malagasy) and I hope to see you again!',
+  },
+  it: {
+    subject: (ref: string) => `Grazie per questo viaggio in Madagascar! (Rif: ${ref})`,
+    hello: (name: string) => `Ciao ${name},`,
+    lines: (circuit: string | null) => [
+      `il tuo viaggio${circuit ? ` «${circuit}»` : ''} si è appena concluso. Io e il mio team ti ringraziamo di cuore per averci dato fiducia nel farti scoprire il Madagascar.`,
+      'Spero che tu conservi bei ricordi della strada, dei paesaggi e degli incontri.',
+      'La tua opinione conta molto per me: rispondi pure a questa e-mail per dirmi cosa ti è piaciuto, o cosa potrei migliorare. E se i tuoi cari sognano il Madagascar, sarò felice di accoglierli a loro volta.',
+    ],
+    bye: 'Misaotra betsaka (grazie mille, in malgascio) e spero a presto!',
+  },
+} as const
+
+export function buildThankYouMessage(q: { reference: string; firstName: string; locale?: string | null; circuitTitle?: string | null }) {
+  const lang = followUpLang(q.locale)
+  const t = THANKS[lang]
+  return { lang, subject: t.subject(q.reference), hello: t.hello(q.firstName.trim()), lines: t.lines(q.circuitTitle?.trim() || null), bye: t.bye, sign: 'Vonjy, ANABO Roadtrip Madagascar' }
+}

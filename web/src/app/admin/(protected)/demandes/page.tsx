@@ -94,7 +94,7 @@ export default async function AdminDemandesPage({ searchParams }: Props) {
 
   const whereClause: Prisma.QuoteRequestWhereInput = {
     ...baseWhere,
-    ...(followUp ? followUpWhere : depositView ? depositWhere : documentsView ? { id: { in: documentQuoteIds } } : finishedView ? { id: { in: finishedIds } } : isQuoteStatus(status) ? { status } : {}),
+    ...(followUp ? followUpWhere : depositView ? depositWhere : documentsView ? { id: { in: documentQuoteIds } } : finishedView ? { id: { in: finishedIds } } : status === 'CONFIRME' && !archivesView ? { status, id: { notIn: finishedIds } } : isQuoteStatus(status) ? { status } : {}),
   }
 
   const orderBy: Prisma.QuoteRequestOrderByWithRelationInput[] = archivesView
@@ -154,13 +154,16 @@ export default async function AdminDemandesPage({ searchParams }: Props) {
     },
     ...QUOTE_STATUSES.map((item) => ({
       label: item.label,
-      count: archivesView ? null : countFor(item.value),
+      // « Confirmé » : voyages à venir ou en cours ; les voyages passés sont comptés dans « Terminé »
+      count: archivesView ? null : Math.max(0, countFor(item.value) - (item.value === 'CONFIRME' ? finishedIds.length : 0)),
       href: buildUrl({ vue: null, status: item.value, suivi: null, page: null }),
       active: !archivesView && !followUp && !depositView && !finishedView && status === item.value,
-    })),
+    })).flatMap((tab) => tab.label === 'Confirmé'
+      // « Terminé » (calculé) juste après « Confirmé » : voyages confirmés dont le retour est passé
+      ? [tab, { label: readyToArchiveCount ? `Terminé · ${readyToArchiveCount} à archiver` : 'Terminé', count: finishedIds.length, href: buildUrl({ vue: null, status: null, suivi: 'termines', page: null }), active: finishedView }]
+      : [tab]),
     { label: `À relancer (+${FOLLOW_UP_DAYS} j)`, count: followUpCount, href: buildUrl({ vue: null, status: null, suivi: 'relance', page: null }), active: followUp },
     { label: 'Acompte en attente', count: depositCount, href: buildUrl({ vue: null, status: null, suivi: 'acompte', page: null }), active: depositView },
-    { label: readyToArchiveCount ? `Terminés · ${readyToArchiveCount} à archiver` : 'Terminés', count: finishedIds.length, href: buildUrl({ vue: null, status: null, suivi: 'termines', page: null }), active: finishedView },
     { label: 'Archivées', count: archivedCount, href: buildUrl({ vue: 'archives', status: null, suivi: null, page: null }), active: archivesView, archive: true },
   ]
 
@@ -455,7 +458,7 @@ export default async function AdminDemandesPage({ searchParams }: Props) {
                       {quote.archivedAt ? (
                         <span className="text-sm text-gray-700">{displayStatus(quote).label}</span>
                       ) : (
-                        <StatusSelect quoteId={quote.id} currentStatus={quote.status} />
+                        <StatusSelect quoteId={quote.id} currentStatus={quote.status} finished={isTripFinished(quote)} />
                       )}
                     </td>
                     <td className="px-3 py-3">
@@ -511,7 +514,7 @@ export default async function AdminDemandesPage({ searchParams }: Props) {
                   {quote.archivedAt ? (
                     <span className="text-sm text-gray-700">{displayStatus(quote).label}</span>
                   ) : (
-                    <StatusSelect quoteId={quote.id} currentStatus={quote.status} />
+                    <StatusSelect quoteId={quote.id} currentStatus={quote.status} finished={isTripFinished(quote)} />
                   )}
                   <div className="flex items-center gap-1">
                     <Link href={`/admin/demandes/${quote.id}`} className="rounded-md px-2 py-1 text-xs font-semibold text-blue-700 hover:bg-blue-50">

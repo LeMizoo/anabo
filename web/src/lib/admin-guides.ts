@@ -41,6 +41,7 @@ const GUIDES: Record<string, AdminGuide> = {
       { heading: 'Règles automatiques', items: [
         'Une demande Nouveau, Contacté ou Devis envoyé dont la date de départ est passée sans confirmation est classée « Perdu » le lendemain du départ (aucun message au client, note dans l’historique).',
         'Pour relancer une telle demande : changez d’abord les dates du voyage, puis le statut.',
+        'Voyage confirmé dont le retour est passé : statut « Terminé » le lendemain, et lettre de remerciement envoyée automatiquement au client, une seule fois, dans sa langue (notée au journal).',
         'Une demande sans date de départ ni montant passe « à relancer » après 7 jours sans échange : un e-mail de relance part automatiquement, une seule fois, et c’est noté au journal. Sans réponse, elle passe « Perdu » automatiquement après 30 jours (note dans l’historique). Chaque relance notée par l’équipe, échange au journal ou modification de la fiche repart pour 30 jours.',
       ] },
     ],
@@ -85,7 +86,8 @@ const GUIDES: Record<string, AdminGuide> = {
     intro: 'Toutes les demandes, du premier contact au voyage terminé.',
     sections: [
       { heading: 'Trouver une demande', items: [
-        'Filtres par statut et vues de suivi (à relancer, acompte en attente, terminés, archivées) : boutons sur ordinateur, liste « Afficher » sur téléphone.',
+        'Filtres par statut et vues de suivi (à relancer, acompte en attente, archivées) : boutons sur ordinateur, liste « Afficher » sur téléphone.',
+        'Les statuts : Nouveau → Contacté → Devis envoyé → Confirmé → Terminé (ou Perdu). « Terminé » s’applique tout seul le lendemain du retour d’un voyage confirmé ; une lettre de remerciement part alors automatiquement au client.',
         'Recherche par référence, nom ou e-mail ; filtres Prestation et Origine ; tri par date de réception ou par départ le plus proche.',
       ] },
       { heading: 'Ce que vous pouvez faire', items: [

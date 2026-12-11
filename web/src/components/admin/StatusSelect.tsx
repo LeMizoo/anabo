@@ -8,7 +8,8 @@ import { QUOTE_STATUSES } from '@/lib/quote-status'
 
 const statuses = QUOTE_STATUSES
 
-export function StatusSelect({ quoteId, currentStatus }: { quoteId: string, currentStatus: QuoteStatus }) {
+/** finished : voyage confirmé dont le retour est passé → badge « Terminé » (statut calculé, non modifiable ici). */
+export function StatusSelect({ quoteId, currentStatus, finished = false }: { quoteId: string, currentStatus: QuoteStatus, finished?: boolean }) {
   const [isPending, startTransition] = useTransition()
   const [status, setStatus] = useState<QuoteStatus>(currentStatus)
   const [error, setError] = useState('')
@@ -30,6 +31,12 @@ export function StatusSelect({ quoteId, currentStatus }: { quoteId: string, curr
   }
 
   const currentColor = statuses.find(s => s.value === status)?.color || 'bg-gray-100'
+
+  if (finished && status === 'CONFIRME') {
+    return (
+      <span title="Voyage terminé : statut automatique le lendemain du retour" className="inline-flex rounded-full bg-slate-700 px-2.5 py-0.5 text-xs font-semibold text-white">Terminé</span>
+    )
+  }
 
   return (
     <div className="relative flex flex-col items-start gap-1">

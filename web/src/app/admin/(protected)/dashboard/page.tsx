@@ -7,6 +7,7 @@ import { auth } from '@/lib/auth'
 import { redirect } from 'next/navigation'
 import { ArrowRight, FileText, CheckCircle, Clock, TrendingUp, CalendarDays, BellRing } from 'lucide-react'
 import DashboardCharts from './DashboardCharts'
+import { isTripFinished } from '@/lib/trip-status'
 import { quoteStatusColor, quoteStatusLabel } from '@/lib/quote-status'
 import { getCapacityReport } from '@/lib/fleet-capacity'
 import { getCurrentAdmin } from '@/lib/admin-access'
@@ -75,7 +76,13 @@ export default async function AdminDashboardPage() {
     return { name: d.toLocaleDateString('fr-FR', { month: 'short', year: '2-digit', timeZone: 'UTC' }), demandes: count }
   })
 
-  const statusData = statusCounts.map((item) => ({ name: item.status, value: item._count.status }))
+  // « Terminé » (calculé) : confirmés dont le retour est passé, séparés des « Confirmé » à venir
+  const confirmedTrips = await prisma.quoteRequest.findMany({ where: { status: 'CONFIRME' }, select: { status: true, startDate: true, endDate: true, acceptedStartDate: true, acceptedEndDate: true, selectedDurationDays: true } })
+  const finishedCount = confirmedTrips.filter((q) => isTripFinished(q)).length
+  const statusData = statusCounts
+    .map((item): { name: string; value: number } => ({ name: item.status, value: item.status === 'CONFIRME' ? item._count.status - finishedCount : item._count.status }))
+    .concat(finishedCount ? [{ name: 'TERMINE', value: finishedCount }] : [])
+    .filter((item) => item.value > 0)
   const decided = confirmedCount + lostCount
   const conversion = decided > 0 ? Math.round((confirmedCount / decided) * 100) : null
   const ageLabel = (date: Date) => {

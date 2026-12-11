@@ -1,7 +1,8 @@
 import type { Prisma } from '@/generated/prisma/client'
 import { prisma } from '@/lib/prisma'
 import { NOT_ARCHIVED } from '@/lib/quote-archive'
-import { sendFollowUpEmail } from '@/lib/email'
+import { sendFollowUpEmail, sendThankYouEmail } from '@/lib/email'
+import { isTripFinished, tripLastDay } from '@/lib/trip-status'
 
 /**
  * Règle « date de départ dépassée » :
@@ -16,6 +17,10 @@ import { sendFollowUpEmail } from '@/lib/email'
  * est « à relancer » après 7 jours sans signe de vie (création, échange noté au journal, modification de la fiche) :
  * un e-mail de relance part alors automatiquement, une seule fois (ce qui manque, dans la langue du client).
  * Sans nouvelles après 30 jours, elle est classée « Perdu » automatiquement, avec une note.
+ *
+ * Voyage terminé (statut « Terminé », le lendemain du retour) : une lettre de remerciement part automatiquement,
+ * une seule fois, dans la langue du client, et c'est noté au journal. Seulement pour les voyages terminés
+ * depuis moins de THANKS_WINDOW_DAYS jours (pas d'e-mail pour les anciens voyages à la mise en ligne).
  */
 
 export const EXPIRY_AUTHOR = 'Règle automatique'
@@ -43,6 +48,8 @@ const fmtMg = (d: Date) => new Intl.DateTimeFormat('fr-FR', { timeZone: 'Indian/
 export const STALE_FOLLOW_UP_DAYS = 7
 export const STALE_LOST_DAYS = 30
 const AUTO_FOLLOW_UP_PREFIX = 'Relance automatique'
+export const THANKS_PREFIX = 'Lettre de remerciement'
+export const THANKS_WINDOW_DAYS = 14
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 /** Demandes Nouveau ou Contacté sans date de départ ni montant (candidates à la relance). */
@@ -172,8 +179,10 @@ export function expireOutdatedQuotes(force = false): Promise<number> {
           await prisma.quoteInteraction.update({ where: { id: note.id }, data: { summary: `${AUTO_FOLLOW_UP_PREFIX} : l’e-mail à ${q.email} n’a pas pu partir. Relancez le client vous-même (WhatsApp ou téléphone).` } }).catch(() => {})
         }
       }
+      // Voyages terminés récemment : lettre de remerciement, une seule fois.
+      const thanked = await sendThankYouLetters(now)
       lastRun = Date.now()
-      return quotes.length + stale.length + toRemind.length
+      return quotes.length + stale.length + toRemind.length + thanked
     } catch (error) {
       console.error('[quote-expiry] Règle « date dépassée » non appliquée :', error)
       return 0
@@ -182,4 +191,35 @@ export function expireOutdatedQuotes(force = false): Promise<number> {
     }
   })()
   return running
+}
+
+/** Lettres de remerciement des voyages terminés depuis moins de THANKS_WINDOW_DAYS jours. Renvoie le nombre envoyé. */
+async function sendThankYouLetters(now: Date): Promise<number> {
+  const since = new Date(now.getTime() - (THANKS_WINDOW_DAYS + 60) * DAY)
+  const candidates = await prisma.quoteRequest.findMany({
+    where: { status: 'CONFIRME', OR: [{ startDate: { gte: since } }, { acceptedStartDate: { gte: since } }] },
+    select: { id: true, reference: true, firstName: true, email: true, locale: true, circuitTitle: true, status: true, startDate: true, endDate: true, acceptedStartDate: true, acceptedEndDate: true, selectedDurationDays: true },
+  })
+  const recent = candidates.filter((q) => {
+    const last = tripLastDay(q)
+    return isTripFinished(q, now) && !!last && now.getTime() - last.getTime() <= (THANKS_WINDOW_DAYS + 1) * DAY && EMAIL_RE.test(q.email)
+  })
+  if (!recent.length) return 0
+  const already = await prisma.quoteInteraction.findMany({ where: { quoteId: { in: recent.map((q) => q.id) }, author: EXPIRY_AUTHOR, summary: { startsWith: THANKS_PREFIX } }, select: { quoteId: true } })
+  const done = new Set(already.map((a) => a.quoteId))
+  let sent = 0
+  for (const q of recent.filter((r) => !done.has(r.id))) {
+    // Note d'abord (évite un double envoi), puis envoi.
+    const note = await prisma.quoteInteraction.create({
+      data: { quoteId: q.id, occurredAt: now, channel: 'EMAIL', direction: 'SORTANT', author: EXPIRY_AUTHOR, summary: `${THANKS_PREFIX} envoyée automatiquement à ${q.email} (voyage terminé).` },
+    })
+    try {
+      await sendThankYouEmail(q)
+      sent++
+    } catch (error) {
+      console.error('[quote-expiry] Lettre de remerciement non envoyée :', q.reference, error)
+      await prisma.quoteInteraction.update({ where: { id: note.id }, data: { summary: `${THANKS_PREFIX} : l’e-mail à ${q.email} n’a pas pu partir. Remerciez le client vous-même (WhatsApp ou e-mail).` } }).catch(() => {})
+    }
+  }
+  return sent
 }

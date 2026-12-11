@@ -5,7 +5,7 @@ import { signQuoteToken } from '@/lib/quote-token'
 import { depositAmount, formatAmount, getPaymentSettings, type PaymentSettingsData } from '@/lib/payment-settings'
 import { formatTimestamp, formatTripDate } from '@/lib/datetime'
 import { OFFICIAL_CONTACT, phoneDigits } from '@/lib/contact'
-import { buildFollowUpMessage, type FollowUpQuote } from '@/lib/follow-up-message'
+import { buildFollowUpMessage, buildThankYouMessage, type FollowUpQuote } from '@/lib/follow-up-message'
 
 const resend = new Resend(process.env.RESEND_API_KEY)
 
@@ -712,6 +712,23 @@ export async function sendFollowUpEmail(q: FollowUpQuote & { id: string; email: 
       <p style="margin: 24px 0;">
         <a href="${url}" style="background-color: #13302A; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: bold; display: inline-block;">${escapeHtml(m.link)}</a>
       </p>
+      <p>${escapeHtml(m.bye)}<br/>${escapeHtml(m.sign)}</p>
+      ${contactFooterHtml(m.lang)}
+    `,
+  })
+}
+
+/** Lettre de remerciement au client, le lendemain du retour (règle automatique, quote-expiry). */
+export async function sendThankYouEmail(q: { reference: string; firstName: string; email: string; locale?: string | null; circuitTitle?: string | null }) {
+  const m = buildThankYouMessage(q)
+  await sendMail({
+    from: FROM_EMAIL,
+    to: q.email,
+    replyTo: ADMIN_EMAIL,
+    subject: m.subject,
+    html: `
+      <p>${escapeHtml(m.hello)}</p>
+      ${m.lines.map((l) => `<p>${escapeHtml(l)}</p>`).join('')}
       <p>${escapeHtml(m.bye)}<br/>${escapeHtml(m.sign)}</p>
       ${contactFooterHtml(m.lang)}
     `,

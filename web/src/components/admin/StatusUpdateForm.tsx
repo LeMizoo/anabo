@@ -9,9 +9,12 @@ import { Loader2, CheckCircle2, AlertCircle } from 'lucide-react'
 export function StatusUpdateForm({ 
   quoteId, 
   currentStatus, 
+  finished = false,
 }: { 
   quoteId: string, 
   currentStatus: QuoteStatus, 
+  /** Voyage confirmé dont le retour est passé : « Terminé » */
+  finished?: boolean,
 }) {
   const router = useRouter()
   const [isPending, startTransition] = useTransition()
@@ -65,8 +68,15 @@ export function StatusUpdateForm({
         </div>
       )}
 
+      {finished && currentStatus === 'CONFIRME' && (
+        <div className="rounded-lg bg-slate-100 p-3 text-sm text-slate-800">
+          <span className="mr-2 inline-flex rounded-full bg-slate-700 px-2.5 py-0.5 text-xs font-semibold text-white">Terminé</span>
+          Le voyage est terminé : ce statut s’applique tout seul le lendemain du retour, et une lettre de remerciement part automatiquement au client (voir le journal des échanges). Ne changez le statut ci-dessous que pour corriger une erreur.
+        </div>
+      )}
+
       <div className="max-w-xs">
-        <label htmlFor={`quote-status-${quoteId}`} className="block text-sm font-medium text-gray-700 mb-1">Nouveau statut</label>
+        <label htmlFor={`quote-status-${quoteId}`} className="block text-sm font-medium text-gray-700 mb-1">{finished && currentStatus === 'CONFIRME' ? 'Corriger le statut' : 'Nouveau statut'}</label>
         <select 
           id={`quote-status-${quoteId}`}
           value={status} 

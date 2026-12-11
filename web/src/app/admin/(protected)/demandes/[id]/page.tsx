@@ -645,8 +645,8 @@ export default async function AdminDemandeDetailPage({ params }: Props) {
               <div className="grid gap-6 lg:grid-cols-2">
                 <section id="statut" className="scroll-mt-24 rounded-xl border border-gray-200 bg-white p-6 shadow-sm text-sm print:hidden">
                   <h2 className="mb-1 text-lg font-semibold">Statut du dossier</h2>
-                  <p className="mb-4 text-xs text-gray-500">« Devis envoyé » et « Confirmé » préviennent le client par e-mail : enregistrez d’abord le devis (02) et le montant (03).</p>
-                  <StatusUpdateForm quoteId={quote.id} currentStatus={quote.status} />
+                  <p className="mb-4 text-xs text-gray-500">« Devis envoyé » et « Confirmé » préviennent le client par e-mail : enregistrez d’abord le devis (02) et le montant (03). « Terminé » s’applique tout seul le lendemain du retour.</p>
+                  <StatusUpdateForm quoteId={quote.id} currentStatus={quote.status} finished={shownStatus.finished} />
                 </section>
 
                 <section className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm text-sm">

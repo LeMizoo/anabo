@@ -21,6 +21,7 @@ const STATUS_COLORS: Record<string, string> = {
   'CONTACTE': '#EAB308',     // Jaune
   'DEVIS_ENVOYE': '#9333EA', // Violet
   'CONFIRME': '#16A34A',     // Vert
+  'TERMINE': '#334155',      // Ardoise (voyage confirmé, retour passé)
   'PERDU': '#DC2626',        // Rouge
 }
 
@@ -30,6 +31,7 @@ const STATUS_LABELS: Record<string, string> = {
   'CONTACTE': 'Contacté',
   'DEVIS_ENVOYE': 'Devis envoyé',
   'CONFIRME': 'Confirmé',
+  'TERMINE': 'Terminé',
   'PERDU': 'Perdu',
 }
 
