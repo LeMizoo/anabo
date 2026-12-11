@@ -4,7 +4,7 @@ import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { requireStaff } from '@/lib/admin-access'
 import { prisma } from '@/lib/prisma'
-import { CORRECTED_PREFIX, EMAIL_CHECK_AUTHOR, emailDomainAccepts } from '@/lib/email-check'
+import { CORRECTED_PREFIX, EMAIL_CHECK_AUTHOR, emailDomainAccepts, emailIssues } from '@/lib/email-check'
 import { EMAIL_FORMAT, suggestEmail } from '@/lib/email-suggest'
 
 /**
@@ -26,6 +26,9 @@ export async function correctQuoteEmailAction(formData: FormData) {
     const s = suggestEmail(email)
     back('courriel_erreur', `Le domaine de ${email} ne peut pas recevoir d'e-mails.${s ? ` Vouliez-vous dire ${s} ?` : ''}`)
   }
+
+  // Même adresse et aucun refus en cours : rien à enregistrer
+  if (email === quote.email && !(await emailIssues([quoteId])).has(quoteId)) back('courriel_ok', `Adresse inchangée : ${email}.`)
 
   await prisma.quoteRequest.update({ where: { id: quoteId }, data: { email } })
   await prisma.quoteInteraction.create({

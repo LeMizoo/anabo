@@ -51,14 +51,14 @@ import { sanityClient } from '@/lib/sanity'
 import { circuitsQuery } from '@/lib/queries'
 import { isDryMonth } from '@/lib/season'
 import { SeasonMark } from '@/components/ui/SeasonMark'
-import { emailIssues } from '@/lib/email-check'
+import { checkEmailAddress, emailIssues } from '@/lib/email-check'
 import { correctQuoteEmailAction } from '@/lib/email-check-actions'
 
 export const dynamic = 'force-dynamic'
 
 type Props = {
   params: Promise<{ id: string }>
-  searchParams?: Promise<{ courriel_ok?: string; courriel_erreur?: string }>
+  searchParams?: Promise<{ courriel_ok?: string; courriel_erreur?: string; verifier_email?: string }>
 }
 
 function parseEstimate(value: string | null): QuoteEstimateSnapshot | null {
@@ -172,6 +172,8 @@ export default async function AdminDemandeDetailPage({ params, searchParams }: P
   if (!quote) notFound()
   // Adresse refusée par la messagerie du client (webhook Resend), pas encore corrigée
   const emailIssue = (await emailIssues([quote.id])).get(quote.id) || null
+  // « Vérifier l'e-mail » : contrôle du format, des fautes de frappe et du domaine (DNS), sans rien envoyer
+  const emailCheck = flash.verifier_email ? await checkEmailAddress(quote.email, emailIssue) : null
 
   const isSuperAdmin = (session.user as { role?: string })?.role === 'SUPER_ADMIN'
   // Sans e-mail (dossier WhatsApp/téléphone), pas de regroupement ici : voir la fiche client.
@@ -431,6 +433,7 @@ export default async function AdminDemandeDetailPage({ params, searchParams }: P
                 WhatsApp
               </a>
               <a href={`tel:${quote.phone.replace(/[^\d+]/g, '')}`} className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50">Appeler</a>
+              <Link href={`/admin/demandes/${quote.id}?verifier_email=1#courriel`} title="Contrôle l’adresse sans envoyer aucun message" className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50">Vérifier l’e-mail</Link>
               {quote.email && (
                 <a href={`mailto:${quote.email}?subject=${encodeURIComponent(`Votre demande ${quote.reference}`)}`} className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50">E-mail</a>
               )}
@@ -469,8 +472,17 @@ export default async function AdminDemandeDetailPage({ params, searchParams }: P
         </div>
       </header>
 
-      {(emailIssue || flash.courriel_ok || flash.courriel_erreur) && (
-        <section id="courriel" className={`scroll-mt-20 rounded-2xl border p-4 shadow-sm print:hidden ${emailIssue ? 'border-red-200 bg-red-50' : 'border-green-200 bg-green-50'}`}>
+      {(emailIssue || emailCheck || flash.courriel_ok || flash.courriel_erreur) && (
+        <section id="courriel" className={`scroll-mt-20 rounded-2xl border p-4 shadow-sm print:hidden ${emailIssue || (emailCheck && emailCheck.verdict !== 'ok') ? 'border-red-200 bg-red-50' : 'border-green-200 bg-green-50'}`}>
+          {emailCheck && (
+            <div className={emailIssue ? 'mb-3 border-b border-red-200 pb-3' : ''}>
+              <h2 className={`text-sm font-bold ${emailCheck.verdict === 'ok' ? 'text-green-900' : 'text-red-900'}`}>
+                Vérification de l’adresse {quote.email ? <span className="break-all font-normal">({quote.email})</span> : null} : {emailCheck.verdict === 'ok' ? 'valide' : emailCheck.verdict === 'unknown' ? 'non vérifiable' : 'à corriger'}
+              </h2>
+              <p className={`mt-1 text-sm ${emailCheck.verdict === 'ok' ? 'text-green-900' : 'text-red-900'}`}>{emailCheck.message}</p>
+              <p className="mt-1 text-xs text-gray-600">Aucun message n’a été envoyé au client.</p>
+            </div>
+          )}
           {emailIssue && (
             <>
               <h2 className="text-sm font-bold text-red-900">E-mail invalide : le client ne reçoit pas nos e-mails</h2>
@@ -491,12 +503,12 @@ export default async function AdminDemandeDetailPage({ params, searchParams }: P
           )}
           {flash.courriel_ok && <p role="status" className="text-sm font-medium text-green-900">{flash.courriel_ok}</p>}
           {flash.courriel_erreur && <p role="alert" className="mt-2 rounded-lg bg-white p-2 text-sm font-medium text-red-800">{flash.courriel_erreur}</p>}
-          {emailIssue && (
+          {(emailIssue || (emailCheck && emailCheck.verdict !== 'ok')) && (
             <form action={correctQuoteEmailAction} className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-end">
               <input type="hidden" name="quoteId" value={quote.id} />
               <label className="flex-1 text-sm text-red-900">
                 <span className="font-medium">Corriger l’adresse</span>
-                <input name="email" type="email" required defaultValue={quote.email || ''} className="mt-1 block w-full rounded-lg border border-red-200 bg-white px-3 py-2 text-sm text-gray-900" />
+                <input name="email" type="email" required defaultValue={emailCheck?.suggestion || quote.email || ''} className="mt-1 block w-full rounded-lg border border-red-200 bg-white px-3 py-2 text-sm text-gray-900" />
               </label>
               <FormSubmitButton label="Enregistrer" pendingLabel="Vérification…" className="inline-flex items-center gap-2 rounded-lg bg-red-700 px-4 py-2 text-sm font-semibold text-white hover:bg-red-800" />
             </form>

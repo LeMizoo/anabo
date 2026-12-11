@@ -59,6 +59,22 @@ const GUIDES: Record<string, AdminGuide> = {
       ] },
     ],
   },
+  'verifier-emails': {
+    title: 'Vérifier les adresses e-mail',
+    intro: 'Contrôle les adresses des clients sans leur envoyer aucun message.',
+    sections: [
+      { heading: 'Comment faire', items: [
+        'Choisissez les demandes en cours ou toutes (archives comprises), puis « Lancer la vérification ».',
+        'La plateforme contrôle le format, repère les fautes de frappe courantes (gmial.com, hotmial.fr…), vérifie que le domaine peut recevoir des e-mails et signale les adresses déjà refusées lors d’un envoi.',
+        'Pour chaque adresse à regarder : « WhatsApp » demande au client de confirmer son adresse ; « Corriger » ouvre la fiche avec l’adresse proposée.',
+      ] },
+      { heading: 'À savoir', items: [
+        'Sans envoi, on ne peut pas savoir si la boîte elle-même existe (faute dans le nom avant le @). Si un e-mail est refusé plus tard, la demande passe automatiquement en « E-mail invalide ».',
+        '« Non vérifiable » : le service DNS n’a pas répondu ; réessayez plus tard.',
+        'Sur une fiche, le bouton « Vérifier l’e-mail » fait le même contrôle pour un seul client.',
+      ] },
+    ],
+  },
   'demandes-fiche': {
     title: 'Fiche d’une demande',
     intro: 'Tout le dossier d’un client sur une seule page : le voyage, le devis, les paiements, les documents, les échanges, le chauffeur et le véhicule.',
@@ -66,6 +82,7 @@ const GUIDES: Record<string, AdminGuide> = {
       { heading: 'En haut, toujours visible', items: [
         'Client, statut, référence, résumé du voyage, montant, reste à payer, chauffeur.',
         'Boutons WhatsApp, Appeler, E-mail. Sur téléphone, Imprimer, Devis PDF et Archiver sont dans « Autres actions ».',
+        'Bouton « Vérifier l’e-mail » : contrôle l’adresse sans rien envoyer (format, faute de frappe, domaine) et propose la correction.',
         'Badge rouge « E-mail invalide » : nos e-mails n’arrivent pas chez le client. Un encadré rouge explique pourquoi, propose WhatsApp et permet de corriger l’adresse (la plateforme vérifie que le domaine existe). Une fois corrigée, les e-mails automatiques reprennent et vous pouvez renvoyer le devis.',
       ] },
       { heading: 'Les 7 rubriques', items: [
@@ -92,6 +109,7 @@ const GUIDES: Record<string, AdminGuide> = {
         'Les statuts : Nouveau → Contacté → Devis envoyé → Confirmé → Terminé (ou Perdu). « Terminé » s’applique tout seul le lendemain du retour d’un voyage confirmé ; une lettre de remerciement part alors automatiquement au client.',
         'Recherche par référence, nom ou e-mail ; filtres Prestation et Origine ; tri par date de réception ou par départ le plus proche.',
         'Badge rouge « E-mail invalide » : l’adresse du client a été refusée ; ouvrez la fiche pour la corriger.',
+        '« Vérifier les e-mails » : contrôle toutes les adresses des clients d’un coup, sans envoyer aucun message.',
       ] },
       { heading: 'Ce que vous pouvez faire', items: [
         '« Nouveau dossier » : créer une demande reçue par WhatsApp, téléphone ou e-mail.',
@@ -277,6 +295,7 @@ export function guideForPath(pathname: string, role?: string): AdminGuide | null
   const p = pathname.replace(/\/+$/, '')
   if (p === '/admin/planning' && role === 'CHAUFFEUR') return GUIDES['planning-chauffeur']
   if (p === '/admin/demandes/nouvelle') return GUIDES['demandes-nouvelle']
+  if (p === '/admin/demandes/verifier-emails') return GUIDES['verifier-emails']
   if (/^\/admin\/demandes\/[^/]+$/.test(p)) return GUIDES['demandes-fiche']
   if (/^\/admin\/clients\/[^/]+$/.test(p)) return GUIDES['clients-fiche']
   if (p === '/admin/parc' && role !== 'SUPER_ADMIN') return GUIDES['parc-admin']

@@ -247,6 +247,13 @@ export default async function AdminDemandesPage({ searchParams }: Props) {
           <FolderPlus className="h-4 w-4" aria-hidden="true" />
           Nouveau dossier
         </Link>
+        <Link
+          href="/admin/demandes/verifier-emails"
+          title="Contrôle les adresses des clients sans envoyer aucun message"
+          className="inline-flex items-center justify-center rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 shadow-sm hover:bg-gray-50"
+        >
+          Vérifier les e-mails
+        </Link>
         <a
           href={`/admin/demandes/export${exportParams ? `?${exportParams}` : ''}`}
           className="inline-flex items-center justify-center rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 shadow-sm hover:bg-gray-50"
