@@ -20,24 +20,30 @@ const JOTFORM_SCRIPT_SRC =
 
 const TEXTS: Record<
   string,
-  { title: string; loading: string; error: string }
+  { title: string; loading: string; blocked: string; link: string }
 > = {
   fr: {
     title: 'Ils nous font confiance',
     loading: 'Chargement des avis Tripadvisor…',
-    error: 'Les avis Tripadvisor ne sont pas disponibles pour le moment.',
+    blocked: 'Les avis Tripadvisor n’ont pas pu s’afficher : le bloqueur de contenu de votre navigateur (Orion, Brave, Safari avec un bloqueur…) empêche peut-être leur chargement. Autorisez ce site dans votre bloqueur, puis rechargez la page.',
+    link: 'Voir nos avis sur Tripadvisor',
   },
   en: {
     title: 'They trust us',
     loading: 'Loading Tripadvisor reviews…',
-    error: 'Tripadvisor reviews are currently unavailable.',
+    blocked: 'The Tripadvisor reviews could not be displayed: your browser’s content blocker (Orion, Brave, Safari with a blocker…) may be preventing them from loading. Allow this site in your blocker, then reload the page.',
+    link: 'See our reviews on Tripadvisor',
   },
   it: {
     title: 'Si fidano di noi',
     loading: 'Caricamento delle recensioni Tripadvisor…',
-    error: 'Le recensioni Tripadvisor non sono disponibili al momento.',
+    blocked: 'Le recensioni Tripadvisor non hanno potuto essere visualizzate: il blocco contenuti del tuo browser (Orion, Brave, Safari con un blocco…) potrebbe impedirne il caricamento. Autorizza questo sito nel blocco contenuti, poi ricarica la pagina.',
+    link: 'Vedi le nostre recensioni su Tripadvisor',
   },
 }
+
+// Page Tripadvisor (facultative) : lien de secours quand le widget ne peut pas s'afficher
+const TRIPADVISOR_URL = process.env.NEXT_PUBLIC_TRIPADVISOR_URL || ''
 
 type Props = {
   title?: string
@@ -86,9 +92,15 @@ export function JotformWidget({
       setFailed(true)
     }, 15000)
 
+    // Widget chargé mais resté vide ou masqué (bloqueur de contenu : Orion, Brave…) : message de secours
+    let emptyCheck: number | undefined
     script.onload = () => {
       window.clearTimeout(timeout)
       setLoaded(true)
+      emptyCheck = window.setTimeout(() => {
+        const box = widgetContainer.getBoundingClientRect()
+        if (!widgetContainer.childElementCount || box.height < 40) setFailed(true)
+      }, 8000)
     }
 
     script.onerror = () => {
@@ -100,13 +112,15 @@ export function JotformWidget({
 
     return () => {
       window.clearTimeout(timeout)
+      window.clearTimeout(emptyCheck)
       script.remove()
       widgetContainer.innerHTML = ''
     }
   }, [hasConsent])
 
-  // Tant qu'aucun choix n'est fait, le bandeau de cookies s'en occupe : rien à afficher ici.
-  if (!ready || !consent) return null
+  // Avant la lecture du choix (premier affichage) : rien, pour éviter un clignotement.
+  // Sans choix encore fait, la section reste visible avec le bouton « Afficher les avis ».
+  if (!ready) return null
 
   const heading = (
         <h2
@@ -158,9 +172,14 @@ export function JotformWidget({
           )}
 
           {failed && (
-            <p className="text-center text-ink/70">
-              {t.error}
-            </p>
+            <div className="mx-auto flex max-w-xl flex-col items-center gap-3 text-center">
+              <p className="text-sm text-ink/70">{t.blocked}</p>
+              {TRIPADVISOR_URL && (
+                <a href={TRIPADVISOR_URL} target="_blank" rel="noopener noreferrer" className="btn-accent">
+                  {t.link}
+                </a>
+              )}
+            </div>
           )}
         </div>
       </div>
