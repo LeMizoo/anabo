@@ -27,6 +27,7 @@
     "flag-icons": "^7.6.0",
     "framer-motion": "^12.43.0",
     "lucide-react": "^0.460.0",
+    "mmdb-lib": "^3.0.5",
     "next": "^15.5.29",
     "next-auth": "^5.0.0-beta.32",
     "next-intl": "^3.25.0",

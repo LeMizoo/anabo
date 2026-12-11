@@ -67,3 +67,5 @@ web/public/sary/
 
 # Applications Android (APK) : servies depuis l'Admin, pas dans Git
 web/private-apps/
+# Base IP vers pays (DB-IP Lite, CC BY 4.0) : téléchargée, jamais versionnée
+web/geoip/

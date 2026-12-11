@@ -34,6 +34,19 @@ export default function middleware(request: NextRequest) {
     return NextResponse.next()
   }
 
+  // Première visite sans langue dans l'adresse ni langue mémorisée : langue selon le pays (adresse IP).
+  // La recherche du pays se fait côté serveur Node (/api/geo-locale), qui redirige et mémorise la langue.
+  const firstSegment = pathname.split('/')[1] || ''
+  if (request.method === 'GET' && !(locales as readonly string[]).includes(firstSegment) && !request.cookies.has('NEXT_LOCALE')) {
+    const url = request.nextUrl.clone()
+    url.pathname = '/api/geo-locale'
+    url.search = ''
+    // Page demandée transmise par un en-tête interne (l'adresse vue par la route reste celle d'origine)
+    const requestHeaders = new Headers(request.headers)
+    requestHeaders.set('x-geo-to', pathname + request.nextUrl.search)
+    return NextResponse.rewrite(url, { request: { headers: requestHeaders } })
+  }
+
   return intlMiddleware(request)
 }
 
