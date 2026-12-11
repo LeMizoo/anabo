@@ -30,6 +30,8 @@ type Props = {
   only?: 'whatsapp' | 'mail'
   /** Ajoute « Appelez-moi » (téléphone de Vonjy) ; le bouton WhatsApp s'intitule alors « WhatsApp ». */
   withCall?: boolean
+  /** Boutons à afficher, dans l'ordre WhatsApp, appel, e-mail (ex. ['call', 'mail'] : Appelez-moi et Écrivez-moi). */
+  channels?: ('whatsapp' | 'call' | 'mail')[]
   className?: string
 }
 
@@ -37,7 +39,7 @@ type Props = {
  * « Contactez-moi » (WhatsApp de Vonjy) et « Écrivez-moi » (e-mail), à placer à côté des boutons d'action.
  * C'est Vonjy qui parle : libellés à la première personne, dans les trois langues.
  */
-export function ContactMeButtons({ locale, tone = 'dark', existingHrefs = [], compact = false, only, withCall = false, className = '' }: Props) {
+export function ContactMeButtons({ locale, tone = 'dark', existingHrefs = [], compact = false, only, withCall = false, channels, className = '' }: Props) {
   const l = LABELS[(['fr', 'en', 'it'].includes(locale) ? locale : 'fr') as Locale]
   const existing = existingHrefs.filter(Boolean).map((href) => String(href).toLowerCase())
   const hasWhatsApp = existing.some((href) => href.includes('wa.me') || href.includes('whatsapp'))
@@ -45,11 +47,14 @@ export function ContactMeButtons({ locale, tone = 'dark', existingHrefs = [], co
 
   const whatsapp = `${whatsappHref(OFFICIAL_CONTACT.whatsapp)}?text=${encodeURIComponent(l.hello)}`
   const mail = `mailto:${LEGAL_IDENTITY.email}?subject=${encodeURIComponent(l.subject)}`
-  const items = [
-    !hasWhatsApp && only !== 'mail' && { key: 'whatsapp', href: whatsapp, label: withCall ? 'WhatsApp' : l.contact, Icon: MessageCircle, external: true },
-    withCall && !only && { key: 'call', href: telHref(OFFICIAL_CONTACT.driverGuidePhone), label: l.call, Icon: Phone, external: false },
-    !hasMail && only !== 'whatsapp' && { key: 'mail', href: mail, label: l.mail, Icon: Mail, external: false },
-  ].filter(Boolean) as { key: string; href: string; label: string; Icon: typeof Mail; external: boolean }[]
+  const showCall = channels ? channels.includes('call') : withCall
+  const items = (
+    [
+      !hasWhatsApp && only !== 'mail' && { key: 'whatsapp', href: whatsapp, label: showCall ? 'WhatsApp' : l.contact, Icon: MessageCircle, external: true },
+      showCall && !only && { key: 'call', href: telHref(OFFICIAL_CONTACT.driverGuidePhone), label: l.call, Icon: Phone, external: false },
+      !hasMail && only !== 'whatsapp' && { key: 'mail', href: mail, label: l.mail, Icon: Mail, external: false },
+    ].filter(Boolean) as { key: 'whatsapp' | 'call' | 'mail'; href: string; label: string; Icon: typeof Mail; external: boolean }[]
+  ).filter((item) => !channels || channels.includes(item.key))
 
   if (items.length === 0) return null
 

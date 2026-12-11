@@ -16,9 +16,13 @@ type Props = {
   locale: Locale
   /** Boutons WhatsApp / Appelez-moi / Écrivez-moi à la place du bouton d'action (page Contact) */
   contactButtons?: boolean
+  /** Appelez-moi, Écrivez-moi puis « Demander un devis » (pages À propos et Conseils de voyage) */
+  quoteButtons?: boolean
 }
 
-export function HeroSection({ block, locale, contactButtons = false }: Props) {
+const QUOTE_LABEL = { fr: 'Demander un devis', en: 'Get a quote', it: 'Chiedi un preventivo' }
+
+export function HeroSection({ block, locale, contactButtons = false, quoteButtons = false }: Props) {
   const imageUrl = block.backgroundImage
     ? getImageUrl(block.backgroundImage, 1920, 85)
     : null
@@ -91,6 +95,17 @@ export function HeroSection({ block, locale, contactButtons = false }: Props) {
             const cta = block.ctaPrimary?.label && block.ctaPrimary.link ? block.ctaPrimary : block.ctaSecondary?.label && block.ctaSecondary.link ? block.ctaSecondary : null
             // Page Contact : WhatsApp, appel et e-mail à la place du bouton d'action
             if (contactButtons) return <ContactMeButtons locale={locale} tone="hero" withCall />
+            // À propos et Conseils de voyage : Appelez-moi et Écrivez-moi côte à côte, puis « Demander un devis »
+            if (quoteButtons)
+              return (
+                <>
+                  <ContactMeButtons locale={locale} tone="hero" channels={['call', 'mail']} />
+                  <Link href={localizeInternalPath('/contact', locale)} className="btn-accent w-full sm:w-auto">
+                    <LinkIcon href="/devis" />
+                    {QUOTE_LABEL[locale as keyof typeof QUOTE_LABEL] || QUOTE_LABEL.fr}
+                  </Link>
+                </>
+              )
             return cta?.label && cta.link ? (
               <Link href={localizeInternalPath(cta.link, locale)} className="btn-accent">
                 <LinkIcon href={cta.link} label={cta.label} />

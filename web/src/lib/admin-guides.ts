@@ -17,13 +17,19 @@ const GUIDES: Record<string, AdminGuide> = {
       { heading: 'Ce que vous voyez', items: [
         'Les compteurs : total des demandes, demandes du mois, nouvelles demandes à traiter, taux de conversion (demandes confirmées).',
         'Les alertes : nouvelles demandes, devis à relancer (envoyés depuis plus de 7 jours sans réponse), départs des 60 prochains jours, chevauchements de voyages qui demandent un renfort.',
-        'Les graphiques : demandes par mois, par statut, par prestation et par origine (12 derniers mois).',
+        'Les graphiques : demandes par mois, par statut (Terminé compris), par prestation et par origine (12 derniers mois).',
         'Les dernières demandes reçues.',
       ] },
       { heading: 'Ce que vous pouvez faire', items: [
         'Cliquer sur une demande pour ouvrir sa fiche.',
         'Ouvrir le Planning, ou ajouter un chauffeur de renfort quand deux voyages se chevauchent.',
         'Pour le travail du jour, la page « À valider » regroupe tout ce qui attend un clic.',
+      ] },
+      { heading: 'Partout dans l’Admin', items: [
+        'La cloche : le nombre d’actions à faire et leur liste (nouvelles demandes, devis à envoyer ou à relancer, chevauchements, acomptes, documents reçus, e-mails refusés, voyages à archiver). Sur téléphone, elle est en haut de l’écran.',
+        'Le compteur orange sur « À valider » : le nombre de dossiers qui attendent votre clic.',
+        'L’interrupteur Simple / Avancé, en haut du menu : Simple garde l’essentiel du quotidien ; Clients et les réglages passent sous « Plus d’options ».',
+        'Le guide repliable en haut de chaque page (celui-ci) et le bouton « Installer sur l’appareil » dans le menu.',
       ] },
     ],
   },
@@ -55,6 +61,7 @@ const GUIDES: Record<string, AdminGuide> = {
         'Renseignez le client (nom, téléphone, e-mail si vous l’avez), la prestation, le circuit ou le besoin, les dates et le nombre de voyageurs.',
         'Indiquez l’origine du contact : elle sert aux statistiques du tableau de bord.',
         'Après l’enregistrement, la fiche s’ouvre : calculez le montant, préparez le devis et suivez le dossier comme une demande arrivée par le site.',
+        'L’adresse e-mail est contrôlée : une adresse dont le domaine n’existe pas est refusée, avec la correction proposée (par exemple gmail.com au lieu de gmail.con).',
         'Sans e-mail, rien n’est envoyé automatiquement : partagez le lien client par WhatsApp.',
       ] },
     ],
@@ -86,7 +93,7 @@ const GUIDES: Record<string, AdminGuide> = {
         'Badge rouge « E-mail invalide » : nos e-mails n’arrivent pas chez le client. Un encadré rouge explique pourquoi, propose WhatsApp et permet de corriger l’adresse (la plateforme vérifie que le domaine existe). Une fois corrigée, les e-mails automatiques reprennent et vous pouvez renvoyer le devis.',
       ] },
       { heading: 'Les 7 rubriques', items: [
-        '01 Vue d’ensemble : prochaines actions, résumé, changement de statut (« Devis envoyé » et « Confirmé » préviennent le client par e-mail).',
+        '01 Vue d’ensemble : prochaines actions, résumé, changement de statut (« Devis envoyé » et « Confirmé » préviennent le client par e-mail). Un voyage terminé affiche « Terminé » ; « Corriger le statut » reste possible en cas d’erreur.',
         '02 Voyage et devis : circuit, dates, durée, texte du devis.',
         '03 Paiements et comptabilité : le montant total et sa ventilation (location, indemnité, carburant, autres frais), le montant calculé par la plateforme, les paiements et reçus, l’indemnité du chauffeur.',
         '04 Documents : pièces du client et documents envoyés.',
@@ -94,8 +101,16 @@ const GUIDES: Record<string, AdminGuide> = {
         '06 Organisation : véhicule et chauffeur. Choisir un véhicule affecte son chauffeur titulaire ; vous pouvez mettre un autre chauffeur (renfort) à tout moment. Les véhicules et chauffeurs libres aux dates du voyage s’affichent en premier.',
         '07 Informations administratives : prestation, origine, historique, opérations sensibles.',
       ] },
+      { heading: 'Ce que la plateforme fait seule (noté au journal, rubrique 05)', items: [
+        '« Règle automatique » : demande classée « Perdu » (date de départ dépassée sans confirmation, ou 30 jours sans nouvelles).',
+        '« Relance automatique » : e-mail envoyé au client après 7 jours sans nouvelles, pour une demande sans date de départ ni montant. Un encadré orange l’annonce dans la vue d’ensemble.',
+        '« Lettre de remerciement » : envoyée au client le lendemain du retour, une seule fois.',
+        '« Contrôle e-mail » : adresse refusée par la messagerie du client, ou adresse corrigée par l’équipe.',
+        'Si un envoi échoue, la note le dit : prévenez alors le client vous-même par WhatsApp ou téléphone.',
+      ] },
       { heading: 'Montant du devis', items: [
         'Total = A + B. A = jours du devis × (location du véhicule + indemnité du chauffeur 30 €). B = carburant : (distance du circuit + retour à vide + 200 km) × 16 L/100 km × prix du litre, converti au taux « 1 € = … Ar » de Gestion du parc.',
+        'Une promotion active réduit seulement la part A (de 1 à 12 %), jamais le carburant.',
         'Les droits d’accès aux visites et entrées de parcs sont à la charge du client.',
       ] },
     ],
@@ -110,15 +125,18 @@ const GUIDES: Record<string, AdminGuide> = {
         'Recherche par référence, nom ou e-mail ; filtres Prestation et Origine ; tri par date de réception ou par départ le plus proche.',
         'Badge rouge « E-mail invalide » : l’adresse du client a été refusée ; ouvrez la fiche pour la corriger.',
         '« Vérifier les e-mails » : contrôle toutes les adresses des clients d’un coup, sans envoyer aucun message.',
+        'Les badges : « +24 h » (nouvelle demande pas encore traitée), « À relancer » (devis envoyé depuis plus de 7 jours), « Acompte en attente » ou « Acompte reçu », « Terminé », « À archiver », « E-mail invalide ».',
       ] },
       { heading: 'Ce que vous pouvez faire', items: [
         '« Nouveau dossier » : créer une demande reçue par WhatsApp, téléphone ou e-mail.',
         '« Exporter en CSV » : la liste affichée, pour un tableur.',
         'Cocher plusieurs demandes puis « Archiver la sélection », ou « Archivage rapide » par règle (perdues, voyages terminés, sans suite). Une demande archivée reste consultable et peut être désarchivée.',
       ] },
-      { heading: 'Statuts', items: [
-        'Nouveau → Contacté → Devis envoyé → Confirmé (ou Perdu).',
+      { heading: 'Règles automatiques', items: [
         'Une demande non confirmée dont la date de départ est passée devient « Perdu » automatiquement le lendemain.',
+        'Une demande sans date de départ ni montant reçoit un e-mail de relance après 7 jours sans nouvelles, puis devient « Perdu » après 30 jours (voir « À valider »).',
+        '« Contacté » s’applique tout seul au premier échange noté avec le client.',
+        'Chaque règle laisse une note dans le journal de la demande.',
       ] },
     ],
   },
@@ -258,7 +276,7 @@ const GUIDES: Record<string, AdminGuide> = {
     sections: [
       { heading: 'Les rôles', items: [
         'Super admin : tout, y compris les prix, la comptabilité et les utilisateurs.',
-        'Admin : demandes, clients, planning, chauffeurs et véhicules.',
+        'Admin : À valider, demandes, clients, planning et chauffeurs (avec la liste des véhicules), sans les prix, la comptabilité ni les réglages.',
         'Chauffeur : uniquement ses voyages et son compte.',
       ] },
       { heading: 'Ce que vous pouvez faire', items: [

@@ -32,6 +32,8 @@ type Props = {
   sectionLinks?: boolean
   /** Hero de la page Contact : boutons de contact à la place du bouton d'action */
   heroContactButtons?: boolean
+  /** Hero des pages À propos et Conseils de voyage : Appelez-moi, Écrivez-moi et « Demander un devis » */
+  heroQuoteButtons?: boolean
   /** Bouton ajouté aux sections de texte qui n'en ont pas */
   sectionCta?: { label: string; link: string }
 }
@@ -57,7 +59,7 @@ function isNavigableModule(module: PageModule): module is PageModule & { title: 
   )
 }
 
-export function PageRenderer({ modules, circuits = [], globalHeadingFont, globalHeadingWeight, locale, sectionLinks = false, heroContactButtons = false, sectionCta }: Props) {
+export function PageRenderer({ modules, circuits = [], globalHeadingFont, globalHeadingWeight, locale, sectionLinks = false, heroContactButtons = false, heroQuoteButtons = false, sectionCta }: Props) {
   const sourceModules = Array.isArray(modules) ? modules : []
   const safeModules = sourceModules.map((module, index) => {
     if (!sectionLinks || !('title' in module) || !module.title || module._type === 'heroBlock') return module
@@ -95,7 +97,7 @@ export function PageRenderer({ modules, circuits = [], globalHeadingFont, global
         const content = (() => {
           switch (module._type) {
             case 'heroBlock':
-              return <HeroSection block={module} locale={locale} contactButtons={heroContactButtons} />
+              return <HeroSection block={module} locale={locale} contactButtons={heroContactButtons} quoteButtons={heroQuoteButtons} />
             case 'textMediaBlock':
               return (
                 <TextMediaSection
