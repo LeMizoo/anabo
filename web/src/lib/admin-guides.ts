@@ -32,6 +32,7 @@ const GUIDES: Record<string, AdminGuide> = {
     intro: 'La liste de tout ce qui attend votre clic. La plateforme prépare, vous validez : aucun e-mail ne part au client sans votre bouton.',
     sections: [
       { heading: 'Les rubriques', items: [
+        'E-mails refusés (en rouge, s’il y en a) : la messagerie du client a refusé notre e-mail (adresse inexistante, boîte pleine) ou l’a signalé comme spam. Les e-mails automatiques sont arrêtés pour ce client. « WhatsApp » demande la bonne adresse au client ; « Corriger l’adresse » ouvre la fiche.',
         'À relancer (en orange, s’il y en a) : demandes sans date de départ ni montant, sans nouvelles depuis 7 jours. Un e-mail de relance est déjà parti automatiquement (ce qui manque, dans la langue du client). Le bouton WhatsApp ouvre le même message déjà rédigé ; après une relance de votre part, cliquez sur « J’ai relancé ».',
         'Devis à préparer : montant calculé et brouillon du devis. « Valider et envoyer » envoie le devis au client ; « Modifier » ouvre la fiche.',
         'Acomptes attendus : voyages confirmés dont l’acompte n’est pas encore reçu. « Enregistrer un paiement » ouvre la saisie du paiement et du reçu.',
@@ -65,6 +66,7 @@ const GUIDES: Record<string, AdminGuide> = {
       { heading: 'En haut, toujours visible', items: [
         'Client, statut, référence, résumé du voyage, montant, reste à payer, chauffeur.',
         'Boutons WhatsApp, Appeler, E-mail. Sur téléphone, Imprimer, Devis PDF et Archiver sont dans « Autres actions ».',
+        'Badge rouge « E-mail invalide » : nos e-mails n’arrivent pas chez le client. Un encadré rouge explique pourquoi, propose WhatsApp et permet de corriger l’adresse (la plateforme vérifie que le domaine existe). Une fois corrigée, les e-mails automatiques reprennent et vous pouvez renvoyer le devis.',
       ] },
       { heading: 'Les 7 rubriques', items: [
         '01 Vue d’ensemble : prochaines actions, résumé, changement de statut (« Devis envoyé » et « Confirmé » préviennent le client par e-mail).',
@@ -89,6 +91,7 @@ const GUIDES: Record<string, AdminGuide> = {
         'Filtres par statut et vues de suivi (à relancer, acompte en attente, archivées) : boutons sur ordinateur, liste « Afficher » sur téléphone.',
         'Les statuts : Nouveau → Contacté → Devis envoyé → Confirmé → Terminé (ou Perdu). « Terminé » s’applique tout seul le lendemain du retour d’un voyage confirmé ; une lettre de remerciement part alors automatiquement au client.',
         'Recherche par référence, nom ou e-mail ; filtres Prestation et Origine ; tri par date de réception ou par départ le plus proche.',
+        'Badge rouge « E-mail invalide » : l’adresse du client a été refusée ; ouvrez la fiche pour la corriger.',
       ] },
       { heading: 'Ce que vous pouvez faire', items: [
         '« Nouveau dossier » : créer une demande reçue par WhatsApp, téléphone ou e-mail.',

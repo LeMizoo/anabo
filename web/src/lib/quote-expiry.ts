@@ -3,6 +3,7 @@ import { prisma } from '@/lib/prisma'
 import { NOT_ARCHIVED } from '@/lib/quote-archive'
 import { sendFollowUpEmail, sendThankYouEmail } from '@/lib/email'
 import { isTripFinished, tripLastDay } from '@/lib/trip-status'
+import { EMAIL_CHECK_AUTHOR, emailIssues } from '@/lib/email-check'
 
 /**
  * Règle « date de départ dépassée » :
@@ -94,7 +95,7 @@ export async function findStaleIncompleteQuotes(minDays = STALE_FOLLOW_UP_DAYS, 
   })
   if (!quotes.length) return []
   const latest = await prisma.quoteInteraction
-    .groupBy({ by: ['quoteId'], where: { quoteId: { in: quotes.map((q) => q.id) }, author: { not: EXPIRY_AUTHOR } }, _max: { occurredAt: true } })
+    .groupBy({ by: ['quoteId'], where: { quoteId: { in: quotes.map((q) => q.id) }, author: { notIn: [EXPIRY_AUTHOR, EMAIL_CHECK_AUTHOR] } }, _max: { occurredAt: true } })
     .catch(() => [] as { quoteId: string; _max: { occurredAt: Date | null } }[])
   const lastNote = new Map(latest.map((r) => [r.quoteId, r._max.occurredAt]))
   const autoSent = await prisma.quoteInteraction
@@ -166,7 +167,10 @@ export function expireOutdatedQuotes(force = false): Promise<number> {
         })
       }
       // Sans nouvelles depuis 7 jours : un e-mail de relance automatique, une seule fois.
-      const toRemind = (await findStaleIncompleteQuotes(STALE_FOLLOW_UP_DAYS, now)).filter((q) => q.idleDays < STALE_LOST_DAYS && !q.autoFollowUpAt && EMAIL_RE.test(q.email))
+      const remindable = (await findStaleIncompleteQuotes(STALE_FOLLOW_UP_DAYS, now)).filter((q) => q.idleDays < STALE_LOST_DAYS && !q.autoFollowUpAt && EMAIL_RE.test(q.email))
+      // Adresse refusée par la messagerie du client : pas d'e-mail automatique (contact par WhatsApp)
+      const badRemind = await emailIssues(remindable.map((q) => q.id))
+      const toRemind = remindable.filter((q) => !badRemind.has(q.id))
       for (const q of toRemind) {
         // Note d'abord (évite un double envoi si la règle tourne deux fois), puis envoi.
         const note = await prisma.quoteInteraction.create({
@@ -207,6 +211,7 @@ async function sendThankYouLetters(now: Date): Promise<number> {
   if (!recent.length) return 0
   const already = await prisma.quoteInteraction.findMany({ where: { quoteId: { in: recent.map((q) => q.id) }, author: EXPIRY_AUTHOR, summary: { startsWith: THANKS_PREFIX } }, select: { quoteId: true } })
   const done = new Set(already.map((a) => a.quoteId))
+  for (const id of (await emailIssues(recent.map((q) => q.id))).keys()) done.add(id)
   let sent = 0
   for (const q of recent.filter((r) => !done.has(r.id))) {
     // Note d'abord (évite un double envoi), puis envoi.

@@ -3,6 +3,7 @@ import { NOT_ARCHIVED } from '@/lib/quote-archive'
 import { prisma } from '@/lib/prisma'
 import { getCapacityReport } from '@/lib/fleet-capacity'
 import { isReadyToArchive } from '@/lib/trip-status'
+import { openEmailIssues } from '@/lib/email-check'
 
 const DAY = 86_400_000
 export const FOLLOW_UP_DAYS = 7
@@ -17,6 +18,8 @@ export type AdminAlerts = {
   documentsToReview: number
   /** Voyages terminés, tout réglé : archivage proposé */
   tripsToArchive: number
+  /** Adresses e-mail refusées par la messagerie du client, pas encore corrigées */
+  emailsBounced: number
   total: number
 }
 
@@ -28,7 +31,7 @@ export type AdminAlerts = {
  */
 export async function getAdminAlerts(): Promise<AdminAlerts> {
   await expireOutdatedQuotes()
-  const [newRequests, quotesToSend, quotesToFollowUp, capacity, depositsPending, documentsToReview, tripsToArchive] = await Promise.all([
+  const [newRequests, quotesToSend, quotesToFollowUp, capacity, depositsPending, documentsToReview, tripsToArchive, emailsBounced] = await Promise.all([
     prisma.quoteRequest.count({ where: { ...NOT_ARCHIVED, status: 'NOUVEAU' } }),
     prisma.quoteRequest.count({ where: { ...NOT_ARCHIVED, status: 'CONTACTE' } }),
     prisma.quoteRequest.count({
@@ -50,6 +53,7 @@ export async function getAdminAlerts(): Promise<AdminAlerts> {
       })
       .then((rows) => rows.filter((q) => isReadyToArchive(q)).length)
       .catch(() => 0),
+    openEmailIssues().then((rows) => rows.length).catch(() => 0),
   ])
   // Chevauchements sans assez de véhicules/chauffeurs + doubles affectations d'un chauffeur.
   const capacityIssues = capacity.shortages.length + capacity.driverConflicts.length
@@ -61,6 +65,7 @@ export async function getAdminAlerts(): Promise<AdminAlerts> {
     depositsPending,
     documentsToReview,
     tripsToArchive,
-    total: newRequests + quotesToSend + quotesToFollowUp + capacityIssues + depositsPending + documentsToReview + tripsToArchive,
+    emailsBounced,
+    total: newRequests + quotesToSend + quotesToFollowUp + capacityIssues + depositsPending + documentsToReview + tripsToArchive + emailsBounced,
   }
 }

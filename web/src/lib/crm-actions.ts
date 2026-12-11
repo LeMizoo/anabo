@@ -6,6 +6,8 @@ import { redirect } from "next/navigation";
 import { requireStaff } from "@/lib/admin-access";
 import { prisma } from "@/lib/prisma";
 import { isContactSource, isServiceType } from "@/lib/commercial";
+import { emailDomainAccepts } from "@/lib/email-check";
+import { suggestEmail } from "@/lib/email-suggest";
 import {
   channelForSource,
   isInteractionChannel,
@@ -203,6 +205,10 @@ export async function createManualQuoteAction(
     return { error: "Indiquez au moins un e-mail ou un téléphone." };
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
     return { error: "Adresse e-mail invalide." };
+  if (email && !(await emailDomainAccepts(email))) {
+    const s = suggestEmail(email);
+    return { error: `Le domaine de ${email} ne peut pas recevoir d'e-mails.${s ? ` Vouliez-vous dire ${s} ?` : ""}` };
+  }
   if (!isContactSource(contactSource) || contactSource === "SITE")
     return { error: "Choisissez l’origine du contact." };
   if (!isServiceType(serviceType))

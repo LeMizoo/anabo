@@ -12,6 +12,7 @@ import { getPublicCircuitDurations } from '@/lib/circuit-duration-actions'
 import { brandTextColor, titleCase, titleSizeClass, headingFont } from '@/lib/typography'
 import { QuoteEstimatePanel, type QuoteEstimate } from './QuoteEstimatePanel'
 import { QuoteFormGuide } from './QuoteFormGuide'
+import { suggestEmail } from '@/lib/email-suggest'
 import { QuoteReviewDialog } from './QuoteReviewDialog'
 import { QuoteReceivedAt } from './QuoteReceivedAt'
 import { NOSY_BE_DEFAULT_OPTION, type NosyBeOption } from '@/lib/nosy-be-option'
@@ -97,6 +98,12 @@ function getRoadConditionLabel(condition: RoadCondition, locale: string): string
   return 'Difficile'
 }
 
+const EMAIL_SUGGEST_COPY = {
+  fr: (s: string) => `Vouliez-vous dire ${s} ? Cliquez pour corriger.`,
+  en: (s: string) => `Did you mean ${s}? Click to correct.`,
+  it: (s: string) => `Intendevi ${s}? Clicca per correggere.`,
+}
+
 const SERVICE_COPY = {
   fr: { legend: 'Type de prestation', CIRCUIT: { title: 'Circuit', hint: 'Un de mes circuits ou une combinaison' }, LOCATION_CHAUFFEUR: { title: 'Location avec chauffeur', hint: 'Voiture et chauffeur-guide, à vos dates' }, TRANSFERT: { title: 'Transfert', hint: 'Aéroport, hôtel, gare…' }, pickup: 'Lieu de prise en charge', pickupPlaceholder: 'Ex. aéroport d’Ivato', dropoff: 'Destination', dropoffPlaceholder: 'Ex. hôtel à Antananarivo', transferNote: 'Le tarif du transfert vous est communiqué dans votre devis personnalisé.' },
   en: { legend: 'Type of service', CIRCUIT: { title: 'Tour', hint: 'One of my tours or a combination' }, LOCATION_CHAUFFEUR: { title: 'Car with driver', hint: 'Car and driver-guide, on your dates' }, TRANSFERT: { title: 'Transfer', hint: 'Airport, hotel, station…' }, pickup: 'Pick-up place', pickupPlaceholder: 'e.g. Ivato airport', dropoff: 'Destination', dropoffPlaceholder: 'e.g. hotel in Antananarivo', transferNote: 'The transfer rate is given in your personalised quote.' },
@@ -162,6 +169,8 @@ export function ContactForm({
   const closeModal = () => setActiveForm(null)
   const [sending, setSending] = useState(false)
   const [error, setError] = useState('')
+  // Faute de frappe probable dans l'e-mail (gmial.com…) : « Vouliez-vous dire … ? »
+  const [emailSuggestion, setEmailSuggestion] = useState<string | null>(null)
   const [reference, setReference] = useState('')
   const [receivedAt, setReceivedAt] = useState<string | null>(null)
   const [nosyBeOption, setNosyBeOption] = useState<NosyBeOption>(NOSY_BE_DEFAULT_OPTION)
@@ -566,7 +575,22 @@ export function ContactForm({
                 required
                 placeholder={t('emailPlaceholder')}
                 className={inputClass}
+                onBlur={(e) => setEmailSuggestion(suggestEmail(e.currentTarget.value))}
+                onChange={() => emailSuggestion && setEmailSuggestion(null)}
               />
+              {emailSuggestion && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const input = document.getElementById('email') as HTMLInputElement | null
+                    if (input) input.value = emailSuggestion
+                    setEmailSuggestion(null)
+                  }}
+                  className="mt-1.5 text-left text-sm text-[#B4541E] underline underline-offset-2"
+                >
+                  {EMAIL_SUGGEST_COPY[serviceLang](emailSuggestion)}
+                </button>
+              )}
             </div>
 
             <div>

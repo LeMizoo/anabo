@@ -16,6 +16,7 @@ import { formatAmount } from '@/lib/payment-settings'
 import { formatMgDate, formatTripDate } from '@/lib/datetime'
 import { quoteStatusColor, quoteStatusLabel } from '@/lib/quote-status'
 import { FormSubmitButton } from '@/components/admin/FormSubmitButton'
+import { emailIssues, openEmailIssues } from '@/lib/email-check'
 
 export const dynamic = 'force-dynamic'
 
@@ -34,14 +35,16 @@ export default async function AValiderPage({ searchParams }: { searchParams: Pro
   if (!isStaff(admin.role)) redirect('/admin/planning')
 
   await expireOutdatedQuotes()
-  const [toPrepare, confirmed, docs, stale] = await Promise.all([
+  const [toPrepare, confirmed, docs, stale, bounced] = await Promise.all([
     prisma.quoteRequest.findMany({ where: { ...NOT_ARCHIVED, status: { in: ['NOUVEAU', 'CONTACTE'] } }, orderBy: { createdAt: 'asc' }, take: 30 }),
     prisma.quoteRequest.findMany({ where: { ...NOT_ARCHIVED, status: 'CONFIRME' }, orderBy: { startDate: 'asc' } }),
     prisma.quoteDocument
       .findMany({ where: { source: 'CLIENT', seenAt: null, deletedAt: null }, select: { quoteId: true }, distinct: ['quoteId'] })
       .catch(() => [] as { quoteId: string }[]),
     findStaleIncompleteQuotes().catch(() => []),
+    openEmailIssues().catch(() => []),
   ])
+  const badStale = await emailIssues(stale.map((q) => q.id))
   // Les demandes à relancer ont leur propre liste : elles ne sont pas répétées dans « Devis à préparer ».
   const staleIds = new Set(stale.map((q) => q.id))
 
@@ -54,7 +57,7 @@ export default async function AValiderPage({ searchParams }: { searchParams: Pro
     ? await prisma.quoteRequest.findMany({ where: { id: { in: docs.map((d) => d.quoteId) } }, select: { id: true, reference: true, firstName: true, lastName: true } })
     : []
 
-  const total = prepared.length + stale.length + toArchive.length + depositsPending.length + docQuotes.length
+  const total = prepared.length + stale.length + bounced.length + toArchive.length + depositsPending.length + docQuotes.length
   const card = 'rounded-xl border border-gray-200 bg-white shadow-sm'
 
   return (
@@ -78,6 +81,34 @@ export default async function AValiderPage({ searchParams }: { searchParams: Pro
       {ok && <p role="status" className="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-900">{ok}</p>}
       {erreur && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-900">{erreur}</p>}
 
+      {bounced.length > 0 && (
+        <section id="av-emails" className={`${card} scroll-mt-20 border-red-200`} aria-labelledby="av-emails-titre">
+          <h2 id="av-emails-titre" className="border-b border-red-100 bg-red-50/60 px-5 py-3 text-lg font-semibold">E-mails refusés : adresse à corriger ({bounced.length})</h2>
+          <p className="px-5 pt-3 text-xs text-gray-600">Ces clients ne reçoivent pas nos e-mails (adresse inexistante, boîte pleine ou e-mail signalé comme spam). Les e-mails automatiques sont arrêtés : demandez la bonne adresse par WhatsApp, puis corrigez-la dans la fiche.</p>
+          <ul className="divide-y divide-gray-100">
+            {bounced.map((q) => {
+              const digits = q.phone.replace(/\D/g, '')
+              return (
+                <li key={q.id} className="flex flex-col gap-3 px-5 py-4 text-sm lg:flex-row lg:items-center lg:justify-between">
+                  <div className="min-w-0">
+                    <Link href={`/admin/demandes/${q.id}#courriel`} className="font-semibold text-blue-700 hover:underline">{q.firstName} {q.lastName}</Link>
+                    <span className="ml-2 text-xs text-gray-500">{q.reference}</span>
+                    <p className="break-all text-gray-700">{q.email}</p>
+                    <p className="text-xs text-red-800">{q.issue.summary}</p>
+                  </div>
+                  <div className="flex shrink-0 flex-wrap items-center gap-2">
+                    {digits && (
+                      <a href={`https://wa.me/${digits}?text=${encodeURIComponent(`Bonjour ${q.firstName}, je n'arrive pas à vous joindre par e-mail à l'adresse ${q.email} concernant votre demande ${q.reference}. Pouvez-vous me confirmer votre adresse e-mail ?`)}`} target="_blank" rel="noopener noreferrer" className="rounded-lg border border-green-300 bg-white px-3 py-1.5 text-xs font-semibold text-green-800 hover:bg-green-50">WhatsApp</a>
+                    )}
+                    <Link href={`/admin/demandes/${q.id}#courriel`} className={btn}>Corriger l’adresse</Link>
+                  </div>
+                </li>
+              )
+            })}
+          </ul>
+        </section>
+      )}
+
       {stale.length > 0 && (
         <section id="av-relances" className={`${card} scroll-mt-20 border-amber-200`} aria-labelledby="av-relances-titre">
           <h2 id="av-relances-titre" className="border-b border-amber-100 bg-amber-50/60 px-5 py-3 text-lg font-semibold">À relancer : sans date ni montant ({stale.length})</h2>
@@ -91,7 +122,7 @@ export default async function AValiderPage({ searchParams }: { searchParams: Pro
                     <span className={`ml-2 rounded-full px-2 py-0.5 text-xs font-medium ${quoteStatusColor(q.status)}`}>{quoteStatusLabel(q.status)}</span>
                     <p className="text-gray-700">{q.circuitTitle || 'Circuit à définir'} · sans nouvelles depuis {q.idleDays} jours</p>
                     <p className="text-xs text-gray-600">Manque : {missingFollowUpInfo(q).join(', ') || 'précisions du client'}</p>
-                    <p className="text-xs text-gray-600">{q.autoFollowUpAt ? `E-mail de relance envoyé automatiquement le ${formatMgDate(q.autoFollowUpAt)}.` : /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(q.email) ? 'E-mail de relance automatique en cours d’envoi.' : 'Pas d’e-mail valide : relancez par WhatsApp ou téléphone.'}</p>
+                    <p className="text-xs text-gray-600">{badStale.has(q.id) ? <strong className="text-red-700">E-mail refusé par la messagerie du client : relancez par WhatsApp ou téléphone et corrigez l’adresse dans la fiche.</strong> : q.autoFollowUpAt ? `E-mail de relance envoyé automatiquement le ${formatMgDate(q.autoFollowUpAt)}.` : /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(q.email) ? 'E-mail de relance automatique en cours d’envoi.' : 'Pas d’e-mail valide : relancez par WhatsApp ou téléphone.'}</p>
                     <p className="text-xs text-amber-800">Classée « Perdu » automatiquement le {formatMgDate(q.lostOn)} sans nouvel échange.</p>
                   </div>
                   <div className="flex shrink-0 flex-wrap items-center gap-2">

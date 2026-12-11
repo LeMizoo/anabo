@@ -54,6 +54,7 @@ export function AlertBell({ initial, align = 'left' }: { initial: AdminAlerts; a
     { label: 'Voyages qui se chevauchent (renfort)', count: alerts.capacityIssues, href: '/admin/planning' },
     { label: 'Acomptes en attente', count: alerts.depositsPending, href: '/admin/demandes?suivi=acompte' },
     { label: 'Documents reçus des clients', count: alerts.documentsToReview ?? 0, href: '/admin/demandes?suivi=documents' },
+    { label: 'E-mails refusés (adresse à corriger)', count: alerts.emailsBounced ?? 0, href: '/admin/a-valider#av-emails' },
     { label: 'Voyages terminés à archiver', count: alerts.tripsToArchive ?? 0, href: '/admin/demandes?suivi=termines' },
   ]
 

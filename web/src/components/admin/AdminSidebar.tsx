@@ -50,7 +50,7 @@ export function AdminSidebar({ userRole, alerts, mode = 'avance' }: { userRole: 
   const [showAdvanced, setShowAdvanced] = useState(onAdvancedPage)
 
   // Dossiers en attente sur la page « À valider » (mêmes compteurs que la cloche)
-  const toValidate = alerts ? alerts.newRequests + alerts.quotesToSend + alerts.depositsPending + (alerts.documentsToReview ?? 0) + (alerts.tripsToArchive ?? 0) : 0
+  const toValidate = alerts ? alerts.newRequests + alerts.quotesToSend + alerts.depositsPending + (alerts.documentsToReview ?? 0) + (alerts.tripsToArchive ?? 0) + (alerts.emailsBounced ?? 0) : 0
 
   function renderItems(items: { label: string; href: string; icon: LucideIcon }[]) {
     return items.map((item) => {

@@ -1,4 +1,5 @@
 import { expireOutdatedQuotes } from '@/lib/quote-expiry'
+import { emailIssues } from '@/lib/email-check'
 import { LinkSelect } from '@/components/admin/LinkSelect'
 import { formatMgDateTime, formatTimestamp, formatTripDate } from '@/lib/datetime'
 import { auth } from '@/lib/auth'
@@ -176,8 +177,12 @@ export default async function AdminDemandesPage({ searchParams }: Props) {
   const firstItem = totalQuotes === 0 ? 0 : (currentPage - 1) * ITEMS_PER_PAGE + 1
   const lastItem = Math.min(currentPage * ITEMS_PER_PAGE, totalQuotes)
 
+  // Adresses e-mail refusées par la messagerie du client (webhook Resend), pas encore corrigées
+  const badEmails = await emailIssues(quotes.map((q) => q.id))
+
   const badges = (quote: (typeof quotes)[number]) => {
     const out: { label: string; cls: string }[] = []
+    if (badEmails.has(quote.id)) out.push({ label: 'E-mail invalide', cls: 'bg-red-600 text-white' })
     out.push({ label: SERVICE_TYPE_LABELS[effectiveServiceType(quote)].fr, cls: 'bg-slate-100 text-slate-700' })
     const origin = effectiveContactSource(quote)
     if (origin !== 'SITE') out.push({ label: CONTACT_SOURCE_LABELS[origin], cls: 'bg-violet-100 text-violet-800' })

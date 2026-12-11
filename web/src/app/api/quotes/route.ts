@@ -3,6 +3,8 @@ import { NextResponse } from 'next/server'
 import { z } from 'zod'
 import { prisma } from '@/lib/prisma'
 import { sendQuoteEmails } from '@/lib/email'
+import { emailDomainAccepts } from '@/lib/email-check'
+import { suggestEmail } from '@/lib/email-suggest'
 import { sendPushToAdmins } from '@/lib/push'
 import {
   calculateTripVehiclePrice,
@@ -99,6 +101,17 @@ export async function POST(request: Request) {
       { success: true, reference: null, estimate: null },
       { status: 201 },
     )
+  }
+
+  // L'adresse doit pouvoir recevoir des e-mails (domaine existant), sinon le client ne recevrait rien.
+  if (!(await emailDomainAccepts(data.email))) {
+    const suggestion = suggestEmail(data.email)
+    const messages = {
+      fr: `L’adresse ${data.email} ne peut pas recevoir d’e-mails : vérifiez-la.${suggestion ? ` Vouliez-vous dire ${suggestion} ?` : ''}`,
+      en: `The address ${data.email} cannot receive e-mails: please check it.${suggestion ? ` Did you mean ${suggestion}?` : ''}`,
+      it: `L’indirizzo ${data.email} non può ricevere e-mail: controllalo.${suggestion ? ` Intendevi ${suggestion}?` : ''}`,
+    }
+    return NextResponse.json({ error: messages[data.locale === 'en' || data.locale === 'it' ? data.locale : 'fr'], suggestion }, { status: 400 })
   }
 
   let startDate: Date | null

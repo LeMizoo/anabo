@@ -51,11 +51,14 @@ import { sanityClient } from '@/lib/sanity'
 import { circuitsQuery } from '@/lib/queries'
 import { isDryMonth } from '@/lib/season'
 import { SeasonMark } from '@/components/ui/SeasonMark'
+import { emailIssues } from '@/lib/email-check'
+import { correctQuoteEmailAction } from '@/lib/email-check-actions'
 
 export const dynamic = 'force-dynamic'
 
 type Props = {
   params: Promise<{ id: string }>
+  searchParams?: Promise<{ courriel_ok?: string; courriel_erreur?: string }>
 }
 
 function parseEstimate(value: string | null): QuoteEstimateSnapshot | null {
@@ -158,14 +161,17 @@ async function saveTripPlanningForm(formData: FormData) {
   redirect(`/admin/demandes/${id}`)
 }
 
-export default async function AdminDemandeDetailPage({ params }: Props) {
+export default async function AdminDemandeDetailPage({ params, searchParams }: Props) {
   const session = await auth()
   if (!session) redirect('/admin/login')
 
   const { id } = await params
+  const flash = (await searchParams) || {}
   const quote = await prisma.quoteRequest.findUnique({ where: { id } })
 
   if (!quote) notFound()
+  // Adresse refusée par la messagerie du client (webhook Resend), pas encore corrigée
+  const emailIssue = (await emailIssues([quote.id])).get(quote.id) || null
 
   const isSuperAdmin = (session.user as { role?: string })?.role === 'SUPER_ADMIN'
   // Sans e-mail (dossier WhatsApp/téléphone), pas de regroupement ici : voir la fiche client.
@@ -380,11 +386,11 @@ export default async function AdminDemandeDetailPage({ params }: Props) {
   // Règle « sans nouvelles » (quote-expiry) : sans date ni montant, à relancer après 7 jours, Perdu après 30.
   let staleHint: string | null = null
   if (['NOUVEAU', 'CONTACTE'].includes(quote.status) && !quote.startDate && quote.quoteTotalAmount === null && !quote.archivedAt) {
-    const lastNote = (interactions || []).find((i) => i.author !== EXPIRY_AUTHOR)?.occurredAt
+    const lastNote = (interactions || []).find((i) => i.author !== EXPIRY_AUTHOR && i.author !== 'Contrôle e-mail')?.occurredAt
     const last = Math.max(quote.createdAt.getTime(), quote.updatedAt.getTime(), quote.contactedAt?.getTime() ?? 0, lastNote?.getTime() ?? 0)
     const idle = Math.floor((Date.now() - last) / 86_400_000)
     if (idle >= STALE_FOLLOW_UP_DAYS) {
-      staleHint = `Sans nouvelles depuis ${idle} jours : un e-mail de relance part automatiquement (une seule fois, voir le journal). Sans réponse, la demande sera classée « Perdu » automatiquement le ${formatMgDate(new Date(last + STALE_LOST_DAYS * 86_400_000))}.`
+      staleHint = `Sans nouvelles depuis ${idle} jours : ${emailIssue ? 'l’adresse e-mail est refusée, relancez le client par WhatsApp ou téléphone.' : 'un e-mail de relance part automatiquement (une seule fois, voir le journal).'} Sans réponse, la demande sera classée « Perdu » automatiquement le ${formatMgDate(new Date(last + STALE_LOST_DAYS * 86_400_000))}.`
     }
   }
 
@@ -398,6 +404,7 @@ export default async function AdminDemandeDetailPage({ params }: Props) {
               {quote.firstName} {quote.lastName}
               <span className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${shownStatus.color}`}>{shownStatus.label}</span>
               {quote.archivedAt && <span className="rounded-full bg-gray-200 px-2.5 py-0.5 text-xs font-semibold text-gray-700">archivée</span>}
+              {emailIssue && <a href="#courriel" className="rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-semibold text-red-800">E-mail invalide</a>}
             </h1>
             <p className="mt-1 text-sm text-gray-500">Demande {quote.reference} · reçue le {formatTripDate(quote.createdAt)}</p>
             <p className="mt-2 text-sm text-gray-800">
@@ -461,6 +468,41 @@ export default async function AdminDemandeDetailPage({ params }: Props) {
           </div>
         </div>
       </header>
+
+      {(emailIssue || flash.courriel_ok || flash.courriel_erreur) && (
+        <section id="courriel" className={`scroll-mt-20 rounded-2xl border p-4 shadow-sm print:hidden ${emailIssue ? 'border-red-200 bg-red-50' : 'border-green-200 bg-green-50'}`}>
+          {emailIssue && (
+            <>
+              <h2 className="text-sm font-bold text-red-900">E-mail invalide : le client ne reçoit pas nos e-mails</h2>
+              <p className="mt-1 text-sm text-red-900">{emailIssue.summary}</p>
+              <p className="mt-1 text-xs text-red-800">Signalé le {formatMgDateTime(emailIssue.at)}. Les e-mails automatiques (relance, remerciement) sont arrêtés pour cette demande.</p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <a
+                  href={`https://wa.me/${whatsappDigits(quote.phone)}?text=${encodeURIComponent(`Bonjour ${quote.firstName}, je n'arrive pas à vous joindre par e-mail à l'adresse ${quote.email} concernant votre demande ${quote.reference}. Pouvez-vous me confirmer votre adresse e-mail ?`)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="rounded-lg border border-green-300 bg-white px-3 py-1.5 text-sm font-medium text-green-800 hover:bg-green-50"
+                >
+                  Demander la bonne adresse par WhatsApp
+                </a>
+                <a href={`tel:${quote.phone.replace(/[^\d+]/g, '')}`} className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50">Appeler</a>
+              </div>
+            </>
+          )}
+          {flash.courriel_ok && <p role="status" className="text-sm font-medium text-green-900">{flash.courriel_ok}</p>}
+          {flash.courriel_erreur && <p role="alert" className="mt-2 rounded-lg bg-white p-2 text-sm font-medium text-red-800">{flash.courriel_erreur}</p>}
+          {emailIssue && (
+            <form action={correctQuoteEmailAction} className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-end">
+              <input type="hidden" name="quoteId" value={quote.id} />
+              <label className="flex-1 text-sm text-red-900">
+                <span className="font-medium">Corriger l’adresse</span>
+                <input name="email" type="email" required defaultValue={quote.email || ''} className="mt-1 block w-full rounded-lg border border-red-200 bg-white px-3 py-2 text-sm text-gray-900" />
+              </label>
+              <FormSubmitButton label="Enregistrer" pendingLabel="Vérification…" className="inline-flex items-center gap-2 rounded-lg bg-red-700 px-4 py-2 text-sm font-semibold text-white hover:bg-red-800" />
+            </form>
+          )}
+        </section>
+      )}
 
       {quote.archivedAt && (
         <div className="rounded-xl border border-gray-300 bg-gray-50 p-4 text-sm text-gray-700">
