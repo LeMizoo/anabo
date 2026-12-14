@@ -28,6 +28,7 @@ const GUIDES: Record<string, AdminGuide> = {
       'Recherche rapide partout : Ctrl+K (⌘K sur Mac), le bouton « Rechercher » de la barre du haut ou la loupe sur téléphone. Tapez une référence, un nom, un e-mail ou un téléphone.',
       'Après chaque action (archiver, classer en test, enregistrer un paiement, envoyer un devis…), un message de confirmation s’affiche quelques secondes en bas de l’écran.',
       'Thème Clair, Sombre ou Auto, en haut du menu (sous Affichage) : Sombre est plus reposant le soir ; Auto suit le réglage du téléphone ou de l’ordinateur.',
+      'Les pages se mettent à jour toutes seules : toutes les 2 minutes et quand vous revenez sur l’Admin, mais jamais pendant que vous écrivez ou cochez quelque chose (rien n’est effacé). Le bouton ↻ de la barre du haut met à jour la page tout de suite.',
     ] },
     sections: [
       { heading: 'Ce que vous voyez', items: [
@@ -46,6 +47,7 @@ const GUIDES: Record<string, AdminGuide> = {
         'La recherche rapide : Ctrl+K (⌘K sur Mac), le bouton « Rechercher » de la barre du haut ou la loupe sur téléphone ; ↑ ↓ pour choisir, Entrée pour ouvrir la fiche.',
         'Le thème (en haut du menu) : Clair, Sombre ou Auto. Le choix est mémorisé sur chaque appareil.',
         'Les messages de confirmation en bas de l’écran après une action : ils disparaissent seuls après quelques secondes.',
+        'La mise à jour automatique : la page se met à jour toute seule toutes les 2 minutes et quand vous revenez sur l’Admin (application rouverte, onglet retrouvé), sauf pendant une saisie : champ en cours, texte tapé ou case cochée pas encore enregistrés, fenêtre ouverte. Le bouton ↻ (barre du haut, ou en haut de l’écran sur téléphone) met à jour tout de suite ; si une saisie n’est pas enregistrée, il demande d’abord confirmation.',
         'La barre du haut (toujours visible) : la saison en cours à Madagascar (sèche d’avril à octobre, des pluies de novembre à mars) et les chiffres clés du tableau de bord en miniature. Cliquez sur un chiffre pour ouvrir la liste. Sur téléphone, les chiffres défilent tout seuls ; posez le doigt dessus pour arrêter le défilement et toucher un chiffre.',
         'Le compteur orange sur « À valider » : le nombre de dossiers qui attendent votre clic.',
         'Le point orange dans le menu (et sur le bouton ☰ du téléphone) : une page a changé. Sur cette page, le guide est encadré en orange avec « Nouveau » ; ouvrez-le pour lire les nouveautés, le point disparaît alors (mémorisé sur chaque appareil, pendant 30 jours au plus).',

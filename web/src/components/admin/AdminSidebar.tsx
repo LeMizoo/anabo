@@ -10,6 +10,7 @@ import { AdminModeToggle } from './AdminModeToggle'
 import { AdminThemeToggle } from './AdminThemeToggle'
 import { AdminInstallButton } from './AdminInstallButton'
 import { AdminSearchButton } from './AdminSearch'
+import { AdminRefreshButton } from './AdminAutoRefresh'
 import type { AdminAlerts } from '@/lib/admin-alerts'
 import { freshNews, GUIDE_SEEN_EVENT, guideByKey, guideKeysForMenu, guideSeenStorageKey, newsVersion } from '@/lib/admin-guides'
 
@@ -128,6 +129,7 @@ export function AdminSidebar({ userRole, alerts, mode = 'avance' }: { userRole: 
           {newsHrefs.size > 0 && <span className="absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full bg-orange-500 ring-2 ring-ink" aria-label="Nouveautés dans l’Admin" />}
         </button>
         <span className="flex-1 text-lg font-bold tracking-tight">ANABO</span>
+        <AdminRefreshButton variant="icon" />
         {!isDriver && <AdminSearchButton variant="icon" />}
         {alerts && <AlertBell initial={alerts} align="right" />}
       </div>

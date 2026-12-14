@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { currentSeason, SEASON_COLORS } from '@/lib/season'
 import type { AdminHeaderStats } from '@/lib/admin-header-stats'
 import { AdminSearchButton } from './AdminSearch'
+import { AdminRefreshButton } from './AdminAutoRefresh'
 
 /**
  * Barre du haut de l'Admin, toujours visible, couleur du menu : saison en cours à Madagascar
@@ -79,6 +80,7 @@ export function AdminTopBar({ stats }: { stats: AdminHeaderStats | null }) {
       <div className="sticky top-0 z-40 -mx-8 -mt-8 mb-6 hidden h-11 items-center justify-between gap-4 overflow-x-auto whitespace-nowrap border-b border-white/10 bg-ink px-8 text-white shadow-md [scrollbar-width:none] md:flex print:hidden [&::-webkit-scrollbar]:hidden">
         <div className="flex shrink-0 items-center gap-2">
           {seasonChip}
+          <AdminRefreshButton />
           {stats && <AdminSearchButton />}
         </div>
         {items.length > 0 && (
