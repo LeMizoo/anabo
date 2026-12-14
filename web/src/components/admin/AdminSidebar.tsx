@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { LayoutDashboard, FileText, LogOut, Home, Server, Database, ExternalLink, Users, Mail, Menu, X, UserCircle, CalendarDays, Car, Wallet, Calculator, BadgePercent, Contact, ChevronDown, CheckCircle2, Smartphone, type LucideIcon } from 'lucide-react'
@@ -9,6 +9,7 @@ import { AlertBell } from './AlertBell'
 import { AdminModeToggle } from './AdminModeToggle'
 import { AdminInstallButton } from './AdminInstallButton'
 import type { AdminAlerts } from '@/lib/admin-alerts'
+import { freshNews, GUIDE_SEEN_EVENT, guideByKey, guideKeysForMenu, guideSeenStorageKey } from '@/lib/admin-guides'
 
 export function AdminSidebar({ userRole, alerts, mode = 'avance' }: { userRole: string; alerts: AdminAlerts | null; mode?: 'simple' | 'avance' }) {
   const pathname = usePathname()
@@ -52,6 +53,33 @@ export function AdminSidebar({ userRole, alerts, mode = 'avance' }: { userRole: 
   // Dossiers en attente sur la page « À valider » (mêmes compteurs que la cloche)
   const toValidate = alerts ? alerts.newRequests + alerts.quotesToSend + alerts.depositsPending + (alerts.documentsToReview ?? 0) + (alerts.tripsToArchive ?? 0) + (alerts.emailsBounced ?? 0) : 0
 
+  // Pages dont le guide a des nouveautés pas encore lues sur cet appareil (point orange dans le menu)
+  const [newsHrefs, setNewsHrefs] = useState<Set<string>>(new Set())
+  useEffect(() => {
+    const hrefs = [...primaryItems, ...adminItems].map((item) => item.href)
+    const refresh = () => {
+      const found = new Set<string>()
+      for (const href of hrefs) {
+        const unseen = guideKeysForMenu(href, userRole).some((key) => {
+          const news = freshNews(guideByKey(key))
+          if (!news) return false
+          try {
+            return localStorage.getItem(guideSeenStorageKey(key)) !== news.date
+          } catch {
+            return false
+          }
+        })
+        if (unseen) found.add(href)
+      }
+      setNewsHrefs(found)
+    }
+    refresh()
+    window.addEventListener(GUIDE_SEEN_EVENT, refresh)
+    return () => window.removeEventListener(GUIDE_SEEN_EVENT, refresh)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [userRole, mode])
+  const advancedHasNews = advancedItems.some((item) => newsHrefs.has(item.href))
+
   function renderItems(items: { label: string; href: string; icon: LucideIcon }[]) {
     return items.map((item) => {
       const isActive = pathname === item.href || pathname.startsWith(`${item.href}/`)
@@ -67,6 +95,13 @@ export function AdminSidebar({ userRole, alerts, mode = 'avance' }: { userRole: 
         >
           <Icon className="h-5 w-5" />
           <span className="flex-1 font-medium">{item.label}</span>
+          {newsHrefs.has(item.href) && (
+            <span title="Page mise à jour : ouvrez son guide pour voir les nouveautés" className="relative flex h-2.5 w-2.5">
+              <span className={`absolute inline-flex h-full w-full animate-ping rounded-full opacity-60 ${isActive ? 'bg-white' : 'bg-orange-400'}`} aria-hidden="true" />
+              <span className={`relative inline-flex h-2.5 w-2.5 rounded-full ${isActive ? 'bg-white' : 'bg-orange-500'}`} />
+              <span className="sr-only">Nouveautés</span>
+            </span>
+          )}
           {item.href === '/admin/a-valider' && toValidate > 0 && (
             <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${isActive ? 'bg-white text-accent' : 'bg-accent text-white'}`}>{toValidate}</span>
           )}
@@ -85,9 +120,10 @@ export function AdminSidebar({ userRole, alerts, mode = 'avance' }: { userRole: 
           type="button"
           onClick={() => setIsOpen(true)}
           aria-label="Ouvrir le menu"
-          className="flex h-10 w-10 items-center justify-center rounded-lg hover:bg-white/10"
+          className="relative flex h-10 w-10 items-center justify-center rounded-lg hover:bg-white/10"
         >
           <Menu className="h-6 w-6" />
+          {newsHrefs.size > 0 && <span className="absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full bg-orange-500 ring-2 ring-ink" aria-label="Nouveautés dans l’Admin" />}
         </button>
         <span className="flex-1 text-lg font-bold tracking-tight">ANABO</span>
         {alerts && <AlertBell initial={alerts} align="right" />}
@@ -141,7 +177,10 @@ export function AdminSidebar({ userRole, alerts, mode = 'avance' }: { userRole: 
                 aria-expanded={showAdvanced}
                 className="flex w-full items-center justify-between rounded-lg px-4 py-2 text-xs font-semibold uppercase tracking-wider text-white/50 hover:bg-white/10 hover:text-white"
               >
-                Plus d’options
+                <span className="flex items-center gap-2">
+                  Plus d’options
+                  {advancedHasNews && !showAdvanced && <span className="h-2 w-2 rounded-full bg-orange-500" title="Une page a des nouveautés" />}
+                </span>
                 <ChevronDown className={`h-4 w-4 transition ${showAdvanced ? 'rotate-180' : ''}`} aria-hidden="true" />
               </button>
               {showAdvanced && renderItems(advancedItems)}

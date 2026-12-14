@@ -7,7 +7,16 @@ export type AdminGuide = {
   title: string
   intro: string
   sections: { heading: string; items: string[] }[]
+  /**
+   * Nouveautés de la page (date AAAA-MM-JJ). À renseigner À CHAQUE modification de la page qui change son guide :
+   * l'Admin affiche alors « Nouveau » sur le guide et un point orange dans le menu, jusqu'à ce que
+   * l'utilisateur ouvre le guide (mémorisé sur l'appareil), et au plus NEWS_DAYS jours.
+   */
+  news?: { date: string; items: string[] }
 }
+
+/** Durée pendant laquelle une nouveauté est signalée. */
+export const NEWS_DAYS = 30
 
 const GUIDES: Record<string, AdminGuide> = {
   dashboard: {
@@ -28,6 +37,7 @@ const GUIDES: Record<string, AdminGuide> = {
       { heading: 'Partout dans l’Admin', items: [
         'La cloche : le nombre d’actions à faire et leur liste (nouvelles demandes, devis à envoyer ou à relancer, chevauchements, acomptes, documents reçus, e-mails refusés, voyages à archiver). Sur téléphone, elle est en haut de l’écran.',
         'Le compteur orange sur « À valider » : le nombre de dossiers qui attendent votre clic.',
+        'Le point orange dans le menu (et sur le bouton ☰ du téléphone) : une page a changé. Sur cette page, le guide est encadré en orange avec « Nouveau » ; ouvrez-le pour lire les nouveautés, le point disparaît alors (mémorisé sur chaque appareil, pendant 30 jours au plus).',
         'L’interrupteur Simple / Avancé, en haut du menu : Simple garde l’essentiel du quotidien ; Clients et les réglages passent sous « Plus d’options ».',
         'Le guide repliable en haut de chaque page (celui-ci) et le bouton « Installer sur l’appareil » dans le menu.',
       ] },
@@ -84,6 +94,9 @@ const GUIDES: Record<string, AdminGuide> = {
   },
   'demandes-fiche': {
     title: 'Fiche d’une demande',
+    news: { date: '2026-12-14', items: [
+      'Nouveau bouton « Classer en test » (sur téléphone : « Autres actions ») pour ranger une demande d’essai ; « Retirer des tests » en refait une vraie demande.',
+    ] },
     intro: 'Tout le dossier d’un client sur une seule page : le voyage, le devis, les paiements, les documents, les échanges, le chauffeur et le véhicule.',
     sections: [
       { heading: 'En haut, toujours visible', items: [
@@ -119,6 +132,10 @@ const GUIDES: Record<string, AdminGuide> = {
   demandes: {
     title: 'Demandes de devis',
     intro: 'Toutes les demandes, du premier contact au voyage terminé.',
+    news: { date: '2026-12-14', items: [
+      'Les onglets sont rangés en trois groupes : « Étapes », « À faire » (en orange quand une action attend) et « Rangement » (Archivées et Test, à droite).',
+      'Nouvel onglet « Test » : les demandes d’essai, conservées mais retirées des listes, du tableau de bord, de la comptabilité et des relances.',
+    ] },
     sections: [
       { heading: 'Trouver une demande', items: [
         'Les onglets sont rangés en trois groupes. « Étapes » : où en est chaque demande (Toutes, Nouveau, Contacté, Devis envoyé, Confirmé, Terminé, Perdu). « À faire » : les actions en attente (À relancer, Acompte en attente), en orange quand il y en a, en gris à zéro. « Rangement », à droite : Archivées et Test, pour retrouver un ancien dossier ou un essai. Sur téléphone, tout est dans la liste « Afficher ».',
@@ -311,15 +328,48 @@ const GUIDES: Record<string, AdminGuide> = {
   },
 }
 
+/** Clé du guide de la page ouverte (null si la page n'en a pas). */
+export function guideKeyForPath(pathname: string, role?: string): string | null {
+  const p = pathname.replace(/\/+$/, '')
+  if (p === '/admin/planning' && role === 'CHAUFFEUR') return 'planning-chauffeur'
+  if (p === '/admin/demandes/nouvelle') return 'demandes-nouvelle'
+  if (p === '/admin/demandes/verifier-emails') return 'verifier-emails'
+  if (/^\/admin\/demandes\/[^/]+$/.test(p)) return 'demandes-fiche'
+  if (/^\/admin\/clients\/[^/]+$/.test(p)) return 'clients-fiche'
+  if (p === '/admin/parc' && role !== 'SUPER_ADMIN') return 'parc-admin'
+  const key = p.split('/')[2]
+  return key && GUIDES[key] ? key : null
+}
+
 /** Guide de la page ouverte (null si la page n'en a pas). */
 export function guideForPath(pathname: string, role?: string): AdminGuide | null {
-  const p = pathname.replace(/\/+$/, '')
-  if (p === '/admin/planning' && role === 'CHAUFFEUR') return GUIDES['planning-chauffeur']
-  if (p === '/admin/demandes/nouvelle') return GUIDES['demandes-nouvelle']
-  if (p === '/admin/demandes/verifier-emails') return GUIDES['verifier-emails']
-  if (/^\/admin\/demandes\/[^/]+$/.test(p)) return GUIDES['demandes-fiche']
-  if (/^\/admin\/clients\/[^/]+$/.test(p)) return GUIDES['clients-fiche']
-  if (p === '/admin/parc' && role !== 'SUPER_ADMIN') return GUIDES['parc-admin']
-  const key = p.split('/')[2]
-  return (key && GUIDES[key]) || null
+  const key = guideKeyForPath(pathname, role)
+  return key ? GUIDES[key] : null
 }
+
+/** Nouveautés encore signalées (moins de NEWS_DAYS jours). */
+export function freshNews(guide: AdminGuide | null, now = Date.now()) {
+  if (!guide?.news) return null
+  const age = now - new Date(`${guide.news.date}T00:00:00+03:00`).getTime()
+  return age >= 0 && age < NEWS_DAYS * 86_400_000 ? guide.news : null
+}
+
+/**
+ * Guides rattachés à une entrée du menu : la page elle-même et ses sous-pages
+ * (ex. « Demandes de devis » : liste, fiche, nouvelle demande, vérification des e-mails).
+ */
+export function guideKeysForMenu(href: string, role?: string): string[] {
+  const own = guideKeyForPath(href, role)
+  const base = href.split('/')[2]
+  const children = base === 'demandes' ? ['demandes-fiche', 'demandes-nouvelle', 'verifier-emails'] : base === 'clients' ? ['clients-fiche'] : []
+  return [...(own ? [own] : []), ...children]
+}
+
+export function guideByKey(key: string): AdminGuide | null {
+  return GUIDES[key] || null
+}
+
+/** Clé mémorisée sur l'appareil quand l'utilisateur a ouvert le guide après une nouveauté. */
+export const guideSeenStorageKey = (key: string) => `admin-guide-vu:${key}`
+/** Événement envoyé quand un guide vient d'être lu (le menu retire alors son point). */
+export const GUIDE_SEEN_EVENT = 'admin-guide-vu'
