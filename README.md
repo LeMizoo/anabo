@@ -147,7 +147,7 @@ Objectif : faire d’ANABO une véritable entreprise touristique et de location 
 
 Règles : préserver l’existant (My Way, connexion Google, formulaires, base), FR / EN / IT, contenus et médias conservés ; aucune modification, migration, validation Git ou mise en production sans accord.
 
-Points d’attention relevés par l’audit : les migrations 0006 à 0016 ont été appliquées par scripts phpMyAdmin et ne figurent pas dans `_prisma_migrations` — **ne jamais lancer `prisma migrate deploy` en production** sans réconciliation ; le build peut manquer de mémoire (`NODE_OPTIONS=--max-old-space-size=4096 npm run build`).
+Points d’attention relevés par l’audit : les migrations appliquées par scripts phpMyAdmin ne figuraient pas dans `_prisma_migrations` — corrigé le 14/12/2026 par le script de réconciliation (voir Base de données), mais la production reste modifiée uniquement par phpMyAdmin ; les limites de tentatives sont désormais partagées en base (0025) ; le dépôt de documents par les clients vérifie le lien et le quota avant de lire le fichier (8 Mo maximum, refus si le comptage échoue) ; le build peut manquer de mémoire (`NODE_OPTIONS=--max-old-space-size=4096 npm run build`).
 
 **Documents** (D:\Vonjy) : `Livraison-ANABO-Roadtrip-20261204-complet.docx/.pdf` (état actuel, règles, architecture, déploiement, audit, feuille de route) et `Guide-Sanity-facile-ANABO-Roadtrip-20261204.docx/.pdf` (recettes pas à pas pour modifier le contenu).
 
@@ -206,7 +206,7 @@ npm run build
 
 ## Base de données
 
-Les migrations Prisma sont dans `web/prisma/migrations/` (0001 à 0024) et les scripts de production correspondants dans `web/prisma/deploy/` (0009 à 0024). En production, la base est modifiée **uniquement** en exécutant dans phpMyAdmin, après sauvegarde, le script correspondant (tables préfixées `anabomg1_anabo_roadtrip`), **avant** de déployer la version qui l’utilise.
+Les migrations Prisma sont dans `web/prisma/migrations/` (0001 à 0025) et les scripts de production correspondants dans `web/prisma/deploy/` (0009 à 0025). En production, la base est modifiée **uniquement** en exécutant dans phpMyAdmin, après sauvegarde, le script correspondant (tables préfixées `anabomg1_anabo_roadtrip`), **avant** de déployer la version qui l’utilise.
 
 - 0009 (règles de retour à vide paramétrables) : appliquée.
 - 0010 (rôle Chauffeur, `AdminUser.driverId`, `QuoteRequest.balancePaidAt`) : appliquée le 27/11/2026.
@@ -224,6 +224,8 @@ Les migrations Prisma sont dans `web/prisma/migrations/` (0001 à 0024) et les s
 - 0022 (documents des demandes : table `QuoteDocument`) : `web/prisma/deploy/0022_quote_documents_phpmyadmin.sql` ; table présente en production (vérifiée le 04/12/2026).
 - 0023 (carburant compris : colonnes `FuelPricingSettings.mgaPerEur` et `QuoteRequest.fuelAmount`, prix du litre réglé à 4 200 Ar) : `web/prisma/deploy/0023_fuel_included_phpmyadmin.sql` ; à exécuter avant le déploiement du 10/12/2026, puis saisir le taux « 1 € = … Ar » dans Admin > Gestion du parc.
 - 0024 (véhicules de la flotte : table `FleetVehicle`, colonne `QuoteRequest.assignedVehicleId`) : `web/prisma/deploy/0024_fleet_vehicles_phpmyadmin.sql` ; à exécuter avant le déploiement, puis enregistrer les véhicules dans Admin > Gestion du parc, onglet Véhicules, sous chaque catégorie.
+- 0025 (compteurs de tentatives partagés, table `RateLimit`) : `web/prisma/deploy/0025_rate_limits_phpmyadmin.sql` ; à exécuter avant le déploiement du 14/12/2026. Les limites (connexion Admin : 5 échecs par 15 min ; recherche d’un devis : 10 essais par 15 min, par adresse IP et par référence) sont stockées en base et valent donc pour tous les processus Passenger. Sans la table, le site retombe sur des compteurs en mémoire (avertissement unique dans `stderr.log`). L’adresse du visiteur est la **dernière** valeur de `X-Forwarded-For` (celle ajoutée par Apache), jamais la première, que le visiteur peut falsifier (`trustedClientIp` dans `web/src/lib/rate-limit.ts`).
+- Réconciliation de `_prisma_migrations` : `web/prisma/deploy/reconcile_prisma_migrations_phpmyadmin.sql` enregistre les migrations 0001 à 0025 comme appliquées (sans rien modifier d’autre ; peut être relancé sans risque ; le SELECT final doit lister 25 lignes). Après chaque nouvelle migration, régénérer ce script pour qu’il inclue la nouvelle ligne. Même réconciliée, la base de production reste modifiée par les scripts phpMyAdmin, pas par `prisma migrate deploy`.
 
 ## Déploiement (production)
 

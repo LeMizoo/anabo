@@ -4,6 +4,7 @@ import Google from 'next-auth/providers/google'
 import bcrypt from 'bcryptjs'
 import { prisma } from '@/lib/prisma'
 import { authConfig } from './auth.config'
+import { rateLimitCount, rateLimitHit, rateLimitReset } from '@/lib/rate-limit'
 
 const googleClientId = process.env.AUTH_GOOGLE_CLIENT_ID
 const googleClientSecret = process.env.AUTH_GOOGLE_CLIENT_SECRET
@@ -11,27 +12,17 @@ export const googleLoginEnabled = Boolean(googleClientId && googleClientSecret)
 
 // Protection contre les essais de mots de passe en série :
 // 5 échecs en 15 minutes pour un même e-mail bloquent ce compte 15 minutes.
+// Compteur partagé entre les processus du serveur (table RateLimit, voir rate-limit.ts).
 const MAX_FAILURES = 5
 const WINDOW_MS = 15 * 60 * 1000
-const failures = new Map<string, { count: number; first: number }>()
+const loginKey = (email: string) => `login:${email}`
 
-function isLocked(email: string) {
-  const entry = failures.get(email)
-  if (!entry) return false
-  if (Date.now() - entry.first > WINDOW_MS) {
-    failures.delete(email)
-    return false
-  }
-  return entry.count >= MAX_FAILURES
+async function isLocked(email: string) {
+  return (await rateLimitCount(loginKey(email), WINDOW_MS)) >= MAX_FAILURES
 }
 
-function recordFailure(email: string) {
-  const entry = failures.get(email)
-  if (!entry || Date.now() - entry.first > WINDOW_MS) {
-    failures.set(email, { count: 1, first: Date.now() })
-  } else {
-    entry.count++
-  }
+async function recordFailure(email: string) {
+  await rateLimitHit(loginKey(email), WINDOW_MS)
 }
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
@@ -49,7 +40,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 
         const email = String(credentials.email).trim().toLowerCase().slice(0, 191)
 
-        if (isLocked(email)) {
+        if (await isLocked(email)) {
           console.warn('[auth] Connexion temporairement bloquée pour', email)
           return null
         }
@@ -59,7 +50,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         })
 
         if (!user || !user.active) {
-          recordFailure(email)
+          await recordFailure(email)
           return null
         }
 
@@ -69,11 +60,11 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         )
 
         if (!isValid) {
-          recordFailure(email)
+          await recordFailure(email)
           return null
         }
 
-        failures.delete(email)
+        await rateLimitReset(loginKey(email))
 
         await prisma.adminUser.update({
           where: { id: user.id },

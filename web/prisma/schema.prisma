@@ -506,3 +506,14 @@ model QuoteDocument {
   @@index([quoteId, createdAt])
   @@index([source, seenAt])
 }
+
+/// Compteurs de tentatives partagés entre les processus (connexion Admin, recherche d'un devis).
+/// Une ligne par clé (ex. « login:email », « lookup-ip:1.2.3.4 ») ; fenêtre glissante remise à zéro à expiration.
+model RateLimit {
+  key         String   @id @db.VarChar(191)
+  count       Int      @default(0)
+  windowStart DateTime @default(now())
+  updatedAt   DateTime @default(now())
+
+  @@index([updatedAt])
+}

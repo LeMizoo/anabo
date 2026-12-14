@@ -14,7 +14,9 @@ export async function GET(request: NextRequest) {
   const { locale, source } = localeFor(country, request.headers.get('accept-language'))
 
   if (request.nextUrl.searchParams.get('verifier') === '1') {
-    return NextResponse.json({ pays: country, langue: locale, source }, { headers: { 'Cache-Control': 'no-store' } })
+    // « adresses » : nombre de valeurs dans X-Forwarded-For (contrôle de la chaîne du proxy, sans afficher d'adresse)
+    const adresses = (request.headers.get('x-forwarded-for') || '').split(',').filter((p) => p.trim()).length
+    return NextResponse.json({ pays: country, langue: locale, source, adresses }, { headers: { 'Cache-Control': 'no-store' } })
   }
 
   // Chemin d'origine : interne uniquement (jamais « //autre-site »)

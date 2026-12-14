@@ -33,7 +33,8 @@ export function ClientDocumentUpload({ reference, token, locale }: { reference: 
     setPending(true)
     setMessage(null)
     try {
-      const res = await fetch('/api/devis-documents', { method: 'POST', body: form })
+      // Lien aussi dans l'adresse : le serveur vérifie le lien et les quotas avant de recevoir le fichier
+      const res = await fetch(`/api/devis-documents?ref=${encodeURIComponent(reference)}&token=${encodeURIComponent(token)}`, { method: 'POST', body: form })
       if (!res.ok) {
         const text = res.status === 413 ? t.tooBig : res.status === 415 ? t.format : res.status === 429 ? t.limit : res.status === 403 ? t.invalid : t.error
         setMessage({ ok: false, text })

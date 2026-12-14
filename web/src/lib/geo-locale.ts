@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { Reader, type CountryResponse } from 'mmdb-lib'
 import { defaultLocale, locales, type Locale } from '@/lib/i18n'
+import { trustedClientIp } from '@/lib/rate-limit'
 
 /**
  * Langue du site selon le pays du visiteur (adresse IP), à sa première visite.
@@ -34,12 +35,8 @@ function getReader() {
   return reader
 }
 
-/** Adresse IP du visiteur transmise par le serveur web (Apache / Passenger). */
-export function clientIp(headers: Headers): string | null {
-  const forwarded = headers.get('x-forwarded-for')?.split(',')[0]?.trim()
-  const ip = forwarded || headers.get('x-real-ip')?.trim() || ''
-  return ip || null
-}
+/** Adresse IP du visiteur : la dernière de X-Forwarded-For, ajoutée par le serveur web (voir rate-limit.ts). */
+export const clientIp = trustedClientIp
 
 /** Code pays (FR, IT, MG…) de l'adresse IP, ou null (adresse locale, base absente, inconnue). */
 export function countryForIp(ip: string | null): string | null {
