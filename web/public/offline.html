@@ -13,6 +13,14 @@
   p{max-width:340px;line-height:1.5;color:#374151;margin:0 0 24px}
   button{background:#D2540F;color:#fff;border:0;border-radius:999px;padding:14px 28px;font-size:1rem;font-weight:600;cursor:pointer}
   .wave{width:220px;margin-top:36px;opacity:.5}
+  #saved{display:none;width:100%;max-width:420px;margin-top:32px;text-align:left}
+  #saved h2{font-size:1rem;font-weight:600;margin:0 0 4px}
+  #saved .hint{font-size:.85rem;color:#6b7280;margin:0 0 12px;max-width:none}
+  #saved ul{list-style:none;margin:0;padding:0;border-radius:16px;background:#fff;box-shadow:0 4px 16px rgba(19,48,42,.08);overflow:hidden}
+  #saved li+li{border-top:1px solid #eee7dc}
+  #saved a{display:block;padding:12px 16px;color:#13302A;text-decoration:none}
+  #saved a:hover{background:#faf6f0}
+  #saved small{display:block;color:#6b7280;font-size:.75rem;margin-top:2px}
 </style>
 </head>
 <body>
@@ -21,12 +29,17 @@
   <h1 id="t">Pas de connexion internet</h1>
   <p id="m">Vérifiez votre Wi-Fi ou vos données mobiles. La page se rechargera dès que la connexion reviendra.</p>
   <button id="b" type="button" onclick="location.reload()">Réessayer</button>
+  <section id="saved" aria-labelledby="saved-t">
+    <h2 id="saved-t">Pages disponibles sans connexion</h2>
+    <p class="hint" id="saved-h">Déjà consultées sur cet appareil : vous pouvez les relire.</p>
+    <ul id="saved-l"></ul>
+  </section>
   <svg class="wave" viewBox="0 0 220 20" fill="none"><path d="M0 12C40 2 70 20 110 10S180 2 220 12" stroke="#D2540F" stroke-width="1.5"/></svg>
 </main>
 <script>
   var texts = {
-    en: ['No internet connection', 'Check your Wi-Fi or mobile data. The page will reload as soon as you are back online.', 'Try again', 'en'],
-    it: ['Nessuna connessione internet', 'Controlla il Wi-Fi o i dati mobili. La pagina si ricaricherà appena torni online.', 'Riprova', 'it']
+    en: ['No internet connection', 'Check your Wi-Fi or mobile data. The page will reload as soon as you are back online.', 'Try again', 'en', 'Pages available offline', 'Already viewed on this device: you can read them again.', 'Version of'],
+    it: ['Nessuna connessione internet', 'Controlla il Wi-Fi o i dati mobili. La pagina si ricaricherà appena torni online.', 'Riprova', 'it', 'Pagine disponibili offline', 'Già consultate su questo dispositivo: puoi rileggerle.', 'Versione del']
   };
   var path = location.pathname.split('/')[1];
   var lang = path === 'admin' ? 'fr' : (texts[path] ? path : (navigator.language || 'fr').slice(0, 2));
@@ -35,7 +48,51 @@
     document.getElementById('m').textContent = texts[lang][1];
     document.getElementById('b').textContent = texts[lang][2];
     document.documentElement.lang = texts[lang][3];
+    document.getElementById('saved-t').textContent = texts[lang][4];
+    document.getElementById('saved-h').textContent = texts[lang][5];
   }
+  // Pages gardées sur l'appareil (Admin : celles de l'Admin ; site : celles du site), les plus récentes d'abord
+  (function () {
+    if (!('caches' in window)) return;
+    var admin = path === 'admin';
+    var name = admin ? 'anabo-admin-pages' : 'anabo-site-pages';
+    var maxAge = (admin ? 7 : 30) * 24 * 3600 * 1000;
+    var versionOf = texts[lang] ? texts[lang][6] : 'Version du';
+    caches.has(name).then(function (has) {
+      if (!has) return;
+      return caches.open(name).then(function (cache) {
+        return cache.keys().then(function (keys) {
+          return Promise.all(keys.map(function (req) {
+            return cache.match(req).then(function (res) {
+              var at = Number(res && res.headers.get('x-anabo-cached-at'));
+              var title = '';
+              try { title = decodeURIComponent((res && res.headers.get('x-anabo-title')) || ''); } catch (e) {}
+              return { url: req.url, at: at, title: title };
+            });
+          }));
+        });
+      }).then(function (pages) {
+        var now = Date.now();
+        pages = pages.filter(function (p) { return p.at && now - p.at <= maxAge && new URL(p.url).pathname !== location.pathname; });
+        pages.sort(function (a, b) { return b.at - a.at; });
+        if (!pages.length) return;
+        var list = document.getElementById('saved-l');
+        pages.slice(0, 40).forEach(function (p) {
+          var u = new URL(p.url);
+          var li = document.createElement('li');
+          var a = document.createElement('a');
+          a.href = u.pathname + u.search;
+          a.textContent = (p.title || u.pathname).replace(/\s*[|–-]\s*ANABO.*$/i, '') || u.pathname;
+          var small = document.createElement('small');
+          small.textContent = versionOf + ' ' + new Date(p.at).toLocaleString(document.documentElement.lang, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+          a.appendChild(small);
+          li.appendChild(a);
+          list.appendChild(li);
+        });
+        document.getElementById('saved').style.display = 'block';
+      });
+    }).catch(function () {});
+  })();
   window.addEventListener('online', function () { location.reload(); });
 </script>
 </body>

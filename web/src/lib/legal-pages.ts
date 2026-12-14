@@ -283,37 +283,37 @@ const CONTENT: Record<LegalPageKey, Record<Locale, LegalPageContent>> = {
   'cookie-preferences': {
     fr: {
       title: 'Préférences de cookies',
-      description: 'Choisir, case par case, les contenus facultatifs (avis Tripadvisor, cartes Google Maps, installation, page hors ligne) sur le site ANABO Roadtrip Madagascar.',
+      description: 'Choisir, case par case, les contenus facultatifs (avis Tripadvisor, cartes Google Maps, installation, pages hors ligne) sur le site ANABO Roadtrip Madagascar.',
       intro: 'Cochez ce que vous acceptez, puis enregistrez. Votre choix est enregistré sur cet appareil et peut être modifié à tout moment.',
       updated: UPDATED.fr,
       sections: [
         { title: 'Indispensables (toujours actifs)', paragraphs: ['Ils mémorisent votre choix de consentement, votre langue, votre thème et votre saison d’affichage, et les circuits ajoutés à My Way sans connexion (sur cet appareil uniquement), et permettent de sécuriser la connexion et la session My Way. Aucun cookie de mesure d’audience ni de publicité n’est utilisé.'] },
         { title: 'Contenus tiers (facultatifs)', paragraphs: ['Avis Tripadvisor : le bloc d’avis (widget Jotform) n’est chargé que si vous cochez cette case ; Jotform et Tripadvisor peuvent alors déposer leurs propres cookies.', 'Cartes d’itinéraire : la carte Google Maps des circuits n’est chargée que si vous cochez cette case ; Google peut alors déposer ses propres cookies.', 'Sans votre accord, un bouton « Afficher » remplace ces contenus : un clic suffit pour les accepter.'] },
-        { title: 'Confort sur cet appareil (facultatif)', paragraphs: ['Proposer l’installation : une carte propose d’installer le site sur l’écran d’accueil.', 'Page hors ligne : une petite page « Pas de connexion internet » est gardée sur l’appareil. Rien n’est envoyé à un tiers.'] },
+        { title: 'Confort sur cet appareil (facultatif)', paragraphs: ['Proposer l’installation : une carte propose d’installer le site sur l’écran d’accueil.', 'Pages hors ligne : les pages consultées (30 jours au plus) et une page « Pas de connexion internet » sont gardées sur l’appareil pour être relues sans connexion. Rien n’est envoyé à un tiers.'] },
         { title: 'Localisation et notifications', paragraphs: ['Le site ne demande jamais votre position et ne vous envoie aucune notification.'] },
       ],
     },
     en: {
       title: 'Cookie Preferences',
-      description: 'Choose, one by one, the optional content (Tripadvisor reviews, Google Maps, installation, offline page) on the ANABO Roadtrip Madagascar website.',
+      description: 'Choose, one by one, the optional content (Tripadvisor reviews, Google Maps, installation, offline pages) on the ANABO Roadtrip Madagascar website.',
       intro: 'Tick what you accept, then save. Your choice is saved on this device and can be changed at any time.',
       updated: UPDATED.en,
       sections: [
         { title: 'Essential (always active)', paragraphs: ['They remember your consent choice, language, display theme and season, and the tours added to My Way without signing in (on this device only), and enable secure sign-in and the My Way session. No analytics or advertising cookies are used.'] },
         { title: 'Third-party content (optional)', paragraphs: ['Tripadvisor reviews: the reviews block (Jotform widget) is only loaded if you tick this box; Jotform and Tripadvisor may then set their own cookies.', 'Route maps: the Google Maps map of the tours is only loaded if you tick this box; Google may then set its own cookies.', 'Without your consent, a “Show” button replaces this content: one click is enough to accept it.'] },
-        { title: 'Comfort on this device (optional)', paragraphs: ['Offer installation: a card offers to install the site on your home screen.', 'Offline page: a small “No internet connection” page is kept on the device. Nothing is sent to third parties.'] },
+        { title: 'Comfort on this device (optional)', paragraphs: ['Offer installation: a card offers to install the site on your home screen.', 'Offline pages: the pages you view (30 days at most) and a “No internet connection” page are kept on the device so you can read them without a connection. Nothing is sent to third parties.'] },
         { title: 'Location and notifications', paragraphs: ['The site never asks for your location and sends you no notifications.'] },
       ],
     },
     it: {
       title: 'Preferenze sui cookie',
-      description: 'Scegli, uno per uno, i contenuti facoltativi (recensioni Tripadvisor, Google Maps, installazione, pagina offline) sul sito ANABO Roadtrip Madagascar.',
+      description: 'Scegli, uno per uno, i contenuti facoltativi (recensioni Tripadvisor, Google Maps, installazione, pagine offline) sul sito ANABO Roadtrip Madagascar.',
       intro: 'Seleziona ciò che accetti, poi salva. La tua scelta è salvata su questo dispositivo e puoi cambiarla in qualsiasi momento.',
       updated: UPDATED.it,
       sections: [
         { title: 'Indispensabili (sempre attivi)', paragraphs: ['Ricordano la tua scelta sul consenso, la lingua, il tema e la stagione di visualizzazione, e i circuiti aggiunti a My Way senza accesso (solo su questo dispositivo) e consentono l’accesso sicuro e la sessione My Way. Non usiamo cookie di misurazione del pubblico né pubblicitari.'] },
         { title: 'Contenuti di terze parti (facoltativi)', paragraphs: ['Recensioni Tripadvisor: il blocco delle recensioni (widget Jotform) viene caricato solo se selezioni questa casella; Jotform e Tripadvisor possono allora impostare i propri cookie.', 'Mappe degli itinerari: la mappa Google Maps dei circuiti viene caricata solo se selezioni questa casella; Google può allora impostare i propri cookie.', 'Senza il tuo consenso, un pulsante «Mostra» sostituisce questi contenuti: basta un clic per accettarli.'] },
-        { title: 'Comodità su questo dispositivo (facoltativo)', paragraphs: ['Proponi l’installazione: una scheda propone di installare il sito nella schermata iniziale.', 'Pagina offline: una piccola pagina «Nessuna connessione internet» viene conservata sul dispositivo. Nulla viene inviato a terzi.'] },
+        { title: 'Comodità su questo dispositivo (facoltativo)', paragraphs: ['Proponi l’installazione: una scheda propone di installare il sito nella schermata iniziale.', 'Pagine offline: le pagine consultate (30 giorni al massimo) e una pagina «Nessuna connessione internet» vengono conservate sul dispositivo per essere rilette senza connessione. Nulla viene inviato a terzi.'] },
         { title: 'Posizione e notifiche', paragraphs: ['Il sito non chiede mai la tua posizione e non ti invia notifiche.'] },
       ],
     },

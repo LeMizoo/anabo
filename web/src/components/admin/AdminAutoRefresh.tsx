@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState, useTransition } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
 import { RotateCw } from 'lucide-react'
+import { OFFLINE_BLOCKED_EVENT } from '@/components/ui/OfflineNotice'
 
 /** Mise à jour automatique : toutes les 2 minutes si la page reste ouverte, et au retour sur l'Admin après 30 s d'absence. */
 const REFRESH_EVERY_MS = 120_000
@@ -45,7 +46,7 @@ export function AdminAutoRefresh() {
       router.refresh()
     }
     const tryRefresh = () => {
-      if (document.visibilityState !== 'visible' || !navigator.onLine || isEditing()) return
+      if (document.visibilityState !== 'visible' || !navigator.onLine || document.documentElement.dataset.anaboCachedAt || isEditing()) return
       refresh()
     }
     const onInput = (event: Event) => {
@@ -103,6 +104,11 @@ export function AdminRefreshButton({ variant = 'bar' }: { variant?: 'bar' | 'ico
   const [spinning, setSpinning] = useState(false)
 
   const onClick = useCallback(() => {
+    // Hors ligne (ou page venue de l’appareil) : mise à jour impossible, le bandeau le dit.
+    if (!navigator.onLine || document.documentElement.dataset.anaboCachedAt) {
+      window.dispatchEvent(new Event(OFFLINE_BLOCKED_EVENT))
+      return
+    }
     if (typedSinceLoad && !window.confirm('Une saisie n’est pas encore enregistrée. Actualiser quand même la page ?')) return
     setSpinning(true)
     window.setTimeout(() => setSpinning(false), 700)

@@ -1,7 +1,10 @@
-/* Service worker de l'administration ANABO Roadtrip : notifications push et page « hors ligne ».
-   Aucune page n'est mise en cache : l'Admin est toujours chargé depuis internet quand la connexion est là. */
+/* Service worker de l'administration ANABO Roadtrip : notifications push et pages consultables hors ligne.
+   Les pages ouvertes sont gardées sur l'appareil 7 jours au plus (80 pages) pour être relues sans connexion ;
+   jamais la Comptabilité, Mon compte, les documents des clients, les PDF ni les exports.
+   Tout est effacé à la déconnexion (ou si la session expire). Avec la connexion, l'Admin est toujours chargé depuis internet. */
+importScripts('/sw-pages.js')
 
-const OFFLINE_CACHE = 'anabo-admin-offline-v1'
+const OFFLINE_CACHE = 'anabo-admin-offline-v2'
 const OFFLINE_FILES = ['/offline.html', '/app-icons/roadtrip-192.png']
 
 self.addEventListener('install', (event) => {
@@ -9,12 +12,28 @@ self.addEventListener('install', (event) => {
 })
 
 self.addEventListener('activate', (event) => {
-  event.waitUntil(self.clients.claim())
+  event.waitUntil(
+    caches.keys().then((keys) => Promise.all(keys.filter((k) => k.startsWith('anabo-admin-offline-') && k !== OFFLINE_CACHE).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim()),
+  )
 })
 
-self.addEventListener('fetch', (event) => {
-  if (event.request.mode !== 'navigate') return
-  event.respondWith(fetch(event.request).catch(() => caches.open(OFFLINE_CACHE).then((cache) => cache.match('/offline.html'))))
+self.anaboOfflinePages({
+  pagesCache: 'anabo-admin-pages',
+  assetsCache: 'anabo-admin-assets',
+  maxAgeMs: 7 * 24 * 3600 * 1000,
+  maxPages: 80,
+  maxAssets: 300,
+  exclude: [
+    /^\/admin\/login(\/|$)/,
+    /^\/admin\/comptabilite(\/|$)/,
+    /^\/admin\/mon-compte(\/|$)/,
+    /\/documents(\/|$)/,
+    /\/pdf(\/|$)/,
+    /\/export(\/|$)/,
+    /\/telecharger(\/|$)/,
+  ],
+  loginPath: '/admin/login',
 })
 
 self.addEventListener('push', (event) => {

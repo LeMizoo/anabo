@@ -26,8 +26,12 @@ export default function AdminRootLayout({
       <body className="font-sans antialiased">
         {children}
         <OfflineNotice
-          offlineText="Vous êtes hors ligne. Vérifiez votre connexion internet."
+          offlineText="Vous êtes hors ligne."
+          savedPagesText="Les pages déjà ouvertes restent consultables ; mise à jour et enregistrement impossibles jusqu’au retour de la connexion."
+          cachedText="Hors ligne : vous consultez la version du {date}. Mise à jour impossible jusqu’au retour de la connexion."
+          blockedText="Impossible hors ligne : rien n’a été envoyé ni mis à jour. Réessayez dès le retour de la connexion."
           backOnlineText="Connexion rétablie"
+          locale="fr"
           serviceWorker={ADMIN_SW}
         />
       </body>

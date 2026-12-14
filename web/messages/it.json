@@ -8,6 +8,9 @@
     "installIosOk": "Ho capito",
     "offline": "Sei offline. Controlla la tua connessione internet.",
     "backOnline": "Connessione ristabilita",
+    "offlineSavedPages": "Le pagine già consultate restano disponibili.",
+    "offlineCached": "Offline: stai consultando la versione del {date}. Aggiornamento impossibile fino al ritorno della connessione.",
+    "offlineBlocked": "Impossibile offline: non è stato inviato né aggiornato nulla. Riprova appena torna la connessione.",
     "seasonLabel": "Colore del sito secondo la stagione",
     "seasonDry": "Stagione secca (da aprile a ottobre): alta stagione",
     "seasonRainy": "Stagione delle piogge (da novembre a marzo): la stagione più calda",
@@ -61,7 +64,7 @@
     "legal": "Note legali"
   },
   "cookieBanner": {
-    "description": "Non uso né statistiche di visita né pubblicità. Con il tuo consenso, il sito può mostrare le recensioni Tripadvisor e le mappe degli itinerari (Google Maps), e proporti l’installazione e una pagina offline. Scegli tu.",
+    "description": "Non uso né statistiche di visita né pubblicità. Con il tuo consenso, il sito può mostrare le recensioni Tripadvisor e le mappe degli itinerari (Google Maps), e proporti l’installazione e le pagine offline. Scegli tu.",
     "learnMore": "Scopri di più",
     "reject": "Rifiuta tutti",
     "accept": "Accetta tutti"
@@ -117,7 +120,7 @@
     "thirdPartyLabel": "Contenuti di terze parti (recensioni Tripadvisor, Google Maps):",
     "thirdPartyDescription": "Se li accetti, carichiamo il widget Jotform che mostra le recensioni della nostra pagina Tripadvisor e le mappe Google Maps degli itinerari. Questi servizi possono allora impostare i propri cookie. Senza il tuo consenso, non vengono caricati. Non usiamo cookie di misurazione del pubblico né pubblicitari, e il sito non chiede mai la tua posizione.",
     "manageChoices": "Come posso gestire le mie preferenze?",
-    "manageChoicesDescription": "Alla prima visita, un banner ti permette di accettare tutto, rifiutare tutto o personalizzare casella per casella (recensioni Tripadvisor, mappe degli itinerari, proposta di installazione, pagina offline). Puoi cambiare la tua scelta in qualsiasi momento nella pagina «Preferenze sui cookie» (link in fondo a ogni pagina).",
+    "manageChoicesDescription": "Alla prima visita, un banner ti permette di accettare tutto, rifiutare tutto o personalizzare casella per casella (recensioni Tripadvisor, mappe degli itinerari, proposta di installazione, pagine offline). Puoi cambiare la tua scelta in qualsiasi momento nella pagina «Preferenze sui cookie» (link in fondo a ogni pagina).",
     "contact": "Contatti",
     "contactDescription": "Per domande sull'utilizzo dei cookie, puoi contattarci all'indirizzo: "
   },
@@ -295,8 +298,8 @@
     "mapsText": "Mostra il percorso dei circuiti su una mappa Google Maps. Google può impostare i propri cookie.",
     "installTitle": "Proponi l’installazione",
     "installText": "Una piccola scheda ti propone di installare ANABO Roadtrip nella schermata iniziale del tuo dispositivo.",
-    "offlineTitle": "Pagina offline",
-    "offlineText": "Conserva su questo dispositivo una piccola pagina «Nessuna connessione internet», mostrata se la rete cade. Non viene inviato nulla.",
+    "offlineTitle": "Pagine offline",
+    "offlineText": "Conserva su questo dispositivo le pagine che consulti (30 giorni al massimo) per rileggerle senza connessione, oltre a una pagina «Nessuna connessione internet». Non viene inviato nulla.",
     "permissionsTitle": "Posizione e notifiche",
     "permissionsText": "Questo sito non chiede mai la tua posizione e non ti invia notifiche. Se il browser te le propone, puoi rifiutare senza problemi.",
     "customize": "Personalizza",

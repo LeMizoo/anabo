@@ -1,6 +1,9 @@
-/* Service worker du site public ANABO Roadtrip : affiche une page « hors ligne » si une page est ouverte sans connexion.
-   Aucune page n'est mise en cache : le site est toujours chargé depuis internet quand la connexion est là. */
-const OFFLINE_CACHE = 'anabo-offline-v1'
+/* Service worker du site public ANABO Roadtrip (installé seulement si la case « Pages hors ligne » est cochée).
+   Les pages consultées sont gardées sur l'appareil 30 jours au plus (60 pages) pour être relues sans connexion ;
+   une page jamais vue affiche /offline.html. Avec la connexion, tout est toujours chargé depuis internet. */
+importScripts('/sw-pages.js')
+
+const OFFLINE_CACHE = 'anabo-offline-v2'
 const OFFLINE_FILES = ['/offline.html', '/app-icons/roadtrip-192.png']
 
 self.addEventListener('install', (event) => {
@@ -14,12 +17,13 @@ self.addEventListener('activate', (event) => {
   )
 })
 
-self.addEventListener('fetch', (event) => {
-  const { request } = event
-  if (request.method === 'GET' && OFFLINE_FILES.includes(new URL(request.url).pathname)) {
-    event.respondWith(caches.match(request).then((cached) => cached || fetch(request)))
-    return
-  }
-  if (request.mode !== 'navigate') return
-  event.respondWith(fetch(request).catch(() => caches.match('/offline.html')))
+self.anaboOfflinePages({
+  pagesCache: 'anabo-site-pages',
+  assetsCache: 'anabo-site-assets',
+  maxAgeMs: 30 * 24 * 3600 * 1000,
+  maxPages: 60,
+  maxAssets: 400,
+  // Espace client, devis personnels, Admin, Studio : jamais gardés
+  exclude: [/^\/api\//, /^\/(fr|en|it)\/(compte|devis)(\/|$)/, /^\/admin(\/|$)/, /^\/studio(\/|$)/],
+  imageHosts: ['cdn.sanity.io'],
 })

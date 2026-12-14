@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { LayoutDashboard, FileText, LogOut, Home, Server, Database, ExternalLink, Users, Mail, Menu, X, UserCircle, CalendarDays, Car, Wallet, Calculator, BadgePercent, Contact, ChevronDown, CheckCircle2, Smartphone, type LucideIcon } from 'lucide-react'
 import { signOut } from 'next-auth/react'
+import { clearAdminOfflinePages } from '@/lib/offline-pages'
 import { AlertBell } from './AlertBell'
 import { AdminModeToggle } from './AdminModeToggle'
 import { AdminThemeToggle } from './AdminThemeToggle'
@@ -234,7 +235,11 @@ export function AdminSidebar({ userRole, alerts, mode = 'avance' }: { userRole: 
           </Link>
           
           <button 
-            onClick={() => signOut({ callbackUrl: '/admin/login' })}
+            onClick={async () => {
+              // Pages de l’Admin gardées pour la lecture hors ligne : effacées de l’appareil avant la déconnexion.
+              await clearAdminOfflinePages()
+              await signOut({ callbackUrl: '/admin/login' })
+            }}
             className="w-full flex items-center gap-3 px-4 py-3 text-red-400 hover:text-red-300 transition-colors rounded-lg hover:bg-white/10"
           >
             <LogOut className="w-5 h-5" />

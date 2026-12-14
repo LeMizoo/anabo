@@ -125,7 +125,12 @@ export default async function LocaleLayout({ children, params }: Props) {
               {/* Bandeau « hors ligne » + page hors ligne (service worker) */}
               <OfflineNotice
                 offlineText={nav.offline}
+                savedPagesText={nav.offlineSavedPages}
+                cachedText={nav.offlineCached}
+                blockedText={nav.offlineBlocked}
                 backOnlineText={nav.backOnline}
+                locale={locale}
+                refreshOnReconnect
                 serviceWorker={{ url: '/sw.js', scope: '/' }}
                 requireConsent
               />

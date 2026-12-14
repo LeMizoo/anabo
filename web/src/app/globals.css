@@ -832,3 +832,9 @@ html[data-admin-theme='dark'] :is(main, [role='dialog']) select,
 html[data-admin-theme='dark'] :is(main, [role='dialog']) textarea { background-color: #0f172a; color: #e2e8f0; border-color: #475569 }
 html[data-admin-theme='dark'] :is(main, [role='dialog']) ::placeholder { color: #64748b }
 html[data-admin-theme='dark'] [role='dialog'][class~="bg-white"] { background-color: #1e293b }
+
+/* Hors ligne : les boutons d'envoi des formulaires sont estompés (l'envoi est bloqué par OfflineNotice, avec un message). */
+html[data-offline] form :is(button[type='submit'], button:not([type]), input[type='submit']) {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
