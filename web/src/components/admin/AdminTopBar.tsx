@@ -55,7 +55,7 @@ export function AdminTopBar({ stats }: { stats: AdminHeaderStats | null }) {
     <>
       {/* Téléphone : sous la barre du menu (h-14), fixe. Les chiffres défilent en continu (bandeau) ;
           le défilement s'arrête quand on pose le doigt, et pas d'animation si l'appareil demande de réduire les mouvements. */}
-      <div className="fixed inset-x-0 top-14 z-30 flex h-10 items-center gap-2 border-b border-white/10 bg-ink pl-3 text-white shadow-md md:hidden print:hidden">
+      <div className="fixed inset-x-0 top-14 z-30 flex h-10 items-center gap-2 border-b border-white/10 bg-ink pl-3 text-white shadow-md short:hidden md:hidden print:hidden">
         {seasonChip}
         {items.length > 0 && (
           <nav aria-label="Chiffres clés" className="admin-ticker relative min-w-0 flex-1 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_12px,black_calc(100%-16px),transparent)]">

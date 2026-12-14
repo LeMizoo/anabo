@@ -31,9 +31,9 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     <div className="flex min-h-screen bg-cream-light">
       <AdminSidebar userRole={userRole} alerts={alerts} mode={mode} />
       {/* pt-28 sur mobile pour laisser passer la barre du menu et celle des chiffres clés. Pas d’overflow ici : c’est la fenêtre qui défile, ce qui permet aux barres « sticky » de rester visibles. */}
-      <main className="min-w-0 flex-1 w-full p-4 pt-28 md:pt-8 md:p-8">
+      <main className="min-w-0 flex-1 w-full p-4 pt-28 short:pt-[4.5rem] md:pt-8 md:p-8">
         {/* Ancres (#paiements…) : laissent la place aux barres fixes du haut */}
-        <style>{`html{scroll-padding-top:6.5rem}@media(min-width:768px){html{scroll-padding-top:3.5rem}}`}</style>
+        <style>{`html{scroll-padding-top:6.5rem}@media(max-height:499px){html{scroll-padding-top:4rem}}@media(min-width:768px) and (min-height:500px){html{scroll-padding-top:3.5rem}}`}</style>
         <AdminTopBar stats={headerStats} />
         <AdminPageGuide role={userRole} />
         {children}

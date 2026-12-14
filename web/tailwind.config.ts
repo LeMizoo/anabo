@@ -24,6 +24,16 @@ const config: Config = {
     'font-script-in',
   ],
   theme: {
+    // Téléphone tenu en paysage (écran peu haut) : on garde la mise en page téléphone même au-delà de 768 px de large.
+    // « short » : écran de moins de 500 px de haut (barres du haut allégées).
+    screens: {
+      sm: '640px',
+      md: { raw: '(min-width: 768px) and (min-height: 500px)' },
+      lg: '1024px',
+      xl: '1280px',
+      '2xl': '1536px',
+      short: { raw: '(max-height: 499px)' },
+    },
     extend: {
       colors: {
         // Charte : encre vert profond, accent terre rouge, fond crème.

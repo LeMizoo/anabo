@@ -145,7 +145,7 @@ export function AdminSidebar({ userRole, alerts, mode = 'avance' }: { userRole: 
 
       {/* Sidebar */}
       <aside
-        className={`print:hidden w-64 bg-ink text-white min-h-screen flex flex-col fixed inset-y-0 left-0 z-50 transition-transform duration-300 md:static md:translate-x-0 shrink-0 ${
+        className={`print:hidden w-64 bg-ink text-white min-h-screen flex flex-col fixed inset-y-0 left-0 z-50 overflow-y-auto overscroll-contain transition-transform duration-300 md:overflow-visible md:static md:translate-x-0 shrink-0 ${
           isOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
@@ -163,7 +163,7 @@ export function AdminSidebar({ userRole, alerts, mode = 'avance' }: { userRole: 
           </button>
         </div>
 
-        <nav className="mt-6 flex-1 space-y-5 overflow-y-auto px-4">
+        <nav className="mt-6 flex-1 shrink-0 space-y-5 px-4">
           <section className="space-y-3 border-b border-white/10 pb-4">
             {!isDriver && <AdminModeToggle mode={mode} />}
             <AdminThemeToggle />
