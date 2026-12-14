@@ -39,7 +39,7 @@ const GUIDES: Record<string, AdminGuide> = {
       ] },
       { heading: 'Partout dans l’Admin', items: [
         'La cloche : le nombre d’actions à faire et leur liste (nouvelles demandes, devis à envoyer ou à relancer, chevauchements, acomptes, documents reçus, e-mails refusés, voyages à archiver). Sur téléphone, elle est en haut de l’écran.',
-        'La barre du haut (toujours visible) : la saison en cours à Madagascar (sèche d’avril à octobre, des pluies de novembre à mars) et les chiffres clés du tableau de bord en miniature. Cliquez sur un chiffre pour ouvrir la liste. Sur téléphone, faites glisser la barre pour voir tous les chiffres.',
+        'La barre du haut (toujours visible) : la saison en cours à Madagascar (sèche d’avril à octobre, des pluies de novembre à mars) et les chiffres clés du tableau de bord en miniature. Cliquez sur un chiffre pour ouvrir la liste. Sur téléphone, les chiffres défilent tout seuls ; posez le doigt dessus pour arrêter le défilement et toucher un chiffre.',
         'Le compteur orange sur « À valider » : le nombre de dossiers qui attendent votre clic.',
         'Le point orange dans le menu (et sur le bouton ☰ du téléphone) : une page a changé. Sur cette page, le guide est encadré en orange avec « Nouveau » ; ouvrez-le pour lire les nouveautés, le point disparaît alors (mémorisé sur chaque appareil, pendant 30 jours au plus).',
         'L’interrupteur Simple / Avancé, en haut du menu : Simple garde l’essentiel du quotidien ; Clients et les réglages passent sous « Plus d’options ».',

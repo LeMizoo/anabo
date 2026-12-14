@@ -29,36 +29,54 @@ export function AdminTopBar({ stats }: { stats: AdminHeaderStats | null }) {
       ]
     : []
 
-  const content = (
-    <>
-      {seasonChip}
-      {items.length > 0 && (
-        <nav aria-label="Chiffres clés" className="flex items-center gap-1">
-          {items.map((item) => (
-            <Link
-              key={item.label}
-              href={item.href}
-              title={item.title}
-              className={`inline-flex shrink-0 items-baseline gap-1.5 rounded-md px-2.5 py-1 text-xs transition hover:bg-white/10 ${item.alert ? 'text-orange-300' : 'text-white/70'}`}
-            >
-              {item.label}
-              <strong className={`text-sm font-bold ${item.alert ? 'text-orange-300' : 'text-white'}`}>{item.value}</strong>
-            </Link>
-          ))}
-        </nav>
-      )}
-    </>
-  )
+  const statLinks = (hidden = false) =>
+    items.map((item) => (
+      <Link
+        key={item.label}
+        href={item.href}
+        title={item.title}
+        aria-hidden={hidden || undefined}
+        tabIndex={hidden ? -1 : undefined}
+        className={`inline-flex shrink-0 items-baseline gap-1.5 rounded-md px-2.5 py-1 text-xs transition hover:bg-white/10 ${item.alert ? 'text-orange-300' : 'text-white/70'}`}
+      >
+        {item.label}
+        <strong className={`text-sm font-bold ${item.alert ? 'text-orange-300' : 'text-white'}`}>{item.value}</strong>
+      </Link>
+    ))
 
   return (
     <>
-      {/* Téléphone : sous la barre du menu (h-14), fixe */}
-      <div className="fixed inset-x-0 top-14 z-30 flex h-10 items-center gap-2 overflow-x-auto whitespace-nowrap border-b border-white/10 bg-ink px-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden text-white shadow-md md:hidden print:hidden">
-        {content}
+      {/* Téléphone : sous la barre du menu (h-14), fixe. Les chiffres défilent en continu (bandeau) ;
+          le défilement s'arrête quand on pose le doigt, et pas d'animation si l'appareil demande de réduire les mouvements. */}
+      <div className="fixed inset-x-0 top-14 z-30 flex h-10 items-center gap-2 border-b border-white/10 bg-ink pl-3 text-white shadow-md md:hidden print:hidden">
+        {seasonChip}
+        {items.length > 0 && (
+          <nav aria-label="Chiffres clés" className="admin-ticker relative min-w-0 flex-1 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_12px,black_calc(100%-16px),transparent)]">
+            <div className="admin-ticker-track flex w-max items-center">
+              <div className="flex items-center gap-1 pr-6">{statLinks()}</div>
+              <div className="flex items-center gap-1 pr-6">{statLinks(true)}</div>
+            </div>
+          </nav>
+        )}
+        <style>{`
+          @keyframes admin-ticker { from { transform: translateX(0) } to { transform: translateX(-50%) } }
+          .admin-ticker-track { animation: admin-ticker 28s linear infinite }
+          .admin-ticker:hover .admin-ticker-track, .admin-ticker:active .admin-ticker-track, .admin-ticker:focus-within .admin-ticker-track { animation-play-state: paused }
+          @media (prefers-reduced-motion: reduce) {
+            .admin-ticker { overflow-x: auto; scrollbar-width: none }
+            .admin-ticker-track { animation: none }
+            .admin-ticker-track > div:last-child { display: none }
+          }
+        `}</style>
       </div>
       {/* Ordinateur : collée en haut de la zone de contenu */}
-      <div className="sticky top-0 z-40 -mx-8 -mt-8 mb-6 hidden h-11 items-center justify-between gap-4 overflow-x-auto whitespace-nowrap border-b border-white/10 bg-ink px-8 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden text-white shadow-md md:flex print:hidden">
-        {content}
+      <div className="sticky top-0 z-40 -mx-8 -mt-8 mb-6 hidden h-11 items-center justify-between gap-4 overflow-x-auto whitespace-nowrap border-b border-white/10 bg-ink px-8 text-white shadow-md [scrollbar-width:none] md:flex print:hidden [&::-webkit-scrollbar]:hidden">
+        {seasonChip}
+        {items.length > 0 && (
+          <nav aria-label="Chiffres clés" className="flex items-center gap-1">
+            {statLinks()}
+          </nav>
+        )}
       </div>
     </>
   )
