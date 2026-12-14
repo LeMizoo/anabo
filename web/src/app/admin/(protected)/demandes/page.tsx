@@ -9,6 +9,7 @@ import Link from 'next/link'
 import { Archive, ArchiveRestore, ChevronLeft, ChevronRight, FolderPlus } from 'lucide-react'
 import { StatusSelect } from '@/components/admin/StatusSelect'
 import { QuoteFilters } from '@/components/admin/QuoteFilters'
+import { ClientAvatar } from '@/components/admin/ClientAvatar'
 import { BulkSubmitButton, ConfirmSubmitButton, SelectAllCheckbox } from '@/components/admin/BulkSelection'
 import { Prisma } from '@/generated/prisma/client'
 import { QUOTE_STATUSES, isQuoteStatus } from '@/lib/quote-status'
@@ -514,12 +515,17 @@ export default async function AdminDemandesPage({ searchParams }: Props) {
                       )}
                     </td>
                     <td className="px-3 py-3">
-                      <span className="block truncate font-medium text-gray-900">
-                        {quote.firstName} {quote.lastName}
-                      </span>
-                      <span className="block truncate text-xs text-gray-500" title={quote.email}>
-                        {quote.email}
-                      </span>
+                      <div className="flex min-w-0 items-center gap-2.5">
+                        <ClientAvatar name={`${quote.firstName} ${quote.lastName}`} status={quote.testAt ? undefined : quote.status} />
+                        <div className="min-w-0">
+                          <span className="block truncate font-medium text-gray-900">
+                            {quote.firstName} {quote.lastName}
+                          </span>
+                          <span className="block truncate text-xs text-gray-500" title={quote.email}>
+                            {quote.email}
+                          </span>
+                        </div>
+                      </div>
                     </td>
                     <td className="px-3 py-3">
                       <span className="block truncate text-gray-800" title={quote.circuitTitle || quote.circuitSlug || ''}>
@@ -570,8 +576,9 @@ export default async function AdminDemandesPage({ searchParams }: Props) {
                   {quote.reference}
                 </Link>
                 <p className="text-xs text-gray-500">{formatMgDateTime(quote.createdAt, 'fr')} (GMT+3)</p>
-                <p className="mt-2 truncate text-sm font-medium text-gray-900">
-                  {quote.firstName} {quote.lastName}
+                <p className="mt-2 flex min-w-0 items-center gap-2 text-sm font-medium text-gray-900">
+                  <ClientAvatar size="sm" name={`${quote.firstName} ${quote.lastName}`} status={quote.testAt ? undefined : quote.status} />
+                  <span className="truncate">{quote.firstName} {quote.lastName}</span>
                 </p>
                 <p className="truncate text-xs text-gray-500">{quote.email}</p>
                 <p className="mt-1 truncate text-sm text-gray-700">{quote.circuitTitle || quote.circuitSlug || '—'}</p>

@@ -1,5 +1,6 @@
 'use server'
 
+import { flash } from '@/lib/flash'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { requireStaff } from '@/lib/admin-access'
@@ -148,6 +149,7 @@ export async function assignDriver(formData: FormData) {
   await prisma.quoteRequest.update({ where: { id: quoteId }, data })
   revalidatePath(`/admin/demandes/${quoteId}`)
   refresh()
+  await flash('Affectation enregistrée')
   redirect(`/admin/demandes/${quoteId}`)
 }
 

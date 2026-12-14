@@ -53,6 +53,7 @@ import { isDryMonth } from '@/lib/season'
 import { SeasonMark } from '@/components/ui/SeasonMark'
 import { checkEmailAddress, emailIssues } from '@/lib/email-check'
 import { correctQuoteEmailAction } from '@/lib/email-check-actions'
+import { StatusTimeline } from '@/components/admin/StatusTimeline'
 
 export const dynamic = 'force-dynamic'
 
@@ -410,6 +411,7 @@ export default async function AdminDemandeDetailPage({ params, searchParams }: P
               {emailIssue && <a href="#courriel" className="rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-semibold text-red-800">E-mail invalide</a>}
             </h1>
             <p className="mt-1 text-sm text-gray-500">Demande {quote.reference} · reçue le {formatTripDate(quote.createdAt)}</p>
+            <StatusTimeline status={quote.status} finished={Boolean(shownStatus.finished)} />
             <p className="mt-2 text-sm text-gray-800">
               <strong>{quote.circuitTitle || quote.circuitSlug || 'Circuit à définir'}</strong>
               {' · '}{tripStart ? formatTripDate(tripStart) : 'départ ?'} → {tripEndDate ? formatTripDate(tripEndDate) : '?'}

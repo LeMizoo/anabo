@@ -24,6 +24,10 @@ const GUIDES: Record<string, AdminGuide> = {
     intro: 'Vue d’ensemble de l’activité : ce qui demande votre attention aujourd’hui et les chiffres des derniers mois.',
     news: { date: '2026-12-14', items: [
       'Nouvelle barre en haut de toutes les pages de l’Admin, toujours visible : la saison en cours à Madagascar et les chiffres clés en miniature (demandes, ce mois-ci, à répondre, à relancer, départs à 60 jours, conversion). Chaque chiffre ouvre la liste correspondante ; « À répondre » et « À relancer » passent en orange quand une action attend.',
+      '« Ce mois-ci » se compare au mois dernier à la même date : ↑ en vert si vous avez plus de demandes, ↓ en rouge si moins.',
+      'Recherche rapide partout : Ctrl+K (⌘K sur Mac), le bouton « Rechercher » de la barre du haut ou la loupe sur téléphone. Tapez une référence, un nom, un e-mail ou un téléphone.',
+      'Après chaque action (archiver, classer en test, enregistrer un paiement, envoyer un devis…), un message de confirmation s’affiche quelques secondes en bas de l’écran.',
+      'Thème Clair, Sombre ou Auto, en haut du menu (sous Affichage) : Sombre est plus reposant le soir ; Auto suit le réglage du téléphone ou de l’ordinateur.',
     ] },
     sections: [
       { heading: 'Ce que vous voyez', items: [
@@ -39,6 +43,9 @@ const GUIDES: Record<string, AdminGuide> = {
       ] },
       { heading: 'Partout dans l’Admin', items: [
         'La cloche : le nombre d’actions à faire et leur liste (nouvelles demandes, devis à envoyer ou à relancer, chevauchements, acomptes, documents reçus, e-mails refusés, voyages à archiver). Sur téléphone, elle est en haut de l’écran.',
+        'La recherche rapide : Ctrl+K (⌘K sur Mac), le bouton « Rechercher » de la barre du haut ou la loupe sur téléphone ; ↑ ↓ pour choisir, Entrée pour ouvrir la fiche.',
+        'Le thème (en haut du menu) : Clair, Sombre ou Auto. Le choix est mémorisé sur chaque appareil.',
+        'Les messages de confirmation en bas de l’écran après une action : ils disparaissent seuls après quelques secondes.',
         'La barre du haut (toujours visible) : la saison en cours à Madagascar (sèche d’avril à octobre, des pluies de novembre à mars) et les chiffres clés du tableau de bord en miniature. Cliquez sur un chiffre pour ouvrir la liste. Sur téléphone, les chiffres défilent tout seuls ; posez le doigt dessus pour arrêter le défilement et toucher un chiffre.',
         'Le compteur orange sur « À valider » : le nombre de dossiers qui attendent votre clic.',
         'Le point orange dans le menu (et sur le bouton ☰ du téléphone) : une page a changé. Sur cette page, le guide est encadré en orange avec « Nouveau » ; ouvrez-le pour lire les nouveautés, le point disparaît alors (mémorisé sur chaque appareil, pendant 30 jours au plus).',
@@ -100,6 +107,7 @@ const GUIDES: Record<string, AdminGuide> = {
     title: 'Fiche d’une demande',
     news: { date: '2026-12-14', items: [
       'Nouveau bouton « Classer en test » (sur téléphone : « Autres actions ») pour ranger une demande d’essai ; « Retirer des tests » en refait une vraie demande.',
+      'Sous le résumé du voyage, une frise montre où en est le dossier : Nouveau → Contacté → Devis envoyé → Confirmé → Terminé (étapes franchies en vert, étape en cours en foncé, « Perdu » en rouge).',
     ] },
     intro: 'Tout le dossier d’un client sur une seule page : le voyage, le devis, les paiements, les documents, les échanges, le chauffeur et le véhicule.',
     sections: [
@@ -140,6 +148,7 @@ const GUIDES: Record<string, AdminGuide> = {
       'Les onglets sont rangés en trois groupes : « Étapes », « À faire » (en orange quand une action attend) et « Rangement » (Archivées et Test, à droite).',
       'Nouvel onglet « Test » : les demandes d’essai, conservées mais retirées des listes, du tableau de bord, de la comptabilité et des relances.',
       'Nouveau bouton « Classer en test la sélection » : cochez vos demandes d’essai, puis classez-les d’un coup.',
+      'Une pastille avec les initiales du client devant chaque nom ; sa couleur suit le statut (bleu Nouveau, jaune Contacté, violet Devis envoyé, vert Confirmé, rouge Perdu).',
     ] },
     sections: [
       { heading: 'Trouver une demande', items: [
@@ -178,6 +187,9 @@ const GUIDES: Record<string, AdminGuide> = {
   clients: {
     title: 'Clients',
     intro: 'Les demandes regroupées par client : même e-mail, ou même téléphone pour les dossiers sans e-mail.',
+    news: { date: '2026-12-14', items: [
+      'Une pastille avec les initiales de chaque client devant son nom, pour repérer les clients d’un coup d’œil.',
+    ] },
     sections: [
       { heading: 'Ce que vous pouvez faire', items: [
         'Rechercher un client par nom, e-mail ou téléphone.',

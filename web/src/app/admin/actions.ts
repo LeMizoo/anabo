@@ -1,5 +1,5 @@
-
 'use server'
+import { flash, plural } from '@/lib/flash'
 
 import { isDeparturePast } from '@/lib/quote-expiry'
 import { randomBytes } from 'node:crypto'
@@ -647,6 +647,7 @@ export async function saveQuotePayment(formData: FormData) {
   })
   revalidatePath('/admin/comptabilite')
   revalidatePath(`/admin/demandes/${quoteId}`)
+  await flash('Paiement enregistré')
   redirect(`/admin/demandes/${quoteId}`)
 }
 
@@ -663,6 +664,7 @@ export async function toggleDriverPaid(formData: FormData) {
   revalidatePath(`/admin/demandes/${quoteId}`)
   revalidatePath('/admin/comptabilite')
   revalidatePath('/admin/planning')
+  await flash('Indemnité du chauffeur mise à jour')
   redirect(safeReturnTo(formData.get('returnTo'), `/admin/demandes/${quoteId}`))
 }
 
@@ -678,6 +680,7 @@ export async function toggleBalancePaid(formData: FormData) {
   })
   revalidatePath(`/admin/demandes/${quoteId}`)
   revalidatePath('/admin/comptabilite')
+  await flash('Solde mis à jour')
   redirect(safeReturnTo(formData.get('returnTo'), `/admin/demandes/${quoteId}`))
 }
 
@@ -703,6 +706,7 @@ export async function toggleDepositPaid(formData: FormData) {
   revalidatePath(`/admin/demandes/${quoteId}`)
   revalidatePath('/admin/demandes')
   revalidatePath('/admin/planning')
+  await flash('Acompte mis à jour')
   redirect(`/admin/demandes/${quoteId}`)
 }
 
@@ -746,6 +750,7 @@ export async function archiveQuotes(formData: FormData) {
     await prisma.quoteRequest.updateMany({ where, data: { archivedAt: new Date(), archivedBy: by } })
   }
   revalidateQuoteLists(ids)
+  await flash(ids.length ? plural(ids.length, 'demande archivée', 'demandes archivées') : 'Archivage effectué')
   redirect(safeReturnTo(formData.get('returnTo')))
 }
 
@@ -761,6 +766,7 @@ export async function unarchiveQuotes(formData: FormData) {
     await prisma.quoteRequest.updateMany({ where: { id: { in: ids } }, data: { archivedAt: null, archivedBy: null } })
   }
   revalidateQuoteLists(ids)
+  await flash(plural(ids.length, 'demande désarchivée', 'demandes désarchivées'))
   redirect(safeReturnTo(formData.get('returnTo')))
 }
 
@@ -776,6 +782,7 @@ export async function markQuotesTest(formData: FormData) {
     await prisma.quoteRequest.updateMany({ where: { id: { in: ids }, testAt: null }, data: { testAt: new Date() } })
   }
   revalidateQuoteLists(ids)
+  await flash(plural(ids.length, 'demande classée en test', 'demandes classées en test'))
   redirect(safeReturnTo(formData.get('returnTo')))
 }
 
@@ -791,5 +798,6 @@ export async function unmarkQuotesTest(formData: FormData) {
     await prisma.quoteRequest.updateMany({ where: { id: { in: ids } }, data: { testAt: null } })
   }
   revalidateQuoteLists(ids)
+  await flash(plural(ids.length, 'demande retirée des tests', 'demandes retirées des tests'))
   redirect(safeReturnTo(formData.get('returnTo')))
 }

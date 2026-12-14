@@ -7,7 +7,9 @@ import { LayoutDashboard, FileText, LogOut, Home, Server, Database, ExternalLink
 import { signOut } from 'next-auth/react'
 import { AlertBell } from './AlertBell'
 import { AdminModeToggle } from './AdminModeToggle'
+import { AdminThemeToggle } from './AdminThemeToggle'
 import { AdminInstallButton } from './AdminInstallButton'
+import { AdminSearchButton } from './AdminSearch'
 import type { AdminAlerts } from '@/lib/admin-alerts'
 import { freshNews, GUIDE_SEEN_EVENT, guideByKey, guideKeysForMenu, guideSeenStorageKey, newsVersion } from '@/lib/admin-guides'
 
@@ -126,6 +128,7 @@ export function AdminSidebar({ userRole, alerts, mode = 'avance' }: { userRole: 
           {newsHrefs.size > 0 && <span className="absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full bg-orange-500 ring-2 ring-ink" aria-label="Nouveautés dans l’Admin" />}
         </button>
         <span className="flex-1 text-lg font-bold tracking-tight">ANABO</span>
+        {!isDriver && <AdminSearchButton variant="icon" />}
         {alerts && <AlertBell initial={alerts} align="right" />}
       </div>
 
@@ -158,11 +161,10 @@ export function AdminSidebar({ userRole, alerts, mode = 'avance' }: { userRole: 
         </div>
 
         <nav className="mt-6 flex-1 space-y-5 overflow-y-auto px-4">
-          {!isDriver && (
-            <section className="border-b border-white/10 pb-4">
-              <AdminModeToggle mode={mode} />
-            </section>
-          )}
+          <section className="space-y-3 border-b border-white/10 pb-4">
+            {!isDriver && <AdminModeToggle mode={mode} />}
+            <AdminThemeToggle />
+          </section>
 
           <section className="space-y-1">
             <p className="mb-2 px-4 text-xs font-semibold uppercase tracking-wider text-white/50">Espace de travail</p>

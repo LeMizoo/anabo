@@ -1,5 +1,6 @@
 'use server'
 
+import { flash } from '@/lib/flash'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { requireStaff } from '@/lib/admin-access'
@@ -23,6 +24,7 @@ export async function validateDraftAction(formData: FormData) {
   }
   revalidatePath(`/admin/demandes/${quoteId}`)
   revalidatePath('/admin/a-valider')
+  await flash('Brouillon de devis validé')
   redirect(back(formData, `/admin/demandes/${quoteId}#devis`))
 }
 
@@ -38,5 +40,6 @@ export async function sendQuoteAction(formData: FormData) {
   if (!quote.quoteDetails?.trim() || quote.quoteTotalAmount === null) throw new Error('Validez d’abord le texte du devis et le montant.')
   if (quote.status === 'NOUVEAU' || quote.status === 'CONTACTE') await updateQuoteStatus(quoteId, 'DEVIS_ENVOYE')
   revalidatePath('/admin/a-valider')
+  await flash('Devis envoyé au client')
   redirect(back(formData, `/admin/demandes/${quoteId}`))
 }

@@ -23,6 +23,7 @@ import type { SiteSettings } from '@/lib/types'
 import { SITE_NAME, SITE_URL } from '@/lib/site'
 import { fontVariables } from '@/lib/fonts'
 import { RightClickGuard } from '@/components/layout/RightClickGuard'
+import { PublicEnhancements } from '@/components/layout/PublicEnhancements'
 
 type Props = {
   children: React.ReactNode
@@ -110,6 +111,7 @@ export default async function LocaleLayout({ children, params }: Props) {
               <main className="flex-1">{children}</main>
               <Footer settings={settings} />
               <RightClickGuard />
+              <PublicEnhancements locale={locale} />
               <FloatingWhatsApp
                 phone={settings?.whatsappNumber || OFFICIAL_CONTACT.whatsapp}
                 callPhone={settings?.contactPhone || OFFICIAL_CONTACT.driverGuidePhone}

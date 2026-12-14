@@ -1,6 +1,7 @@
 import Link from 'next/link'
+import { ClientAvatar } from '@/components/admin/ClientAvatar'
 import { redirect } from 'next/navigation'
-import { Search, UserRound } from 'lucide-react'
+import { Search } from 'lucide-react'
 import { getCurrentAdmin, isStaff } from '@/lib/admin-access'
 import { listClients } from '@/lib/crm-clients'
 import { CONTACT_SOURCE_LABELS } from '@/lib/commercial'
@@ -63,7 +64,7 @@ export default async function ClientsPage({ searchParams }: Props) {
           <li key={c.key}>
             <Link href={`/admin/clients/${encodeURIComponent(c.key)}`} className="block px-4 py-3 text-sm hover:bg-gray-50">
               <span className="flex items-center justify-between gap-2">
-                <span className="inline-flex min-w-0 items-center gap-2 font-semibold text-blue-700"><UserRound className="h-4 w-4 shrink-0" aria-hidden="true" /> <span className="truncate">{c.name || '—'}</span></span>
+                <span className="inline-flex min-w-0 items-center gap-2 font-semibold text-blue-700"><ClientAvatar size="sm" name={c.name || '?'} /> <span className="truncate">{c.name || '—'}</span></span>
                 <span className="shrink-0 text-xs text-gray-500">{formatTripDate(c.lastActivity)}</span>
               </span>
               <span className="mt-0.5 block truncate text-xs text-gray-600">{[c.email, c.phone, c.country].filter(Boolean).join(' · ')}</span>
@@ -95,7 +96,7 @@ export default async function ClientsPage({ searchParams }: Props) {
               <tr key={c.key} className="hover:bg-gray-50">
                 <td className="px-4 py-3">
                   <Link href={`/admin/clients/${encodeURIComponent(c.key)}`} className="inline-flex items-center gap-2 font-semibold text-blue-700 hover:underline">
-                    <UserRound className="h-4 w-4" aria-hidden="true" /> {c.name || '—'}
+                    <ClientAvatar size="sm" name={c.name || '?'} /> {c.name || '—'}
                   </Link>
                   {c.country && <p className="text-xs text-gray-500">{c.country}</p>}
                 </td>

@@ -3,6 +3,8 @@ import { redirect } from 'next/navigation'
 import { AdminSidebar } from '@/components/admin/AdminSidebar'
 import { AdminPageGuide } from '@/components/admin/AdminPageGuide'
 import { AdminTopBar } from '@/components/admin/AdminTopBar'
+import { AdminToast } from '@/components/admin/AdminToast'
+import { AdminSearch } from '@/components/admin/AdminSearch'
 import { getAdminHeaderStats } from '@/lib/admin-header-stats'
 import { InstallPrompt } from '@/components/ui/InstallPrompt'
 import { getAdminAlerts } from '@/lib/admin-alerts'
@@ -35,6 +37,9 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         <AdminPageGuide role={userRole} />
         {children}
       </main>
+      {/* Messages de confirmation après une action ; recherche rapide (Ctrl+K) pour l'équipe */}
+      <AdminToast />
+      {isStaff(user.role) && <AdminSearch />}
       {/* Proposé une fois connecté seulement (pas sur la page de connexion). */}
       <InstallPrompt
         storageKey="anabo-install-admin"

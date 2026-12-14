@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { fontVariables } from '@/lib/fonts'
 import { OfflineNotice } from '@/components/ui/OfflineNotice'
+import { adminThemeInitScript } from '@/lib/admin-theme'
 
 export const metadata: Metadata = {
   robots: { index: false, follow: false },
@@ -17,7 +18,11 @@ export default function AdminRootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="fr" className={fontVariables}>
+    <html lang="fr" className={fontVariables} suppressHydrationWarning>
+      <head>
+        {/* Thème clair / sombre choisi sur l'appareil, appliqué avant l'affichage (pas de flash blanc) */}
+        <script dangerouslySetInnerHTML={{ __html: adminThemeInitScript }} />
+      </head>
       <body className="font-sans antialiased">
         {children}
         <OfflineNotice

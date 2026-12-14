@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { currentSeason, SEASON_COLORS } from '@/lib/season'
 import type { AdminHeaderStats } from '@/lib/admin-header-stats'
+import { AdminSearchButton } from './AdminSearch'
 
 /**
  * Barre du haut de l'Admin, toujours visible, couleur du menu : saison en cours à Madagascar
@@ -21,7 +22,7 @@ export function AdminTopBar({ stats }: { stats: AdminHeaderStats | null }) {
   const items = stats
     ? [
         { label: 'Demandes', value: String(stats.total), href: '/admin/demandes', title: 'Total des demandes' },
-        { label: 'Ce mois-ci', value: String(stats.thisMonth), href: '/admin/demandes', title: 'Demandes reçues ce mois-ci' },
+        { label: 'Ce mois-ci', value: String(stats.thisMonth), trend: stats.thisMonth - stats.lastMonthSamePeriod, href: '/admin/demandes', title: `Demandes reçues ce mois-ci (${stats.lastMonthSamePeriod} à la même date le mois dernier)` },
         { label: 'À répondre', value: String(stats.toReply), href: '/admin/demandes?status=NOUVEAU', title: 'Nouvelles demandes à traiter', alert: stats.toReply > 0 },
         { label: 'À relancer', value: String(stats.toFollowUp), href: '/admin/demandes?suivi=relance', title: 'Devis envoyés depuis plus de 7 jours sans réponse', alert: stats.toFollowUp > 0 },
         { label: 'Départs 60 j', value: String(stats.departures), href: '/admin/planning', title: 'Départs prévus dans les 60 prochains jours' },
@@ -41,6 +42,11 @@ export function AdminTopBar({ stats }: { stats: AdminHeaderStats | null }) {
       >
         {item.label}
         <strong className={`text-sm font-bold ${item.alert ? 'text-orange-300' : 'text-white'}`}>{item.value}</strong>
+        {'trend' in item && typeof item.trend === 'number' && (
+          <span className={`text-[11px] font-semibold ${item.trend > 0 ? 'text-green-300' : item.trend < 0 ? 'text-red-300' : 'text-white/50'}`}>
+            {item.trend > 0 ? `↑ +${item.trend}` : item.trend < 0 ? `↓ ${item.trend}` : '='}
+          </span>
+        )}
       </Link>
     ))
 
@@ -71,7 +77,10 @@ export function AdminTopBar({ stats }: { stats: AdminHeaderStats | null }) {
       </div>
       {/* Ordinateur : collée en haut de la zone de contenu */}
       <div className="sticky top-0 z-40 -mx-8 -mt-8 mb-6 hidden h-11 items-center justify-between gap-4 overflow-x-auto whitespace-nowrap border-b border-white/10 bg-ink px-8 text-white shadow-md [scrollbar-width:none] md:flex print:hidden [&::-webkit-scrollbar]:hidden">
-        {seasonChip}
+        <div className="flex shrink-0 items-center gap-2">
+          {seasonChip}
+          {stats && <AdminSearchButton />}
+        </div>
         {items.length > 0 && (
           <nav aria-label="Chiffres clés" className="flex items-center gap-1">
             {statLinks()}

@@ -1,5 +1,6 @@
 'use server'
 
+import { flash } from '@/lib/flash'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { requireStaff } from '@/lib/admin-access'
@@ -26,5 +27,6 @@ export async function validateCalculatedAmountAction(formData: FormData) {
   revalidatePath('/admin/demandes')
   revalidatePath('/admin/dashboard')
   revalidatePath('/admin/comptabilite')
+  await flash('Montant validé')
   redirect(returnTo.startsWith('/admin/') ? returnTo : `/admin/demandes/${quoteId}#montant`)
 }

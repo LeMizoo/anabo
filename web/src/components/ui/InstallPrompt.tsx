@@ -78,6 +78,7 @@ export function InstallPrompt({ storageKey, icon, title, text, installLabel, lat
       role="dialog"
       aria-live="polite"
       aria-label={title}
+      data-install-prompt=""
       className="fixed bottom-4 left-3 right-20 z-[65] rounded-2xl border border-accent/30 bg-white p-4 shadow-2xl sm:left-4 sm:right-auto sm:w-[22rem] print:hidden"
     >
       <div className="flex items-start gap-3">
