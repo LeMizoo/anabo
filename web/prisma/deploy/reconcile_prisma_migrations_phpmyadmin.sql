@@ -1,6 +1,6 @@
--- ANABO Roadtrip — réconciliation de la table _prisma_migrations (audit du 14/12/2026)
--- Compatible MariaDB 10.11. À exécuter dans phpMyAdmin après sauvegarde, APRÈS le script 0025.
--- Les migrations 0001 à 0025 ont été appliquées à la main (scripts phpMyAdmin) ; Prisma ne le sait pas toujours.
+-- ANABO Roadtrip — réconciliation de la table _prisma_migrations (créé lors de l'audit du 14/12/2026, régénéré à chaque migration)
+-- Compatible MariaDB 10.11. À exécuter dans phpMyAdmin après sauvegarde, APRÈS le script 0026.
+-- Les migrations 0001 à 0026 ont été appliquées à la main (scripts phpMyAdmin) ; Prisma ne le sait pas toujours.
 -- Ce script les déclare « appliquées » dans _prisma_migrations, comme « prisma migrate resolve --applied » :
 -- il ajoute seulement les lignes absentes (une ligne existante n'est jamais modifiée) et ne touche à aucune autre table.
 -- Après lui, « prisma migrate deploy » ne tenterait plus de rejouer d'anciennes migrations.
@@ -92,6 +92,9 @@ WHERE NOT EXISTS (SELECT 1 FROM `anabomg1_anabo_roadtrip`.`_prisma_migrations` W
 INSERT INTO `anabomg1_anabo_roadtrip`.`_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `started_at`, `applied_steps_count`)
 SELECT UUID(), 'd6a3fdf35c81dba9a9fb3adf521a31a1e27db9e3d2db89e599f87072aa64b23a', NOW(3), '0025_rate_limits', 'Appliquée à la main (phpMyAdmin), déclarée par le script de réconciliation', NOW(3), 1 FROM DUAL
 WHERE NOT EXISTS (SELECT 1 FROM `anabomg1_anabo_roadtrip`.`_prisma_migrations` WHERE `migration_name` = '0025_rate_limits' AND `rolled_back_at` IS NULL);
+INSERT INTO `anabomg1_anabo_roadtrip`.`_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `started_at`, `applied_steps_count`)
+SELECT UUID(), 'c00ea7331b9ba11e5cbfae78fa809966d7b06256bef9b4e5570544daef6e4f67', NOW(3), '0026_quote_test_class', 'Appliquée à la main (phpMyAdmin), déclarée par le script de réconciliation', NOW(3), 1 FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM `anabomg1_anabo_roadtrip`.`_prisma_migrations` WHERE `migration_name` = '0026_quote_test_class' AND `rolled_back_at` IS NULL);
 
--- Contrôle : 25 lignes attendues (0001_init à 0025_rate_limits)
+-- Contrôle : 26 lignes attendues (0001_init à 0026_quote_test_class)
 SELECT `migration_name`, `finished_at` FROM `anabomg1_anabo_roadtrip`.`_prisma_migrations` WHERE `rolled_back_at` IS NULL ORDER BY `migration_name`;

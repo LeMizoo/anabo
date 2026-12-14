@@ -28,7 +28,7 @@ import { DeleteQuoteForm } from '@/components/admin/DeleteQuoteForm'
 import { getCancellationStatus } from '@/lib/cancellation'
 import { assignDriver } from '@/app/admin/(protected)/chauffeurs/actions'
 import { driverAvailability, fleetLabel, quotePeriod, shortageForTrip, vehicleAvailability, type VehicleAvailability } from '@/lib/fleet-capacity'
-import { archiveQuotes, saveQuotePayment, toggleBalancePaid, toggleDepositPaid, toggleDriverPaid, unarchiveQuotes } from '@/app/admin/actions'
+import { archiveQuotes, markQuotesTest, saveQuotePayment, toggleBalancePaid, toggleDepositPaid, toggleDriverPaid, unarchiveQuotes, unmarkQuotesTest } from '@/app/admin/actions'
 import { estimateSplit } from '@/lib/accounting'
 import { getPaymentSettings, depositAmount, formatAmount } from '@/lib/payment-settings'
 import { TripModificationForm } from '@/components/admin/TripModificationForm'
@@ -401,11 +401,12 @@ export default async function AdminDemandeDetailPage({ params, searchParams }: P
       <header className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
           <div className="min-w-0">
-            <Link href={quote.archivedAt ? '/admin/demandes?vue=archives' : '/admin/demandes'} className="text-xs font-medium text-blue-700 hover:underline print:hidden">← Demandes de devis</Link>
+            <Link href={quote.testAt ? '/admin/demandes?vue=test' : quote.archivedAt ? '/admin/demandes?vue=archives' : '/admin/demandes'} className="text-xs font-medium text-blue-700 hover:underline print:hidden">← Demandes de devis</Link>
             <h1 className="mt-1 flex flex-wrap items-center gap-3 text-2xl font-bold text-gray-900">
               {quote.firstName} {quote.lastName}
               <span className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${shownStatus.color}`}>{shownStatus.label}</span>
               {quote.archivedAt && <span className="rounded-full bg-gray-200 px-2.5 py-0.5 text-xs font-semibold text-gray-700">archivée</span>}
+              {quote.testAt && <span className="rounded-full bg-purple-100 px-2.5 py-0.5 text-xs font-semibold text-purple-800">test</span>}
               {emailIssue && <a href="#courriel" className="rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-semibold text-red-800">E-mail invalide</a>}
             </h1>
             <p className="mt-1 text-sm text-gray-500">Demande {quote.reference} · reçue le {formatTripDate(quote.createdAt)}</p>
@@ -449,6 +450,11 @@ export default async function AdminDemandeDetailPage({ params, searchParams }: P
                 <input type="hidden" name="returnTo" value={`/admin/demandes/${quote.id}`} />
                 <button type="submit" className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50">{quote.archivedAt ? 'Désarchiver' : 'Archiver'}</button>
               </form>
+              <form action={quote.testAt ? unmarkQuotesTest : markQuotesTest}>
+                <input type="hidden" name="ids" value={quote.id} />
+                <input type="hidden" name="returnTo" value={`/admin/demandes/${quote.id}`} />
+                <button type="submit" title={quote.testAt ? 'La demande redevient une vraie demande' : 'Demande d’essai : conservée, mais retirée des listes, statistiques, comptabilité et relances'} className="rounded-lg border border-purple-300 bg-white px-3 py-1.5 text-sm font-medium text-purple-800 hover:bg-purple-50">{quote.testAt ? 'Retirer des tests' : 'Classer en test'}</button>
+              </form>
             </div>
             <details className="group relative sm:hidden">
               <summary className="flex cursor-pointer list-none items-center justify-between rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-semibold text-gray-700">
@@ -465,6 +471,11 @@ export default async function AdminDemandeDetailPage({ params, searchParams }: P
                   <input type="hidden" name="ids" value={quote.id} />
                   <input type="hidden" name="returnTo" value={`/admin/demandes/${quote.id}`} />
                   <button type="submit" className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50">{quote.archivedAt ? 'Désarchiver' : 'Archiver'}</button>
+                </form>
+                <form action={quote.testAt ? unmarkQuotesTest : markQuotesTest}>
+                  <input type="hidden" name="ids" value={quote.id} />
+                  <input type="hidden" name="returnTo" value={`/admin/demandes/${quote.id}`} />
+                  <button type="submit" title={quote.testAt ? 'La demande redevient une vraie demande' : 'Demande d’essai : conservée, mais retirée des listes, statistiques, comptabilité et relances'} className="rounded-lg border border-purple-300 bg-white px-3 py-1.5 text-sm font-medium text-purple-800 hover:bg-purple-50">{quote.testAt ? 'Retirer des tests' : 'Classer en test'}</button>
                 </form>
               </div>
             </details>
@@ -514,6 +525,14 @@ export default async function AdminDemandeDetailPage({ params, searchParams }: P
             </form>
           )}
         </section>
+      )}
+
+      {quote.testAt && (
+        <div className="rounded-xl border border-purple-200 bg-purple-50 p-4 text-sm text-purple-900">
+          <strong>Demande de test</strong> (classée le {formatTimestamp(quote.testAt, 'fr')}). Elle est conservée, mais
+          n’apparaît plus dans les listes de travail, le tableau de bord, la comptabilité, les fiches clients ni les
+          relances automatiques. Retrouvez-la dans l’onglet « Test » des demandes ; « Retirer des tests » en refait une vraie demande.
+        </div>
       )}
 
       {quote.archivedAt && (

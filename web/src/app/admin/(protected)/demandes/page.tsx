@@ -15,7 +15,7 @@ import { QUOTE_STATUSES, isQuoteStatus } from '@/lib/quote-status'
 import { CONTACT_SOURCES, CONTACT_SOURCE_LABELS, SERVICE_TYPES, SERVICE_TYPE_LABELS, contactSourceWhere, effectiveContactSource, effectiveServiceType, isContactSource, isServiceType, serviceTypeWhere } from '@/lib/commercial'
 import { ARCHIVE_RULES, NOT_ARCHIVED, archiveRuleWhere } from '@/lib/quote-archive'
 import { displayStatus, isReadyToArchive, isTripFinished } from '@/lib/trip-status'
-import { archiveQuotes, unarchiveQuotes } from '@/app/admin/actions'
+import { archiveQuotes, unarchiveQuotes, unmarkQuotesTest } from '@/app/admin/actions'
 
 export const dynamic = 'force-dynamic'
 
@@ -46,7 +46,9 @@ export default async function AdminDemandesPage({ searchParams }: Props) {
   const { page, q, status, sort, suivi, vue, type, source } = await searchParams
   const typeFilter = isServiceType(type) ? type : null
   const sourceFilter = isContactSource(source) ? source : null
-  const archivesView = vue === 'archives'
+  // Onglet « Test » : demandes d'essai, conservées hors des listes de travail (se comporte comme les archives)
+  const testView = vue === 'test'
+  const archivesView = vue === 'archives' || testView
   const requestedPage = Math.max(1, Number(page) || 1)
   const search = (q || '').trim().slice(0, 100)
   const sortMode = sort === 'depart' ? 'depart' : 'recent'
@@ -80,7 +82,7 @@ export default async function AdminDemandesPage({ searchParams }: Props) {
         ],
       }
     : {}
-  const scopeWhere: Prisma.QuoteRequestWhereInput = archivesView ? { archivedAt: { not: null } } : NOT_ARCHIVED
+  const scopeWhere: Prisma.QuoteRequestWhereInput = testView ? { testAt: { not: null } } : archivesView ? { archivedAt: { not: null } } : NOT_ARCHIVED
   // Filtres prestation / origine (phase 3)
   const commercialWhere: Prisma.QuoteRequestWhereInput = {
     AND: [
@@ -98,14 +100,16 @@ export default async function AdminDemandesPage({ searchParams }: Props) {
     ...(followUp ? followUpWhere : depositView ? depositWhere : documentsView ? { id: { in: documentQuoteIds } } : finishedView ? { id: { in: finishedIds } } : status === 'CONFIRME' && !archivesView ? { status, id: { notIn: finishedIds } } : isQuoteStatus(status) ? { status } : {}),
   }
 
-  const orderBy: Prisma.QuoteRequestOrderByWithRelationInput[] = archivesView
+  const orderBy: Prisma.QuoteRequestOrderByWithRelationInput[] = testView
+    ? [{ createdAt: 'desc' }]
+    : archivesView
     ? [{ archivedAt: 'desc' }]
     : sortMode === 'depart'
       ? [{ startDate: { sort: 'asc', nulls: 'last' } }, { createdAt: 'desc' }]
       : [{ createdAt: 'desc' }]
 
   await expireOutdatedQuotes()
-  const [totalQuotes, statusGroups, totalAll, followUpCount, depositCount, archivedCount, ruleCounts] = await Promise.all([
+  const [totalQuotes, statusGroups, totalAll, followUpCount, depositCount, archivedCount, ruleCounts, testCount] = await Promise.all([
     prisma.quoteRequest.count({ where: whereClause }),
     prisma.quoteRequest.groupBy({ by: ['status'], where: baseWhere, _count: { status: true } }),
     prisma.quoteRequest.count({ where: baseWhere }),
@@ -113,6 +117,7 @@ export default async function AdminDemandesPage({ searchParams }: Props) {
     prisma.quoteRequest.count({ where: { ...searchWhere, ...NOT_ARCHIVED, ...depositWhere } }),
     prisma.quoteRequest.count({ where: { ...searchWhere, archivedAt: { not: null } } }),
     Promise.all(ARCHIVE_RULES.map((rule) => prisma.quoteRequest.count({ where: archiveRuleWhere(rule.value) }))),
+    prisma.quoteRequest.count({ where: { ...searchWhere, testAt: { not: null } } }),
   ])
 
   const totalPages = Math.max(1, Math.ceil(totalQuotes / ITEMS_PER_PAGE))
@@ -129,7 +134,7 @@ export default async function AdminDemandesPage({ searchParams }: Props) {
   const buildUrl = (changes: Record<string, string | null>) => {
     const params = new URLSearchParams()
     const current: Record<string, string | undefined> = {
-      vue: archivesView ? 'archives' : undefined,
+      vue: testView ? 'test' : archivesView ? 'archives' : undefined,
       q: search || undefined,
       status: isQuoteStatus(status) ? status : undefined,
       sort: sortMode === 'depart' ? 'depart' : undefined,
@@ -165,13 +170,14 @@ export default async function AdminDemandesPage({ searchParams }: Props) {
       : [tab]),
     { label: `À relancer (+${FOLLOW_UP_DAYS} j)`, count: followUpCount, href: buildUrl({ vue: null, status: null, suivi: 'relance', page: null }), active: followUp },
     { label: 'Acompte en attente', count: depositCount, href: buildUrl({ vue: null, status: null, suivi: 'acompte', page: null }), active: depositView },
-    { label: 'Archivées', count: archivedCount, href: buildUrl({ vue: 'archives', status: null, suivi: null, page: null }), active: archivesView, archive: true },
+    { label: 'Archivées', count: archivedCount, href: buildUrl({ vue: 'archives', status: null, suivi: null, page: null }), active: archivesView && !testView, archive: true },
+    ...(testCount ? [{ label: 'Test', count: testCount, href: buildUrl({ vue: 'test', status: null, suivi: null, page: null }), active: testView, archive: true }] : []),
   ]
 
   const exportParams = new URLSearchParams({
     ...(search ? { q: search } : {}),
     ...(isQuoteStatus(status) && !followUp ? { status } : {}),
-    ...(archivesView ? { archives: '1' } : {}),
+    ...(testView ? { test: '1' } : archivesView ? { archives: '1' } : {}),
   }).toString()
 
   const firstItem = totalQuotes === 0 ? 0 : (currentPage - 1) * ITEMS_PER_PAGE + 1
@@ -182,6 +188,7 @@ export default async function AdminDemandesPage({ searchParams }: Props) {
 
   const badges = (quote: (typeof quotes)[number]) => {
     const out: { label: string; cls: string }[] = []
+    if (quote.testAt) return [{ label: 'Test', cls: 'bg-purple-100 text-purple-800' }]
     if (badEmails.has(quote.id)) out.push({ label: 'E-mail invalide', cls: 'bg-red-600 text-white' })
     out.push({ label: SERVICE_TYPE_LABELS[effectiveServiceType(quote)].fr, cls: 'bg-slate-100 text-slate-700' })
     const origin = effectiveContactSource(quote)
@@ -198,7 +205,16 @@ export default async function AdminDemandesPage({ searchParams }: Props) {
   }
 
   const rowAction = (quote: (typeof quotes)[number]) =>
-    quote.archivedAt ? (
+    quote.testAt ? (
+      <form action={unmarkQuotesTest}>
+        <input type="hidden" name="ids" value={quote.id} />
+        <input type="hidden" name="returnTo" value={returnTo} />
+        <button type="submit" title="Retirer des tests : la demande redevient une vraie demande" className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-gray-600 hover:bg-gray-100">
+          <ArchiveRestore className="h-4 w-4" aria-hidden="true" />
+          <span>Retirer des tests</span>
+        </button>
+      </form>
+    ) : quote.archivedAt ? (
       <form action={unarchiveQuotes}>
         <input type="hidden" name="ids" value={quote.id} />
         <input type="hidden" name="returnTo" value={returnTo} />
@@ -234,7 +250,7 @@ export default async function AdminDemandesPage({ searchParams }: Props) {
     <div className="mx-auto max-w-7xl">
       <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">{archivesView ? 'Demandes archivées' : 'Demandes de devis'}</h1>
+          <h1 className="text-2xl font-bold text-gray-900">{testView ? 'Demandes de test' : archivesView ? 'Demandes archivées' : 'Demandes de devis'}</h1>
           <p className="mt-1 text-sm text-gray-500">
             Connecté en tant que <strong>{session.user?.name}</strong> ({session.user?.email})
           </p>
@@ -293,7 +309,7 @@ export default async function AdminDemandesPage({ searchParams }: Props) {
         <div className="flex-1">
           <QuoteFilters />
           <form method="get" className="-mt-3 mb-2 grid grid-cols-2 items-end gap-2 rounded-xl border border-gray-200 bg-white p-3 text-sm shadow-sm sm:flex sm:flex-wrap sm:gap-3">
-            {archivesView && <input type="hidden" name="vue" value="archives" />}
+            {archivesView && <input type="hidden" name="vue" value={testView ? 'test' : 'archives'} />}
             {search && <input type="hidden" name="q" value={search} />}
             {isQuoteStatus(status) && <input type="hidden" name="status" value={status} />}
             <label className="text-xs text-gray-600 sm:text-sm">Prestation
@@ -378,7 +394,7 @@ export default async function AdminDemandesPage({ searchParams }: Props) {
       {/* Formulaire des actions groupées : les cases à cocher y sont rattachées par l’attribut form. */}
       <form
         id={BULK_FORM_ID}
-        action={archivesView ? unarchiveQuotes : archiveQuotes}
+        action={testView ? unmarkQuotesTest : archivesView ? unarchiveQuotes : archiveQuotes}
         className="mb-3 flex flex-wrap items-center justify-between gap-3 text-sm"
       >
         <input type="hidden" name="returnTo" value={returnTo} />
@@ -388,7 +404,7 @@ export default async function AdminDemandesPage({ searchParams }: Props) {
         <p className="text-gray-600">
           {totalQuotes === 0 ? 'Aucun résultat' : `${firstItem}–${lastItem} sur ${totalQuotes} demande(s)`}
         </p>
-        <BulkSubmitButton formId={BULK_FORM_ID} label={archivesView ? 'Désarchiver la sélection' : 'Archiver la sélection'} />
+        <BulkSubmitButton formId={BULK_FORM_ID} label={testView ? 'Retirer des tests' : archivesView ? 'Désarchiver la sélection' : 'Archiver la sélection'} />
       </form>
 
       {/* Ordinateur : tableau compact, sans défilement horizontal à partir de 1024 px */}
@@ -419,7 +435,7 @@ export default async function AdminDemandesPage({ searchParams }: Props) {
               {quotes.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="px-4 py-10 text-center text-gray-500">
-                    {archivesView ? 'Aucune demande archivée.' : 'Aucune demande ne correspond à ces critères.'}
+                    {testView ? 'Aucune demande de test.' : archivesView ? 'Aucune demande archivée.' : 'Aucune demande ne correspond à ces critères.'}
                   </td>
                 </tr>
               ) : (
@@ -493,7 +509,7 @@ export default async function AdminDemandesPage({ searchParams }: Props) {
       <ul className="space-y-3 md:hidden">
         {quotes.length === 0 && (
           <li className="rounded-xl border border-gray-200 bg-white p-6 text-center text-sm text-gray-500">
-            {archivesView ? 'Aucune demande archivée.' : 'Aucune demande ne correspond à ces critères.'}
+            {testView ? 'Aucune demande de test.' : archivesView ? 'Aucune demande archivée.' : 'Aucune demande ne correspond à ces critères.'}
           </li>
         )}
         {quotes.map((quote) => (

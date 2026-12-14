@@ -43,7 +43,8 @@ export async function getAdminAlerts(): Promise<AdminAlerts> {
     // Table absente tant que la migration 0022 n'est pas passée : 0
     prisma.quoteDocument
       .findMany({ where: { source: 'CLIENT', seenAt: null, deletedAt: null }, select: { quoteId: true }, distinct: ['quoteId'] })
-      .then((rows) => rows.length)
+      // Documents des demandes de test exclus (le compte passe par les demandes, filtrées automatiquement)
+      .then((rows) => (rows.length ? prisma.quoteRequest.count({ where: { id: { in: rows.map((r) => r.quoteId) } } }) : 0))
       .catch(() => 0),
     // Voyages terminés et réglés, pas encore archivés (archivage proposé, jamais automatique)
     prisma.quoteRequest

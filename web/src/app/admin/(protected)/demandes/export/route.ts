@@ -40,6 +40,11 @@ export async function GET(request: Request) {
   if (isQuoteStatus(status)) where.status = status
   // Archives : exportées uniquement depuis l'onglet « Archivées ».
   where.archivedAt = searchParams.get('archives') === '1' ? { not: null } : null
+  // Onglet « Test » : uniquement les demandes de test (sinon elles sont exclues automatiquement)
+  if (searchParams.get('test') === '1') {
+    delete where.archivedAt
+    where.testAt = { not: null }
+  }
 
   const quotes = await prisma.quoteRequest.findMany({
     where,

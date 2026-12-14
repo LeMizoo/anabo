@@ -90,6 +90,7 @@ const GUIDES: Record<string, AdminGuide> = {
         'Client, statut, référence, résumé du voyage, montant, reste à payer, chauffeur.',
         'Boutons WhatsApp, Appeler, E-mail. Sur téléphone, Imprimer, Devis PDF et Archiver sont dans « Autres actions ».',
         'Bouton « Vérifier l’e-mail » : contrôle l’adresse sans rien envoyer (format, faute de frappe, domaine) et propose la correction.',
+        'Bouton « Classer en test » : pour une demande d’essai. Elle est conservée, mais sort des listes, du tableau de bord, de la comptabilité, des fiches clients et des relances. « Retirer des tests » en refait une vraie demande.',
         'Badge rouge « E-mail invalide » : nos e-mails n’arrivent pas chez le client. Un encadré rouge explique pourquoi, propose WhatsApp et permet de corriger l’adresse (la plateforme vérifie que le domaine existe). Une fois corrigée, les e-mails automatiques reprennent et vous pouvez renvoyer le devis.',
       ] },
       { heading: 'Les 7 rubriques', items: [
@@ -131,6 +132,7 @@ const GUIDES: Record<string, AdminGuide> = {
         '« Nouveau dossier » : créer une demande reçue par WhatsApp, téléphone ou e-mail.',
         '« Exporter en CSV » : la liste affichée, pour un tableur.',
         'Cocher plusieurs demandes puis « Archiver la sélection », ou « Archivage rapide » par règle (perdues, voyages terminés, sans suite). Une demande archivée reste consultable et peut être désarchivée.',
+        'Onglet « Test » : les demandes d’essai (toutes celles enregistrées avant le 14/12/2026). Elles sont conservées mais n’apparaissent nulle part ailleurs (listes, statistiques, comptabilité, clients, relances). « Retirer des tests » en refait de vraies demandes.',
       ] },
       { heading: 'Règles automatiques', items: [
         'Une demande non confirmée dont la date de départ est passée devient « Perdu » automatiquement le lendemain.',

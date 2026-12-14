@@ -763,3 +763,33 @@ export async function unarchiveQuotes(formData: FormData) {
   revalidateQuoteLists(ids)
   redirect(safeReturnTo(formData.get('returnTo')))
 }
+
+/** Classe une ou plusieurs demandes en « Test » (essais conservés, exclus des listes, statistiques et relances). */
+export async function markQuotesTest(formData: FormData) {
+  await requireSession()
+  const ids = formData
+    .getAll('ids')
+    .map(String)
+    .filter((id) => /^[a-z0-9]{10,40}$/i.test(id))
+    .slice(0, 500)
+  if (ids.length) {
+    await prisma.quoteRequest.updateMany({ where: { id: { in: ids }, testAt: null }, data: { testAt: new Date() } })
+  }
+  revalidateQuoteLists(ids)
+  redirect(safeReturnTo(formData.get('returnTo')))
+}
+
+/** Sort une ou plusieurs demandes du classement « Test » : elles redeviennent de vraies demandes. */
+export async function unmarkQuotesTest(formData: FormData) {
+  await requireSession()
+  const ids = formData
+    .getAll('ids')
+    .map(String)
+    .filter((id) => /^[a-z0-9]{10,40}$/i.test(id))
+    .slice(0, 500)
+  if (ids.length) {
+    await prisma.quoteRequest.updateMany({ where: { id: { in: ids } }, data: { testAt: null } })
+  }
+  revalidateQuoteLists(ids)
+  redirect(safeReturnTo(formData.get('returnTo')))
+}

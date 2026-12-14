@@ -138,6 +138,10 @@ model QuoteRequest {
   archivedAt DateTime?
   archivedBy String?   @db.VarChar(191)
 
+  // Classement « Test » : demande d'essai, conservée mais exclue de toutes les listes, statistiques,
+  // comptabilité et relances (filtre automatique dans src/lib/prisma.ts).
+  testAt DateTime?
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -147,6 +151,7 @@ model QuoteRequest {
   @@index([assignedDriverId])
   @@index([assignedVehicleId])
   @@index([archivedAt])
+  @@index([testAt])
   @@index([serviceType])
   @@index([contactSource])
 }

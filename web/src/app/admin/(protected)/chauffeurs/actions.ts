@@ -3,7 +3,7 @@
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { requireStaff } from '@/lib/admin-access'
-import { prisma } from '@/lib/prisma'
+import { prisma, WITH_TESTS } from '@/lib/prisma'
 
 async function requireSession() {
   return { user: await requireStaff() }
@@ -76,7 +76,7 @@ export async function deleteDriver(formData: FormData) {
   }
   const id = text(formData, 'id', 30)
   if (!id) back('Chauffeur introuvable.', true)
-  const assigned = await prisma.quoteRequest.count({ where: { assignedDriverId: id } })
+  const assigned = await prisma.quoteRequest.count({ where: { assignedDriverId: id, ...WITH_TESTS } })
   if (assigned > 0) {
     back(`Ce chauffeur est affecté à ${assigned} voyage(s) : désactivez-le plutôt, pour garder l’historique.`, true)
   }
@@ -233,7 +233,7 @@ export async function deleteFleetVehicle(formData: FormData) {
   const id = text(formData, 'id', 30)
   const unit = id ? await prisma.fleetVehicle.findUnique({ where: { id } }) : null
   if (!unit) fleetBack(formData, 'Véhicule introuvable.', true)
-  const used = await prisma.quoteRequest.count({ where: { assignedVehicleId: unit.id } })
+  const used = await prisma.quoteRequest.count({ where: { assignedVehicleId: unit.id, ...WITH_TESTS } })
   if (used > 0) fleetBack(formData, `Ce véhicule est affecté à ${used} voyage(s) : désactivez-le plutôt, pour garder l’historique.`, true)
   await prisma.fleetVehicle.delete({ where: { id: unit.id } })
   await syncFleetCount(unit.vehicleTypeCode)
