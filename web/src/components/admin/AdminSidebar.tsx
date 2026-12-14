@@ -9,7 +9,7 @@ import { AlertBell } from './AlertBell'
 import { AdminModeToggle } from './AdminModeToggle'
 import { AdminInstallButton } from './AdminInstallButton'
 import type { AdminAlerts } from '@/lib/admin-alerts'
-import { freshNews, GUIDE_SEEN_EVENT, guideByKey, guideKeysForMenu, guideSeenStorageKey } from '@/lib/admin-guides'
+import { freshNews, GUIDE_SEEN_EVENT, guideByKey, guideKeysForMenu, guideSeenStorageKey, newsVersion } from '@/lib/admin-guides'
 
 export function AdminSidebar({ userRole, alerts, mode = 'avance' }: { userRole: string; alerts: AdminAlerts | null; mode?: 'simple' | 'avance' }) {
   const pathname = usePathname()
@@ -64,7 +64,7 @@ export function AdminSidebar({ userRole, alerts, mode = 'avance' }: { userRole: 
           const news = freshNews(guideByKey(key))
           if (!news) return false
           try {
-            return localStorage.getItem(guideSeenStorageKey(key)) !== news.date
+            return localStorage.getItem(guideSeenStorageKey(key)) !== newsVersion(news)
           } catch {
             return false
           }

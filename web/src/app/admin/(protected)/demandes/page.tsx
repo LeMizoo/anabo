@@ -15,7 +15,7 @@ import { QUOTE_STATUSES, isQuoteStatus } from '@/lib/quote-status'
 import { CONTACT_SOURCES, CONTACT_SOURCE_LABELS, SERVICE_TYPES, SERVICE_TYPE_LABELS, contactSourceWhere, effectiveContactSource, effectiveServiceType, isContactSource, isServiceType, serviceTypeWhere } from '@/lib/commercial'
 import { ARCHIVE_RULES, NOT_ARCHIVED, archiveRuleWhere } from '@/lib/quote-archive'
 import { displayStatus, isReadyToArchive, isTripFinished } from '@/lib/trip-status'
-import { archiveQuotes, unarchiveQuotes, unmarkQuotesTest } from '@/app/admin/actions'
+import { archiveQuotes, markQuotesTest, unarchiveQuotes, unmarkQuotesTest } from '@/app/admin/actions'
 
 export const dynamic = 'force-dynamic'
 
@@ -442,7 +442,18 @@ export default async function AdminDemandesPage({ searchParams }: Props) {
         <p className="text-gray-600">
           {totalQuotes === 0 ? 'Aucun résultat' : `${firstItem}–${lastItem} sur ${totalQuotes} demande(s)`}
         </p>
-        <BulkSubmitButton formId={BULK_FORM_ID} label={testView ? 'Retirer des tests' : archivesView ? 'Désarchiver la sélection' : 'Archiver la sélection'} />
+        <div className="flex flex-wrap items-center gap-2">
+          {!archivesView && (
+            <BulkSubmitButton
+              formId={BULK_FORM_ID}
+              formAction={markQuotesTest}
+              variant="outline"
+              label="Classer en test la sélection"
+              confirmMessage="Classer {n} demande(s) en test ? Elles seront retirées des listes, du tableau de bord, de la comptabilité et des relances (réversible dans Rangement > Test)."
+            />
+          )}
+          <BulkSubmitButton formId={BULK_FORM_ID} label={testView ? 'Retirer des tests' : archivesView ? 'Désarchiver la sélection' : 'Archiver la sélection'} />
+        </div>
       </form>
 
       {/* Ordinateur : tableau compact, sans défilement horizontal à partir de 1024 px */}

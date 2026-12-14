@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { HelpCircle, Sparkles } from 'lucide-react'
-import { freshNews, GUIDE_SEEN_EVENT, guideByKey, guideKeyForPath, guideSeenStorageKey } from '@/lib/admin-guides'
+import { freshNews, GUIDE_SEEN_EVENT, guideByKey, guideKeyForPath, guideSeenStorageKey, newsVersion } from '@/lib/admin-guides'
 
 const formatNewsDate = (date: string) => new Date(`${date}T12:00:00+03:00`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
 
@@ -22,7 +22,7 @@ export function AdminPageGuide({ role }: { role: string }) {
   useEffect(() => {
     if (!key || !news) return setUnseen(false)
     try {
-      setUnseen(localStorage.getItem(guideSeenStorageKey(key)) !== news.date)
+      setUnseen(localStorage.getItem(guideSeenStorageKey(key)) !== newsVersion(news))
     } catch {
       setUnseen(false)
     }
@@ -33,7 +33,7 @@ export function AdminPageGuide({ role }: { role: string }) {
   const markSeen = (open: boolean) => {
     if (!open || !news || !unseen) return
     try {
-      localStorage.setItem(guideSeenStorageKey(key), news.date)
+      localStorage.setItem(guideSeenStorageKey(key), newsVersion(news))
     } catch {}
     setUnseen(false)
     window.dispatchEvent(new Event(GUIDE_SEEN_EVENT))

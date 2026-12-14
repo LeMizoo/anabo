@@ -135,6 +135,7 @@ const GUIDES: Record<string, AdminGuide> = {
     news: { date: '2026-12-14', items: [
       'Les onglets sont rangés en trois groupes : « Étapes », « À faire » (en orange quand une action attend) et « Rangement » (Archivées et Test, à droite).',
       'Nouvel onglet « Test » : les demandes d’essai, conservées mais retirées des listes, du tableau de bord, de la comptabilité et des relances.',
+      'Nouveau bouton « Classer en test la sélection » : cochez vos demandes d’essai, puis classez-les d’un coup.',
     ] },
     sections: [
       { heading: 'Trouver une demande', items: [
@@ -150,7 +151,7 @@ const GUIDES: Record<string, AdminGuide> = {
         '« Exporter en CSV » : la liste affichée, pour un tableur.',
         'Cocher plusieurs demandes puis « Archiver la sélection », ou « Archivage rapide » par règle (perdues, voyages terminés, sans suite). Une demande archivée reste consultable et peut être désarchivée.',
         'Onglet « Test » (Rangement, à droite) : les demandes d’essai, dont toutes celles enregistrées avant le 14/12/2026. Elles sont conservées mais n’apparaissent nulle part ailleurs (listes, statistiques, comptabilité, clients, relances). « Retirer des tests » en refait de vraies demandes.',
-        'Nouvel essai : ouvrez la demande, puis « Classer en test » en haut de la fiche (sur téléphone : « Autres actions »). Faites-le dès la fin de l’essai : tant qu’elle n’est pas classée, la demande compte comme une vraie (notification, e-mail à l’équipe, tableau de bord, relances automatiques).',
+        'Nouvel essai : cochez-le dans la liste puis « Classer en test la sélection » (plusieurs d’un coup), ou ouvrez la demande puis « Classer en test » en haut de la fiche (sur téléphone : « Autres actions »). Faites-le dès la fin de l’essai : tant qu’elle n’est pas classée, la demande compte comme une vraie (notification, e-mail à l’équipe, tableau de bord, relances automatiques).',
       ] },
       { heading: 'Règles automatiques', items: [
         'Une demande non confirmée dont la date de départ est passée devient « Perdu » automatiquement le lendemain.',
@@ -368,6 +369,9 @@ export function guideKeysForMenu(href: string, role?: string): string[] {
 export function guideByKey(key: string): AdminGuide | null {
   return GUIDES[key] || null
 }
+
+/** Version des nouveautés mémorisée à la lecture : date + nombre de lignes (une ligne ajoutée le même jour est signalée). */
+export const newsVersion = (news: { date: string; items: string[] }) => `${news.date}#${news.items.length}`
 
 /** Clé mémorisée sur l'appareil quand l'utilisateur a ouvert le guide après une nouveauté. */
 export const guideSeenStorageKey = (key: string) => `admin-guide-vu:${key}`

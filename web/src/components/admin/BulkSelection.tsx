@@ -25,8 +25,23 @@ export function SelectAllCheckbox({ label = 'Tout sélectionner sur cette page' 
   )
 }
 
-/** Bouton d'envoi de la sélection : affiche le nombre de demandes cochées. */
-export function BulkSubmitButton({ label, formId }: { label: string; formId: string }) {
+/**
+ * Bouton d'envoi de la sélection : affiche le nombre de demandes cochées.
+ * formAction : autre action que celle du formulaire (second bouton) ; confirmMessage : demande confirmation ({n} = nombre).
+ */
+export function BulkSubmitButton({
+  label,
+  formId,
+  formAction,
+  confirmMessage,
+  variant = 'dark',
+}: {
+  label: string
+  formId: string
+  formAction?: (formData: FormData) => void | Promise<void>
+  confirmMessage?: string
+  variant?: 'dark' | 'outline'
+}) {
   const [count, setCount] = useState(0)
   const { pending } = useFormStatus()
   useEffect(() => {
@@ -40,8 +55,16 @@ export function BulkSubmitButton({ label, formId }: { label: string; formId: str
     <button
       type="submit"
       form={formId}
+      formAction={formAction}
       disabled={count === 0 || pending}
-      className="inline-flex items-center gap-2 rounded-lg bg-gray-900 px-3 py-1.5 text-sm font-semibold text-white transition hover:bg-gray-700 disabled:cursor-not-allowed disabled:bg-gray-300"
+      onClick={(e) => {
+        if (confirmMessage && !window.confirm(confirmMessage.replace('{n}', String(count)))) e.preventDefault()
+      }}
+      className={
+        variant === 'outline'
+          ? 'inline-flex items-center gap-2 rounded-lg border border-purple-300 bg-white px-3 py-1.5 text-sm font-semibold text-purple-800 transition hover:bg-purple-50 disabled:cursor-not-allowed disabled:border-gray-200 disabled:text-gray-300'
+          : 'inline-flex items-center gap-2 rounded-lg bg-gray-900 px-3 py-1.5 text-sm font-semibold text-white transition hover:bg-gray-700 disabled:cursor-not-allowed disabled:bg-gray-300'
+      }
     >
       {pending && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
       {label} ({count})
