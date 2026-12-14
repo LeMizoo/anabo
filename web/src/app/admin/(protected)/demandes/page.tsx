@@ -168,11 +168,15 @@ export default async function AdminDemandesPage({ searchParams }: Props) {
       // « Terminé » (calculé) juste après « Confirmé » : voyages confirmés dont le retour est passé
       ? [tab, { label: readyToArchiveCount ? `Terminé · ${readyToArchiveCount} à archiver` : 'Terminé', count: finishedIds.length, href: buildUrl({ vue: null, status: null, suivi: 'termines', page: null }), active: finishedView }]
       : [tab]),
-    { label: `À relancer (+${FOLLOW_UP_DAYS} j)`, count: followUpCount, href: buildUrl({ vue: null, status: null, suivi: 'relance', page: null }), active: followUp },
-    { label: 'Acompte en attente', count: depositCount, href: buildUrl({ vue: null, status: null, suivi: 'acompte', page: null }), active: depositView },
-    { label: 'Archivées', count: archivedCount, href: buildUrl({ vue: 'archives', status: null, suivi: null, page: null }), active: archivesView && !testView, archive: true },
-    ...(testCount ? [{ label: 'Test', count: testCount, href: buildUrl({ vue: 'test', status: null, suivi: null, page: null }), active: testView, archive: true }] : []),
+    { group: 'action', label: `À relancer (+${FOLLOW_UP_DAYS} j)`, count: followUpCount, href: buildUrl({ vue: null, status: null, suivi: 'relance', page: null }), active: followUp },
+    { group: 'action', label: 'Acompte en attente', count: depositCount, href: buildUrl({ vue: null, status: null, suivi: 'acompte', page: null }), active: depositView },
+    { group: 'rangement', label: 'Archivées', count: archivedCount, href: buildUrl({ vue: 'archives', status: null, suivi: null, page: null }), active: archivesView && !testView, archive: true },
+    ...(testCount ? [{ group: 'rangement', label: 'Test', count: testCount, href: buildUrl({ vue: 'test', status: null, suivi: null, page: null }), active: testView, archive: true }] : []),
   ]
+
+  const stepTabs = tabs.filter((tab) => !('group' in tab))
+  const actionTabs = tabs.filter((tab) => 'group' in tab && tab.group === 'action')
+  const storageTabs = tabs.filter((tab) => 'group' in tab && tab.group === 'rangement')
 
   const exportParams = new URLSearchParams({
     ...(search ? { q: search } : {}),
@@ -282,28 +286,62 @@ export default async function AdminDemandesPage({ searchParams }: Props) {
       <LinkSelect
         label="Afficher"
         className="mb-3 sm:hidden"
-        options={tabs.map((tab) => ({ label: `${tab.label}${tab.count !== null ? ` (${tab.count})` : ''}`, href: tab.href, active: tab.active }))}
+        options={tabs.map((tab) => ({ label: `${tab.group === 'action' ? 'À faire · ' : tab.group === 'rangement' ? 'Rangement · ' : ''}${tab.label}${tab.count !== null ? ` (${tab.count})` : ''}`, href: tab.href, active: tab.active }))}
       />
-      <nav aria-label="Filtrer les demandes" className="mb-4 hidden flex-wrap gap-2 sm:flex">
-        {tabs.map((tab) => (
-          <Link
-            key={tab.label}
-            href={tab.href}
-            aria-current={tab.active ? 'page' : undefined}
-            className={`inline-flex items-center gap-1 rounded-full border px-3 py-1.5 text-sm font-medium transition ${
-              tab.active
-                ? 'border-ink bg-ink text-white'
-                : tab.archive
-                  ? 'border-dashed border-gray-400 bg-gray-50 text-gray-700 hover:bg-gray-100'
-                  : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50'
-            }`}
-          >
-            {tab.archive && <Archive className="h-3.5 w-3.5" aria-hidden="true" />}
-            {tab.label}
-            {tab.count !== null && <span className={tab.active ? 'text-blue-100' : 'text-gray-500'}>({tab.count})</span>}
-          </Link>
-        ))}
-      </nav>
+      {/* Onglets en trois groupes : étapes du dossier, actions à faire, rangement (archives et tests) */}
+      <div className="mb-4 hidden space-y-2 sm:block">
+        <nav aria-label="Étapes des demandes" className="flex flex-wrap items-center gap-2">
+          <span className="w-16 shrink-0 text-xs font-semibold uppercase tracking-wide text-gray-500">Étapes</span>
+          {stepTabs.map((tab) => (
+            <Link
+              key={tab.label}
+              href={tab.href}
+              aria-current={tab.active ? 'page' : undefined}
+              className={`inline-flex items-center gap-1 rounded-full border px-3 py-1.5 text-sm font-medium transition ${tab.active ? 'border-ink bg-ink text-white' : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50'}`}
+            >
+              {tab.label}
+              {tab.count !== null && <span className={tab.active ? 'text-blue-100' : 'text-gray-500'}>({tab.count})</span>}
+            </Link>
+          ))}
+        </nav>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <nav aria-label="Actions à faire" className="flex flex-wrap items-center gap-2">
+            <span className="w-16 shrink-0 text-xs font-semibold uppercase tracking-wide text-gray-500">À faire</span>
+            {actionTabs.map((tab) => (
+              <Link
+                key={tab.label}
+                href={tab.href}
+                aria-current={tab.active ? 'page' : undefined}
+                className={`inline-flex items-center gap-1 rounded-full border px-3 py-1.5 text-sm font-medium transition ${
+                  tab.active
+                    ? 'border-ink bg-ink text-white'
+                    : tab.count
+                      ? 'border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100'
+                      : 'border-gray-200 bg-white text-gray-400 hover:bg-gray-50'
+                }`}
+              >
+                {tab.label}
+                {tab.count !== null && <span className={tab.active ? 'text-blue-100' : ''}>({tab.count})</span>}
+              </Link>
+            ))}
+          </nav>
+          <nav aria-label="Rangement" className="flex flex-wrap items-center gap-3 text-sm">
+            <span className="text-xs font-semibold uppercase tracking-wide text-gray-500">Rangement</span>
+            {storageTabs.map((tab) => (
+              <Link
+                key={tab.label}
+                href={tab.href}
+                aria-current={tab.active ? 'page' : undefined}
+                className={`inline-flex items-center gap-1 rounded-md px-2 py-1 ${tab.active ? 'bg-ink font-semibold text-white' : 'text-gray-600 underline-offset-2 hover:bg-gray-100 hover:underline'}`}
+              >
+                <Archive className="h-3.5 w-3.5" aria-hidden="true" />
+                {tab.label}
+                {tab.count !== null && <span className={tab.active ? 'text-blue-100' : 'text-gray-400'}>({tab.count})</span>}
+              </Link>
+            ))}
+          </nav>
+        </div>
+      </div>
 
       <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
         <div className="flex-1">

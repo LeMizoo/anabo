@@ -121,7 +121,7 @@ const GUIDES: Record<string, AdminGuide> = {
     intro: 'Toutes les demandes, du premier contact au voyage terminé.',
     sections: [
       { heading: 'Trouver une demande', items: [
-        'Filtres par statut et vues de suivi (à relancer, acompte en attente, archivées) : boutons sur ordinateur, liste « Afficher » sur téléphone.',
+        'Les onglets sont rangés en trois groupes. « Étapes » : où en est chaque demande (Toutes, Nouveau, Contacté, Devis envoyé, Confirmé, Terminé, Perdu). « À faire » : les actions en attente (À relancer, Acompte en attente), en orange quand il y en a, en gris à zéro. « Rangement », à droite : Archivées et Test, pour retrouver un ancien dossier ou un essai. Sur téléphone, tout est dans la liste « Afficher ».',
         'Les statuts : Nouveau → Contacté → Devis envoyé → Confirmé → Terminé (ou Perdu). « Terminé » s’applique tout seul le lendemain du retour d’un voyage confirmé ; une lettre de remerciement part alors automatiquement au client.',
         'Recherche par référence, nom ou e-mail ; filtres Prestation et Origine ; tri par date de réception ou par départ le plus proche.',
         'Badge rouge « E-mail invalide » : l’adresse du client a été refusée ; ouvrez la fiche pour la corriger.',
