@@ -224,7 +224,7 @@ export default async function PageBySlug({ params }: Props) {
           circuits={circuits}
           locale={locale}
         />
-        <CircuitFacts duration={duration} dayCount={days.length} stops={stops} />
+        <CircuitFacts duration={duration} dayCount={days.length} stops={stops} slug={slug} locale={locale} />
         <CircuitMarketingStrip slug={slug} locale={locale} />
         <div className="container-custom flex justify-end pt-4">
           <MyWayAddButton circuitSlug={slug} circuitTitle={titleCase(page.title, locale)} locale={locale} />

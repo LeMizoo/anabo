@@ -3,6 +3,8 @@ import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { ArrowUpRight } from 'lucide-react'
 import { AccentTitle } from '@/components/ui/AccentTitle'
+import { CircuitSeasonMarks } from '@/components/ui/SeasonMark'
+import type { CircuitBestSeason } from '@/lib/circuit-seasons'
 import { LinkIcon } from '@/components/ui/LinkIcon'
 import { CardSlideshow, type SlideImage } from '@/components/ui/CardSlideshow'
 
@@ -31,6 +33,8 @@ type Props = {
   promoBadge?: string | null
   /** Pastille « Circuit de l’année 2027 » */
   highlightBadge?: string | null
+  /** Meilleure saison du circuit (pastille avec repères de couleur) */
+  seasonBadge?: { season: CircuitBestSeason; label: string; title: string } | null
 }
 
 /**
@@ -55,6 +59,7 @@ export function TripCard({
   slideshow,
   promoBadge,
   highlightBadge,
+  seasonBadge,
 }: Props) {
   const linkProps = external ? { target: '_blank', rel: 'noopener noreferrer' } : {}
   const shownBadges = badges.filter(Boolean) as string[]
@@ -81,7 +86,7 @@ export function TripCard({
         )}
         <span aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0B1F1A]/90 via-[#0B1F1A]/15 to-transparent" />
 
-        {(shownBadges.length > 0 || tagline || promoBadge || highlightBadge) && (
+        {(shownBadges.length > 0 || tagline || promoBadge || highlightBadge || seasonBadge) && (
           <div className="absolute inset-x-4 top-4 z-[2] flex flex-wrap items-start gap-2">
             {highlightBadge && (
               <span className="rounded-full bg-ink px-3 py-1 text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-white">★ {highlightBadge}</span>
@@ -94,6 +99,13 @@ export function TripCard({
                 {badge}
               </span>
             ))}
+            {seasonBadge && (
+              <span title={seasonBadge.title} className="inline-flex items-center gap-1.5 rounded-full bg-cream-light/90 px-3 py-1 text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-ink backdrop-blur-sm">
+                <CircuitSeasonMarks season={seasonBadge.season} />
+                <span aria-hidden="true">{seasonBadge.label}</span>
+                <span className="sr-only">{seasonBadge.title}</span>
+              </span>
+            )}
             {tagline && (
               <span className="ml-auto max-w-[60%] rounded-full bg-accent px-3 py-1 text-right text-[0.7rem] font-semibold tracking-wide text-white">
                 {tagline}

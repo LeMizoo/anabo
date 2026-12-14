@@ -17,6 +17,7 @@ import { AccentTitle } from '@/components/ui/AccentTitle'
 import { ANABO_TOUR_IDEAS_I18N, CURATED_TO_SANITY_SLUG } from '@/lib/anabo-curated-content'
 import { LinkIcon } from '@/components/ui/LinkIcon'
 import { TripCard } from '@/components/ui/TripCard'
+import { circuitSeasonBadge } from '@/lib/circuit-seasons'
 import { getPublicCircuitDurations } from '@/lib/circuit-duration-actions'
 import { circuitDurationRange } from '@/lib/duration-range'
 import { bestPromotionFor, getActivePromotions, getMarketingSettings, promotionBadge } from '@/lib/marketing'
@@ -192,6 +193,7 @@ export default async function TourIdeasPage({ params }: Props) {
               slideshow={{ interval: slideshow.interval || 4, showArrows: !!slideshow.showArrows, showDots: slideshow.showDots !== false, labels: slideLabels }}
               promoBadge={promo ? promotionBadge(promo, locale) : null}
               highlightBadge={ofYear?.circuitSlug === tour.slug ? yearLabel : null}
+              seasonBadge={tour.pageType === 'circuit' ? circuitSeasonBadge(tour.slug, locale) : null}
               tagline={tour.cardTagline}
               index={index}
               summary={tour.cardSummary || tour.excerpt}

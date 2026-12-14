@@ -10,3 +10,13 @@ export function SeasonMark({ season, className = '' }: { season: 'DRY' | 'RAINY'
     />
   )
 }
+
+/** Repères de la meilleure saison d'un circuit : une couleur, ou les deux (la saison des pluies estompée si la sèche est idéale). */
+export function CircuitSeasonMarks({ season, className = '' }: { season: 'DRY' | 'RAINY' | 'YEAR_DRY' | 'YEAR'; className?: string }) {
+  return (
+    <span aria-hidden="true" className={`inline-flex shrink-0 items-center gap-0.5 align-middle ${className}`}>
+      {season !== 'RAINY' && <SeasonMark season="DRY" className="!w-3.5" />}
+      {season !== 'DRY' && <SeasonMark season="RAINY" className={`!w-3.5 ${season === 'YEAR_DRY' ? 'opacity-40' : ''}`} />}
+    </span>
+  )
+}

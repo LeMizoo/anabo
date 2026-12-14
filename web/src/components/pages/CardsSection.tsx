@@ -3,6 +3,7 @@ import Link from 'next/link'
 import type { CardsBlock } from '@/lib/types'
 import type { Locale } from '@/lib/i18n'
 import { getImageUrl } from '@/lib/sanity'
+import { circuitSeasonBadge, isKnownCircuitSlug } from '@/lib/circuit-seasons'
 import { brandTextColor, titleCase, titleSizeClass, headingFont } from '@/lib/typography'
 import { localizeInternalPath } from '@/lib/localized-path'
 import { ImageFrame, imageContentStyle } from './ImageFrame'
@@ -97,6 +98,7 @@ export function CardsSection({
               summary={card.description}
               actionLabel={card.cta?.label || card.title!}
               index={block.cards!.length > 1 ? index : undefined}
+              seasonBadge={circuitSlugFromLink(card.cta!.link!) ? circuitSeasonBadge(circuitSlugFromLink(card.cta!.link!)!, locale) : null}
             />
           ))}
         </div>
@@ -175,4 +177,11 @@ export function CardsSection({
       ) : null}
     </section>
   )
+}
+
+/** Slug du circuit visé par le lien d'une carte (« /baobab-et-tsingy », « /fr/baobab-et-tsingy »), sinon null. */
+function circuitSlugFromLink(link: string): string | null {
+  if (/^https?:\/\//.test(link)) return null
+  const slug = link.split(/[?#]/)[0].split('/').filter(Boolean).pop() || ''
+  return isKnownCircuitSlug(slug) ? slug : null
 }
