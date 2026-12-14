@@ -22,6 +22,9 @@ const GUIDES: Record<string, AdminGuide> = {
   dashboard: {
     title: 'Tableau de bord',
     intro: 'Vue d’ensemble de l’activité : ce qui demande votre attention aujourd’hui et les chiffres des derniers mois.',
+    news: { date: '2026-12-14', items: [
+      'Nouvelle barre en haut de toutes les pages de l’Admin, toujours visible : la saison en cours à Madagascar et les chiffres clés en miniature (demandes, ce mois-ci, à répondre, à relancer, départs à 60 jours, conversion). Chaque chiffre ouvre la liste correspondante ; « À répondre » et « À relancer » passent en orange quand une action attend.',
+    ] },
     sections: [
       { heading: 'Ce que vous voyez', items: [
         'Les compteurs : total des demandes, demandes du mois, nouvelles demandes à traiter, taux de conversion (demandes confirmées).',
@@ -36,6 +39,7 @@ const GUIDES: Record<string, AdminGuide> = {
       ] },
       { heading: 'Partout dans l’Admin', items: [
         'La cloche : le nombre d’actions à faire et leur liste (nouvelles demandes, devis à envoyer ou à relancer, chevauchements, acomptes, documents reçus, e-mails refusés, voyages à archiver). Sur téléphone, elle est en haut de l’écran.',
+        'La barre du haut (toujours visible) : la saison en cours à Madagascar (sèche d’avril à octobre, des pluies de novembre à mars) et les chiffres clés du tableau de bord en miniature. Cliquez sur un chiffre pour ouvrir la liste. Sur téléphone, faites glisser la barre pour voir tous les chiffres.',
         'Le compteur orange sur « À valider » : le nombre de dossiers qui attendent votre clic.',
         'Le point orange dans le menu (et sur le bouton ☰ du téléphone) : une page a changé. Sur cette page, le guide est encadré en orange avec « Nouveau » ; ouvrez-le pour lire les nouveautés, le point disparaît alors (mémorisé sur chaque appareil, pendant 30 jours au plus).',
         'L’interrupteur Simple / Avancé, en haut du menu : Simple garde l’essentiel du quotidien ; Clients et les réglages passent sous « Plus d’options ».',

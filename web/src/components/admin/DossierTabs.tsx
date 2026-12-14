@@ -60,7 +60,7 @@ export function DossierTabs({ tabs, panels, initial }: { tabs: DossierTab[]; pan
   return (
     <div>
       {/* Sous la barre du haut de l'Admin sur smartphone (h-14), tout en haut sur grand écran */}
-      <nav id="dossier-rubriques" aria-label="Rubriques du dossier" className="sticky top-14 z-20 -mx-4 scroll-mt-0 border-b border-gray-200 bg-cream-light/95 px-4 py-2 backdrop-blur md:top-0 md:-mx-8 md:px-8 print:hidden">
+      <nav id="dossier-rubriques" aria-label="Rubriques du dossier" className="sticky top-24 z-20 -mx-4 scroll-mt-24 md:scroll-mt-11 border-b border-gray-200 bg-cream-light/95 px-4 py-2 backdrop-blur md:top-11 md:-mx-8 md:px-8 print:hidden">
         {/* Smartphone : précédent / liste déroulante / suivant */}
         <div className="flex items-center gap-2 sm:hidden">
           <button type="button" onClick={() => choose(tabs[(index - 1 + tabs.length) % tabs.length].id)} aria-label="Rubrique précédente" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-gray-200 bg-white text-ink">
