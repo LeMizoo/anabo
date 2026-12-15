@@ -34,6 +34,19 @@ export default {
       validation: (Rule: any) => Rule.required().min(20),
     },
     {
+      name: 'translations',
+      type: 'object',
+      title: 'Traductions (optionnel)',
+      description:
+        'Pour un avis écrit dans une autre langue (par exemple en malgache) : la traduction dans la langue du visiteur s’affiche sous le texte original. Écrire sans guillemets.',
+      options: { collapsible: true, collapsed: false },
+      fields: [
+        { name: 'fr', type: 'text', rows: 2, title: 'Français' },
+        { name: 'en', type: 'text', rows: 2, title: 'English' },
+        { name: 'it', type: 'text', rows: 2, title: 'Italiano' },
+      ],
+    },
+    {
       name: 'rating',
       type: 'number',
       title: 'Note (1-5)',

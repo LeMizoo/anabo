@@ -116,7 +116,7 @@ Objectif : faire d’ANABO une véritable entreprise touristique et de location 
 - **Promotions publiées** (04/12/2026) : « Saison verte : partez au Sud » (Sud et RN7, départs 15/01–31/03/2027), « Lacs et cascades : escapade à Ampefy » (départs 01/04–30/06/2027), « La saison des oiseaux » (Birding, départs 01/09–15/12/2027), en FR / EN / IT.
 - **Circuit de l’année** : Studio > Paramètres du site > Marketing ; 2027 = Circuit du Grand Sud. Section d’accueil (diaporama de la galerie, durée de l’Admin, itinéraire, points forts, devis) et badge sur cartes et page (`components/marketing/CircuitOfYearSection.tsx`).
 - **Diaporama des cartes** (`components/ui/CardSlideshow.tsx`) : photos de la galerie « Photos du circuit », boucle automatique, flèches et points réglables dans Studio, glissement tactile, pause au survol, désactivé si l’utilisateur réduit les animations.
-- **Avis** : Témoignage avec « Circuit(s) concerné(s) » et « Afficher sur le site » ; section « Ils ont fait ce circuit » sur les pages concernées. Aucun avis fictif.
+- **Avis** : Témoignage avec « Circuit(s) concerné(s) » et « Afficher sur le site » ; section « Ils ont fait ce circuit » sur les pages concernées. Aucun avis fictif. Champ facultatif « Traductions (optionnel) » (Français / English / Italiano) : pour un avis écrit dans une autre langue (par exemple en malgache), la traduction dans la langue du visiteur s’affiche en petit sous le texte original (`web/src/lib/testimonial-translation.ts`), sur le profil, les fiches de circuit et les blocs Témoignages.
 - **SEO** : données structurées TouristTrip sur chaque circuit.
 
 **Phase 3 réalisée (architecture commerciale)** (`web/src/lib/commercial.ts`) :

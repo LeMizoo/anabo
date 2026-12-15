@@ -322,6 +322,7 @@ const pageModulesProjection = `
       authorPhoto{ ..., asset->, alt },
       testimonialImage{ ..., asset->, alt },
       content,
+      translations,
       rating
     }
   },
@@ -401,6 +402,7 @@ export const featuredTestimonialQuery = `
     authorCountry,
     authorPhoto{ ..., asset-> },
     content,
+    translations,
     rating,
     source,
     date,

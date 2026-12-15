@@ -18,6 +18,7 @@ import { ContactMeButtons } from '@/components/ui/ContactMeButtons'
 import { JotformWidget } from '@/components/pages/JotformWidget'
 import { SITE_URL } from '@/lib/site'
 import { SHORT_ESCAPES, SHORT_ESCAPES_NOTE } from '@/lib/short-escapes'
+import { testimonialTranslation, type TestimonialTranslations } from '@/lib/testimonial-translation'
 
 export const revalidate = 300
 
@@ -126,7 +127,7 @@ const COPY = {
 const ICONS = { award: Award, route: Route, languages: Languages, badge: BadgeCheck, map: MapPinned, heart: HeartHandshake, users: Users, car: Car } as const
 const intlLocale = (locale: Locale) => (locale === 'en' ? 'en-GB' : locale === 'it' ? 'it-IT' : 'fr-FR')
 
-type StudioReview = { _id: string; authorName: string; authorCountry?: string; content: string; rating?: number; date?: string }
+type StudioReview = { _id: string; authorName: string; authorCountry?: string; content: string; translations?: TestimonialTranslations; rating?: number; date?: string }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params
@@ -148,7 +149,7 @@ export default async function DriverGuidePage({ params }: Props) {
     getReviewStats(),
     getApprovedCustomerTestimonials({ limit: 6 }),
     sanityClient
-      .fetch<StudioReview[]>(`*[_type == "testimonial" && !(_id in path("drafts.**")) && published != false] | order(date desc)[0...6]{ _id, authorName, authorCountry, content, rating, date }`, {}, { next: { revalidate: 300 } })
+      .fetch<StudioReview[]>(`*[_type == "testimonial" && !(_id in path("drafts.**")) && published != false] | order(date desc)[0...6]{ _id, authorName, authorCountry, content, translations, rating, date }`, {}, { next: { revalidate: 300 } })
       .catch(() => [] as StudioReview[]),
   ])
   const circuits = circuitsRaw.filter((c) => c.slug)
@@ -319,7 +320,10 @@ export default async function DriverGuidePage({ params }: Props) {
                       {Array.from({ length: 5 }, (_, i) => <Star key={i} className={`h-4 w-4 ${i < (review.rating || 0) ? 'fill-[#E9B949] text-[#E9B949]' : 'text-ink/20'}`} aria-hidden="true" />)}
                     </p>
                   )}
-                  <blockquote className="mt-3 flex-1 font-accent text-lg italic leading-relaxed text-ink/80">« {review.content} »</blockquote>
+                  <div className="mt-3 flex-1">
+                    <blockquote className="font-accent text-lg italic leading-relaxed text-ink/80">« {review.content} »</blockquote>
+                    {(() => { const tr = testimonialTranslation('translations' in review ? review.translations : null, locale, review.content); return tr ? <p lang={locale} className="mt-2 text-sm leading-relaxed text-ink/65">{tr}</p> : null })()}
+                  </div>
                   <figcaption className="mt-5 text-sm font-semibold text-ink">{review.authorName}{review.authorCountry ? <span className="font-normal text-ink/70"> · {review.authorCountry}</span> : null}</figcaption>
                 </figure>
               ))}

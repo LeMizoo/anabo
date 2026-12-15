@@ -386,6 +386,7 @@ export interface TestimonialBlock {
     authorPhoto?: SanityImage
     testimonialImage?: SanityImage
     content: string
+    translations?: { fr?: string | null; en?: string | null; it?: string | null } | null
     rating?: number
   }[]
   settings?: BlockSettings
