@@ -864,3 +864,10 @@ html[data-offline] form :is(button[type='submit'], button:not([type]), input[typ
   0%, 100% { opacity: 0.9; transform: scale(1) rotate(0deg); }
   50% { opacity: 0.3; transform: scale(0.6) rotate(45deg); }
 }
+
+/* Carte « Nouveau sur le site » (PublicNews) : apparition douce, coupée si mouvements réduits. */
+@media (prefers-reduced-motion: no-preference) {
+  .public-news {
+    animation: festive-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+}

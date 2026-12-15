@@ -25,6 +25,7 @@ import { fontVariables } from '@/lib/fonts'
 import { RightClickGuard } from '@/components/layout/RightClickGuard'
 import { PublicEnhancements } from '@/components/layout/PublicEnhancements'
 import { FestiveGreeting } from '@/components/layout/FestiveGreeting'
+import { PublicNews } from '@/components/layout/PublicNews'
 
 type Props = {
   children: React.ReactNode
@@ -124,6 +125,7 @@ export default async function LocaleLayout({ children, params }: Props) {
               {/* 👇 Bandeau de cookies ajouté ici 👇 */}
               <CookieBanner />
               <FestiveGreeting locale={locale} />
+              <PublicNews locale={locale} />
               {/* Bandeau « hors ligne » + page hors ligne (service worker) */}
               <OfflineNotice
                 offlineText={nav.offline}

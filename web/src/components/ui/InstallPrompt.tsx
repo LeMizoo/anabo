@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { useConsent } from '@/lib/consent'
 import { useInstallPrompt } from '@/lib/install-prompt'
+import { PUBLIC_NEWS_EVENT } from '@/lib/public-news'
 import Image from 'next/image'
 import { Download, Share } from 'lucide-react'
 
@@ -57,6 +58,14 @@ export function InstallPrompt({ storageKey, icon, title, text, installLabel, lat
     setConsentOk(Boolean(consent?.install))
   }, [waitForCookieConsent, consent])
 
+  // Carte « Nouveau sur le site » ouverte (PublicNews, même emplacement) : attendre qu'elle soit fermée.
+  const [newsOpen, setNewsOpen] = useState(false)
+  useEffect(() => {
+    const onNews = (event: Event) => setNewsOpen(Boolean((event as CustomEvent<boolean>).detail))
+    window.addEventListener(PUBLIC_NEWS_EVENT, onNews)
+    return () => window.removeEventListener(PUBLIC_NEWS_EVENT, onNews)
+  }, [])
+
   const later = () => {
     setHidden(true)
     try { localStorage.setItem(storageKey, String(Date.now())) } catch {}
@@ -71,7 +80,7 @@ export function InstallPrompt({ storageKey, icon, title, text, installLabel, lat
   }
 
   // Le navigateur doit proposer l'installation (Chrome, Edge, Samsung…) ; sur iPhone, on explique la marche à suivre.
-  if (hidden || standalone || !consentOk || (!deferred && !ios)) return null
+  if (hidden || newsOpen || standalone || !consentOk || (!deferred && !ios)) return null
 
   return (
     <div
