@@ -21,6 +21,36 @@ export const PUBLIC_NEWS_EVENT = 'anabo-public-news'
 
 export const PUBLIC_NEWS: PublicNewsItem[] = [
   {
+    id: 'fiche-circuit-claire',
+    date: '2026-12-15',
+    href: '/tour-ideas',
+    text: {
+      fr: { title: 'Des fiches de circuits plus claires', body: 'Sur chaque circuit : le prix à partir duquel il est proposé, ce qui est inclus et ce qui ne l’est pas.', link: 'Voir les circuits' },
+      en: { title: 'Clearer tour pages', body: 'On every tour: the starting price, what is included and what is not.', link: 'See the tours' },
+      it: { title: 'Schede dei circuiti più chiare', body: 'Su ogni circuito: il prezzo di partenza, cosa è incluso e cosa no.', link: 'Vedi i circuiti' },
+    },
+  },
+  {
+    id: 'profil-chauffeur-guide',
+    date: '2026-12-15',
+    href: '/chauffeur-guide',
+    text: {
+      fr: { title: 'Mon profil de chauffeur-guide', body: 'Mon parcours depuis 2007, mes circuits et les avis de mes voyageurs, réunis sur une page.', link: 'Voir mon profil' },
+      en: { title: 'My driver-guide profile', body: 'My background since 2007, my tours and my travellers’ reviews, all on one page.', link: 'See my profile' },
+      it: { title: 'Il mio profilo di autista-guida', body: 'Il mio percorso dal 2007, i miei circuiti e le recensioni dei miei viaggiatori, in una sola pagina.', link: 'Vedi il mio profilo' },
+    },
+  },
+  {
+    id: 'devis-envies-budget',
+    date: '2026-12-15',
+    href: '/contact',
+    text: {
+      fr: { title: 'Vos envies et votre budget', body: 'Dans la demande de devis, indiquez vos centres d’intérêt et votre budget : j’adapte l’itinéraire.', link: 'Demander un devis' },
+      en: { title: 'Your interests and budget', body: 'In the quote request, tell me your interests and budget: I adapt the itinerary.', link: 'Request a quote' },
+      it: { title: 'I tuoi interessi e il tuo budget', body: 'Nella richiesta di preventivo indica i tuoi interessi e il tuo budget: adatto l’itinerario.', link: 'Richiedi un preventivo' },
+    },
+  },
+  {
     id: 'temoignages-clients',
     date: '2026-12-15',
     href: '/compte',

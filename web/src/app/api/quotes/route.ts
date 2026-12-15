@@ -11,6 +11,7 @@ import {
   type VehicleEstimateSnapshot,
 } from '@/lib/trip-pricing'
 import { circuitDurationRange, seasonOf, type DurationRow } from '@/lib/duration-range'
+import { BUDGET_CODES, INTEREST_CODES, tripPreferencesNote } from '@/lib/trip-preferences'
 
 export const runtime = 'nodejs'
 
@@ -45,6 +46,9 @@ const quoteSchema = z.object({
   // Nord et Nosy Be : véhicule embarqué vers Nosy Be (« ferry ») ou formule standard (« diego »).
   nosyBeOption: z.enum(['ferry', 'diego']).optional(),
   message: z.string().trim().max(5000).optional().or(z.literal('')),
+  // Centres d'intérêt et budget (facultatifs), ajoutés au message en français
+  interests: z.array(z.enum(INTEREST_CODES)).max(INTEREST_CODES.length).optional(),
+  budget: z.enum(BUDGET_CODES).optional(),
   // Type de prestation choisi dans le formulaire (phase 3)
   serviceType: z.enum(['CIRCUIT', 'SUR_MESURE', 'LOCATION_CHAUFFEUR', 'TRANSFERT', 'AUTRE']).optional(),
   // Transfert : lieux de prise en charge et de dépose
@@ -240,7 +244,8 @@ export async function POST(request: Request) {
   const transferNote = data.serviceType === 'TRANSFERT' && (data.pickupPlace || data.dropoffPlace)
     ? `Transfert : ${data.pickupPlace || '?'} → ${data.dropoffPlace || '?'}`
     : ''
-  const fullMessage = [transferNote, data.message || '', nosyBeNote].filter(Boolean).join('\n\n') || null
+  const preferencesNote = tripPreferencesNote(data.interests, data.budget)
+  const fullMessage = [transferNote, preferencesNote, data.message || '', nosyBeNote].filter(Boolean).join('\n\n') || null
   // Type de prestation : choix du formulaire, sinon déduit (circuit, sur mesure, location, autre)
   const serviceType = data.serviceType
     ?? (data.circuitSlug === 'sur-mesure' ? 'SUR_MESURE' : data.circuitSlug ? 'CIRCUIT' : data.vehicleCode ? 'LOCATION_CHAUFFEUR' : 'AUTRE')

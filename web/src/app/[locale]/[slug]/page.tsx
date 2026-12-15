@@ -12,6 +12,7 @@ import { titleCase, titleSizeClass } from '@/lib/typography'
 import { ChevronDown, MapPinned } from 'lucide-react'
 import { AccentTitle } from '@/components/ui/AccentTitle'
 import { CircuitFacts } from '@/components/circuit/CircuitFacts'
+import { CircuitEssentials } from '@/components/circuit/CircuitEssentials'
 import { RouteTimeline } from '@/components/circuit/RouteTimeline'
 import { CircuitSectionNav } from '@/components/circuit/CircuitSectionNav'
 import { DayTimeline } from '@/components/circuit/DayTimeline'
@@ -226,6 +227,7 @@ export default async function PageBySlug({ params }: Props) {
         />
         <CircuitFacts duration={duration} dayCount={days.length} stops={stops} slug={slug} locale={locale} />
         <CircuitMarketingStrip slug={slug} locale={locale} />
+        <CircuitEssentials slug={slug} locale={locale} reviewsAnchor="avis" />
         <div className="container-custom flex justify-end pt-4">
           <MyWayAddButton circuitSlug={slug} circuitTitle={titleCase(page.title, locale)} locale={locale} />
         </div>

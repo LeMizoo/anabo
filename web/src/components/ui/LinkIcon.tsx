@@ -21,6 +21,7 @@ import {
   TriangleAlert,
   Users,
   BadgePercent,
+  BadgeCheck,
   type LucideIcon,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -32,6 +33,7 @@ const PATH_ICONS: [RegExp, LucideIcon][] = [
   [/^\/tour-ideas/, Route],
   [/^\/trip-guidelines/, BookOpen],
   [/^\/about-us/, Users],
+  [/^\/chauffeur-guide/, BadgeCheck],
   [/^\/faq/, HelpCircle],
   [/^\/my-way/, ShoppingBag],
   [/^\/compte/, Users],

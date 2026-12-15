@@ -80,6 +80,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })
   }
 
+  // Profil du chauffeur-guide (route du site, hors Sanity)
+  for (const locale of locales) {
+    entries.push({
+      url: `${baseUrl}/${locale}/chauffeur-guide`,
+      changeFrequency: 'monthly',
+      priority: 0.7,
+      alternates: { languages: Object.fromEntries(locales.map((code) => [code, `${baseUrl}/${code}/chauffeur-guide`])) },
+    })
+  }
+
   for (const locale of locales) {
     const url = `${baseUrl}/${locale}/politique-cookies`
     entries.push({

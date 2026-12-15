@@ -66,7 +66,7 @@ export async function CircuitReviews({ slug, locale }: { slug: string; locale: L
   if (reviews.length === 0) return null
   const t = COPY[locale]
   return (
-    <section className="container-custom py-14 md:py-20" aria-labelledby="circuit-reviews-title">
+    <section id="avis" className="container-custom scroll-mt-40 py-14 md:py-20" aria-labelledby="circuit-reviews-title">
       <h2 id="circuit-reviews-title" className="text-center text-[clamp(1.8rem,3.6vw,2.8rem)] font-light text-ink"><AccentTitle text={t.reviews} /></h2>
       <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         {reviews.map((review) => (

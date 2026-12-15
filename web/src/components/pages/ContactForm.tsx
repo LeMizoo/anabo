@@ -21,6 +21,7 @@ import { ContactMeButtons } from '@/components/ui/ContactMeButtons'
 import { LinkIcon } from '@/components/ui/LinkIcon'
 import { isDryMonth } from '@/lib/season'
 import { SeasonMark } from '@/components/ui/SeasonMark'
+import { TripPreferencesFields } from './TripPreferencesFields'
 
 type Circuit = {
   slug: string
@@ -411,6 +412,7 @@ export function ContactForm({
       adults: Number(form.get('adults') || 2),
       children: Number(form.get('children') || 0),
       message: String(form.get('message') || '').trim(),
+      ...(isQuote && serviceType !== 'TRANSFERT' ? { interests: form.getAll('interests').map(String), budget: String(form.get('budget') || '') || undefined } : {}),
       website: String(form.get('website') || ''),
       ...(isQuote && vehicleCode && serviceType !== 'TRANSFERT' ? { vehicleCode, vehicleLabel, vehicleCount } : {}),
       // Circuits choisis (principal + extensions) : le serveur recalcule la même durée de référence.
@@ -873,6 +875,8 @@ export function ContactForm({
               onEstimateChangeAction={setEstimate}
             />
           )}
+
+          {isQuote && serviceType !== 'TRANSFERT' && <TripPreferencesFields locale={locale} />}
 
           <div>
             <label htmlFor="message" className={labelClass}>
