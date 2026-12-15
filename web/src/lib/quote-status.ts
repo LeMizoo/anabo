@@ -28,3 +28,16 @@ export function whatsappDigits(phone: string) {
   if (/^0\d{9}$/.test(digits)) return `261${digits.slice(1)}`
   return digits
 }
+
+/**
+ * Ordre d'affichage des statuts dans toute l'Admin : la vie d'une demande, de gauche à droite
+ * (Nouveau → Contacté → Devis envoyé → Confirmé → Terminé), puis « Perdu » à part, en dernier : ce n'est pas une étape mais une sortie.
+ * « Terminé » est calculé (voyage confirmé dont le retour est passé).
+ */
+export const STATUS_DISPLAY_ORDER = ['NOUVEAU', 'CONTACTE', 'DEVIS_ENVOYE', 'CONFIRME', 'TERMINE', 'PERDU'] as const
+
+/** Rang d'un statut dans l'ordre d'affichage (statut inconnu : à la fin). */
+export function statusRank(status: string) {
+  const index = (STATUS_DISPLAY_ORDER as readonly string[]).indexOf(status)
+  return index === -1 ? STATUS_DISPLAY_ORDER.length : index
+}

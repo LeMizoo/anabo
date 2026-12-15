@@ -8,7 +8,7 @@ import { redirect } from 'next/navigation'
 import { ArrowRight, FileText, CheckCircle, Clock, TrendingUp, CalendarDays, BellRing } from 'lucide-react'
 import DashboardCharts from './DashboardCharts'
 import { isTripFinished } from '@/lib/trip-status'
-import { quoteStatusColor, quoteStatusLabel } from '@/lib/quote-status'
+import { quoteStatusColor, quoteStatusLabel, statusRank } from '@/lib/quote-status'
 import { getCapacityReport } from '@/lib/fleet-capacity'
 import { getCurrentAdmin } from '@/lib/admin-access'
 import { isRightClickDisabled } from '@/lib/site-protection'
@@ -82,6 +82,9 @@ export default async function AdminDashboardPage() {
   const statusData = statusCounts
     .map((item): { name: string; value: number } => ({ name: item.status, value: item.status === 'CONFIRME' ? item._count.status - finishedCount : item._count.status }))
     .concat(finishedCount ? [{ name: 'TERMINE', value: finishedCount }] : [])
+    .filter((item) => item.value > 0)
+    // Même ordre que partout dans l'Admin : Nouveau → Contacté → Devis envoyé → Confirmé → Terminé, puis Perdu
+    .sort((a, b) => statusRank(a.name) - statusRank(b.name))
     .filter((item) => item.value > 0)
   const decided = confirmedCount + lostCount
   const conversion = decided > 0 ? Math.round((confirmedCount / decided) * 100) : null
