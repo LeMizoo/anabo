@@ -78,18 +78,18 @@ export const PUBLIC_NEWS: PublicNewsItem[] = [
     href: '/tour-ideas',
     text: {
       fr: {
-        title: 'La meilleure saison de chaque circuit',
-        body: 'Sur chaque idée de circuit, je vous indique la saison où je le conseille : saison sèche, saison des pluies ou toute l’année.',
+        title: 'La saison idéale de chaque circuit',
+        body: 'Tous mes circuits se font toute l’année ; sur chacun, je vous indique maintenant la saison que je préfère.',
         link: 'Voir les circuits',
       },
       en: {
-        title: 'The best season for each tour',
-        body: 'On every tour idea, I now show the season I recommend: dry season, rainy season or all year round.',
+        title: 'The ideal season for each tour',
+        body: 'All my tours run all year round; on each one, I now show the season I prefer.',
         link: 'See the tours',
       },
       it: {
-        title: 'La stagione migliore per ogni circuito',
-        body: 'Su ogni idea di circuito ti indico la stagione che consiglio: stagione secca, stagione delle piogge o tutto l’anno.',
+        title: 'La stagione ideale per ogni circuito',
+        body: 'Tutti i miei circuiti si fanno tutto l’anno; su ognuno ora ti indico la stagione che preferisco.',
         link: 'Vedi i circuiti',
       },
     },

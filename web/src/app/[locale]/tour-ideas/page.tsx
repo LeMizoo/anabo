@@ -17,7 +17,8 @@ import { AccentTitle } from '@/components/ui/AccentTitle'
 import { ANABO_TOUR_IDEAS_I18N, CURATED_TO_SANITY_SLUG } from '@/lib/anabo-curated-content'
 import { LinkIcon } from '@/components/ui/LinkIcon'
 import { TripCard } from '@/components/ui/TripCard'
-import { circuitSeasonBadge } from '@/lib/circuit-seasons'
+import { circuitSeasonBadge, circuitSeasonLabels } from '@/lib/circuit-seasons'
+import { CircuitSeasonMarks } from '@/components/ui/SeasonMark'
 import { getPublicCircuitDurations } from '@/lib/circuit-duration-actions'
 import { circuitDurationRange } from '@/lib/duration-range'
 import { bestPromotionFor, getActivePromotions, getMarketingSettings, promotionBadge } from '@/lib/marketing'
@@ -158,7 +159,12 @@ export default async function TourIdeasPage({ params }: Props) {
         />
       ) : null}
 
-      <div className="container-custom mx-auto mt-10 grid gap-x-8 gap-y-14 md:grid-cols-2 lg:mt-14 lg:grid-cols-3">
+      {/* Tous les circuits se font toute l'année : la pastille de saison n'est qu'une préférence */}
+      <p className="container-custom mx-auto mt-10 flex max-w-3xl items-start justify-center gap-2 text-center text-sm leading-6 text-ink/70 lg:mt-14">
+        <CircuitSeasonMarks season="YEAR" className="mt-1.5 shrink-0" />
+        <span>{circuitSeasonLabels(locale).allYearNote}</span>
+      </p>
+      <div className="container-custom mx-auto mt-8 grid gap-x-8 gap-y-14 md:grid-cols-2 lg:grid-cols-3">
         {tours.map((tour, index) => {
           const stops = getTourRouteStops(tour)
           const routeUrls = stops ? getRouteMapUrls(stops) : null

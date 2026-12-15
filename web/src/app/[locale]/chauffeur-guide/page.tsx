@@ -227,7 +227,7 @@ export default async function DriverGuidePage({ params }: Props) {
         <section className="bg-cream py-14 md:py-20" aria-labelledby="my-circuits">
           <div className="container-custom">
             <h2 id="my-circuits" className="text-center text-[clamp(1.8rem,3.6vw,2.6rem)] font-light text-ink">{t.circuitsTitle}</h2>
-            <p className="mx-auto mt-3 max-w-2xl text-center text-ink/70">{t.circuitsIntro}</p>
+            <p className="mx-auto mt-3 max-w-2xl text-center text-ink/70">{t.circuitsIntro} {seasonLabels.allYearNote}</p>
             <ul className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {circuits.map((circuit) => {
                 const season = circuitBestSeason(circuit.slug)

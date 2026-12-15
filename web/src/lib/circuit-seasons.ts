@@ -1,7 +1,7 @@
 import type { Locale } from './i18n'
 
 /**
- * Meilleure saison de chaque circuit (choix de Vonjy, décembre 2026).
+ * Saison idéale de chaque circuit (préférence de Vonjy, décembre 2026). Tous les circuits se font toute l'année.
  * DRY : saison sèche (avril à octobre) ; RAINY : saison des pluies (novembre à mars) ;
  * YEAR_DRY : toute l'année, idéal en saison sèche ; YEAR : toute l'année (sèche et pluies).
  * Un circuit absent de la liste est proposé toute l'année.
@@ -34,36 +34,43 @@ export function circuitBestSeason(slug: string): CircuitBestSeason {
   return CIRCUIT_SEASONS[slug] ?? 'YEAR'
 }
 
-/** Libellés : court (pastille des cartes) et complet (repères de la page circuit, infobulle). */
-const LABELS: Record<Locale, { title: string; short: Record<CircuitBestSeason, string>; full: Record<CircuitBestSeason, string> }> = {
+/**
+ * Libellés : court (pastille des cartes) et complet (repères de la page circuit, infobulle).
+ * Tous les circuits se font toute l'année : la saison n'est qu'une préférence de Vonjy (« idéal en… »),
+ * jamais une période d'ouverture. DRY et YEAR_DRY s'affichent donc de la même façon.
+ */
+const LABELS: Record<Locale, { title: string; allYearNote: string; short: Record<CircuitBestSeason, string>; full: Record<CircuitBestSeason, string> }> = {
   fr: {
-    title: 'Meilleure saison',
-    short: { DRY: 'Saison sèche', RAINY: 'Saison des pluies', YEAR_DRY: 'Toute l’année', YEAR: 'Toute l’année' },
+    title: 'Saison idéale',
+    allYearNote: 'Tous mes circuits se font toute l’année ; la pastille indique la saison que je préfère pour chacun.',
+    short: { DRY: 'Idéal en saison sèche', RAINY: 'Idéal en saison des pluies', YEAR_DRY: 'Idéal en saison sèche', YEAR: 'Idéal toute l’année' },
     full: {
-      DRY: 'Saison sèche (avril à octobre)',
-      RAINY: 'Saison des pluies (novembre à mars)',
+      DRY: 'Toute l’année, idéal en saison sèche (avril à octobre)',
+      RAINY: 'Toute l’année, idéal en saison des pluies (novembre à mars)',
       YEAR_DRY: 'Toute l’année, idéal en saison sèche (avril à octobre)',
-      YEAR: 'Toute l’année (saison sèche et saison des pluies)',
+      YEAR: 'Toute l’année, en saison sèche comme en saison des pluies',
     },
   },
   en: {
-    title: 'Best season',
-    short: { DRY: 'Dry season', RAINY: 'Rainy season', YEAR_DRY: 'All year', YEAR: 'All year' },
+    title: 'Ideal season',
+    allYearNote: 'All my tours run all year round; the badge shows the season I prefer for each one.',
+    short: { DRY: 'Best in the dry season', RAINY: 'Best in the rainy season', YEAR_DRY: 'Best in the dry season', YEAR: 'Great all year' },
     full: {
-      DRY: 'Dry season (April to October)',
-      RAINY: 'Rainy season (November to March)',
+      DRY: 'All year, best in the dry season (April to October)',
+      RAINY: 'All year, best in the rainy season (November to March)',
       YEAR_DRY: 'All year, best in the dry season (April to October)',
-      YEAR: 'All year (dry and rainy seasons)',
+      YEAR: 'All year, in the dry and the rainy season alike',
     },
   },
   it: {
-    title: 'Stagione migliore',
-    short: { DRY: 'Stagione secca', RAINY: 'Stagione delle piogge', YEAR_DRY: 'Tutto l’anno', YEAR: 'Tutto l’anno' },
+    title: 'Stagione ideale',
+    allYearNote: 'Tutti i miei circuiti si fanno tutto l’anno; il bollino indica la stagione che preferisco per ciascuno.',
+    short: { DRY: 'Ideale nella stagione secca', RAINY: 'Ideale nella stagione delle piogge', YEAR_DRY: 'Ideale nella stagione secca', YEAR: 'Ideale tutto l’anno' },
     full: {
-      DRY: 'Stagione secca (da aprile a ottobre)',
-      RAINY: 'Stagione delle piogge (da novembre a marzo)',
+      DRY: 'Tutto l’anno, ideale nella stagione secca (da aprile a ottobre)',
+      RAINY: 'Tutto l’anno, ideale nella stagione delle piogge (da novembre a marzo)',
       YEAR_DRY: 'Tutto l’anno, ideale nella stagione secca (da aprile a ottobre)',
-      YEAR: 'Tutto l’anno (stagione secca e stagione delle piogge)',
+      YEAR: 'Tutto l’anno, nella stagione secca come in quella delle piogge',
     },
   },
 }
