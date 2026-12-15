@@ -14,11 +14,11 @@ import { getApprovedCustomerTestimonials } from '@/lib/customer-testimonials'
 import { getReviewStats } from '@/lib/review-stats'
 import { circuitSeasonInfo, circuitSeasonTexts } from '@/lib/circuit-seasons'
 import { CircuitSeasonMarks } from '@/components/ui/SeasonMark'
-import { ContactMeButtons } from '@/components/ui/ContactMeButtons'
 import { JotformWidget } from '@/components/pages/JotformWidget'
 import { SITE_URL } from '@/lib/site'
 import { SHORT_ESCAPES, SHORT_ESCAPES_NOTE } from '@/lib/short-escapes'
 import { testimonialTranslation, type TestimonialTranslations } from '@/lib/testimonial-translation'
+import { QuoteRow } from '@/components/ui/QuoteRow'
 
 export const revalidate = 300
 
@@ -208,8 +208,9 @@ export default async function DriverGuidePage({ params }: Props) {
                 })}
               </dl>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-                <ContactMeButtons locale={locale} />
-                <Link href={`/${locale}/contact`} className="btn-ink inline-flex w-full justify-center sm:w-fit">{t.cta}</Link>
+                <QuoteRow locale={locale} size="md">
+                  <Link href={`/${locale}/contact`} className="btn-ink min-w-0 flex-1 sm:flex-initial">{t.cta}</Link>
+                </QuoteRow>
               </div>
               <Link href={`/${locale}/about-us`} className="mt-4 text-sm font-semibold text-accent underline underline-offset-4">{t.about} →</Link>
             </div>

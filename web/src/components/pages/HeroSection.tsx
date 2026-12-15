@@ -10,6 +10,7 @@ import { ImagePlaceholder } from './ImagePlaceholder'
 import { SplitHero } from './SplitHero'
 import { ContactMeButtons } from '@/components/ui/ContactMeButtons'
 import { LinkIcon } from '@/components/ui/LinkIcon'
+import { QuoteRow } from '@/components/ui/QuoteRow'
 
 type Props = {
   block: HeroBlock
@@ -98,13 +99,12 @@ export function HeroSection({ block, locale, contactButtons = false, quoteButton
             // À propos et Conseils de voyage : Appelez-moi et Écrivez-moi côte à côte, puis « Demander un devis »
             if (quoteButtons)
               return (
-                <>
-                  <ContactMeButtons locale={locale} tone="hero" channels={['call', 'mail']} />
-                  <Link href={localizeInternalPath('/contact', locale)} className="btn-accent w-full sm:w-auto">
+                <QuoteRow locale={locale} tone="hero">
+                  <Link href={localizeInternalPath('/contact', locale)} className="btn-accent min-w-0 flex-1 sm:flex-initial">
                     <LinkIcon href="/devis" />
                     {QUOTE_LABEL[locale as keyof typeof QUOTE_LABEL] || QUOTE_LABEL.fr}
                   </Link>
-                </>
+                </QuoteRow>
               )
             return cta?.label && cta.link ? (
               <Link href={localizeInternalPath(cta.link, locale)} className="btn-accent">

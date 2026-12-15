@@ -10,9 +10,9 @@ import { cn } from '@/lib/utils'
 import { ThemeToggle } from '@/components/ui/ThemeToggle'
 import type { SiteSettings } from '@/lib/types'
 import { BRAND_SLOGAN, SITE_NAME } from '@/lib/site'
-import { ContactMeButtons } from '@/components/ui/ContactMeButtons'
 import { LinkIcon } from '@/components/ui/LinkIcon'
 import { SeasonSwitcher } from '@/components/layout/SeasonSwitcher'
+import { QuoteRow } from '@/components/ui/QuoteRow'
 
 const navigation = [
   { key: 'madagascar', href: '/madagascar' },
@@ -218,12 +218,16 @@ export function Header({ settings }: { settings?: SiteSettings | null }) {
               )}
             >
               <ShoppingBag aria-hidden="true" className="h-4 w-4" />
-              <span className="hidden sm:inline">My Way</span>
+              {/* Grand écran : icône seule (titre et libellé accessibles), pour laisser la place au menu et aux icônes Appelez-moi / Écrivez-moi */}
+              <span className="hidden sm:inline xl:hidden">My Way</span>
             </Link>
-            <Link href={getHref('/contact')} className={cn(onDark ? 'btn-accent' : 'btn-ink', 'hidden !px-5 !py-2.5 xl:inline-flex')}>
-              <LinkIcon href="/devis" />
-              {t('quote')}
-            </Link>
+            {/* Règle d'or : Appelez-moi et Écrivez-moi juste avant « Demander un devis » (40 px, comme le bouton) */}
+            <QuoteRow locale={currentLocale} tone={onDark ? 'light' : 'dark'} size="sm" className="!hidden xl:!flex xl:!w-auto">
+              <Link href={getHref('/contact')} className={cn(onDark ? 'btn-accent' : 'btn-ink', '!px-5 !py-2.5')}>
+                <LinkIcon href="/devis" />
+                {t('quote')}
+              </Link>
+            </QuoteRow>
             {/* Choix du thème : dans le pied de page sur grand écran (place pour le menu), dans le menu mobile sinon. */}
             {(showNavigation || showThemeToggle) && (
               <button
@@ -269,11 +273,12 @@ export function Header({ settings }: { settings?: SiteSettings | null }) {
                     </Link>
                   )
                 })}
-                <ContactMeButtons locale={currentLocale} className="mt-2 justify-center" />
-                <Link href={getHref('/contact')} onClick={() => setMobileOpen(false)} className="btn-accent mt-2 w-full">
-                  <LinkIcon href="/devis" />
-                  {t('quote')}
-                </Link>
+                <QuoteRow locale={currentLocale} className="mt-3 !w-full">
+                  <Link href={getHref('/contact')} onClick={() => setMobileOpen(false)} className="btn-accent min-w-0 flex-1">
+                    <LinkIcon href="/devis" />
+                    {t('quote')}
+                  </Link>
+                </QuoteRow>
               </nav>
             )}
             {showThemeToggle && (

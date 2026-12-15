@@ -21,6 +21,16 @@ export const PUBLIC_NEWS_EVENT = 'anabo-public-news'
 
 export const PUBLIC_NEWS: PublicNewsItem[] = [
   {
+    id: 'appelez-moi-ecrivez-moi',
+    date: '2026-12-15',
+    href: '/contact',
+    text: {
+      fr: { title: 'Appelez-moi ou écrivez-moi', body: 'À côté de chaque « Demander un devis », un geste suffit pour m’appeler ou m’écrire. Le devis est toujours gratuit.', link: 'Demander un devis' },
+      en: { title: 'Call me or write to me', body: 'Next to every “Request a quote”, one tap is enough to call me or write to me. Quotes are always free.', link: 'Request a quote' },
+      it: { title: 'Chiamami o scrivimi', body: 'Accanto a ogni «Richiedi un preventivo», basta un gesto per chiamarmi o scrivermi. Il preventivo è sempre gratuito.', link: 'Richiedi un preventivo' },
+    },
+  },
+  {
     id: 'escapades-quelques-jours',
     date: '2026-12-15',
     href: '/chauffeur-guide#escapades',

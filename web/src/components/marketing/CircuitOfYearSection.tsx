@@ -8,8 +8,8 @@ import { circuitDurationRange } from '@/lib/duration-range'
 import { titleCase } from '@/lib/typography'
 import { AccentTitle } from '@/components/ui/AccentTitle'
 import { CardSlideshow } from '@/components/ui/CardSlideshow'
-import { ContactMeButtons } from '@/components/ui/ContactMeButtons'
 import type { SanityImage } from '@/lib/types'
+import { QuoteRow } from '@/components/ui/QuoteRow'
 
 type CircuitData = {
   title: string
@@ -115,10 +115,11 @@ export async function CircuitOfYearSection({ locale }: { locale: Locale }) {
               </ul>
             </div>
           )}
-          {/* « Contactez-moi » et « Écrivez-moi » d'abord ; en mobile, côte à côte au-dessus des autres boutons */}
+          {/* Règle d'or : Appelez-moi et Écrivez-moi juste avant « Demander un devis », sur une seule ligne */}
           <div className="mt-8 flex flex-col items-stretch gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-            <ContactMeButtons locale={locale} tone="light" existingHrefs={[quoteHref]} />
-            <Link href={quoteHref} className="btn-accent w-full sm:w-auto">{texts.ctaLabel || t.cta}</Link>
+            <QuoteRow locale={locale} tone="light">
+              <Link href={quoteHref} className="btn-accent min-w-0 flex-1 sm:flex-initial">{texts.ctaLabel || t.cta}</Link>
+            </QuoteRow>
             <Link href={`/${locale}/${slug}`} className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-white/30 px-6 py-3 text-sm font-semibold text-white transition hover:bg-white hover:text-ink sm:w-auto">{t.see}</Link>
           </div>
         </div>

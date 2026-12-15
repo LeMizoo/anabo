@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react'
 import { Smartphone, Trash2 } from 'lucide-react'
 import { GUEST_CART_EVENT, readGuestCart, removeFromGuestCart, type GuestCartItem } from '@/lib/guest-cart'
 import { LinkIcon } from '@/components/ui/LinkIcon'
+import { QuoteRow } from '@/components/ui/QuoteRow'
 
 const COPY = {
   fr: {
@@ -63,10 +64,12 @@ export function GuestMyWayCart({ locale }: { locale: 'fr' | 'en' | 'it' }) {
           </li>
         ))}
       </ul>
-      <Link href={quoteHref} className="btn-accent mt-6 inline-flex">
-        <LinkIcon href={quoteHref} />
-        {copy.quote}
-      </Link>
+      <QuoteRow locale={locale} className="mt-6">
+        <Link href={quoteHref} className="btn-accent min-w-0 flex-1 sm:flex-initial">
+          <LinkIcon href={quoteHref} />
+          {copy.quote}
+        </Link>
+      </QuoteRow>
       <p className="mt-4 flex items-start gap-2 text-sm leading-6 text-ink/70">
         <Smartphone aria-hidden="true" className="mt-1 h-4 w-4 shrink-0" />
         {copy.device}

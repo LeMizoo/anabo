@@ -6,6 +6,7 @@ import { localizeInternalPath } from '@/lib/localized-path'
 import { AccentTitle } from '@/components/ui/AccentTitle'
 import { ContactMeButtons } from '@/components/ui/ContactMeButtons'
 import { LinkIcon } from '@/components/ui/LinkIcon'
+import { QuoteRow } from '@/components/ui/QuoteRow'
 
 type Props = {
   block: CtaBlock
@@ -45,17 +46,20 @@ export function CtaSection({ block, locale }: Props) {
           </p>
         )}
 
-        {/* « Contactez-moi » et « Écrivez-moi » d'abord ; en mobile, côte à côte au-dessus du bouton principal */}
-        <div className="mx-auto mt-8 flex max-w-md flex-col items-stretch gap-3 sm:max-w-none sm:flex-row sm:flex-wrap sm:items-center sm:justify-center">
-          <ContactMeButtons locale={locale} tone={secondary ? 'dark' : 'light'} existingHrefs={[block.buttonLink]} />
-          {block.buttonLabel && block.buttonLink && (
-            <Link
-              href={localizeInternalPath(block.buttonLink, locale)}
-              className={`${secondary ? 'btn-ink' : 'btn-accent'} w-full sm:w-auto`}
-            >
-              <LinkIcon href={block.buttonLink} label={block.buttonLabel} />
-              {block.buttonLabel}
-            </Link>
+        {/* Règle d'or : Appelez-moi et Écrivez-moi juste avant le bouton principal, sur une seule ligne */}
+        <div className="mx-auto mt-8 flex max-w-md justify-center sm:max-w-none">
+          {block.buttonLabel && block.buttonLink ? (
+            <QuoteRow locale={locale} tone={secondary ? 'dark' : 'light'} size={secondary ? 'md' : 'lg'}>
+              <Link
+                href={localizeInternalPath(block.buttonLink, locale)}
+                className={`${secondary ? 'btn-ink' : 'btn-accent'} min-w-0 flex-1 sm:flex-initial`}
+              >
+                <LinkIcon href={block.buttonLink} label={block.buttonLabel} />
+                {block.buttonLabel}
+              </Link>
+            </QuoteRow>
+          ) : (
+            <ContactMeButtons locale={locale} tone={secondary ? 'dark' : 'light'} />
           )}
         </div>
       </div>

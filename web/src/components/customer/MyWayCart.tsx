@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react'
 import { clearGuestCart, readGuestCart } from '@/lib/guest-cart'
 import { Trash2 } from 'lucide-react'
 import { LinkIcon } from '@/components/ui/LinkIcon'
+import { QuoteRow } from '@/components/ui/QuoteRow'
 
 export type MyWayItem = {
   circuitSlug: string
@@ -115,10 +116,12 @@ export function MyWayCart({ items: initialItems, locale }: Props) {
           </li>
         ))}
       </ul>
-      <Link href={quoteHref} className="btn-accent mt-6 inline-flex">
-        <LinkIcon href={quoteHref} />
-        {copy.quote}
-      </Link>
+      <QuoteRow locale={locale} className="mt-6">
+        <Link href={quoteHref} className="btn-accent min-w-0 flex-1 sm:flex-initial">
+          <LinkIcon href={quoteHref} />
+          {copy.quote}
+        </Link>
+      </QuoteRow>
     </div>
   )
 }

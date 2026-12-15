@@ -17,11 +17,11 @@ import { QuoteReviewDialog } from './QuoteReviewDialog'
 import { QuoteReceivedAt } from './QuoteReceivedAt'
 import { NOSY_BE_DEFAULT_OPTION, type NosyBeOption } from '@/lib/nosy-be-option'
 import { AccentTitle } from '@/components/ui/AccentTitle'
-import { ContactMeButtons } from '@/components/ui/ContactMeButtons'
 import { LinkIcon } from '@/components/ui/LinkIcon'
 import { isDryMonth } from '@/lib/season'
 import { SeasonMark } from '@/components/ui/SeasonMark'
 import { TripPreferencesFields } from './TripPreferencesFields'
+import { QuoteRow } from '@/components/ui/QuoteRow'
 
 type Circuit = {
   slug: string
@@ -943,9 +943,7 @@ export function ContactForm({
             </h2>
           )}
           {block.description && <p className="mx-auto mb-8 max-w-2xl text-gray-600">{block.description}</p>}
-          {/* « Contactez-moi » et « Écrivez-moi » d'abord, côte à côte en mobile */}
-          <ContactMeButtons locale={locale} className="mb-3 justify-center sm:mb-4" />
-          <div className="flex flex-col justify-center gap-3 sm:flex-row sm:gap-4">
+          <div className="flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center sm:gap-4">
             <button
               type="button"
               aria-haspopup="dialog"
@@ -956,16 +954,19 @@ export function ContactForm({
               <Mail className="h-5 w-5" aria-hidden="true" />
               {t('openContact')}
             </button>
-            <button
-              type="button"
-              aria-haspopup="dialog"
-              aria-expanded={activeForm === 'quote'}
-              onClick={(e) => openForm('quote', e.currentTarget)}
-              className="inline-flex items-center justify-center gap-2 rounded-full bg-[#13302A] px-7 py-3 font-semibold text-white shadow-md transition hover:-translate-y-0.5 hover:bg-[#1E4A3F]"
-            >
-              <FileText className="h-5 w-5" aria-hidden="true" />
-              {t('openQuote')}
-            </button>
+            {/* Règle d'or : Appelez-moi et Écrivez-moi juste avant « Demander un devis » */}
+            <QuoteRow locale={locale}>
+              <button
+                type="button"
+                aria-haspopup="dialog"
+                aria-expanded={activeForm === 'quote'}
+                onClick={(e) => openForm('quote', e.currentTarget)}
+                className="inline-flex min-w-0 flex-1 items-center justify-center gap-2 rounded-full bg-[#13302A] px-7 py-3 font-semibold text-white shadow-md transition hover:-translate-y-0.5 hover:bg-[#1E4A3F] sm:flex-initial"
+              >
+                <FileText className="h-5 w-5 shrink-0" aria-hidden="true" />
+                {t('openQuote')}
+              </button>
+            </QuoteRow>
           </div>
         </div>
         {modalOpen && renderModal()}

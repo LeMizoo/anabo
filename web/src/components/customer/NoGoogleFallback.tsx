@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { LinkIcon } from '@/components/ui/LinkIcon'
+import { QuoteRow } from '@/components/ui/QuoteRow'
 
 const COPY = {
   fr: { text: 'Pas de compte Google ? Demandez votre devis directement : vous recevrez par e-mail un lien pour suivre votre demande.', cta: 'Demander un devis' },
@@ -23,10 +24,12 @@ export function NoGoogleFallback({
     <div className={`rounded-2xl border border-dashed border-ink/15 bg-cream-light p-5 ${className}`}>
       <p className="text-sm leading-6 text-ink/70">{text.text}</p>
       <div className="mt-4 flex flex-wrap items-center gap-3">
-        <Link href={`/${locale}/contact`} className="btn-ink !px-5 !py-2.5">
-          <LinkIcon href="/contact" />
-          {text.cta}
-        </Link>
+        <QuoteRow locale={locale} size="sm">
+          <Link href={`/${locale}/contact`} className="btn-ink min-w-0 flex-1 !px-5 !py-2.5 sm:flex-initial">
+            <LinkIcon href="/contact" />
+            {text.cta}
+          </Link>
+        </QuoteRow>
         {secondary && (
           <Link href={`/${locale}${secondary.href}`} className="btn-outline !px-5 !py-2.5">
             <LinkIcon href={secondary.href} />

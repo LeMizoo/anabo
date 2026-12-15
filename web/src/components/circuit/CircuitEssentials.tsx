@@ -5,6 +5,7 @@ import type { Locale } from '@/lib/i18n'
 import { circuitFromPrice } from '@/lib/promo-pricing'
 import { formatAmount } from '@/lib/payment-settings'
 import { getReviewStats } from '@/lib/review-stats'
+import { QuoteRow } from '@/components/ui/QuoteRow'
 
 /*
  * Fiche claire d'un circuit : prix « à partir de », ce qui est inclus et ce qui ne l'est pas,
@@ -87,7 +88,7 @@ export async function CircuitEssentials({ slug, locale, reviewsAnchor }: { slug:
         <h2 id="circuit-essentials-title" className="border-b border-ink/10 px-6 py-4 text-xs font-semibold uppercase tracking-[0.18em] text-ink/60 md:px-8">
           {t.eyebrow}
         </h2>
-        <div className="grid divide-y divide-ink/10 md:grid-cols-3 md:divide-x md:divide-y-0">
+        <div className="grid divide-y divide-ink/10 lg:grid-cols-3 lg:divide-x lg:divide-y-0">
           {/* Prix */}
           <div className="p-6 md:p-8">
             <p className="text-sm font-semibold text-ink/70">{t.price}</p>
@@ -106,9 +107,11 @@ export async function CircuitEssentials({ slug, locale, reviewsAnchor }: { slug:
             ) : (
               <p className="mt-2 text-sm leading-6 text-ink/75">{t.onRequest}</p>
             )}
-            <Link href={quoteHref} className="btn-accent mt-5 inline-flex w-full justify-center sm:w-auto">
-              {t.cta}
-            </Link>
+            <QuoteRow locale={locale} className="mt-5">
+              <Link href={quoteHref} className="btn-accent min-w-0 flex-1 sm:flex-initial">
+                {t.cta}
+              </Link>
+            </QuoteRow>
           </div>
           {/* Inclus */}
           <div className="p-6 md:p-8">

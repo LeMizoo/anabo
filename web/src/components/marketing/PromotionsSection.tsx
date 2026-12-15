@@ -7,6 +7,7 @@ import { getImageUrl } from '@/lib/sanity'
 import { AccentTitle } from '@/components/ui/AccentTitle'
 import { fromSpecialPrice } from '@/lib/promo-pricing'
 import { formatAmount } from '@/lib/payment-settings'
+import { QuoteRow } from '@/components/ui/QuoteRow'
 
 const COPY = {
   fr: { title: 'Nos offres du moment', from: 'Tarif spécial dès', fromNote: (d: number) => `par véhicule, chauffeur-guide compris, pour ${d} jours (carburant en sus)`, cta: 'Demander un devis', until: 'Jusqu’au', all: 'Tous les circuits', empty: 'Aucune offre en cours pour le moment : écrivez-moi, je vous propose le meilleur tarif pour vos dates.', kinds: { special: 'Offre spéciale', discount: 'Réduction', package: 'Forfait', seasonal: 'Promotion saisonnière' }, note: 'Réduction appliquée par Vonjy dans votre devis personnalisé.', noteSpecial: 'Tarif spécial communiqué dans votre devis personnalisé.' },
@@ -60,10 +61,12 @@ export function PromotionCard({ promotion, locale, full = false, fromPrice }: { 
         </div>
         {promotion.conditions && <p className="mt-3 text-xs leading-5 text-ink/70">{promotion.conditions}</p>}
         <div className="mt-auto pt-5">
-          <Link href={promotionQuoteHref(locale, promotion)} className="btn-accent">
-            <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-            {promotion.ctaLabel || t.cta}
-          </Link>
+          <QuoteRow locale={locale}>
+            <Link href={promotionQuoteHref(locale, promotion)} className="btn-accent min-w-0 flex-1 sm:flex-initial">
+              <ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+              {promotion.ctaLabel || t.cta}
+            </Link>
+          </QuoteRow>
           <p className="mt-2 text-xs text-ink/70">{promotion.showPercent ? t.note : t.noteSpecial}</p>
         </div>
       </div>

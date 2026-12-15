@@ -2,7 +2,11 @@ import { Mail, MessageCircle, Phone } from 'lucide-react'
 import { OFFICIAL_CONTACT, LEGAL_IDENTITY, telHref, whatsappHref } from '@/lib/contact'
 
 type Locale = 'fr' | 'en' | 'it'
-type Tone = 'dark' | 'light' | 'hero'
+type Tone = 'dark' | 'light' | 'hero' | 'solid'
+type IconSize = 'sm' | 'md' | 'lg'
+
+/** Hauteur des boutons ronds : la même que le bouton de devis voisin (btn-accent 48 px, btn-ink 44 px, barres 40 px). */
+const ICON_SIZES: Record<IconSize, string> = { sm: 'h-10 w-10', md: 'h-11 w-11', lg: 'h-12 w-12' }
 
 const LABELS: Record<Locale, { group: string; contact: string; mail: string; call: string; hello: string; subject: string }> = {
   fr: { group: 'Entrer en contact avec moi', contact: 'Contactez-moi', mail: 'Écrivez-moi', call: 'Appelez-moi', hello: 'Bonjour Vonjy,', subject: 'Demande d’information – ANABO Roadtrip' },
@@ -17,6 +21,8 @@ const TONES: Record<Tone, string> = {
   light: 'border-white/40 text-white hover:border-white hover:bg-white hover:text-ink',
   // Hero : texte sur la photo en mobile, sur le crème en grand écran
   hero: 'border-white/60 text-white backdrop-blur-sm hover:bg-white hover:text-ink lg:border-ink/20 lg:text-ink lg:backdrop-blur-none lg:hover:border-accent lg:hover:bg-transparent lg:hover:text-accent',
+  // Barres flottantes (au-dessus du contenu) : fond plein
+  solid: 'border-ink/10 bg-white text-ink shadow-[0_12px_28px_-12px_rgba(19,48,42,0.6)] hover:border-accent hover:text-accent',
 }
 
 type Props = {
@@ -26,6 +32,8 @@ type Props = {
   existingHrefs?: (string | null | undefined)[]
   /** Boutons ronds sans libellé visible (barres compactes). */
   compact?: boolean
+  /** Taille des boutons ronds (compact) : sm 40 px (par défaut), md 44 px, lg 48 px. */
+  size?: IconSize
   /** N'afficher qu'un des deux boutons. */
   only?: 'whatsapp' | 'mail'
   /** Ajoute « Appelez-moi » (téléphone de Vonjy) ; le bouton WhatsApp s'intitule alors « WhatsApp ». */
@@ -39,7 +47,7 @@ type Props = {
  * « Contactez-moi » (WhatsApp de Vonjy) et « Écrivez-moi » (e-mail), à placer à côté des boutons d'action.
  * C'est Vonjy qui parle : libellés à la première personne, dans les trois langues.
  */
-export function ContactMeButtons({ locale, tone = 'dark', existingHrefs = [], compact = false, only, withCall = false, channels, className = '' }: Props) {
+export function ContactMeButtons({ locale, tone = 'dark', existingHrefs = [], compact = false, size = 'sm', only, withCall = false, channels, className = '' }: Props) {
   const l = LABELS[(['fr', 'en', 'it'].includes(locale) ? locale : 'fr') as Locale]
   const existing = existingHrefs.filter(Boolean).map((href) => String(href).toLowerCase())
   const hasWhatsApp = existing.some((href) => href.includes('wa.me') || href.includes('whatsapp'))
@@ -75,7 +83,7 @@ export function ContactMeButtons({ locale, tone = 'dark', existingHrefs = [], co
           aria-label={compact ? label : undefined}
           title={compact ? label : undefined}
           className={`inline-flex items-center justify-center gap-2 rounded-full border font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
-            compact ? 'h-10 w-10' : pair ? 'min-w-0 px-3 py-3 text-sm sm:px-5' : 'px-5 py-3 text-sm'
+            compact ? `${ICON_SIZES[size]} shrink-0` : pair ? 'min-w-0 px-3 py-3 text-sm sm:px-5' : 'px-5 py-3 text-sm'
           } ${TONES[tone]}`}
         >
           <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
