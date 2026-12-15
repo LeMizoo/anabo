@@ -36,7 +36,7 @@ const COPY = {
     facts: [
       { icon: 'award', label: 'Depuis 2007', text: 'Formé et certifié par plusieurs instituts de tourisme malgaches' },
       { icon: 'route', label: 'Expérience', text: 'Une solide expérience acquise auprès de différents tours opérateurs' },
-      { icon: 'languages', label: 'Langues', text: 'Mon équipe parle malgache, français et anglais' },
+      { icon: 'languages', label: 'Langues', text: 'Mon équipe parle malgache, français, anglais et italien' },
       { icon: 'badge', label: 'Entreprise locale', text: 'Une entreprise malgache : vous voyagez directement avec moi et mon équipe' },
     ],
     reviewsSummary: (avg: string, count: number) => `${avg}/5 sur ${count} avis de voyageurs`,
@@ -63,7 +63,7 @@ const COPY = {
     facts: [
       { icon: 'award', label: 'Since 2007', text: 'Trained and certified by several Malagasy tourism institutes' },
       { icon: 'route', label: 'Experience', text: 'Solid experience gained with different tour operators' },
-      { icon: 'languages', label: 'Languages', text: 'My team speaks Malagasy, French and English' },
+      { icon: 'languages', label: 'Languages', text: 'My team speaks Malagasy, French, English and Italian' },
       { icon: 'badge', label: 'Local business', text: 'A Malagasy company: you travel directly with my team and me' },
     ],
     reviewsSummary: (avg: string, count: number) => `${avg}/5 from ${count} traveller reviews`,
@@ -90,7 +90,7 @@ const COPY = {
     facts: [
       { icon: 'award', label: 'Dal 2007', text: 'Formato e certificato da diversi istituti di turismo malgasci' },
       { icon: 'route', label: 'Esperienza', text: 'Una solida esperienza maturata con vari tour operator' },
-      { icon: 'languages', label: 'Lingue', text: 'Il mio team parla malgascio, francese e inglese' },
+      { icon: 'languages', label: 'Lingue', text: 'Il mio team parla malgascio, francese, inglese e italiano' },
       { icon: 'badge', label: 'Impresa locale', text: 'Un’impresa malgascia: viaggi direttamente con me e il mio team' },
     ],
     reviewsSummary: (avg: string, count: number) => `${avg}/5 su ${count} recensioni di viaggiatori`,
@@ -150,7 +150,7 @@ export default async function DriverGuidePage({ params }: Props) {
     image: `${SITE_URL}/sary/vonjy-accueil.jpeg`,
     url: `${SITE_URL}/${locale}/chauffeur-guide`,
     worksFor: { '@type': 'TravelAgency', name: 'ANABO Roadtrip Madagascar', url: SITE_URL },
-    knowsLanguage: ['mg', 'fr', 'en'],
+    knowsLanguage: ['mg', 'fr', 'en', 'it'],
   }
 
   return (
