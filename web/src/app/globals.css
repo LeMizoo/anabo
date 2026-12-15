@@ -838,3 +838,29 @@ html[data-offline] form :is(button[type='submit'], button:not([type]), input[typ
   opacity: 0.55;
   cursor: not-allowed;
 }
+
+/* Vœux de fin d'année (FestiveGreeting) : ampoules qui clignotent, étoiles qui scintillent, carte qui monte.
+   Tout est coupé si le visiteur demande moins d'animations. */
+@media (prefers-reduced-motion: no-preference) {
+  .festive-card {
+    animation: festive-in 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  .festive-bulb {
+    animation: festive-blink 1.8s ease-in-out infinite;
+  }
+  .festive-star {
+    animation: festive-twinkle 2.4s ease-in-out infinite;
+  }
+}
+@keyframes festive-in {
+  from { opacity: 0; transform: translateY(24px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes festive-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; box-shadow: none; }
+}
+@keyframes festive-twinkle {
+  0%, 100% { opacity: 0.9; transform: scale(1) rotate(0deg); }
+  50% { opacity: 0.3; transform: scale(0.6) rotate(45deg); }
+}

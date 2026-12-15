@@ -121,6 +121,8 @@ const THANKS = {
       'Votre avis compte beaucoup pour moi : n’hésitez pas à répondre à cet e-mail pour me dire ce que vous avez aimé, ou ce que je pourrais améliorer. Et si vos proches rêvent de Madagascar, je serai heureux de les accueillir à leur tour.',
     ],
     bye: 'Misaotra betsaka (merci beaucoup, en malgache) et à bientôt, j’espère !',
+    testimonial: 'Si vous le souhaitez, vous pouvez aussi laisser un témoignage depuis votre espace « Mes voyages », en vous connectant avec Google à l’adresse de cet e-mail. Je le relirai avant de le publier sur le site.',
+    testimonialLink: 'Laisser mon témoignage',
   },
   en: {
     subject: (ref: string) => `Thank you for travelling in Madagascar! (Ref: ${ref})`,
@@ -131,6 +133,8 @@ const THANKS = {
       'Your opinion means a lot to me: feel free to reply to this e-mail and tell me what you enjoyed, or what I could improve. And if your friends and family dream of Madagascar, I will be happy to welcome them too.',
     ],
     bye: 'Misaotra betsaka (thank you very much, in Malagasy) and I hope to see you again!',
+    testimonial: 'If you wish, you can also leave a testimonial from your “My trips” page, by signing in with Google using the address of this e-mail. I will read it before publishing it on the website.',
+    testimonialLink: 'Leave my testimonial',
   },
   it: {
     subject: (ref: string) => `Grazie per questo viaggio in Madagascar! (Rif: ${ref})`,
@@ -141,11 +145,13 @@ const THANKS = {
       'La tua opinione conta molto per me: rispondi pure a questa e-mail per dirmi cosa ti è piaciuto, o cosa potrei migliorare. E se i tuoi cari sognano il Madagascar, sarò felice di accoglierli a loro volta.',
     ],
     bye: 'Misaotra betsaka (grazie mille, in malgascio) e spero a presto!',
+    testimonial: 'Se lo desideri, puoi anche lasciare una testimonianza dalla tua pagina «I miei viaggi», accedendo con Google all’indirizzo di questa e-mail. La leggerò prima di pubblicarla sul sito.',
+    testimonialLink: 'Lascia la mia testimonianza',
   },
 } as const
 
 export function buildThankYouMessage(q: { reference: string; firstName: string; locale?: string | null; circuitTitle?: string | null }) {
   const lang = followUpLang(q.locale)
   const t = THANKS[lang]
-  return { lang, subject: t.subject(q.reference), hello: t.hello(q.firstName.trim()), lines: t.lines(q.circuitTitle?.trim() || null), bye: t.bye, sign: 'Vonjy, ANABO Roadtrip Madagascar' }
+  return { lang, subject: t.subject(q.reference), hello: t.hello(q.firstName.trim()), lines: t.lines(q.circuitTitle?.trim() || null), testimonial: t.testimonial, testimonialLink: t.testimonialLink, bye: t.bye, sign: 'Vonjy, ANABO Roadtrip Madagascar' }
 }

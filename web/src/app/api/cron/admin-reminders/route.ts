@@ -35,6 +35,7 @@ export async function GET(request: Request) {
     alerts.depositsPending && `${alerts.depositsPending} acompte(s) en attente`,
     alerts.documentsToReview && `${alerts.documentsToReview} demande(s) avec des documents reçus à consulter`,
     alerts.tripsToArchive && `${alerts.tripsToArchive} voyage(s) terminé(s) à archiver`,
+    alerts.testimonialsToReview && `${alerts.testimonialsToReview} témoignage(s) de client à valider`,
   ].filter(Boolean)
 
   const result = await sendPushToAdmins({

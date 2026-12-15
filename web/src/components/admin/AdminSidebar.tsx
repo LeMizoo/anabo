@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { LayoutDashboard, FileText, LogOut, Home, Server, Database, ExternalLink, Users, Mail, Menu, X, UserCircle, CalendarDays, Car, Wallet, Calculator, BadgePercent, Contact, ChevronDown, CheckCircle2, Smartphone, type LucideIcon } from 'lucide-react'
+import { LayoutDashboard, FileText, LogOut, Home, Server, Database, ExternalLink, Users, Mail, Menu, X, UserCircle, CalendarDays, Car, Wallet, Calculator, BadgePercent, Contact, ChevronDown, CheckCircle2, Smartphone, type LucideIcon, MessageSquareQuote } from 'lucide-react'
 import { signOut } from 'next-auth/react'
 import { clearAdminOfflinePages } from '@/lib/offline-pages'
 import { AlertBell } from './AlertBell'
@@ -28,6 +28,7 @@ export function AdminSidebar({ userRole, alerts, mode = 'avance' }: { userRole: 
         { label: 'À valider', href: '/admin/a-valider', icon: CheckCircle2 },
         { label: 'Demandes de devis', href: '/admin/demandes', icon: FileText },
         { label: 'Clients', href: '/admin/clients', icon: Contact },
+        { label: 'Témoignages', href: '/admin/temoignages', icon: MessageSquareQuote },
         { label: 'Planning', href: '/admin/planning', icon: CalendarDays },
         // Le Super admin trouve Gestion du parc dans Administration ; l'Admin y gère les chauffeurs.
         ...(userRole === 'SUPER_ADMIN' ? [] : [{ label: 'Chauffeurs', href: '/admin/parc', icon: Car }]),
@@ -105,6 +106,9 @@ export function AdminSidebar({ userRole, alerts, mode = 'avance' }: { userRole: 
               <span className={`relative inline-flex h-2.5 w-2.5 rounded-full ${isActive ? 'bg-white' : 'bg-orange-500'}`} />
               <span className="sr-only">Nouveautés</span>
             </span>
+          )}
+          {item.href === '/admin/temoignages' && (alerts?.testimonialsToReview ?? 0) > 0 && (
+            <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${isActive ? 'bg-white text-accent' : 'bg-accent text-white'}`}>{alerts?.testimonialsToReview}</span>
           )}
           {item.href === '/admin/a-valider' && toValidate > 0 && (
             <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${isActive ? 'bg-white text-accent' : 'bg-accent text-white'}`}>{toValidate}</span>

@@ -6,6 +6,7 @@ import { bestPromotionFor, getActivePromotions, getMarketingSettings, promotionB
 import { AccentTitle } from '@/components/ui/AccentTitle'
 import { fromSpecialPrice } from '@/lib/promo-pricing'
 import { formatAmount } from '@/lib/payment-settings'
+import { getApprovedCustomerTestimonials } from '@/lib/customer-testimonials'
 
 const COPY = {
   fr: { year: (y: number | string) => `Circuit de l’année ${y}`, promo: (badge: string, title: string) => `${badge} : ${title}`, promoCta: 'Découvrir l’offre', reviews: 'Ils ont fait ce circuit' },
@@ -46,15 +47,22 @@ export async function CircuitMarketingStrip({ slug, locale }: { slug: string; lo
 
 type Review = { _id: string; authorName: string; authorCountry?: string; content: string; rating?: number; date?: string }
 
-/** Avis réels liés au circuit (Studio > Témoignage > Circuit(s) concerné(s)). N’affiche rien sans avis. */
+/** Avis réels liés au circuit (Studio > Témoignage > Circuit(s) concerné(s), et témoignages des clients publiés dans l’Admin). N’affiche rien sans avis. */
 export async function CircuitReviews({ slug, locale }: { slug: string; locale: Locale }) {
-  const reviews = await sanityClient
-    .fetch<Review[]>(
-      `*[_type == "testimonial" && !(_id in path("drafts.**")) && published != false && $slug in circuits] | order(date desc)[0...6]{ _id, authorName, authorCountry, content, rating, date }`,
-      { slug },
-      { next: { revalidate: 300 } },
-    )
-    .catch(() => [])
+  const [studio, clients] = await Promise.all([
+    sanityClient
+      .fetch<Review[]>(
+        `*[_type == "testimonial" && !(_id in path("drafts.**")) && published != false && $slug in circuits] | order(date desc)[0...6]{ _id, authorName, authorCountry, content, rating, date }`,
+        { slug },
+        { next: { revalidate: 300 } },
+      )
+      .catch(() => [] as Review[]),
+    // Témoignages écrits par les clients depuis « Mes voyages » et publiés par l'équipe
+    getApprovedCustomerTestimonials({ circuitSlug: slug, limit: 6 }),
+  ])
+  const reviews: Review[] = [...studio, ...clients]
+    .sort((a, b) => (b.date || '').localeCompare(a.date || ''))
+    .slice(0, 6)
   if (reviews.length === 0) return null
   const t = COPY[locale]
   return (

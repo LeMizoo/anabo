@@ -13,7 +13,7 @@ import { PuzzleGallery } from './PuzzleGallery'
 import { AlternatingSection } from './AlternatingSection'
 import { Features } from './Features'
 import { CommitmentsSection } from './CommitmentsSection'
-import { TestimonialsSection } from './TestimonialsSection'
+import { TestimonialsWithClients } from './TestimonialsWithClients'
 import { GallerySection } from './GallerySection'
 import { ImageBlockSection } from './ImageBlockSection'
 import { ImageMarquee } from './ImageMarquee'
@@ -126,7 +126,7 @@ export function PageRenderer({ modules, circuits = [], globalHeadingFont, global
             case 'commitmentsBlock':
               return <CommitmentsSection block={module} locale={locale} globalHeadingFont={globalHeadingFont} globalHeadingWeight={globalHeadingWeight} />
             case 'testimonialBlock':
-              return <TestimonialsSection block={module} locale={locale} />
+              return <TestimonialsWithClients block={module} locale={locale} />
             case 'galleryBlock':
               return <GallerySection block={module} locale={locale} />
             case 'imageBlock':

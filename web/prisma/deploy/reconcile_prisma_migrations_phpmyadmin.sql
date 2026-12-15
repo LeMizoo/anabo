@@ -95,6 +95,9 @@ WHERE NOT EXISTS (SELECT 1 FROM `anabomg1_anabo_roadtrip`.`_prisma_migrations` W
 INSERT INTO `anabomg1_anabo_roadtrip`.`_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `started_at`, `applied_steps_count`)
 SELECT UUID(), 'c00ea7331b9ba11e5cbfae78fa809966d7b06256bef9b4e5570544daef6e4f67', NOW(3), '0026_quote_test_class', 'Appliquée à la main (phpMyAdmin), déclarée par le script de réconciliation', NOW(3), 1 FROM DUAL
 WHERE NOT EXISTS (SELECT 1 FROM `anabomg1_anabo_roadtrip`.`_prisma_migrations` WHERE `migration_name` = '0026_quote_test_class' AND `rolled_back_at` IS NULL);
+INSERT INTO `anabomg1_anabo_roadtrip`.`_prisma_migrations` (`id`, `checksum`, `finished_at`, `migration_name`, `logs`, `started_at`, `applied_steps_count`)
+SELECT UUID(), '794236e4edc43a13c6bcfc11780b1bdd032b08ff2b7a7a791be62ebeb4b09098', NOW(3), '0027_customer_testimonials', 'Appliquée à la main (phpMyAdmin), déclarée par le script de réconciliation', NOW(3), 1 FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM `anabomg1_anabo_roadtrip`.`_prisma_migrations` WHERE `migration_name` = '0027_customer_testimonials' AND `rolled_back_at` IS NULL);
 
--- Contrôle : 26 lignes attendues (0001_init à 0026_quote_test_class)
+-- Contrôle : 27 lignes attendues (0001_init à 0027_customer_testimonials)
 SELECT `migration_name`, `finished_at` FROM `anabomg1_anabo_roadtrip`.`_prisma_migrations` WHERE `rolled_back_at` IS NULL ORDER BY `migration_name`;

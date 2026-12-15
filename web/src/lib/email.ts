@@ -729,6 +729,7 @@ export async function sendThankYouEmail(q: { reference: string; firstName: strin
     html: `
       <p>${escapeHtml(m.hello)}</p>
       ${m.lines.map((l) => `<p>${escapeHtml(l)}</p>`).join('')}
+      <p>${escapeHtml(m.testimonial)}<br/><a href="${SITE_URL}/${m.lang}/compte">${escapeHtml(m.testimonialLink)}</a></p>
       <p>${escapeHtml(m.bye)}<br/>${escapeHtml(m.sign)}</p>
       ${contactFooterHtml(m.lang)}
     `,

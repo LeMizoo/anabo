@@ -522,3 +522,29 @@ model RateLimit {
 
   @@index([updatedAt])
 }
+
+/// Témoignage laissé par un client depuis son espace « Mes voyages » (voyage confirmé ou terminé).
+/// Un seul par demande ; publié sur le site seulement après validation par l'équipe (page Admin « Témoignages »).
+model CustomerTestimonial {
+  id            String    @id @default(cuid()) @db.VarChar(30)
+  quoteId       String    @unique @db.VarChar(30)
+  /// Adresse du compte client qui l'a écrit (celle de la demande)
+  email         String    @db.VarChar(191)
+  /// Nom affiché sur le site (ex. « Anne M. »)
+  authorName    String    @db.VarChar(80)
+  authorCountry String?   @db.VarChar(80)
+  rating        Int       @default(5)
+  content       String    @db.Text
+  locale        String    @default("fr") @db.VarChar(2)
+  circuitSlug   String?   @db.VarChar(191)
+  circuitTitle  String?   @db.VarChar(191)
+  /// PENDING (à valider) | APPROVED (publié) | REJECTED (non publié)
+  status        String    @default("PENDING") @db.VarChar(10)
+  reviewedAt    DateTime?
+  reviewedBy    String?   @db.VarChar(191)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([status, createdAt])
+  @@index([circuitSlug])
+}

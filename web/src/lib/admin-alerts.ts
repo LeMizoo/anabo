@@ -4,6 +4,7 @@ import { prisma } from '@/lib/prisma'
 import { getCapacityReport } from '@/lib/fleet-capacity'
 import { isReadyToArchive } from '@/lib/trip-status'
 import { openEmailIssues } from '@/lib/email-check'
+import { countPendingTestimonials } from '@/lib/customer-testimonials'
 
 const DAY = 86_400_000
 export const FOLLOW_UP_DAYS = 7
@@ -20,6 +21,8 @@ export type AdminAlerts = {
   tripsToArchive: number
   /** Adresses e-mail refusées par la messagerie du client, pas encore corrigées */
   emailsBounced: number
+  /** Témoignages écrits par les clients, pas encore publiés ni écartés */
+  testimonialsToReview: number
   total: number
 }
 
@@ -31,7 +34,7 @@ export type AdminAlerts = {
  */
 export async function getAdminAlerts(): Promise<AdminAlerts> {
   await expireOutdatedQuotes()
-  const [newRequests, quotesToSend, quotesToFollowUp, capacity, depositsPending, documentsToReview, tripsToArchive, emailsBounced] = await Promise.all([
+  const [newRequests, quotesToSend, quotesToFollowUp, capacity, depositsPending, documentsToReview, tripsToArchive, emailsBounced, testimonialsToReview] = await Promise.all([
     prisma.quoteRequest.count({ where: { ...NOT_ARCHIVED, status: 'NOUVEAU' } }),
     prisma.quoteRequest.count({ where: { ...NOT_ARCHIVED, status: 'CONTACTE' } }),
     prisma.quoteRequest.count({
@@ -55,6 +58,7 @@ export async function getAdminAlerts(): Promise<AdminAlerts> {
       .then((rows) => rows.filter((q) => isReadyToArchive(q)).length)
       .catch(() => 0),
     openEmailIssues().then((rows) => rows.length).catch(() => 0),
+    countPendingTestimonials(),
   ])
   // Chevauchements sans assez de véhicules/chauffeurs + doubles affectations d'un chauffeur.
   const capacityIssues = capacity.shortages.length + capacity.driverConflicts.length
@@ -67,6 +71,7 @@ export async function getAdminAlerts(): Promise<AdminAlerts> {
     documentsToReview,
     tripsToArchive,
     emailsBounced,
-    total: newRequests + quotesToSend + quotesToFollowUp + capacityIssues + depositsPending + documentsToReview + tripsToArchive + emailsBounced,
+    testimonialsToReview,
+    total: newRequests + quotesToSend + quotesToFollowUp + capacityIssues + depositsPending + documentsToReview + tripsToArchive + emailsBounced + testimonialsToReview,
   }
 }

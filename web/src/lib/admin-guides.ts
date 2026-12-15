@@ -290,6 +290,29 @@ const GUIDES: Record<string, AdminGuide> = {
       ] },
     ],
   },
+  temoignages: {
+    title: 'Témoignages des clients',
+    intro: 'Les témoignages écrits par les clients depuis leur espace « Mes voyages ». Rien n’apparaît sur le site sans votre validation.',
+    news: { date: '2026-12-15', items: [
+      'Nouvelle page : un client dont le voyage est confirmé (ou terminé) peut écrire un témoignage depuis son espace « Mes voyages », avec une note de 1 à 5 étoiles. Il arrive ici « À valider ».',
+      'La cloche et le menu affichent le nombre de témoignages à valider.',
+      'La lettre de remerciement envoyée le lendemain du retour invite désormais le client à laisser son témoignage.',
+    ] },
+    sections: [
+      { heading: 'D’où viennent les témoignages', items: [
+        'Le client se connecte avec Google à « Mes voyages » (même adresse que sa demande). Sous chaque voyage confirmé ou terminé : « Partager mon témoignage ».',
+        'Il choisit sa note, écrit son texte (30 caractères au moins), le nom affiché (prénom et initiale proposés) et son pays, puis coche l’accord de publication.',
+        'Il peut modifier son texte tant qu’il n’est pas publié ; chaque nouvelle version revient « À valider ».',
+      ] },
+      { heading: 'Ce que vous pouvez faire', items: [
+        '« Publier sur le site » : le témoignage apparaît sur la page du circuit concerné et dans les blocs « Témoignages » du site, après ceux choisis dans Sanity Studio.',
+        '« Ne pas publier » : il reste ici, dans « Non publiés » ; le client voit qu’il n’a pas été publié et peut l’envoyer à nouveau modifié.',
+        '« Retirer du site » (témoignage publié) et « Remettre à valider » si vous changez d’avis.',
+        '« Corriger » : orthographe, nom affiché, pays ou note. Ce sont les mots du client : pour tout autre changement, demandez-lui son accord.',
+        'Le lien « Demande … » ouvre la fiche du voyage concerné.',
+      ] },
+    ],
+  },
   promotions: {
     title: 'Promotions',
     intro: 'Le réglage des offres du moment. Le contenu des offres (titre, texte, visuel, circuits, dates) se rédige dans Sanity Studio.',
