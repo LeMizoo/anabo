@@ -33,7 +33,7 @@ type Props = {
   promoBadge?: string | null
   /** Pastille « Circuit de l’année 2027 » */
   highlightBadge?: string | null
-  /** Meilleure saison du circuit (pastille avec repères de couleur) */
+  /** Période idéale du circuit (ligne sous la photo, avec repères de couleur) */
   seasonBadge?: { season: CircuitBestSeason; label: string; title: string } | null
 }
 
@@ -86,7 +86,7 @@ export function TripCard({
         )}
         <span aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0B1F1A]/90 via-[#0B1F1A]/15 to-transparent" />
 
-        {(shownBadges.length > 0 || tagline || promoBadge || highlightBadge || seasonBadge) && (
+        {(shownBadges.length > 0 || tagline || promoBadge || highlightBadge) && (
           <div className="absolute inset-x-4 top-4 z-[2] flex flex-wrap items-start gap-2">
             {highlightBadge && (
               <span className="rounded-full bg-ink px-3 py-1 text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-white">★ {highlightBadge}</span>
@@ -99,13 +99,6 @@ export function TripCard({
                 {badge}
               </span>
             ))}
-            {seasonBadge && (
-              <span title={seasonBadge.title} className="inline-flex items-center gap-1.5 rounded-full bg-cream-light/90 px-3 py-1 text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-ink backdrop-blur-sm">
-                <CircuitSeasonMarks season={seasonBadge.season} />
-                <span aria-hidden="true">{seasonBadge.label}</span>
-                <span className="sr-only">{seasonBadge.title}</span>
-              </span>
-            )}
             {tagline && (
               <span className="ml-auto max-w-[60%] rounded-full bg-accent px-3 py-1 text-right text-[0.7rem] font-semibold tracking-wide text-white">
                 {tagline}
@@ -135,6 +128,13 @@ export function TripCard({
       </Link>
 
       <div className="flex flex-1 flex-col px-2 pt-5">
+        {/* Période idéale du circuit (tous les circuits peuvent se faire toute l'année) : sous la photo, en entier */}
+        {seasonBadge && (
+          <p title={seasonBadge.title} className="mb-2 flex items-start gap-2 text-sm font-semibold leading-5 text-ink">
+            <CircuitSeasonMarks season={seasonBadge.season} className="mt-1.5" />
+            <span>{seasonBadge.label}</span>
+          </p>
+        )}
         {summary && <p className="line-clamp-3 leading-7 text-ink/70">{summary}</p>}
         <Link
           href={href}

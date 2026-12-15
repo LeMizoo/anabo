@@ -89,17 +89,17 @@ export const PUBLIC_NEWS: PublicNewsItem[] = [
     text: {
       fr: {
         title: 'Quand partir, circuit par circuit',
-        body: 'Tous mes circuits se font toute l’année ; sur chacun, je vous décris maintenant le climat selon la saison.',
+        body: 'Tous mes circuits peuvent se faire toute l’année ; je vous indique maintenant pour chacun la période idéale.',
         link: 'Voir les circuits',
       },
       en: {
         title: 'When to go, tour by tour',
-        body: 'All my tours run all year round; on each one, I now describe the climate season by season.',
+        body: 'All my tours can be done all year round; for each one, I now show you the ideal period.',
         link: 'See the tours',
       },
       it: {
         title: 'Quando partire, circuito per circuito',
-        body: 'Tutti i miei circuiti si fanno tutto l’anno; su ognuno ora ti descrivo il clima stagione per stagione.',
+        body: 'Tutti i miei circuiti si possono fare tutto l’anno; per ognuno ora ti indico il periodo ideale.',
         link: 'Vedi i circuiti',
       },
     },
