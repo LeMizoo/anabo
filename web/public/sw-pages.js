@@ -100,7 +100,7 @@ self.anaboOfflinePages = function anaboOfflinePages(config) {
         event.waitUntil(storePage(key, response.clone()).catch(() => {}))
       }
       return response
-    } catch (error) {
+    } catch {
       if (!isExcluded(url)) {
         const cached = await cachedPage(key)
         if (cached) return cached
