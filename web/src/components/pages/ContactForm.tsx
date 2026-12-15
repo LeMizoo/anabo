@@ -217,12 +217,17 @@ export function ContactForm({
     }
   }, [initialCircuitSlug, selectedCircuit])
 
-  // Arrivée depuis une promotion : l’offre est rappelée dans le message (modifiable) et le devis s’ouvre.
+  // Arrivée depuis une promotion ou une escapade : elle est rappelée dans le message (modifiable) et le devis s’ouvre.
   const [promoNote, setPromoNote] = useState('')
   useEffect(() => {
-    const promo = new URLSearchParams(window.location.search).get('promo')
+    const params = new URLSearchParams(window.location.search)
+    // Arrivée depuis une escapade du profil (/chauffeur-guide) : même principe que la promotion
+    const escapade = params.get('escapade')
+    const promo = params.get('promo') || escapade
     if (!promo) return
-    const label = { fr: 'Offre souhaitée', en: 'Requested offer', it: 'Offerta richiesta' }[locale as 'fr' | 'en' | 'it'] || 'Offre souhaitée'
+    const label = escapade
+      ? { fr: 'Escapade souhaitée', en: 'Requested short trip', it: 'Fuga richiesta' }[locale as 'fr' | 'en' | 'it'] || 'Escapade souhaitée'
+      : { fr: 'Offre souhaitée', en: 'Requested offer', it: 'Offerta richiesta' }[locale as 'fr' | 'en' | 'it'] || 'Offre souhaitée'
     setPromoNote(`${label} : ${promo.slice(0, 150)}
 `)
     setActiveForm('quote')

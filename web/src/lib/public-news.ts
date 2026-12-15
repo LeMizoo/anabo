@@ -21,6 +21,16 @@ export const PUBLIC_NEWS_EVENT = 'anabo-public-news'
 
 export const PUBLIC_NEWS: PublicNewsItem[] = [
   {
+    id: 'escapades-quelques-jours',
+    date: '2026-12-15',
+    href: '/chauffeur-guide#escapades',
+    text: {
+      fr: { title: 'Il vous reste quelques jours ?', body: 'Avant ou après un circuit : mes escapades de quelques jours vers Mahajanga, les Hauts Plateaux ou Sainte-Marie.', link: 'Voir les escapades' },
+      en: { title: 'A few days to spare?', body: 'Before or after a tour: my short trips to Mahajanga, the Highlands or Sainte-Marie.', link: 'See the short trips' },
+      it: { title: 'Ti restano ancora alcuni giorni?', body: 'Prima o dopo un circuito: le mie fughe di qualche giorno verso Mahajanga, gli Altopiani o Sainte-Marie.', link: 'Vedi le fughe' },
+    },
+  },
+  {
     id: 'fiche-circuit-claire',
     date: '2026-12-15',
     href: '/tour-ideas',
