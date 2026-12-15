@@ -12,7 +12,7 @@ import type { Circuit } from '@/lib/types'
 import { titleCase } from '@/lib/typography'
 import { getApprovedCustomerTestimonials } from '@/lib/customer-testimonials'
 import { getReviewStats } from '@/lib/review-stats'
-import { circuitBestSeason, circuitSeasonLabels } from '@/lib/circuit-seasons'
+import { circuitSeasonInfo, circuitSeasonTexts } from '@/lib/circuit-seasons'
 import { CircuitSeasonMarks } from '@/components/ui/SeasonMark'
 import { ContactMeButtons } from '@/components/ui/ContactMeButtons'
 import { JotformWidget } from '@/components/pages/JotformWidget'
@@ -140,7 +140,7 @@ export default async function DriverGuidePage({ params }: Props) {
   ])
   const circuits = circuitsRaw.filter((c) => c.slug)
   const reviews = [...studioReviews, ...clientReviews].sort((a, b) => (b.date || '').localeCompare(a.date || '')).slice(0, 6)
-  const seasonLabels = circuitSeasonLabels(locale)
+  const seasonNote = circuitSeasonTexts(locale).note
 
   const structuredData = {
     '@context': 'https://schema.org',
@@ -227,18 +227,18 @@ export default async function DriverGuidePage({ params }: Props) {
         <section className="bg-cream py-14 md:py-20" aria-labelledby="my-circuits">
           <div className="container-custom">
             <h2 id="my-circuits" className="text-center text-[clamp(1.8rem,3.6vw,2.6rem)] font-light text-ink">{t.circuitsTitle}</h2>
-            <p className="mx-auto mt-3 max-w-2xl text-center text-ink/70">{t.circuitsIntro} {seasonLabels.allYearNote}</p>
+            <p className="mx-auto mt-3 max-w-2xl text-center text-ink/70">{t.circuitsIntro} {seasonNote}</p>
             <ul className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {circuits.map((circuit) => {
-                const season = circuitBestSeason(circuit.slug)
+                const season = circuitSeasonInfo(circuit.slug, locale)
                 return (
                   <li key={circuit.slug}>
                     <Link href={`/${locale}/${circuit.slug}`} className="flex h-full items-center justify-between gap-3 rounded-2xl border border-ink/10 bg-white px-5 py-4 transition hover:-translate-y-0.5 hover:border-accent/40">
                       <span>
                         <span className="block font-medium text-ink">{titleCase(circuit.title, locale)}</span>
                         <span className="mt-1 flex items-center gap-2 text-xs text-ink/60">
-                          <CircuitSeasonMarks season={season} />
-                          {seasonLabels.short[season]}
+                          <CircuitSeasonMarks season={season.marks} />
+                          {season.label}
                         </span>
                       </span>
                       <span aria-hidden="true" className="text-accent">→</span>

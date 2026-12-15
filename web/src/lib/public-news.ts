@@ -79,17 +79,17 @@ export const PUBLIC_NEWS: PublicNewsItem[] = [
     text: {
       fr: {
         title: 'La saison idéale de chaque circuit',
-        body: 'Tous mes circuits se font toute l’année ; sur chacun, je vous indique maintenant la saison que je préfère.',
+        body: 'Sur chaque circuit, je vous indique maintenant la période que je conseille, et pourquoi.',
         link: 'Voir les circuits',
       },
       en: {
         title: 'The ideal season for each tour',
-        body: 'All my tours run all year round; on each one, I now show the season I prefer.',
+        body: 'On every tour, I now show the period I recommend, and why.',
         link: 'See the tours',
       },
       it: {
         title: 'La stagione ideale per ogni circuito',
-        body: 'Tutti i miei circuiti si fanno tutto l’anno; su ognuno ora ti indico la stagione che preferisco.',
+        body: 'Su ogni circuito ora ti indico il periodo che consiglio, e perché.',
         link: 'Vedi i circuiti',
       },
     },

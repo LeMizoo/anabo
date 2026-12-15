@@ -1,7 +1,7 @@
 import { CalendarDays, CloudSun, MapPinned, Route, UserRound } from 'lucide-react'
 import { getTranslations } from 'next-intl/server'
 import type { Locale } from '@/lib/i18n'
-import { circuitBestSeason, circuitSeasonLabels } from '@/lib/circuit-seasons'
+import { circuitSeasonInfo, circuitSeasonTexts } from '@/lib/circuit-seasons'
 
 type Props = {
   duration: { minDays: number; maxDays: number } | null
@@ -14,7 +14,8 @@ type Props = {
 /** Bandeau des repères du circuit, posé à cheval sur le bas du hero. */
 export async function CircuitFacts({ duration, dayCount, stops, slug, locale }: Props) {
   const t = await getTranslations('circuitPage')
-  const seasonLabels = circuitSeasonLabels(locale)
+  const seasonTitle = circuitSeasonTexts(locale).title
+  const season = circuitSeasonInfo(slug, locale)
   const facts = [
     duration
       ? {
@@ -28,7 +29,7 @@ export async function CircuitFacts({ duration, dayCount, stops, slug, locale }: 
     stops.length > 1 ? { icon: Route, label: t('stops'), value: t('stopsValue', { count: stops.length }) } : null,
     stops.length > 1 ? { icon: MapPinned, label: t('route'), value: `${stops[0]} → ${stops[stops.length - 1]}`, wide: true } : null,
     { icon: UserRound, label: t('formula'), value: t('formulaValue'), wide: true },
-    { icon: CloudSun, label: seasonLabels.title, value: seasonLabels.full[circuitBestSeason(slug)], wide: true },
+    { icon: CloudSun, label: seasonTitle, value: season.label, detail: season.why, wide: true },
   ].filter((fact): fact is NonNullable<typeof fact> => fact !== null)
 
   return (
@@ -47,7 +48,10 @@ export async function CircuitFacts({ duration, dayCount, stops, slug, locale }: 
               </span>
               {fact.label}
             </dt>
-            <dd className="mt-1 text-[0.95rem] leading-snug text-ink md:text-base">{fact.value}</dd>
+            <dd className="mt-1 text-[0.95rem] leading-snug text-ink md:text-base">
+              {fact.value}
+              {'detail' in fact && fact.detail && <span className="mt-1 block text-[0.8rem] leading-snug text-ink/65">{fact.detail}</span>}
+            </dd>
           </div>
         ))}
       </dl>
