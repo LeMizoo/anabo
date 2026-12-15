@@ -1,106 +1,79 @@
 import type { Locale } from './i18n'
 
 /**
- * Période conseillée de chaque circuit (choix de Vonjy, 15/12/2026), avec sa raison.
- * Les repères de couleur (`marks`) : DRY = saison sèche (avril à octobre) ; RAINY = saison des pluies (novembre à mars) ;
- * YEAR_DRY = toute l'année, surtout en saison sèche (pluies estompées) ; YEAR = les deux saisons ou une période à cheval.
- * Un circuit absent de la liste est présenté « Idéal toute l'année », sans raison.
+ * « Quand partir » : TOUS les circuits se font toute l'année (choix de Vonjy, 15/12/2026) ; aucun n'est déconseillé.
+ * Chaque circuit a une note climat positive, fondée sur la page « Informations climat et météo » (Côte Est, Hautes Terres,
+ * Côte Ouest, Sud) et les précisions de Vonjy (cascade de la Lily, indris, RN7 goudronnée, oiseaux, naissances de lémuriens).
+ * Ne rien ajouter qui ne vienne pas de ces sources. `marks` : repères de couleur (YEAR = les deux saisons).
  */
 export type CircuitBestSeason = 'DRY' | 'RAINY' | 'YEAR_DRY' | 'YEAR'
 
 type L = Record<Locale, string>
 type SeasonInfo = { marks: CircuitBestSeason; label: L; why?: L }
 
-const DRY_LABEL: L = { fr: 'Idéal en saison sèche', en: 'Best in the dry season', it: 'Ideale nella stagione secca' }
-const YEAR_LABEL: L = { fr: 'Idéal toute l’année', en: 'Great all year', it: 'Ideale tutto l’anno' }
+const ALL_YEAR: L = { fr: 'Toute l’année', en: 'All year round', it: 'Tutto l’anno' }
+const year = (why: L): SeasonInfo => ({ marks: 'YEAR', label: ALL_YEAR, why })
 
 const CIRCUIT_SEASONS: Record<string, SeasonInfo> = {
-  // Ampefy et la cascade de la Lily
-  'ampefy-et-la-campagne': {
-    marks: 'YEAR',
-    label: YEAR_LABEL,
-    why: {
-      fr: 'Proche d’Antananarivo, et la cascade de la Lily est même plus spectaculaire en saison des pluies.',
-      en: 'Close to Antananarivo, and the Lily waterfall is even more spectacular in the rainy season.',
-      it: 'Vicino ad Antananarivo, e la cascata della Lily è ancora più spettacolare nella stagione delle piogge.',
-    },
-  },
-  // Andasibe et ses lémuriens
-  'lemuriens-et-circuit-vers-l-est': {
-    marks: 'YEAR',
-    label: YEAR_LABEL,
-    why: {
-      fr: 'Les indris sont visibles toute l’année ; les sentiers sont juste plus boueux de janvier à mars.',
-      en: 'Indris can be seen all year round; the trails are just muddier from January to March.',
-      it: 'Gli indri si vedono tutto l’anno; i sentieri sono solo più fangosi da gennaio a marzo.',
-    },
-  },
-  'baobab-et-tsingy': {
-    marks: 'DRY',
-    label: DRY_LABEL,
-    why: {
-      fr: 'En saison des pluies, les pistes vers Bekopaka et les Tsingy sont impraticables, voire fermées.',
-      en: 'In the rainy season, the tracks to Bekopaka and the Tsingy are impassable, or even closed.',
-      it: 'Nella stagione delle piogge le piste verso Bekopaka e gli Tsingy sono impraticabili, se non chiuse.',
-    },
-  },
-  // Circuit du Grand Sud
-  'voyage-hors-route-et-baobabs': {
-    marks: 'DRY',
-    label: DRY_LABEL,
-    why: {
-      fr: 'Le hors-piste devient impossible sous la pluie.',
-      en: 'Off-road driving becomes impossible in the rain.',
-      it: 'Il fuoristrada diventa impossibile sotto la pioggia.',
-    },
-  },
-  // Circuit nature et faune
-  'circuit-safari-en-voiture': {
-    marks: 'DRY',
-    label: DRY_LABEL,
-    why: {
-      fr: 'Pistes praticables, faune plus facile à observer, et naissances de lémuriens à partir de septembre.',
-      en: 'Passable tracks, wildlife easier to spot, and lemur births from September.',
-      it: 'Piste praticabili, fauna più facile da osservare e nascite dei lemuri da settembre.',
-    },
-  },
-  'cote-est-et-lemuriens': {
-    marks: 'YEAR',
-    label: { fr: 'Idéal de septembre à décembre', en: 'Best from September to December', it: 'Ideale da settembre a dicembre' },
-    why: {
-      fr: 'C’est la région la plus arrosée et la plus exposée aux cyclones de janvier à mars : à éviter à cette période.',
-      en: 'It is the wettest region and the most exposed to cyclones from January to March: best avoided then.',
-      it: 'È la regione più piovosa e più esposta ai cicloni da gennaio a marzo: meglio evitarla in quel periodo.',
-    },
-  },
-  'sud-et-rn7': {
-    marks: 'YEAR_DRY',
-    label: { fr: 'Toute l’année, surtout d’avril à octobre', en: 'All year, especially April to October', it: 'Tutto l’anno, soprattutto da aprile a ottobre' },
-    why: {
-      fr: 'La RN7 est goudronnée, donc praticable toute l’année, mais Isalo et Ranomafana sont bien meilleurs en saison sèche.',
-      en: 'The RN7 is paved, so it can be driven all year, but Isalo and Ranomafana are much better in the dry season.',
-      it: 'La RN7 è asfaltata, quindi percorribile tutto l’anno, ma Isalo e Ranomafana sono molto meglio nella stagione secca.',
-    },
-  },
-  'circuit-nord-et-nosibe': { marks: 'DRY', label: DRY_LABEL },
-  'birding-tour': {
-    marks: 'YEAR',
-    label: { fr: 'Idéal d’août à décembre', en: 'Best from August to December', it: 'Ideale da agosto a dicembre' },
-    why: {
-      fr: 'Les espèces endémiques sont présentes toute l’année, mais la reproduction et l’activité des oiseaux sont au maximum à cette période.',
-      en: 'Endemic species are present all year, but breeding and bird activity peak during this period.',
-      it: 'Le specie endemiche sono presenti tutto l’anno, ma la riproduzione e l’attività degli uccelli sono al massimo in questo periodo.',
-    },
-  },
-  'train-manakara': {
-    marks: 'DRY',
-    label: { fr: 'Idéal d’avril à novembre', en: 'Best from April to November', it: 'Ideale da aprile a novembre' },
-    why: {
-      fr: 'La ligne FCE est souvent perturbée par les pluies et les cyclones, avec des trains supprimés.',
-      en: 'The FCE line is often disrupted by rain and cyclones, with trains cancelled.',
-      it: 'La linea FCE è spesso disturbata da piogge e cicloni, con treni soppressi.',
-    },
-  },
+  // Ampefy et la cascade de la Lily (Hautes Terres)
+  'ampefy-et-la-campagne': year({
+    fr: 'Hautes Terres au climat tempéré : frais et sec d’avril à octobre ; de novembre à mars, les pluies modérées rendent la cascade de la Lily encore plus spectaculaire.',
+    en: 'Temperate Highlands: cool and dry from April to October; from November to March, moderate rains make the Lily waterfall even more spectacular.',
+    it: 'Altopiani dal clima temperato: fresco e secco da aprile a ottobre; da novembre a marzo le piogge moderate rendono la cascata della Lily ancora più spettacolare.',
+  }),
+  // Andasibe et ses lémuriens (forêt pluviale de l'Est)
+  'lemuriens-et-circuit-vers-l-est': year({
+    fr: 'Forêt pluviale chaude et humide, verdoyante toute l’année ; les indris s’observent en toute saison.',
+    en: 'Warm, humid rainforest, green all year round; indris can be seen in every season.',
+    it: 'Foresta pluviale calda e umida, verde tutto l’anno; gli indri si osservano in ogni stagione.',
+  }),
+  // Baobab et Tsingy (Côte Ouest : Morondava, Bekopaka)
+  'baobab-et-tsingy': year({
+    fr: 'Côte Ouest chaude et ensoleillée, avec peu de pluies tout au long de l’année ; d’avril à octobre, le ciel y est encore plus dégagé.',
+    en: 'Hot, sunny West Coast with little rain throughout the year; from April to October, the skies are even clearer.',
+    it: 'Costa Ovest calda e soleggiata, con poche piogge durante tutto l’anno; da aprile a ottobre il cielo è ancora più limpido.',
+  }),
+  // Circuit du Grand Sud (Sud semi-aride, Côte Ouest)
+  'voyage-hors-route-et-baobabs': year({
+    fr: 'Sud semi-aride et Côte Ouest : chaleur, soleil et très peu de pluies toute l’année.',
+    en: 'Semi-arid South and West Coast: heat, sunshine and very little rain all year round.',
+    it: 'Sud semi-arido e Costa Ovest: caldo, sole e pochissima pioggia tutto l’anno.',
+  }),
+  // Circuit nature et faune (Hautes Terres, Est, Sud)
+  'circuit-safari-en-voiture': year({
+    fr: 'Des Hautes Terres tempérées aux forêts pluviales de l’Est et au Sud ensoleillé : une grande variété de climats, et à partir de septembre, la saison des naissances de lémuriens.',
+    en: 'From the temperate Highlands to the eastern rainforests and the sunny South: a great variety of climates, and from September, the lemur birth season.',
+    it: 'Dagli Altopiani temperati alle foreste pluviali dell’Est e al Sud soleggiato: una grande varietà di climi e, da settembre, la stagione delle nascite dei lemuri.',
+  }),
+  // Côte Est et lémuriens (Côte Est, Sainte-Marie)
+  'cote-est-et-lemuriens': year({
+    fr: 'Climat tropical chaud toute l’année ; les pluies, plus fréquentes de décembre à mars, entretiennent des forêts luxuriantes.',
+    en: 'Warm tropical climate all year round; the rains, more frequent from December to March, keep the forests lush.',
+    it: 'Clima tropicale caldo tutto l’anno; le piogge, più frequenti da dicembre a marzo, mantengono le foreste rigogliose.',
+  }),
+  // Madagascar Sud et RN7 (Hautes Terres, Est, Sud)
+  'sud-et-rn7': year({
+    fr: 'La RN7 est goudronnée, praticable toute l’année : Hautes Terres fraîches et sèches d’avril à octobre, Sud chaud et ensoleillé en toute saison.',
+    en: 'The RN7 is paved and can be driven all year: cool, dry Highlands from April to October, a hot and sunny South in every season.',
+    it: 'La RN7 è asfaltata e percorribile tutto l’anno: Altopiani freschi e secchi da aprile a ottobre, Sud caldo e soleggiato in ogni stagione.',
+  }),
+  // Nord de Madagascar et Nosy Be (régions non décrites par la page climat : seulement le départ)
+  'circuit-nord-et-nosibe': year({
+    fr: 'Départ des Hautes Terres au climat tempéré, puis cap au nord vers les plages et les îles.',
+    en: 'Departure from the temperate Highlands, then north to the beaches and islands.',
+    it: 'Partenza dagli Altopiani dal clima temperato, poi rotta a nord verso spiagge e isole.',
+  }),
+  'birding-tour': year({
+    fr: 'Les espèces endémiques sont présentes toute l’année ; d’août à décembre, la saison de reproduction rend les oiseaux encore plus actifs.',
+    en: 'Endemic species are present all year round; from August to December, the breeding season makes the birds even more active.',
+    it: 'Le specie endemiche sono presenti tutto l’anno; da agosto a dicembre la stagione della riproduzione rende gli uccelli ancora più attivi.',
+  }),
+  // Train Manakara (Hautes Terres → Côte Est)
+  'train-manakara': year({
+    fr: 'Des Hautes Terres tempérées à la côte Est, chaude toute l’année ; les pluies y sont plus fréquentes de décembre à mars.',
+    en: 'From the temperate Highlands to the East Coast, warm all year round; rain is more frequent there from December to March.',
+    it: 'Dagli Altopiani temperati alla costa Est, calda tutto l’anno; lì le piogge sono più frequenti da dicembre a marzo.',
+  }),
 }
 
 export function isKnownCircuitSlug(slug: string) {
@@ -112,9 +85,9 @@ export function circuitBestSeason(slug: string): CircuitBestSeason {
 }
 
 const TITLES: Record<Locale, { title: string; note: string }> = {
-  fr: { title: 'Saison idéale', note: 'La pastille indique la période que je conseille pour chaque circuit ; sur la page du circuit, je vous explique pourquoi.' },
-  en: { title: 'Ideal season', note: 'The badge shows the period I recommend for each tour; on the tour page, I explain why.' },
-  it: { title: 'Stagione ideale', note: 'Il bollino indica il periodo che consiglio per ogni circuito; nella pagina del circuito ti spiego perché.' },
+  fr: { title: 'Quand partir', note: 'Tous mes circuits se font toute l’année ; sur chaque circuit, je vous décris le climat selon la saison.' },
+  en: { title: 'When to go', note: 'All my tours run all year round; on each tour, I describe the climate season by season.' },
+  it: { title: 'Quando partire', note: 'Tutti i miei circuiti si fanno tutto l’anno; su ogni circuito ti descrivo il clima stagione per stagione.' },
 }
 
 /** Titre du repère et phrase d'explication au-dessus des cartes. */
@@ -126,7 +99,7 @@ export function circuitSeasonTexts(locale: Locale) {
 export function circuitSeasonInfo(slug: string, locale: Locale) {
   const info = CIRCUIT_SEASONS[slug]
   const lang = (['fr', 'en', 'it'] as const).includes(locale) ? locale : 'fr'
-  return { marks: info?.marks ?? ('YEAR' as CircuitBestSeason), label: (info?.label ?? YEAR_LABEL)[lang], why: info?.why?.[lang] }
+  return { marks: info?.marks ?? ('YEAR' as CircuitBestSeason), label: (info?.label ?? ALL_YEAR)[lang], why: info?.why?.[lang] }
 }
 
 /** Pastille prête pour une carte de circuit. */

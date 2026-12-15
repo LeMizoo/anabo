@@ -78,18 +78,18 @@ export const PUBLIC_NEWS: PublicNewsItem[] = [
     href: '/tour-ideas',
     text: {
       fr: {
-        title: 'La saison idéale de chaque circuit',
-        body: 'Sur chaque circuit, je vous indique maintenant la période que je conseille, et pourquoi.',
+        title: 'Quand partir, circuit par circuit',
+        body: 'Tous mes circuits se font toute l’année ; sur chacun, je vous décris maintenant le climat selon la saison.',
         link: 'Voir les circuits',
       },
       en: {
-        title: 'The ideal season for each tour',
-        body: 'On every tour, I now show the period I recommend, and why.',
+        title: 'When to go, tour by tour',
+        body: 'All my tours run all year round; on each one, I now describe the climate season by season.',
         link: 'See the tours',
       },
       it: {
-        title: 'La stagione ideale per ogni circuito',
-        body: 'Su ogni circuito ora ti indico il periodo che consiglio, e perché.',
+        title: 'Quando partire, circuito per circuito',
+        body: 'Tutti i miei circuiti si fanno tutto l’anno; su ognuno ora ti descrivo il clima stagione per stagione.',
         link: 'Vedi i circuiti',
       },
     },

@@ -159,7 +159,7 @@ export default async function TourIdeasPage({ params }: Props) {
         />
       ) : null}
 
-      {/* La pastille de saison indique la période conseillée ; la raison est sur la page du circuit */}
+      {/* Tous les circuits se font toute l'année ; le climat de chaque saison est décrit sur la page du circuit */}
       <p className="container-custom mx-auto mt-10 flex max-w-3xl items-start justify-center gap-2 text-center text-sm leading-6 text-ink/70 lg:mt-14">
         <CircuitSeasonMarks season="YEAR" className="mt-1.5 shrink-0" />
         <span>{circuitSeasonTexts(locale).note}</span>
