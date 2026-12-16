@@ -33,7 +33,8 @@ import { SHORT_ESCAPES, SHORT_ESCAPES_NOTE, type ShortEscape } from '@/lib/short
  * (adresse contenant « photo »), puis tous les autres, nouveaux circuits compris, dans l'ordre de Sanity ;
  * le voyage sur mesure et les idées sans page ferment la liste.
  */
-const CLASSIC_SLUGS = ['sud-et-rn7', 'cote-est-et-lemuriens', 'baobab-et-tsingy', 'circuit-nord-et-nosibe']
+// Ampefy, Andasibe et Grand Sud ajoutés aux classiques (précision de Vonjy du 16/12/2026).
+const CLASSIC_SLUGS = ['sud-et-rn7', 'cote-est-et-lemuriens', 'baobab-et-tsingy', 'circuit-nord-et-nosibe', 'ampefy-et-la-campagne', 'lemuriens-et-circuit-vers-l-est', 'voyage-hors-route-et-baobabs']
 const beyondRank = (tour: { slug: string; pageType: string; isCurated?: boolean }) =>
   tour.slug === 'birding-tour' ? 0 : /photo/i.test(tour.slug) ? 1 : tour.pageType === 'custom-trip' || tour.isCurated ? 3 : 2
 /*
@@ -41,7 +42,8 @@ const beyondRank = (tour: { slug: string; pageType: string; isCurated?: boolean 
  * chaque offre suit la carte de son premier circuit (sinon fin de « Classic tours ») ; les escapades ferment leur
  * groupe (avant le sur mesure). La dernière ligne de chaque groupe est centrée.
  */
-const TOUR_IDEAS_ESCAPE_GROUP: Record<string, 'classic' | 'beyond'> = { 'hauts-plateaux-artisanat': 'classic' }
+// Groupe d'une escapade (par défaut « beyond ») : toutes dans « Beyond the classic » pour équilibrer (9 + 8 cartes).
+const TOUR_IDEAS_ESCAPE_GROUP: Record<string, 'classic' | 'beyond'> = {}
 const CELL = 'w-full md:w-[calc((100%-2rem)/2)] lg:w-[calc((100%-4rem)/3)]'
 type Entry = { type: 'tour'; tour: TourIdea; index: number } | { type: 'promo'; promo: ActivePromotion } | { type: 'escape'; escape: ShortEscape }
 
