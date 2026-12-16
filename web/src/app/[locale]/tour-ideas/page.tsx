@@ -32,11 +32,8 @@ import { bestPromotionFor, getActivePromotions, getMarketingSettings, promotionB
 const CLASSIC_SLUGS = ['sud-et-rn7', 'cote-est-et-lemuriens', 'baobab-et-tsingy', 'circuit-nord-et-nosibe']
 const beyondRank = (tour: { slug: string; pageType: string; isCurated?: boolean }) =>
   tour.slug === 'birding-tour' ? 0 : /photo/i.test(tour.slug) ? 1 : tour.pageType === 'custom-trip' || tour.isCurated ? 3 : 2
-const GROUP_TITLES = {
-  fr: { classic: 'Les circuits classiques', beyond: 'Au-delà des classiques' },
-  en: { classic: 'Classic tours', beyond: 'Beyond the classic' },
-  it: { classic: 'I circuiti classici', beyond: 'Oltre i classici' },
-}
+// Titres gardés en anglais dans toutes les langues (choix de Vonjy du 16/12/2026).
+const GROUP_TITLES = { classic: 'Classic tours', beyond: 'Beyond the classic' }
 
 type Props = {
   params: Promise<{ locale: string }>
@@ -138,8 +135,8 @@ export default async function TourIdeasPage({ params }: Props) {
     .sort((a, b) => beyondRank(a.tour) - beyondRank(b.tour) || a.i - b.i)
     .map(({ tour }) => tour)
   const groups = [
-    { id: 'classic-tours', title: GROUP_TITLES[locale].classic, items: classicTours },
-    { id: 'beyond-the-classic', title: GROUP_TITLES[locale].beyond, items: beyondTours },
+    { id: 'classic-tours', title: GROUP_TITLES.classic, items: classicTours },
+    { id: 'beyond-the-classic', title: GROUP_TITLES.beyond, items: beyondTours },
   ].filter((group) => group.items.length > 0)
   const tc = await getTranslations('circuitPage')
   const [promotions, marketing] = await Promise.all([getActivePromotions(locale), getMarketingSettings()])
@@ -192,7 +189,7 @@ export default async function TourIdeasPage({ params }: Props) {
       {groups.map((group, groupIndex) => (
         <section key={group.id} id={group.id} aria-labelledby={`${group.id}-title`} className={`scroll-mt-28 ${groupIndex === 0 ? 'mt-10' : 'mt-20'}`}>
           <h2 id={`${group.id}-title`} className={`container-custom mx-auto text-center font-light text-ink ${titleSizeClass('lg')}`}>
-            <AccentTitle text={titleCase(group.title, locale)} />
+            <AccentTitle text={group.title} />
           </h2>
       <div className="container-custom mx-auto mt-8 grid gap-x-8 gap-y-14 md:grid-cols-2 lg:grid-cols-3">
         {group.items.map((tour, itemIndex) => {
