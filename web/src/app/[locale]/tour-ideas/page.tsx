@@ -23,6 +23,21 @@ import { getPublicCircuitDurations } from '@/lib/circuit-duration-actions'
 import { circuitDurationRange } from '@/lib/duration-range'
 import { bestPromotionFor, getActivePromotions, getMarketingSettings, promotionBadge } from '@/lib/marketing'
 
+/*
+ * Deux groupes de circuits (demande de Vonjy du 16/12/2026) :
+ * « Classic tours » dans cet ordre, puis « Beyond the classic » : Birding, puis un circuit photo s'il existe
+ * (adresse contenant « photo »), puis tous les autres, nouveaux circuits compris, dans l'ordre de Sanity ;
+ * le voyage sur mesure et les idées sans page ferment la liste.
+ */
+const CLASSIC_SLUGS = ['sud-et-rn7', 'cote-est-et-lemuriens', 'baobab-et-tsingy', 'circuit-nord-et-nosibe']
+const beyondRank = (tour: { slug: string; pageType: string; isCurated?: boolean }) =>
+  tour.slug === 'birding-tour' ? 0 : /photo/i.test(tour.slug) ? 1 : tour.pageType === 'custom-trip' || tour.isCurated ? 3 : 2
+const GROUP_TITLES = {
+  fr: { classic: 'Les circuits classiques', beyond: 'Au-delà des classiques' },
+  en: { classic: 'Classic tours', beyond: 'Beyond the classic' },
+  it: { classic: 'I circuiti classici', beyond: 'Oltre i classici' },
+}
+
 type Props = {
   params: Promise<{ locale: string }>
 }
@@ -116,6 +131,16 @@ export default async function TourIdeasPage({ params }: Props) {
       isCurated: true,
     }))
   const tours = [...sanityTours, ...curatedTours]
+  const classicTours = CLASSIC_SLUGS.map((slug) => tours.find((tour) => tour.slug === slug)).filter((tour): tour is TourIdea => !!tour)
+  const beyondTours = tours
+    .filter((tour) => !CLASSIC_SLUGS.includes(tour.slug))
+    .map((tour, i) => ({ tour, i }))
+    .sort((a, b) => beyondRank(a.tour) - beyondRank(b.tour) || a.i - b.i)
+    .map(({ tour }) => tour)
+  const groups = [
+    { id: 'classic-tours', title: GROUP_TITLES[locale].classic, items: classicTours },
+    { id: 'beyond-the-classic', title: GROUP_TITLES[locale].beyond, items: beyondTours },
+  ].filter((group) => group.items.length > 0)
   const tc = await getTranslations('circuitPage')
   const [promotions, marketing] = await Promise.all([getActivePromotions(locale), getMarketingSettings()])
   const slideshow = marketing.cardSlideshow || {}
@@ -164,8 +189,14 @@ export default async function TourIdeasPage({ params }: Props) {
         <CircuitSeasonMarks season="YEAR" className="mt-1.5 shrink-0" />
         <span>{circuitSeasonTexts(locale).note}</span>
       </p>
+      {groups.map((group, groupIndex) => (
+        <section key={group.id} id={group.id} aria-labelledby={`${group.id}-title`} className={`scroll-mt-28 ${groupIndex === 0 ? 'mt-10' : 'mt-20'}`}>
+          <h2 id={`${group.id}-title`} className={`container-custom mx-auto text-center font-light text-ink ${titleSizeClass('lg')}`}>
+            <AccentTitle text={titleCase(group.title, locale)} />
+          </h2>
       <div className="container-custom mx-auto mt-8 grid gap-x-8 gap-y-14 md:grid-cols-2 lg:grid-cols-3">
-        {tours.map((tour, index) => {
+        {group.items.map((tour, itemIndex) => {
+          const index = groupIndex === 0 ? itemIndex : classicTours.length + itemIndex
           const stops = getTourRouteStops(tour)
           const routeUrls = stops ? getRouteMapUrls(stops) : null
           const cardHref = tour.isCurated ? `/${locale}/contact` : `/${locale}/${tour.slug}`
@@ -239,6 +270,8 @@ export default async function TourIdeasPage({ params }: Props) {
           )
         })}
       </div>
+        </section>
+      ))}
 
       {/* Renvoi vers la FAQ complète (page /faq, gérée dans Sanity). */}
       <section className="container-custom mx-auto mt-14 max-w-4xl">

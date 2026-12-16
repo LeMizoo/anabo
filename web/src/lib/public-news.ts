@@ -21,6 +21,16 @@ export const PUBLIC_NEWS_EVENT = 'anabo-public-news'
 
 export const PUBLIC_NEWS: PublicNewsItem[] = [
   {
+    id: 'circuits-classiques-et-au-dela',
+    date: '2026-12-16',
+    href: '/tour-ideas',
+    text: {
+      fr: { title: 'Classiques et au-delà', body: 'Mes circuits sont maintenant rangés en deux familles : les grands classiques de Madagascar, puis les voyages qui sortent des sentiers battus.', link: 'Voir les circuits' },
+      en: { title: 'Classics and beyond', body: 'My tours are now arranged in two families: the great Madagascar classics, then the journeys off the beaten track.', link: 'See the tours' },
+      it: { title: 'Classici e oltre', body: 'I miei circuiti sono ora divisi in due famiglie: i grandi classici del Madagascar, poi i viaggi fuori dai sentieri battuti.', link: 'Vedi i circuiti' },
+    },
+  },
+  {
     id: 'parcs-nationaux-mnp',
     date: '2026-12-16',
     href: '/tour-ideas',
