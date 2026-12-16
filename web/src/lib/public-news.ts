@@ -21,6 +21,16 @@ export const PUBLIC_NEWS_EVENT = 'anabo-public-news'
 
 export const PUBLIC_NEWS: PublicNewsItem[] = [
   {
+    id: 'saison-verte-sans-saison-morte',
+    date: '2026-12-16',
+    href: '/tour-ideas',
+    text: {
+      fr: { title: 'Pas de saison morte', body: 'Pour chaque circuit, je vous indique sa période idéale et ses atouts en saison verte, de novembre à mars.', link: 'Voir les circuits' },
+      en: { title: 'No off-season', body: 'For each tour, I show you its ideal period and its highlights in the green season, from November to March.', link: 'See the tours' },
+      it: { title: 'Nessuna bassa stagione', body: 'Per ogni circuito ti indico il periodo ideale e i suoi punti di forza nella stagione verde, da novembre a marzo.', link: 'Vedi i circuiti' },
+    },
+  },
+  {
     id: 'appelez-moi-ecrivez-moi',
     date: '2026-12-15',
     href: '/contact',

@@ -2,6 +2,7 @@ import type { Locale } from './i18n'
 
 /**
  * « Quand partir » : TOUS les circuits peuvent se faire toute l'année (choix de Vonjy, 15/12/2026) ; aucun n'est déconseillé.
+ * Pas de saison morte (16/12/2026) : chaque libellé donne la période idéale ET un atout de la saison verte (novembre à mars), tiré des notes climat.
  * Chaque circuit a sa période idéale (`label`, libellés de Vonjy) et une note climat positive (`why`), fondée sur la page « Informations climat et météo » (Côte Est, Hautes Terres,
  * Côte Ouest, Sud) et les précisions de Vonjy (cascade de la Lily, indris, RN7 goudronnée, oiseaux, naissances de lémuriens).
  * Ne rien ajouter qui ne vienne pas de ces sources. `marks` : repères de couleur (YEAR = les deux saisons).
@@ -22,54 +23,54 @@ const CIRCUIT_SEASONS: Record<string, SeasonInfo> = {
     it: 'Altopiani dal clima temperato: fresco e secco da aprile a ottobre; con le piogge della stagione calda, la cascata della Lily è al massimo della sua potenza da dicembre a marzo.',
   }),
   // Andasibe et ses lémuriens (forêt pluviale de l'Est)
-  'lemuriens-et-circuit-vers-l-est': entry('YEAR', { fr: 'Idéal toute l’année, de préférence d’avril à décembre', en: 'Great all year, preferably from April to December', it: 'Ideale tutto l’anno, preferibilmente da aprile a dicembre' }, {
+  'lemuriens-et-circuit-vers-l-est': entry('YEAR', { fr: 'Idéal toute l’année, forêt verdoyante et indris en toute saison', en: 'Great all year, green forest and indris in every season', it: 'Ideale tutto l’anno, foresta verde e indri in ogni stagione' }, {
     fr: 'Forêt pluviale chaude et humide, verdoyante toute l’année ; les indris s’observent en toute saison.',
     en: 'Warm, humid rainforest, green all year round; indris can be seen in every season.',
     it: 'Foresta pluviale calda e umida, verde tutto l’anno; gli indri si osservano in ogni stagione.',
   }),
   // Baobab et Tsingy (Côte Ouest : Morondava, Bekopaka)
-  'baobab-et-tsingy': entry('DRY', { fr: 'Idéal de mai à octobre', en: 'Best from May to October', it: 'Ideale da maggio a ottobre' }, {
+  'baobab-et-tsingy': entry('YEAR', { fr: 'Idéal de mai à octobre ; en saison verte, Côte Ouest chaude et peu pluvieuse', en: 'Best from May to October; in the green season, a hot West Coast with little rain', it: 'Ideale da maggio a ottobre; nella stagione verde, Costa Ovest calda e poco piovosa' }, {
     fr: 'Côte Ouest chaude et ensoleillée, avec peu de pluies tout au long de l’année ; de mai à octobre, le ciel y est encore plus dégagé.',
     en: 'Hot, sunny West Coast with little rain throughout the year; from May to October, the skies are even clearer.',
     it: 'Costa Ovest calda e soleggiata, con poche piogge durante tutto l’anno; da maggio a ottobre il cielo è ancora più limpido.',
   }),
   // Circuit du Grand Sud (Sud semi-aride, Côte Ouest)
-  'voyage-hors-route-et-baobabs': entry('DRY', { fr: 'Idéal de mai à octobre', en: 'Best from May to October', it: 'Ideale da maggio a ottobre' }, {
+  'voyage-hors-route-et-baobabs': entry('YEAR', { fr: 'Idéal de mai à octobre ; en saison verte, soleil et très peu de pluies', en: 'Best from May to October; in the green season, sunshine and very little rain', it: 'Ideale da maggio a ottobre; nella stagione verde, sole e pochissima pioggia' }, {
     fr: 'Sud semi-aride et Côte Ouest : chaleur, soleil et très peu de pluies toute l’année.',
     en: 'Semi-arid South and West Coast: heat, sunshine and very little rain all year round.',
     it: 'Sud semi-arido e Costa Ovest: caldo, sole e pochissima pioggia tutto l’anno.',
   }),
   // Circuit nature et faune (Hautes Terres, Est, Sud)
-  'circuit-safari-en-voiture': entry('DRY', { fr: 'Idéal de mai à novembre', en: 'Best from May to November', it: 'Ideale da maggio a novembre' }, {
+  'circuit-safari-en-voiture': entry('YEAR', { fr: 'Idéal de mai à novembre ; en saison verte, forêts luxuriantes et Sud ensoleillé', en: 'Best from May to November; in the green season, lush forests and a sunny South', it: 'Ideale da maggio a novembre; nella stagione verde, foreste rigogliose e Sud soleggiato' }, {
     fr: 'Des Hautes Terres tempérées aux forêts pluviales de l’Est et au Sud ensoleillé : une grande variété de climats, et à partir de septembre, la saison des naissances de lémuriens.',
     en: 'From the temperate Highlands to the eastern rainforests and the sunny South: a great variety of climates, and from September, the lemur birth season.',
     it: 'Dagli Altopiani temperati alle foreste pluviali dell’Est e al Sud soleggiato: una grande varietà di climi e, da settembre, la stagione delle nascite dei lemuri.',
   }),
   // Côte Est et lémuriens (Côte Est, Sainte-Marie)
-  'cote-est-et-lemuriens': entry('YEAR', { fr: 'Idéal de septembre à décembre', en: 'Best from September to December', it: 'Ideale da settembre a dicembre' }, {
+  'cote-est-et-lemuriens': entry('YEAR', { fr: 'Idéal de septembre à décembre ; en saison verte, forêts luxuriantes', en: 'Best from September to December; in the green season, lush forests', it: 'Ideale da settembre a dicembre; nella stagione verde, foreste rigogliose' }, {
     fr: 'Climat tropical chaud toute l’année ; les pluies, plus fréquentes de décembre à mars, entretiennent des forêts luxuriantes.',
     en: 'Warm tropical climate all year round; the rains, more frequent from December to March, keep the forests lush.',
     it: 'Clima tropicale caldo tutto l’anno; le piogge, più frequenti da dicembre a marzo, mantengono le foreste rigogliose.',
   }),
   // Madagascar Sud et RN7 (Hautes Terres, Est, Sud)
-  'sud-et-rn7': entry('YEAR_DRY', { fr: 'Idéal d’avril à octobre, praticable toute l’année', en: 'Best from April to October, drivable all year', it: 'Ideale da aprile a ottobre, percorribile tutto l’anno' }, {
+  'sud-et-rn7': entry('YEAR', { fr: 'Idéal toute l’année : Hautes Terres d’avril à octobre, Sud ensoleillé en toute saison', en: 'Great all year: Highlands from April to October, a sunny South in every season', it: 'Ideale tutto l’anno: Altopiani da aprile a ottobre, Sud soleggiato in ogni stagione' }, {
     fr: 'La RN7 est goudronnée, praticable toute l’année : Hautes Terres fraîches et sèches d’avril à octobre, Sud chaud et ensoleillé en toute saison.',
     en: 'The RN7 is paved and can be driven all year: cool, dry Highlands from April to October, a hot and sunny South in every season.',
     it: 'La RN7 è asfaltata e percorribile tutto l’anno: Altopiani freschi e secchi da aprile a ottobre, Sud caldo e soleggiato in ogni stagione.',
   }),
   // Nord de Madagascar et Nosy Be (régions non décrites par la page climat : seulement le départ)
-  'circuit-nord-et-nosibe': entry('DRY', { fr: 'Idéal d’avril à octobre', en: 'Best from April to October', it: 'Ideale da aprile a ottobre' }, {
+  'circuit-nord-et-nosibe': entry('YEAR', { fr: 'Idéal d’avril à octobre, réalisable toute l’année', en: 'Best from April to October, possible all year round', it: 'Ideale da aprile a ottobre, fattibile tutto l’anno' }, {
     fr: 'Départ des Hautes Terres au climat tempéré, puis cap au nord vers les plages et les îles.',
     en: 'Departure from the temperate Highlands, then north to the beaches and islands.',
     it: 'Partenza dagli Altopiani dal clima temperato, poi rotta a nord verso spiagge e isole.',
   }),
-  'birding-tour': entry('YEAR', { fr: 'Idéal d’août à décembre', en: 'Best from August to December', it: 'Ideale da agosto a dicembre' }, {
+  'birding-tour': entry('YEAR', { fr: 'Idéal toute l’année, oiseaux encore plus actifs d’août à décembre', en: 'Great all year, birds even more active from August to December', it: 'Ideale tutto l’anno, uccelli ancora più attivi da agosto a dicembre' }, {
     fr: 'Les espèces endémiques sont présentes toute l’année ; d’août à décembre, la saison de reproduction rend les oiseaux encore plus actifs.',
     en: 'Endemic species are present all year round; from August to December, the breeding season makes the birds even more active.',
     it: 'Le specie endemiche sono presenti tutto l’anno; da agosto a dicembre la stagione della riproduzione rende gli uccelli ancora più attivi.',
   }),
   // Train Manakara (Hautes Terres → Côte Est)
-  'train-manakara': entry('DRY', { fr: 'Idéal d’avril à novembre', en: 'Best from April to November', it: 'Ideale da aprile a novembre' }, {
+  'train-manakara': entry('YEAR', { fr: 'Idéal d’avril à novembre ; en saison verte, côte Est chaude et luxuriante', en: 'Best from April to November; in the green season, a warm, lush East Coast', it: 'Ideale da aprile a novembre; nella stagione verde, costa Est calda e rigogliosa' }, {
     fr: 'Des Hautes Terres tempérées à la côte Est, chaude toute l’année ; les pluies y sont plus fréquentes de décembre à mars.',
     en: 'From the temperate Highlands to the East Coast, warm all year round; rain is more frequent there from December to March.',
     it: 'Dagli Altopiani temperati alla costa Est, calda tutto l’anno; lì le piogge sono più frequenti da dicembre a marzo.',
@@ -85,9 +86,9 @@ export function circuitBestSeason(slug: string): CircuitBestSeason {
 }
 
 const TITLES: Record<Locale, { title: string; note: string }> = {
-  fr: { title: 'Quand partir', note: 'Tous mes circuits peuvent se faire toute l’année ; je vous indique pour chacun la période idéale.' },
-  en: { title: 'When to go', note: 'All my tours can be done all year round; for each one, I show you the ideal period.' },
-  it: { title: 'Quando partire', note: 'Tutti i miei circuiti si possono fare tutto l’anno; per ognuno ti indico il periodo ideale.' },
+  fr: { title: 'Quand partir', note: 'Tous mes circuits peuvent se faire toute l’année, sans saison morte ; je vous indique pour chacun la période idéale et ses atouts en saison verte (de novembre à mars).' },
+  en: { title: 'When to go', note: 'All my tours can be done all year round, with no off-season; for each one, I show you the ideal period and its highlights in the green season (November to March).' },
+  it: { title: 'Quando partire', note: 'Tutti i miei circuiti si possono fare tutto l’anno, senza bassa stagione; per ognuno ti indico il periodo ideale e i suoi punti di forza nella stagione verde (da novembre a marzo).' },
 }
 
 /** Titre du repère et phrase d'explication au-dessus des cartes. */
