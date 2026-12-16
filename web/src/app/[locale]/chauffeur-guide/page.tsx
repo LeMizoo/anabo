@@ -57,6 +57,7 @@ const COPY = {
     escapesDays: 'Le programme jour par jour',
     escapesCta: 'Demander cette escapade',
     reviewsTitle: 'Ce que disent mes voyageurs',
+    reviewsTagline: 'Invités au départ, amis à la fin !',
     cta: 'Demander un devis',
     about: 'Mon parcours en détail',
   },
@@ -88,6 +89,7 @@ const COPY = {
     escapesDays: 'Day-by-day programme',
     escapesCta: 'Ask for this trip',
     reviewsTitle: 'What my travellers say',
+    reviewsTagline: 'Guests at the start, friends at the end!',
     cta: 'Request a quote',
     about: 'My story in detail',
   },
@@ -119,6 +121,7 @@ const COPY = {
     escapesDays: 'Il programma giorno per giorno',
     escapesCta: 'Chiedi questa fuga',
     reviewsTitle: 'Cosa dicono i miei viaggiatori',
+    reviewsTagline: 'Ospiti alla partenza, amici all’arrivo!',
     cta: 'Richiedi un preventivo',
     about: 'Il mio percorso in dettaglio',
   },
@@ -311,6 +314,7 @@ export default async function DriverGuidePage({ params }: Props) {
       <section id="avis-voyageurs" className="scroll-mt-24 py-14 md:py-20" aria-labelledby="reviews-title">
         <div className="container-custom">
           <h2 id="reviews-title" className="text-center text-[clamp(1.8rem,3.6vw,2.6rem)] font-light text-ink">{t.reviewsTitle}</h2>
+          <p className="mt-3 text-center font-accent text-lg italic text-ink/70">{t.reviewsTagline}</p>
           {reviews.length > 0 && (
             <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
               {reviews.map((review) => (

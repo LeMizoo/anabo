@@ -10,9 +10,9 @@ import { getApprovedCustomerTestimonials } from '@/lib/customer-testimonials'
 import { testimonialTranslation, type TestimonialTranslations } from '@/lib/testimonial-translation'
 
 const COPY = {
-  fr: { year: (y: number | string) => `Circuit de l’année ${y}`, promo: (badge: string, title: string) => `${badge} : ${title}`, promoCta: 'Découvrir l’offre', reviews: 'Ils ont fait ce circuit' },
-  en: { year: (y: number | string) => `Tour of the year ${y}`, promo: (badge: string, title: string) => `${badge}: ${title}`, promoCta: 'Discover the offer', reviews: 'They did this tour' },
-  it: { year: (y: number | string) => `Circuito dell’anno ${y}`, promo: (badge: string, title: string) => `${badge}: ${title}`, promoCta: 'Scopri l’offerta', reviews: 'Hanno fatto questo circuito' },
+  fr: { year: (y: number | string) => `Circuit de l’année ${y}`, promo: (badge: string, title: string) => `${badge} : ${title}`, promoCta: 'Découvrir l’offre', reviews: 'Ils ont fait ce circuit', reviewsTagline: 'Invités au départ, amis à la fin !' },
+  en: { year: (y: number | string) => `Tour of the year ${y}`, promo: (badge: string, title: string) => `${badge}: ${title}`, promoCta: 'Discover the offer', reviews: 'They did this tour', reviewsTagline: 'Guests at the start, friends at the end!' },
+  it: { year: (y: number | string) => `Circuito dell’anno ${y}`, promo: (badge: string, title: string) => `${badge}: ${title}`, promoCta: 'Scopri l’offerta', reviews: 'Hanno fatto questo circuito', reviewsTagline: 'Ospiti alla partenza, amici all’arrivo!' },
 }
 
 /** Pastille « Circuit de l’année » et offre en cours, sous les repères du circuit. */
@@ -69,6 +69,7 @@ export async function CircuitReviews({ slug, locale }: { slug: string; locale: L
   return (
     <section id="avis" className="container-custom scroll-mt-40 py-14 md:py-20" aria-labelledby="circuit-reviews-title">
       <h2 id="circuit-reviews-title" className="text-center text-[clamp(1.8rem,3.6vw,2.8rem)] font-light text-ink"><AccentTitle text={t.reviews} /></h2>
+      <p className="mt-3 text-center font-accent text-lg italic text-ink/70">{t.reviewsTagline}</p>
       <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         {reviews.map((review) => (
           <figure key={review._id} className="flex flex-col rounded-[2rem] border border-ink/10 bg-white p-7 shadow-[0_24px_50px_-36px_rgba(19,48,42,0.5)]">
