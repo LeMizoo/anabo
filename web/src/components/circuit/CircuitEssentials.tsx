@@ -34,7 +34,10 @@ const COPY = {
     cta: 'Demander un devis',
     terms: 'Détail du montant',
     parks: 'Parcs nationaux du circuit',
-    parksNote: 'Pages officielles de Madagascar National Parks, qui gère ces parcs.',
+    parksNote: 'Chiffres et pages officielles de Madagascar National Parks, qui gère ces parcs.',
+    lemurs: (n: number) => `${n} espèce${n > 1 ? 's' : ''} de lémuriens`,
+    birds: (n: number) => `${n} espèces d’oiseaux`,
+    unesco: 'Patrimoine mondial UNESCO',
     opensNew: '(nouvel onglet)',
   },
   en: {
@@ -57,7 +60,10 @@ const COPY = {
     cta: 'Request a quote',
     terms: 'What the amount includes',
     parks: 'National parks on this tour',
-    parksNote: 'Official pages of Madagascar National Parks, which manages these parks.',
+    parksNote: 'Figures and official pages from Madagascar National Parks, which manages these parks.',
+    lemurs: (n: number) => `${n} lemur species`,
+    birds: (n: number) => `${n} bird species`,
+    unesco: 'UNESCO World Heritage',
     opensNew: '(new tab)',
   },
   it: {
@@ -80,7 +86,10 @@ const COPY = {
     cta: 'Richiedi un preventivo',
     terms: 'Cosa comprende l’importo',
     parks: 'Parchi nazionali del circuito',
-    parksNote: 'Pagine ufficiali di Madagascar National Parks, che gestisce questi parchi.',
+    parksNote: 'Dati e pagine ufficiali di Madagascar National Parks, che gestisce questi parchi.',
+    lemurs: (n: number) => `${n} specie di lemuri`,
+    birds: (n: number) => `${n} specie di uccelli`,
+    unesco: 'Patrimonio mondiale UNESCO',
     opensNew: '(nuova scheda)',
   },
 }
@@ -181,13 +190,19 @@ export async function CircuitEssentials({ slug, locale, reviewsAnchor }: { slug:
               <Trees className="h-4 w-4 text-emerald-700" aria-hidden="true" />
               {t.parks}
             </p>
-            <ul className="mt-3 flex flex-wrap gap-2">
+            <ul className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
               {parks.map((park) => (
                 <li key={park.url}>
-                  <a href={park.url} target="_blank" rel="noopener" className="inline-flex items-center gap-1.5 rounded-full border border-ink/10 bg-cream/60 px-3 py-1.5 text-sm text-ink transition hover:border-accent/50 hover:text-accent">
-                    {park.name}
-                    <ExternalLink className="h-3.5 w-3.5 opacity-60" aria-hidden="true" />
-                    <span className="sr-only"> {t.opensNew}</span>
+                  <a href={park.url} target="_blank" rel="noopener" className="group flex h-full flex-col rounded-2xl border border-ink/10 bg-cream/60 px-4 py-3 transition hover:border-accent/50">
+                    <span className="flex items-center gap-1.5 text-sm font-semibold text-ink group-hover:text-accent">
+                      {park.name}
+                      <ExternalLink className="h-3.5 w-3.5 shrink-0 opacity-60" aria-hidden="true" />
+                      <span className="sr-only"> {t.opensNew}</span>
+                    </span>
+                    <span className="mt-1 text-[0.8rem] leading-5 text-ink/70">
+                      {[`${park.areaHa.toLocaleString(intlLocale(locale))} ha`, park.lemurs && t.lemurs(park.lemurs), park.birds && t.birds(park.birds)].filter(Boolean).join(' · ')}
+                    </span>
+                    {park.unesco && <span className="mt-1.5 self-start rounded-full bg-emerald-700/10 px-2 py-0.5 text-[0.7rem] font-semibold text-emerald-800">{t.unesco}</span>}
                   </a>
                 </li>
               ))}

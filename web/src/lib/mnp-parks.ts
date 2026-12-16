@@ -4,30 +4,35 @@
  * Par circuit : seulement les parcs cités dans ses textes Sanity comme étape ou visite.
  * La forêt de Kirindy (CNFEREF, privée) n'est pas Kirindy Mite : ne pas l'ajouter.
  * Ne rien ajouter sans vérifier l'adresse sur le site officiel.
+ * Chiffres (16/12/2026) repris tels quels des « Chiffres clés » de chaque page officielle : superficie en hectares
+ * (Sahamalaza : parc national seul), nombre d'espèces de lémuriens et d'oiseaux quand la page le donne,
+ * label Patrimoine mondial UNESCO quand la page l'annonce. Absent de la page = absent ici.
  */
 const MNP_BASE = 'https://parcs-madagascar.com/parc/'
 
+type ParkInfo = { name: string; slug: string; areaHa: number; lemurs?: number; birds?: number; unesco?: boolean }
+
 export const MNP_PARKS = {
-  analamazaotra: { name: 'Analamazaotra (Andasibe)', slug: 'analamazaotra' },
-  mantadia: { name: 'Mantadia', slug: 'mantadia' },
-  ankarafantsika: { name: 'Ankarafantsika', slug: 'ankarafantsika' },
-  isalo: { name: 'Isalo', slug: 'isalo-3' },
-  lokobe: { name: 'Lokobe', slug: 'lokobe' },
-  marojejy: { name: 'Marojejy', slug: 'marojejy' },
-  masoala: { name: 'Masoala', slug: 'masoala' },
-  mikea: { name: 'Mikea', slug: 'mikea' },
-  montagneDambre: { name: 'Montagne d’Ambre', slug: 'montagne-dambre' },
-  nosyHara: { name: 'Nosy Hara', slug: 'nosy-hara' },
-  nosyTanihely: { name: 'Nosy Tanikely', slug: 'nosy-tanihely' },
-  nosyVe: { name: 'Nosy Ve Androka', slug: 'nosy-ve-androka' },
-  ranomafana: { name: 'Ranomafana', slug: 'ranomafana' },
-  sahamalaza: { name: 'Sahamalaza – îles Radama', slug: 'sahamalaza-iles-radama' },
-  tsimanampesotse: { name: 'Tsimanampesotse', slug: 'tsimanampesotse' },
-  bemaraha: { name: 'Tsingy de Bemaraha', slug: 'tsingy-de-bemaraha' },
-  zombitse: { name: 'Zombitse-Vohibasia', slug: 'zombitse-vohibasia' },
-  ankarana: { name: 'Ankarana', slug: 'ankarana' },
-  andranomena: { name: 'Andranomena', slug: 'andranomena' },
-} as const
+  analamazaotra: { name: 'Analamazaotra (Andasibe)', slug: 'analamazaotra', areaHa: 874, lemurs: 14, birds: 108 },
+  mantadia: { name: 'Mantadia', slug: 'mantadia', areaHa: 15480, lemurs: 14, birds: 108 },
+  ankarafantsika: { name: 'Ankarafantsika', slug: 'ankarafantsika', areaHa: 136513, lemurs: 8, birds: 127, unesco: true },
+  isalo: { name: 'Isalo', slug: 'isalo-3', areaHa: 81540, lemurs: 7, birds: 77 },
+  lokobe: { name: 'Lokobe', slug: 'lokobe', areaHa: 862 },
+  marojejy: { name: 'Marojejy', slug: 'marojejy', areaHa: 60050, lemurs: 11, birds: 118, unesco: true },
+  masoala: { name: 'Masoala', slug: 'masoala', areaHa: 240000, lemurs: 10, birds: 102, unesco: true },
+  mikea: { name: 'Mikea', slug: 'mikea', areaHa: 184630, lemurs: 9, birds: 112, unesco: true },
+  montagneDambre: { name: 'Montagne d’Ambre', slug: 'montagne-dambre', areaHa: 30538 },
+  nosyHara: { name: 'Nosy Hara', slug: 'nosy-hara', areaHa: 125471 },
+  nosyTanihely: { name: 'Nosy Tanikely', slug: 'nosy-tanihely', areaHa: 340, lemurs: 2, birds: 19 },
+  nosyVe: { name: 'Nosy Ve Androka', slug: 'nosy-ve-androka', areaHa: 91445 },
+  ranomafana: { name: 'Ranomafana', slug: 'ranomafana', areaHa: 43550, lemurs: 14, birds: 125 },
+  sahamalaza: { name: 'Sahamalaza – îles Radama', slug: 'sahamalaza-iles-radama', areaHa: 26035, lemurs: 9 },
+  tsimanampesotse: { name: 'Tsimanampesotse', slug: 'tsimanampesotse', areaHa: 202525, unesco: true },
+  bemaraha: { name: 'Tsingy de Bemaraha', slug: 'tsingy-de-bemaraha', areaHa: 157710, unesco: true },
+  zombitse: { name: 'Zombitse-Vohibasia', slug: 'zombitse-vohibasia', areaHa: 36308, lemurs: 8 },
+  ankarana: { name: 'Ankarana', slug: 'ankarana', areaHa: 18225, lemurs: 10, birds: 113, unesco: true },
+  andranomena: { name: 'Andranomena', slug: 'andranomena', areaHa: 8170.8, lemurs: 7 },
+} satisfies Record<string, ParkInfo>
 
 type ParkKey = keyof typeof MNP_PARKS
 
@@ -44,5 +49,8 @@ const CIRCUIT_PARKS: Record<string, ParkKey[]> = {
 }
 
 export function circuitParks(slug: string) {
-  return (CIRCUIT_PARKS[slug] ?? []).map((key) => ({ name: MNP_PARKS[key].name, url: `${MNP_BASE}${MNP_PARKS[key].slug}/` }))
+  return (CIRCUIT_PARKS[slug] ?? []).map((key) => {
+    const park: ParkInfo = MNP_PARKS[key]
+    return { name: park.name, url: `${MNP_BASE}${park.slug}/`, areaHa: park.areaHa, lemurs: park.lemurs, birds: park.birds, unesco: park.unesco ?? false }
+  })
 }
