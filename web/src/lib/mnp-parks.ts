@@ -32,6 +32,11 @@ export const MNP_PARKS = {
   zombitse: { name: 'Zombitse-Vohibasia', slug: 'zombitse-vohibasia', areaHa: 36308, lemurs: 8 },
   ankarana: { name: 'Ankarana', slug: 'ankarana', areaHa: 18225, lemurs: 10, birds: 113, unesco: true },
   andranomena: { name: 'Andranomena', slug: 'andranomena', areaHa: 8170.8, lemurs: 7 },
+  // Ajoutés le 17/12/2026 (circuits « Bientôt ») ; la page d'Andringitra a l'adresse officielle « ankarafantsika-3 » (titre vérifié).
+  andringitra: { name: 'Andringitra', slug: 'ankarafantsika-3', areaHa: 31160, lemurs: 10 },
+  andohahela: { name: 'Andohahela', slug: 'andohahela', areaHa: 76140, lemurs: 14, birds: 129, unesco: true },
+  baieDeBaly: { name: 'Baie de Baly', slug: 'baie-de-baly', areaHa: 57418 },
+  namoroka: { name: 'Tsingy de Namoroka', slug: 'tsingy-de-namoroka', areaHa: 22227, lemurs: 9, birds: 102 },
 } satisfies Record<string, ParkInfo>
 
 type ParkKey = keyof typeof MNP_PARKS
@@ -45,6 +50,10 @@ const CIRCUIT_PARKS: Record<string, ParkKey[]> = {
   'voyage-hors-route-et-baobabs': ['ranomafana', 'isalo', 'zombitse', 'mikea', 'bemaraha'],
   'train-manakara': ['ranomafana'],
   'cote-est-et-lemuriens': ['analamazaotra', 'mantadia', 'ranomafana'],
+  'sud-sauvage-tsimanampesotse': ['tsimanampesotse'],
+  'andringitra-pic-boby': ['andringitra'],
+  'extreme-sud-est-andohahela': ['andohahela'],
+  'expedition-nord-ouest-baly-namoroka': ['baieDeBaly', 'namoroka'],
   'birding-tour': ['analamazaotra', 'mantadia', 'ankarafantsika', 'ranomafana', 'isalo', 'zombitse', 'nosyVe', 'tsimanampesotse'],
 }
 

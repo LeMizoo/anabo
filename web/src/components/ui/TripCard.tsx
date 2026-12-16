@@ -33,6 +33,8 @@ type Props = {
   promoBadge?: string | null
   /** Pastille « Circuit de l’année 2027 » */
   highlightBadge?: string | null
+  /** Pastille « Bientôt » (circuit en préparation) */
+  soonBadge?: string | null
   /** Période idéale du circuit (ligne sous la photo, avec repères de couleur) */
   seasonBadge?: { season: CircuitBestSeason; label: string; title: string } | null
 }
@@ -59,6 +61,7 @@ export function TripCard({
   slideshow,
   promoBadge,
   highlightBadge,
+  soonBadge,
   seasonBadge,
 }: Props) {
   const linkProps = external ? { target: '_blank', rel: 'noopener noreferrer' } : {}
@@ -86,8 +89,11 @@ export function TripCard({
         )}
         <span aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0B1F1A]/90 via-[#0B1F1A]/15 to-transparent" />
 
-        {(shownBadges.length > 0 || tagline || promoBadge || highlightBadge) && (
+        {(shownBadges.length > 0 || tagline || promoBadge || highlightBadge || soonBadge) && (
           <div className="absolute inset-x-4 top-4 z-[2] flex flex-wrap items-start gap-2">
+            {soonBadge && (
+              <span className="rounded-full bg-cream-light/95 px-3 py-1 text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-ink shadow-sm">{soonBadge}</span>
+            )}
             {highlightBadge && (
               <span className="rounded-full bg-ink px-3 py-1 text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-white">★ {highlightBadge}</span>
             )}

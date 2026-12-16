@@ -18,6 +18,7 @@ import { JotformWidget } from '@/components/pages/JotformWidget'
 import { SITE_URL } from '@/lib/site'
 import { SHORT_ESCAPES, SHORT_ESCAPES_NOTE } from '@/lib/short-escapes'
 import { EscapeCard } from '@/components/marketing/EscapeCard'
+import { COMING_SOON_LABEL, isComingSoon } from '@/lib/coming-soon'
 import { testimonialTranslation, type TestimonialTranslations } from '@/lib/testimonial-translation'
 import { QuoteRow } from '@/components/ui/QuoteRow'
 
@@ -270,7 +271,10 @@ export default async function DriverGuidePage({ params }: Props) {
                   <li key={circuit.slug}>
                     <Link href={`/${locale}/${circuit.slug}`} className="flex h-full items-center justify-between gap-3 rounded-2xl border border-ink/10 bg-white px-5 py-4 transition hover:-translate-y-0.5 hover:border-accent/40">
                       <span>
-                        <span className="block font-medium text-ink">{titleCase(circuit.title, locale)}</span>
+                        <span className="block font-medium text-ink">
+                          {titleCase(circuit.title, locale)}
+                          {isComingSoon(circuit.slug) && <span className="ml-2 rounded-full bg-cream px-2 py-0.5 align-middle text-[0.65rem] font-semibold uppercase tracking-wider text-ink/70">{COMING_SOON_LABEL[locale]}</span>}
+                        </span>
                         <span className="mt-1 flex items-center gap-2 text-xs text-ink/60">
                           <CircuitSeasonMarks season={season.marks} />
                           {season.label}

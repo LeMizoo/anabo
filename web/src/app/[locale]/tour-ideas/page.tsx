@@ -26,17 +26,18 @@ import { PromotionCard } from '@/components/marketing/PromotionsSection'
 import { EscapeCard } from '@/components/marketing/EscapeCard'
 import { fromSpecialPrice } from '@/lib/promo-pricing'
 import { SHORT_ESCAPES, SHORT_ESCAPES_NOTE, type ShortEscape } from '@/lib/short-escapes'
+import { COMING_SOON_LABEL, comingSoonRank, isComingSoon } from '@/lib/coming-soon'
 
 /*
  * Deux groupes de circuits (demande de Vonjy du 16/12/2026) :
  * « Classic tours » dans cet ordre, puis « Beyond the classic » : Birding, puis un circuit photo s'il existe
  * (adresse contenant « photo »), puis tous les autres, nouveaux circuits compris, dans l'ordre de Sanity ;
- * le voyage sur mesure et les idées sans page ferment la liste.
+ * les circuits « Bientôt » (src/lib/coming-soon.ts, par priorité) viennent ensuite ; le voyage sur mesure et les idées sans page ferment la liste.
  */
 // Ampefy, Andasibe et Grand Sud ajoutés aux classiques (précision de Vonjy du 16/12/2026).
 const CLASSIC_SLUGS = ['sud-et-rn7', 'cote-est-et-lemuriens', 'baobab-et-tsingy', 'circuit-nord-et-nosibe', 'ampefy-et-la-campagne', 'lemuriens-et-circuit-vers-l-est', 'voyage-hors-route-et-baobabs']
 const beyondRank = (tour: { slug: string; pageType: string; isCurated?: boolean }) =>
-  tour.slug === 'birding-tour' ? 0 : /photo/i.test(tour.slug) ? 1 : tour.pageType === 'custom-trip' || tour.isCurated ? 3 : 2
+  tour.slug === 'birding-tour' ? 0 : /photo/i.test(tour.slug) ? 1 : tour.pageType === 'custom-trip' || tour.isCurated ? 3 : comingSoonRank(tour.slug) >= 0 ? 2.5 + comingSoonRank(tour.slug) / 100 : 2
 /*
  * Offres du moment et escapades réparties dans les deux groupes (16/12/2026, pour équilibrer les grands écrans) :
  * chaque offre suit la carte de son premier circuit (sinon fin de « Classic tours ») ; les escapades ferment leur
@@ -274,6 +275,7 @@ export default async function TourIdeasPage({ params }: Props) {
               slideshow={{ interval: slideshow.interval || 4, showArrows: !!slideshow.showArrows, showDots: slideshow.showDots !== false, labels: slideLabels }}
               promoBadge={promo ? promotionBadge(promo, locale) : null}
               highlightBadge={ofYear?.circuitSlug === tour.slug ? yearLabel : null}
+              soonBadge={isComingSoon(tour.slug) ? COMING_SOON_LABEL[locale] : null}
               seasonBadge={tour.pageType === 'circuit' ? circuitSeasonBadge(tour.slug, locale) : null}
               tagline={tour.cardTagline}
               index={index}

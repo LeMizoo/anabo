@@ -21,6 +21,16 @@ export const PUBLIC_NEWS_EVENT = 'anabo-public-news'
 
 export const PUBLIC_NEWS: PublicNewsItem[] = [
   {
+    id: 'nouveaux-circuits-bientot',
+    date: '2026-12-17',
+    href: '/tour-ideas#beyond-the-classic',
+    text: {
+      fr: { title: 'Bientôt : 4 nouveaux circuits', body: 'Sud sauvage, Andringitra et le Pic Boby, l’extrême Sud-Est, la baie de Baly et Namoroka : je prépare leur programme, et vous pouvez déjà me demander un devis.', link: 'Découvrir Beyond the classic' },
+      en: { title: 'Coming soon: 4 new tours', body: 'Southern Wilderness, Andringitra and Pic Boby, the hidden Southeast, Baly Bay and Namoroka: I am preparing their programmes, and you can already ask me for a quote.', link: 'Discover Beyond the classic' },
+      it: { title: 'Prossimamente: 4 nuovi circuiti', body: 'Sud selvaggio, Andringitra e il Pic Boby, l’estremo Sud-Est, la baia di Baly e Namoroka: sto preparando i loro programmi, e puoi già chiedermi un preventivo.', link: 'Scopri Beyond the classic' },
+    },
+  },
+  {
     id: 'circuits-classiques-et-au-dela',
     date: '2026-12-16',
     href: '/tour-ideas',
