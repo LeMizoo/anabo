@@ -39,17 +39,20 @@ const CLASSIC_SLUGS = ['sud-et-rn7', 'cote-est-et-lemuriens', 'baobab-et-tsingy'
 const beyondRank = (tour: { slug: string; pageType: string; isCurated?: boolean }) =>
   tour.slug === 'birding-tour' ? 0 : /photo/i.test(tour.slug) ? 1 : tour.pageType === 'custom-trip' || tour.isCurated ? 3 : comingSoonRank(tour.slug) >= 0 ? 2.5 + comingSoonRank(tour.slug) / 100 : 2
 /*
- * Offres du moment et escapades réparties dans les deux groupes (16/12/2026, pour équilibrer les grands écrans) :
- * chaque offre suit la carte de son premier circuit (sinon fin de « Classic tours ») ; les escapades ferment leur
- * groupe (avant le sur mesure). La dernière ligne de chaque groupe est centrée.
+ * Offres du moment réparties dans les groupes (16/12/2026) : chaque offre suit la carte de son premier circuit
+ * (sinon fin de « Classic tours »). Les escapades ont leur propre groupe « Escapades » (17/12/2026), avec le texte
+ * de Vonjy. La dernière ligne de chaque groupe est centrée.
  */
-// Groupe d'une escapade (par défaut « beyond ») : toutes dans « Beyond the classic » pour équilibrer (9 + 8 cartes).
-const TOUR_IDEAS_ESCAPE_GROUP: Record<string, 'classic' | 'beyond'> = {}
+const ESCAPES_INTRO: Record<Locale, string> = {
+  fr: 'Pour les « Malaimisaraka », ou pour ceux qui viennent de terminer leur circuit avec moi ou avec une autre agence et qui ont encore quelques jours devant eux, j’ai spécialement créé ces « Escapades ».',
+  en: 'For the “Malaimisaraka”, or for those who have just finished their tour with me or with another agency and still have a few days available, I have specially created these “Escapades” for you.',
+  it: 'Per i «Malaimisaraka», o per chi ha appena finito il suo circuito con me o con un’altra agenzia e ha ancora qualche giorno a disposizione, ho creato apposta queste «Escapades».',
+}
 const CELL = 'w-full md:w-[calc((100%-2rem)/2)] lg:w-[calc((100%-4rem)/3)]'
 type Entry = { type: 'tour'; tour: TourIdea; index: number } | { type: 'promo'; promo: ActivePromotion } | { type: 'escape'; escape: ShortEscape }
 
 // Titres gardés en anglais dans toutes les langues (choix de Vonjy du 16/12/2026).
-const GROUP_TITLES = { classic: 'Classic tours', beyond: 'Beyond the classic' }
+const GROUP_TITLES = { classic: 'Classic tours', beyond: 'Beyond the classic', escapes: 'Escapades' }
 
 type Props = {
   params: Promise<{ locale: string }>
@@ -159,20 +162,17 @@ export default async function TourIdeasPage({ params }: Props) {
   let tourNumber = 0
   const buildEntries = (groupTours: TourIdea[], group: 'classic' | 'beyond'): Entry[] => {
     const entries: Entry[] = []
-    const escapes: Entry[] = SHORT_ESCAPES.filter((escape) => (TOUR_IDEAS_ESCAPE_GROUP[escape.id] || 'beyond') === group).map((escape) => ({ type: 'escape', escape }))
-    let escapesPlaced = false
     for (const tour of groupTours) {
-      if (!escapesPlaced && group === 'beyond' && beyondRank(tour) === 3) { entries.push(...escapes); escapesPlaced = true }
       entries.push({ type: 'tour', tour, index: tourNumber++ })
       for (const promo of promotions) if (promo.circuits[0] === tour.slug) entries.push({ type: 'promo', promo })
     }
     if (group === 'classic') for (const promo of promotions) if (!promo.circuits[0] || !shownSlugs.has(promo.circuits[0])) entries.push({ type: 'promo', promo })
-    if (!escapesPlaced) entries.push(...escapes)
     return entries
   }
   const groups = [
     { id: 'classic-tours', title: GROUP_TITLES.classic, entries: buildEntries(classicTours, 'classic') },
     { id: 'beyond-the-classic', title: GROUP_TITLES.beyond, entries: buildEntries(beyondTours, 'beyond') },
+    { id: 'escapades', title: GROUP_TITLES.escapes, intro: ESCAPES_INTRO[locale], entries: SHORT_ESCAPES.map((escape): Entry => ({ type: 'escape', escape })) },
   ].filter((group) => group.entries.length > 0)
   const slideshow = marketing.cardSlideshow || {}
   const slideshowOn = slideshow.enabled !== false
@@ -225,6 +225,9 @@ export default async function TourIdeasPage({ params }: Props) {
           <h2 id={`${group.id}-title`} className={`container-custom mx-auto text-center font-light text-ink ${titleSizeClass('lg')}`}>
             <AccentTitle text={group.title} />
           </h2>
+          {'intro' in group && group.intro && (
+            <p className="container-custom mx-auto mt-4 max-w-3xl text-center leading-7 text-ink/70">{group.intro}</p>
+          )}
       <div className="container-custom mx-auto mt-8 flex flex-wrap justify-center gap-x-8 gap-y-14">
         {group.entries.map((entry) => {
           if (entry.type === 'promo') {
@@ -237,7 +240,7 @@ export default async function TourIdeasPage({ params }: Props) {
           if (entry.type === 'escape') {
             return (
               <div key={`escape-${entry.escape.id}`} className={`${CELL} grid`}>
-                <EscapeCard escape={entry.escape} locale={locale} showLabel className="w-full" />
+                <EscapeCard escape={entry.escape} locale={locale} className="w-full" />
               </div>
             )
           }

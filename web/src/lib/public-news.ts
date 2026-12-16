@@ -21,6 +21,16 @@ export const PUBLIC_NEWS_EVENT = 'anabo-public-news'
 
 export const PUBLIC_NEWS: PublicNewsItem[] = [
   {
+    id: 'escapades-groupe',
+    date: '2026-12-17',
+    href: '/tour-ideas#escapades',
+    text: {
+      fr: { title: 'Escapades', body: 'Votre circuit est terminé et il vous reste quelques jours ? J’ai spécialement créé des Escapades pour vous, que vous ayez voyagé avec moi ou avec une autre agence.', link: 'Voir les Escapades' },
+      en: { title: 'Escapades', body: 'Your tour is over and you still have a few days? I have specially created Escapades for you, whether you travelled with me or with another agency.', link: 'See the Escapades' },
+      it: { title: 'Escapades', body: 'Il tuo circuito è finito e ti restano ancora alcuni giorni? Ho creato apposta delle Escapades per te, che tu abbia viaggiato con me o con un’altra agenzia.', link: 'Vedi le Escapades' },
+    },
+  },
+  {
     id: 'nouveaux-circuits-bientot',
     date: '2026-12-17',
     href: '/tour-ideas#beyond-the-classic',
