@@ -28,6 +28,10 @@ type Props = { params: Promise<{ locale: string }> }
  * Profil de Vonjy, chauffeur-guide (à la manière des profils de guides privés).
  * Tous les faits viennent de la page À propos (Sanity) et de l'accueil : ne rien ajouter sans source.
  */
+/** Institut où Vonjy a été formé et certifié (précision de Vonjy du 16/12/2026). */
+const INTH_NAME = 'Institut National de Tourisme et d’Hôtellerie'
+const INTH_URL = 'https://inthmadagascar.com/'
+
 const COPY = {
   fr: {
     meta: 'Vonjy, chauffeur-guide malgache certifié depuis 2007 : circuits privés et sur mesure à Madagascar, avis de voyageurs, véhicules entretenus, entreprise locale.',
@@ -36,7 +40,7 @@ const COPY = {
     subtitle: 'Chauffeur-guide malgache certifié depuis 2007',
     intro: 'Malgache, fier de mon pays et passionné de voyage, je suis guide et chauffeur-guide à Madagascar depuis 2007. Je propose des circuits privés et sur mesure, adaptés aux envies de chaque voyageur, qu’il s’agisse de photographie, de nature ou de culture. Toutes les images du site sont mes œuvres.',
     facts: [
-      { icon: 'award', label: 'Depuis 2007', text: 'Formé et certifié par plusieurs instituts de tourisme malgaches' },
+      { icon: 'award', label: 'Depuis 2007', text: 'Formé et certifié par l’INTH (Institut National de Tourisme et d’Hôtellerie)', link: { text: INTH_NAME, href: INTH_URL } },
       { icon: 'route', label: 'Expérience', text: 'Une solide expérience acquise auprès de différents tours opérateurs' },
       { icon: 'languages', label: 'Langues', text: 'Mon équipe parle malgache, français, anglais et italien' },
       { icon: 'badge', label: 'Entreprise locale', text: 'Une entreprise malgache : vous voyagez directement avec moi et mon équipe' },
@@ -70,7 +74,7 @@ const COPY = {
     subtitle: 'Certified Malagasy driver-guide since 2007',
     intro: 'Malagasy, proud of my country and passionate about travel, I have been a guide and driver-guide in Madagascar since 2007. I offer private, tailor-made tours suited to each traveller’s interests, whether photography, nature or culture. All the images on this site are my own work.',
     facts: [
-      { icon: 'award', label: 'Since 2007', text: 'Trained and certified by several Malagasy tourism institutes' },
+      { icon: 'award', label: 'Since 2007', text: 'Trained and certified by the INTH (Institut National de Tourisme et d’Hôtellerie)', link: { text: INTH_NAME, href: INTH_URL } },
       { icon: 'route', label: 'Experience', text: 'Solid experience gained with different tour operators' },
       { icon: 'languages', label: 'Languages', text: 'My team speaks Malagasy, French, English and Italian' },
       { icon: 'badge', label: 'Local business', text: 'A Malagasy company: you travel directly with my team and me' },
@@ -104,7 +108,7 @@ const COPY = {
     subtitle: 'Autista-guida malgascio certificato dal 2007',
     intro: 'Malgascio, orgoglioso del mio paese e appassionato di viaggi, sono guida e autista-guida in Madagascar dal 2007. Propongo tour privati e su misura, adattati ai desideri di ogni viaggiatore, che si tratti di fotografia, natura o cultura. Tutte le immagini del sito sono opera mia.',
     facts: [
-      { icon: 'award', label: 'Dal 2007', text: 'Formato e certificato da diversi istituti di turismo malgasci' },
+      { icon: 'award', label: 'Dal 2007', text: 'Formato e certificato dall’INTH (Institut National de Tourisme et d’Hôtellerie)', link: { text: INTH_NAME, href: INTH_URL } },
       { icon: 'route', label: 'Esperienza', text: 'Una solida esperienza maturata con vari tour operator' },
       { icon: 'languages', label: 'Lingue', text: 'Il mio team parla malgascio, francese, inglese e italiano' },
       { icon: 'badge', label: 'Impresa locale', text: 'Un’impresa malgascia: viaggi direttamente con me e il mio team' },
@@ -210,7 +214,19 @@ export default async function DriverGuidePage({ params }: Props) {
                       <Icon className="mt-0.5 h-5 w-5 shrink-0 text-accent" aria-hidden="true" />
                       <div>
                         <dt className="text-xs font-semibold uppercase tracking-wider text-ink/55">{fact.label}</dt>
-                        <dd className="mt-1 text-sm leading-5 text-ink">{fact.text}</dd>
+                        <dd className="mt-1 text-sm leading-5 text-ink">
+                          {fact.link && fact.text.includes(fact.link.text) ? (
+                            <>
+                              {fact.text.slice(0, fact.text.indexOf(fact.link.text))}
+                              <a href={fact.link.href} target="_blank" rel="noopener" className="underline decoration-ink/30 underline-offset-2 hover:text-accent hover:decoration-accent">
+                                {fact.link.text}
+                              </a>
+                              {fact.text.slice(fact.text.indexOf(fact.link.text) + fact.link.text.length)}
+                            </>
+                          ) : (
+                            fact.text
+                          )}
+                        </dd>
                       </div>
                     </div>
                   )
