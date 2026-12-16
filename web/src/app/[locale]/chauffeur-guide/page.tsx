@@ -3,7 +3,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { setRequestLocale } from 'next-intl/server'
-import { Award, BadgeCheck, Car, HeartHandshake, Languages, MapPinned, Quote, Route, Star, Users } from 'lucide-react'
+import { Award, BadgeCheck, Car, HeartHandshake, KeyRound, Languages, MapPinned, Quote, Route, ShieldCheck, Star, Users } from 'lucide-react'
 import { locales, type Locale } from '@/lib/i18n'
 import { pageAlternates } from '@/lib/seo'
 import { sanityClient } from '@/lib/sanity'
@@ -34,12 +34,14 @@ const COPY = {
     eyebrow: 'Votre chauffeur-guide à Madagascar',
     title: 'Vonjy',
     subtitle: 'Chauffeur-guide malgache certifié depuis 2007',
-    intro: 'Malgache, fier de mon pays et passionné de voyage, je suis guide et chauffeur-guide à Madagascar depuis 2007. Je propose des circuits privés et sur mesure, adaptés aux envies de chaque voyageur, qu’il s’agisse de photographie, de nature ou de culture.',
+    intro: 'Malgache, fier de mon pays et passionné de voyage, je suis guide et chauffeur-guide à Madagascar depuis 2007. Je propose des circuits privés et sur mesure, adaptés aux envies de chaque voyageur, qu’il s’agisse de photographie, de nature ou de culture. Toutes les images du site sont mes œuvres.',
     facts: [
       { icon: 'award', label: 'Depuis 2007', text: 'Formé et certifié par plusieurs instituts de tourisme malgaches' },
       { icon: 'route', label: 'Expérience', text: 'Une solide expérience acquise auprès de différents tours opérateurs' },
       { icon: 'languages', label: 'Langues', text: 'Mon équipe parle malgache, français, anglais et italien' },
       { icon: 'badge', label: 'Entreprise locale', text: 'Une entreprise malgache : vous voyagez directement avec moi et mon équipe' },
+      { icon: 'shield', label: 'Agréé par l’État', text: 'Guide touristique national, agréé par l’État' },
+      { icon: 'key', label: 'Assuré', text: 'Je loue mon propre 4x4 Land Cruiser vintage, assuré à tous les niveaux' },
     ],
     reviewsSummary: (avg: string, count: number) => `${avg}/5 sur ${count} avis de voyageurs`,
     whyTitle: 'Voyager avec une équipe locale',
@@ -58,6 +60,7 @@ const COPY = {
     escapesCta: 'Demander cette escapade',
     reviewsTitle: 'Ce que disent mes voyageurs',
     reviewsTagline: 'Invités au départ, amis à la fin !',
+    tripadvisor: (n: number) => `Excellent sur Tripadvisor, d’après ${n} avis`,
     cta: 'Demander un devis',
     about: 'Mon parcours en détail',
   },
@@ -66,12 +69,14 @@ const COPY = {
     eyebrow: 'Your driver-guide in Madagascar',
     title: 'Vonjy',
     subtitle: 'Certified Malagasy driver-guide since 2007',
-    intro: 'Malagasy, proud of my country and passionate about travel, I have been a guide and driver-guide in Madagascar since 2007. I offer private, tailor-made tours suited to each traveller’s interests, whether photography, nature or culture.',
+    intro: 'Malagasy, proud of my country and passionate about travel, I have been a guide and driver-guide in Madagascar since 2007. I offer private, tailor-made tours suited to each traveller’s interests, whether photography, nature or culture. All the images on this site are my own work.',
     facts: [
       { icon: 'award', label: 'Since 2007', text: 'Trained and certified by several Malagasy tourism institutes' },
       { icon: 'route', label: 'Experience', text: 'Solid experience gained with different tour operators' },
       { icon: 'languages', label: 'Languages', text: 'My team speaks Malagasy, French, English and Italian' },
       { icon: 'badge', label: 'Local business', text: 'A Malagasy company: you travel directly with my team and me' },
+      { icon: 'shield', label: 'State-approved', text: 'National tourist guide, approved by the State' },
+      { icon: 'key', label: 'Insured', text: 'I rent out my own vintage 4x4 Land Cruiser, insured at every level' },
     ],
     reviewsSummary: (avg: string, count: number) => `${avg}/5 from ${count} traveller reviews`,
     whyTitle: 'Travel with a local team',
@@ -90,6 +95,7 @@ const COPY = {
     escapesCta: 'Ask for this trip',
     reviewsTitle: 'What my travellers say',
     reviewsTagline: 'Guests at the start, friends at the end!',
+    tripadvisor: (n: number) => `Rated Excellent on Tripadvisor, based on ${n} reviews`,
     cta: 'Request a quote',
     about: 'My story in detail',
   },
@@ -98,12 +104,14 @@ const COPY = {
     eyebrow: 'Il tuo autista-guida in Madagascar',
     title: 'Vonjy',
     subtitle: 'Autista-guida malgascio certificato dal 2007',
-    intro: 'Malgascio, orgoglioso del mio paese e appassionato di viaggi, sono guida e autista-guida in Madagascar dal 2007. Propongo tour privati e su misura, adattati ai desideri di ogni viaggiatore, che si tratti di fotografia, natura o cultura.',
+    intro: 'Malgascio, orgoglioso del mio paese e appassionato di viaggi, sono guida e autista-guida in Madagascar dal 2007. Propongo tour privati e su misura, adattati ai desideri di ogni viaggiatore, che si tratti di fotografia, natura o cultura. Tutte le immagini del sito sono opera mia.',
     facts: [
       { icon: 'award', label: 'Dal 2007', text: 'Formato e certificato da diversi istituti di turismo malgasci' },
       { icon: 'route', label: 'Esperienza', text: 'Una solida esperienza maturata con vari tour operator' },
       { icon: 'languages', label: 'Lingue', text: 'Il mio team parla malgascio, francese, inglese e italiano' },
       { icon: 'badge', label: 'Impresa locale', text: 'Un’impresa malgascia: viaggi direttamente con me e il mio team' },
+      { icon: 'shield', label: 'Riconosciuto dallo Stato', text: 'Guida turistica nazionale, riconosciuta dallo Stato' },
+      { icon: 'key', label: 'Assicurato', text: 'Noleggio il mio 4x4 Land Cruiser d’epoca, assicurato a tutti i livelli' },
     ],
     reviewsSummary: (avg: string, count: number) => `${avg}/5 su ${count} recensioni di viaggiatori`,
     whyTitle: 'Viaggiare con un team locale',
@@ -122,12 +130,16 @@ const COPY = {
     escapesCta: 'Chiedi questa fuga',
     reviewsTitle: 'Cosa dicono i miei viaggiatori',
     reviewsTagline: 'Ospiti alla partenza, amici all’arrivo!',
+    tripadvisor: (n: number) => `Eccellente su Tripadvisor, in base a ${n} recensioni`,
     cta: 'Richiedi un preventivo',
     about: 'Il mio percorso in dettaglio',
   },
 }
 
-const ICONS = { award: Award, route: Route, languages: Languages, badge: BadgeCheck, map: MapPinned, heart: HeartHandshake, users: Users, car: Car } as const
+const ICONS = { award: Award, route: Route, languages: Languages, badge: BadgeCheck, map: MapPinned, heart: HeartHandshake, users: Users, car: Car, shield: ShieldCheck, key: KeyRound } as const
+
+/** Avis Tripadvisor (« Excellent », d'après l'ancienne page d'accueil, confirmé par Vonjy le 16/12/2026) : à mettre à jour quand le nombre change. */
+const TRIPADVISOR_REVIEWS = 8
 const intlLocale = (locale: Locale) => (locale === 'en' ? 'en-GB' : locale === 'it' ? 'it-IT' : 'fr-FR')
 
 type StudioReview = { _id: string; authorName: string; authorCountry?: string; content: string; translations?: TestimonialTranslations; rating?: number; date?: string }
@@ -336,6 +348,10 @@ export default async function DriverGuidePage({ params }: Props) {
           )}
         </div>
         <div className="mt-6">
+          <p className="mb-4 text-center text-sm font-semibold text-ink/70">
+            <Star className="mr-1.5 inline h-4 w-4 -translate-y-px fill-[#E9B949] text-[#E9B949]" aria-hidden="true" />
+            {t.tripadvisor(TRIPADVISOR_REVIEWS)}
+          </p>
           <JotformWidget />
         </div>
       </section>
