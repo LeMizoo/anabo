@@ -58,11 +58,11 @@ const CIRCUIT_SEASONS: Record<string, SeasonInfo> = {
     en: 'The RN7 is paved and can be driven all year: cool, dry Highlands from April to October, a hot and sunny South in every season.',
     it: 'La RN7 è asfaltata e percorribile tutto l’anno: Altopiani freschi e secchi da aprile a ottobre, Sud caldo e soleggiato in ogni stagione.',
   }),
-  // Nord de Madagascar et Nosy Be (régions non décrites par la page climat : seulement le départ)
-  'circuit-nord-et-nosibe': entry('YEAR', { fr: 'Idéal d’avril à octobre, réalisable toute l’année', en: 'Best from April to October, possible all year round', it: 'Ideale da aprile a ottobre, fattibile tutto l’anno' }, {
-    fr: 'Départ des Hautes Terres au climat tempéré, puis cap au nord vers les plages et les îles.',
-    en: 'Departure from the temperate Highlands, then north to the beaches and islands.',
-    it: 'Partenza dagli Altopiani dal clima temperato, poi rotta a nord verso spiagge e isole.',
+  // Nord de Madagascar et Nosy Be (précisions de Vonjy du 16/12/2026 : saison sèche d'avril à novembre, offre balnéaire de Nosy Be)
+  'circuit-nord-et-nosibe': entry('YEAR', { fr: 'Idéal d’avril à novembre, réalisable toute l’année', en: 'Best from April to November, possible all year round', it: 'Ideale da aprile a novembre, fattibile tutto l’anno' }, {
+    fr: 'Au Nord, la période la plus favorable est la saison sèche, généralement d’avril à novembre ; à Nosy Be, plages magnifiques, plongée sous-marine et excursions vers les îles environnantes.',
+    en: 'In the North, the most favourable period is the dry season, generally from April to November; in Nosy Be, beautiful beaches, scuba diving and excursions to the surrounding islands.',
+    it: 'Al Nord, il periodo più favorevole è la stagione secca, generalmente da aprile a novembre; a Nosy Be, spiagge magnifiche, immersioni subacquee ed escursioni verso le isole vicine.',
   }),
   'birding-tour': entry('YEAR', { fr: 'Idéal toute l’année, oiseaux encore plus actifs d’août à décembre', en: 'Great all year, birds even more active from August to December', it: 'Ideale tutto l’anno, uccelli ancora più attivi da agosto a dicembre' }, {
     fr: 'Les espèces endémiques sont présentes toute l’année ; d’août à décembre, la saison de reproduction rend les oiseaux encore plus actifs.',
