@@ -1,11 +1,12 @@
 import Image from 'next/image'
 import Link from 'next/link'
-import { Check, Star, X } from 'lucide-react'
+import { Check, ExternalLink, Star, Trees, X } from 'lucide-react'
 import type { Locale } from '@/lib/i18n'
 import { circuitFromPrice } from '@/lib/promo-pricing'
 import { formatAmount } from '@/lib/payment-settings'
 import { getReviewStats } from '@/lib/review-stats'
 import { QuoteRow } from '@/components/ui/QuoteRow'
+import { circuitParks } from '@/lib/mnp-parks'
 
 /*
  * Fiche claire d'un circuit : prix « à partir de », ce qui est inclus et ce qui ne l'est pas,
@@ -32,6 +33,9 @@ const COPY = {
     guideLink: 'Voir mon profil',
     cta: 'Demander un devis',
     terms: 'Détail du montant',
+    parks: 'Parcs nationaux du circuit',
+    parksNote: 'Pages officielles de Madagascar National Parks, qui gère ces parcs.',
+    opensNew: '(nouvel onglet)',
   },
   en: {
     eyebrow: 'Tour at a glance',
@@ -52,6 +56,9 @@ const COPY = {
     guideLink: 'See my profile',
     cta: 'Request a quote',
     terms: 'What the amount includes',
+    parks: 'National parks on this tour',
+    parksNote: 'Official pages of Madagascar National Parks, which manages these parks.',
+    opensNew: '(new tab)',
   },
   it: {
     eyebrow: 'Il circuito in breve',
@@ -72,6 +79,9 @@ const COPY = {
     guideLink: 'Vedi il mio profilo',
     cta: 'Richiedi un preventivo',
     terms: 'Cosa comprende l’importo',
+    parks: 'Parchi nazionali del circuito',
+    parksNote: 'Pagine ufficiali di Madagascar National Parks, che gestisce questi parchi.',
+    opensNew: '(nuova scheda)',
   },
 }
 
@@ -80,6 +90,7 @@ const intlLocale = (locale: Locale) => (locale === 'en' ? 'en-GB' : locale === '
 export async function CircuitEssentials({ slug, locale, reviewsAnchor }: { slug: string; locale: Locale; reviewsAnchor?: string }) {
   const t = COPY[locale]
   const [price, stats] = await Promise.all([circuitFromPrice(slug), getReviewStats({ circuitSlug: slug })])
+  const parks = circuitParks(slug)
   const quoteHref = `/${locale}/contact?circuit=${encodeURIComponent(slug)}`
 
   return (
@@ -164,6 +175,26 @@ export async function CircuitEssentials({ slug, locale, reviewsAnchor }: { slug:
             </div>
           </div>
         </div>
+        {parks.length > 0 && (
+          <div className="border-t border-ink/10 px-6 py-5 md:px-8">
+            <p className="flex items-center gap-2 text-sm font-semibold text-ink/70">
+              <Trees className="h-4 w-4 text-emerald-700" aria-hidden="true" />
+              {t.parks}
+            </p>
+            <ul className="mt-3 flex flex-wrap gap-2">
+              {parks.map((park) => (
+                <li key={park.url}>
+                  <a href={park.url} target="_blank" rel="noopener" className="inline-flex items-center gap-1.5 rounded-full border border-ink/10 bg-cream/60 px-3 py-1.5 text-sm text-ink transition hover:border-accent/50 hover:text-accent">
+                    {park.name}
+                    <ExternalLink className="h-3.5 w-3.5 opacity-60" aria-hidden="true" />
+                    <span className="sr-only"> {t.opensNew}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-3 text-[0.8rem] leading-5 text-ink/60">{t.parksNote}</p>
+          </div>
+        )}
       </div>
     </section>
   )

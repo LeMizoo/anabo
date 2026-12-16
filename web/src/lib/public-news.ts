@@ -21,6 +21,16 @@ export const PUBLIC_NEWS_EVENT = 'anabo-public-news'
 
 export const PUBLIC_NEWS: PublicNewsItem[] = [
   {
+    id: 'parcs-nationaux-mnp',
+    date: '2026-12-16',
+    href: '/tour-ideas',
+    text: {
+      fr: { title: 'Les parcs nationaux de chaque circuit', body: 'Sur chaque fiche circuit, retrouvez les parcs nationaux traversés, avec un lien vers leur page officielle Madagascar National Parks.', link: 'Voir les circuits' },
+      en: { title: 'The national parks of each tour', body: 'On each tour page, find the national parks along the way, with a link to their official Madagascar National Parks page.', link: 'See the tours' },
+      it: { title: 'I parchi nazionali di ogni circuito', body: 'In ogni scheda circuito trovi i parchi nazionali attraversati, con un link alla loro pagina ufficiale di Madagascar National Parks.', link: 'Vedi i circuiti' },
+    },
+  },
+  {
     id: 'saison-verte-sans-saison-morte',
     date: '2026-12-16',
     href: '/tour-ideas',
