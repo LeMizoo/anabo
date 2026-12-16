@@ -40,19 +40,19 @@ const beyondRank = (tour: { slug: string; pageType: string; isCurated?: boolean 
   tour.slug === 'birding-tour' ? 0 : /photo/i.test(tour.slug) ? 1 : tour.pageType === 'custom-trip' || tour.isCurated ? 3 : comingSoonRank(tour.slug) >= 0 ? 2.5 + comingSoonRank(tour.slug) / 100 : 2
 /*
  * Offres du moment réparties dans les groupes (16/12/2026) : chaque offre suit la carte de son premier circuit
- * (sinon fin de « Classic tours »). Les escapades ont leur propre groupe « Escapades » (17/12/2026), avec le texte
+ * (sinon fin de « Classic tours »). Les escapades ont leur propre groupe « Short escapes » (17/12/2026, d’abord « Escapades »), avec le texte
  * de Vonjy. La dernière ligne de chaque groupe est centrée.
  */
 const ESCAPES_INTRO: Record<Locale, string> = {
-  fr: 'Pour les « Malaimisaraka », ou pour ceux qui viennent de terminer leur circuit avec moi ou avec une autre agence et qui ont encore quelques jours devant eux, j’ai spécialement créé ces « Escapades ».',
-  en: 'For the “Malaimisaraka”, or for those who have just finished their tour with me or with another agency and still have a few days available, I have specially created these “Escapades” for you.',
-  it: 'Per i «Malaimisaraka», o per chi ha appena finito il suo circuito con me o con un’altra agenzia e ha ancora qualche giorno a disposizione, ho creato apposta queste «Escapades».',
+  fr: 'Pour les « Malaimisaraka », ou pour ceux qui viennent de terminer leur circuit avec moi ou avec une autre agence et qui ont encore quelques jours devant eux, j’ai spécialement créé ces « Short escapes ».',
+  en: 'For the “Malaimisaraka”, or for those who have just finished their tour with me or with another agency and still have a few days available, I have specially created these “Short escapes” for you.',
+  it: 'Per i «Malaimisaraka», o per chi ha appena finito il suo circuito con me o con un’altra agenzia e ha ancora qualche giorno a disposizione, ho creato apposta queste «Short escapes».',
 }
 const CELL = 'w-full md:w-[calc((100%-2rem)/2)] lg:w-[calc((100%-4rem)/3)]'
 type Entry = { type: 'tour'; tour: TourIdea; index: number } | { type: 'promo'; promo: ActivePromotion } | { type: 'escape'; escape: ShortEscape }
 
 // Titres gardés en anglais dans toutes les langues (choix de Vonjy du 16/12/2026).
-const GROUP_TITLES = { classic: 'Classic tours', beyond: 'Beyond the classic', escapes: 'Escapades' }
+const GROUP_TITLES = { classic: 'Classic tours', beyond: 'Beyond the classic', escapes: 'Short escapes' }
 
 type Props = {
   params: Promise<{ locale: string }>
