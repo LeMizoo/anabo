@@ -60,7 +60,6 @@ const COPY = {
     escapesCta: 'Demander cette escapade',
     reviewsTitle: 'Ce que disent mes voyageurs',
     reviewsTagline: 'Invités au départ, amis à la fin !',
-    tripadvisor: (n: number) => `Excellent sur Tripadvisor, d’après ${n} avis`,
     cta: 'Demander un devis',
     about: 'Mon parcours en détail',
   },
@@ -95,7 +94,6 @@ const COPY = {
     escapesCta: 'Ask for this trip',
     reviewsTitle: 'What my travellers say',
     reviewsTagline: 'Guests at the start, friends at the end!',
-    tripadvisor: (n: number) => `Rated Excellent on Tripadvisor, based on ${n} reviews`,
     cta: 'Request a quote',
     about: 'My story in detail',
   },
@@ -130,16 +128,12 @@ const COPY = {
     escapesCta: 'Chiedi questa fuga',
     reviewsTitle: 'Cosa dicono i miei viaggiatori',
     reviewsTagline: 'Ospiti alla partenza, amici all’arrivo!',
-    tripadvisor: (n: number) => `Eccellente su Tripadvisor, in base a ${n} recensioni`,
     cta: 'Richiedi un preventivo',
     about: 'Il mio percorso in dettaglio',
   },
 }
 
 const ICONS = { award: Award, route: Route, languages: Languages, badge: BadgeCheck, map: MapPinned, heart: HeartHandshake, users: Users, car: Car, shield: ShieldCheck, key: KeyRound } as const
-
-/** Avis Tripadvisor (« Excellent », d'après l'ancienne page d'accueil, confirmé par Vonjy le 16/12/2026) : à mettre à jour quand le nombre change. */
-const TRIPADVISOR_REVIEWS = 8
 const intlLocale = (locale: Locale) => (locale === 'en' ? 'en-GB' : locale === 'it' ? 'it-IT' : 'fr-FR')
 
 type StudioReview = { _id: string; authorName: string; authorCountry?: string; content: string; translations?: TestimonialTranslations; rating?: number; date?: string }
@@ -348,10 +342,6 @@ export default async function DriverGuidePage({ params }: Props) {
           )}
         </div>
         <div className="mt-6">
-          <p className="mb-4 text-center text-sm font-semibold text-ink/70">
-            <Star className="mr-1.5 inline h-4 w-4 -translate-y-px fill-[#E9B949] text-[#E9B949]" aria-hidden="true" />
-            {t.tripadvisor(TRIPADVISOR_REVIEWS)}
-          </p>
           <JotformWidget />
         </div>
       </section>
