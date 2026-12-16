@@ -1,6 +1,7 @@
 /**
  * Escapades de quelques jours (profil du chauffeur-guide, /chauffeur-guide) : idées à ajouter avant ou après un circuit,
- * qui ne sont PAS des circuits (absentes d'Idées de circuits, de Sanity et du calcul de prix). Textes fournis par Vonjy
+ * qui ne sont PAS des circuits (absentes de Sanity et du calcul de prix). Aussi réparties dans Idées de circuits
+ * depuis le 16/12/2026 (TOUR_IDEAS_ESCAPE_GROUP, page tour-ideas). Textes fournis par Vonjy
  * le 15/12/2026, mis à sa voix ; durées et distances approximatives. Ne rien ajouter sans source.
  */
 export type EscapeLang = 'fr' | 'en' | 'it'

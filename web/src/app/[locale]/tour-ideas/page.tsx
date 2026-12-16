@@ -21,7 +21,11 @@ import { circuitSeasonBadge, circuitSeasonTexts } from '@/lib/circuit-seasons'
 import { CircuitSeasonMarks } from '@/components/ui/SeasonMark'
 import { getPublicCircuitDurations } from '@/lib/circuit-duration-actions'
 import { circuitDurationRange } from '@/lib/duration-range'
-import { bestPromotionFor, getActivePromotions, getMarketingSettings, promotionBadge } from '@/lib/marketing'
+import { bestPromotionFor, getActivePromotions, getMarketingSettings, promotionBadge, type ActivePromotion } from '@/lib/marketing'
+import { PromotionCard } from '@/components/marketing/PromotionsSection'
+import { EscapeCard } from '@/components/marketing/EscapeCard'
+import { fromSpecialPrice } from '@/lib/promo-pricing'
+import { SHORT_ESCAPES, SHORT_ESCAPES_NOTE, type ShortEscape } from '@/lib/short-escapes'
 
 /*
  * Deux groupes de circuits (demande de Vonjy du 16/12/2026) :
@@ -32,6 +36,15 @@ import { bestPromotionFor, getActivePromotions, getMarketingSettings, promotionB
 const CLASSIC_SLUGS = ['sud-et-rn7', 'cote-est-et-lemuriens', 'baobab-et-tsingy', 'circuit-nord-et-nosibe']
 const beyondRank = (tour: { slug: string; pageType: string; isCurated?: boolean }) =>
   tour.slug === 'birding-tour' ? 0 : /photo/i.test(tour.slug) ? 1 : tour.pageType === 'custom-trip' || tour.isCurated ? 3 : 2
+/*
+ * Offres du moment et escapades réparties dans les deux groupes (16/12/2026, pour équilibrer les grands écrans) :
+ * chaque offre suit la carte de son premier circuit (sinon fin de « Classic tours ») ; les escapades ferment leur
+ * groupe (avant le sur mesure). La dernière ligne de chaque groupe est centrée.
+ */
+const TOUR_IDEAS_ESCAPE_GROUP: Record<string, 'classic' | 'beyond'> = { 'hauts-plateaux-artisanat': 'classic' }
+const CELL = 'w-full md:w-[calc((100%-2rem)/2)] lg:w-[calc((100%-4rem)/3)]'
+type Entry = { type: 'tour'; tour: TourIdea; index: number } | { type: 'promo'; promo: ActivePromotion } | { type: 'escape'; escape: ShortEscape }
+
 // Titres gardés en anglais dans toutes les langues (choix de Vonjy du 16/12/2026).
 const GROUP_TITLES = { classic: 'Classic tours', beyond: 'Beyond the classic' }
 
@@ -134,12 +147,30 @@ export default async function TourIdeasPage({ params }: Props) {
     .map((tour, i) => ({ tour, i }))
     .sort((a, b) => beyondRank(a.tour) - beyondRank(b.tour) || a.i - b.i)
     .map(({ tour }) => tour)
-  const groups = [
-    { id: 'classic-tours', title: GROUP_TITLES.classic, items: classicTours },
-    { id: 'beyond-the-classic', title: GROUP_TITLES.beyond, items: beyondTours },
-  ].filter((group) => group.items.length > 0)
   const tc = await getTranslations('circuitPage')
   const [promotions, marketing] = await Promise.all([getActivePromotions(locale), getMarketingSettings()])
+  const promoPrices = new Map(
+    await Promise.all(promotions.map(async (promo) => [promo.id, promo.showSpecialPrice && promo.circuits[0] ? await fromSpecialPrice(promo, promo.circuits[0]).catch(() => null) : null] as const)),
+  )
+  const shownSlugs = new Set([...classicTours, ...beyondTours].map((tour) => tour.slug))
+  let tourNumber = 0
+  const buildEntries = (groupTours: TourIdea[], group: 'classic' | 'beyond'): Entry[] => {
+    const entries: Entry[] = []
+    const escapes: Entry[] = SHORT_ESCAPES.filter((escape) => (TOUR_IDEAS_ESCAPE_GROUP[escape.id] || 'beyond') === group).map((escape) => ({ type: 'escape', escape }))
+    let escapesPlaced = false
+    for (const tour of groupTours) {
+      if (!escapesPlaced && group === 'beyond' && beyondRank(tour) === 3) { entries.push(...escapes); escapesPlaced = true }
+      entries.push({ type: 'tour', tour, index: tourNumber++ })
+      for (const promo of promotions) if (promo.circuits[0] === tour.slug) entries.push({ type: 'promo', promo })
+    }
+    if (group === 'classic') for (const promo of promotions) if (!promo.circuits[0] || !shownSlugs.has(promo.circuits[0])) entries.push({ type: 'promo', promo })
+    if (!escapesPlaced) entries.push(...escapes)
+    return entries
+  }
+  const groups = [
+    { id: 'classic-tours', title: GROUP_TITLES.classic, entries: buildEntries(classicTours, 'classic') },
+    { id: 'beyond-the-classic', title: GROUP_TITLES.beyond, entries: buildEntries(beyondTours, 'beyond') },
+  ].filter((group) => group.entries.length > 0)
   const slideshow = marketing.cardSlideshow || {}
   const slideshowOn = slideshow.enabled !== false
   const ofYear = marketing.circuitOfYear?.enabled !== false && marketing.circuitOfYear?.circuitSlug ? marketing.circuitOfYear : null
@@ -191,9 +222,23 @@ export default async function TourIdeasPage({ params }: Props) {
           <h2 id={`${group.id}-title`} className={`container-custom mx-auto text-center font-light text-ink ${titleSizeClass('lg')}`}>
             <AccentTitle text={group.title} />
           </h2>
-      <div className="container-custom mx-auto mt-8 grid gap-x-8 gap-y-14 md:grid-cols-2 lg:grid-cols-3">
-        {group.items.map((tour, itemIndex) => {
-          const index = groupIndex === 0 ? itemIndex : classicTours.length + itemIndex
+      <div className="container-custom mx-auto mt-8 flex flex-wrap justify-center gap-x-8 gap-y-14">
+        {group.entries.map((entry) => {
+          if (entry.type === 'promo') {
+            return (
+              <div key={`promo-${entry.promo.id}`} className={`${CELL} grid`}>
+                <PromotionCard promotion={entry.promo} locale={locale} fromPrice={promoPrices.get(entry.promo.id)} />
+              </div>
+            )
+          }
+          if (entry.type === 'escape') {
+            return (
+              <div key={`escape-${entry.escape.id}`} className={`${CELL} grid`}>
+                <EscapeCard escape={entry.escape} locale={locale} showLabel className="w-full" />
+              </div>
+            )
+          }
+          const { tour, index } = entry
           const stops = getTourRouteStops(tour)
           const routeUrls = stops ? getRouteMapUrls(stops) : null
           const cardHref = tour.isCurated ? `/${locale}/contact` : `/${locale}/${tour.slug}`
@@ -216,8 +261,8 @@ export default async function TourIdeasPage({ params }: Props) {
             : null
 
           return (
+            <div key={tour._id} className={CELL}>
             <TripCard
-              key={tour._id}
               href={cardHref}
               title={titleCase(tour.title, locale)}
               imageUrl={featuredImageUrl}
@@ -264,9 +309,13 @@ export default async function TourIdeasPage({ params }: Props) {
                 ) : null
               }
             />
+            </div>
           )
         })}
       </div>
+      {group.entries.some((entry) => entry.type === 'escape') && (
+        <p className="container-custom mx-auto mt-8 text-center text-xs text-ink/55">{SHORT_ESCAPES_NOTE[locale]}</p>
+      )}
         </section>
       ))}
 

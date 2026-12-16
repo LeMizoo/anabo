@@ -17,6 +17,7 @@ import { CircuitSeasonMarks } from '@/components/ui/SeasonMark'
 import { JotformWidget } from '@/components/pages/JotformWidget'
 import { SITE_URL } from '@/lib/site'
 import { SHORT_ESCAPES, SHORT_ESCAPES_NOTE } from '@/lib/short-escapes'
+import { EscapeCard } from '@/components/marketing/EscapeCard'
 import { testimonialTranslation, type TestimonialTranslations } from '@/lib/testimonial-translation'
 import { QuoteRow } from '@/components/ui/QuoteRow'
 
@@ -59,9 +60,7 @@ const COPY = {
     circuitsIntro: 'Chaque circuit s’adapte à vos dates et à vos envies ; on peut aussi les combiner.',
     custom: 'Créer mon voyage sur mesure',
     escapesTitle: 'Il vous reste quelques jours ?',
-    escapesIntro: 'Avant ou après un circuit, je vous propose aussi ces escapades au départ d’Antananarivo. Elles ne sont pas dans mes idées de circuits : demandez-les simplement dans votre devis, seules ou ajoutées à votre voyage.',
-    escapesDays: 'Le programme jour par jour',
-    escapesCta: 'Demander cette escapade',
+    escapesIntro: 'Avant ou après un circuit, je vous propose aussi ces escapades au départ d’Antananarivo. Demandez-les simplement dans votre devis, seules ou ajoutées à votre voyage.',
     reviewsTitle: 'Ce que disent mes voyageurs',
     reviewsTagline: 'Invités au départ, amis à la fin !',
     cta: 'Demander un devis',
@@ -93,9 +92,7 @@ const COPY = {
     circuitsIntro: 'Every tour adapts to your dates and wishes; they can also be combined.',
     custom: 'Create my tailor-made trip',
     escapesTitle: 'A few days to spare?',
-    escapesIntro: 'Before or after a tour, I also offer these short trips from Antananarivo. They are not among my tour ideas: simply ask for them in your quote, on their own or added to your trip.',
-    escapesDays: 'Day-by-day programme',
-    escapesCta: 'Ask for this trip',
+    escapesIntro: 'Before or after a tour, I also offer these short trips from Antananarivo. Simply ask for them in your quote, on their own or added to your trip.',
     reviewsTitle: 'What my travellers say',
     reviewsTagline: 'Guests at the start, friends at the end!',
     cta: 'Request a quote',
@@ -127,9 +124,7 @@ const COPY = {
     circuitsIntro: 'Ogni circuito si adatta alle tue date e ai tuoi desideri; si possono anche combinare.',
     custom: 'Crea il mio viaggio su misura',
     escapesTitle: 'Ti restano ancora alcuni giorni?',
-    escapesIntro: 'Prima o dopo un circuito ti propongo anche queste fughe in partenza da Antananarivo. Non sono tra le mie idee di circuiti: chiedile semplicemente nel tuo preventivo, da sole o aggiunte al tuo viaggio.',
-    escapesDays: 'Il programma giorno per giorno',
-    escapesCta: 'Chiedi questa fuga',
+    escapesIntro: 'Prima o dopo un circuito ti propongo anche queste fughe in partenza da Antananarivo. Chiedile semplicemente nel tuo preventivo, da sole o aggiunte al tuo viaggio.',
     reviewsTitle: 'Cosa dicono i miei viaggiatori',
     reviewsTagline: 'Ospiti alla partenza, amici all’arrivo!',
     cta: 'Richiedi un preventivo',
@@ -295,37 +290,14 @@ export default async function DriverGuidePage({ params }: Props) {
       )}
 
 
-      {/* Escapades de quelques jours : idées hors « Idées de circuits », demandées dans le devis */}
+      {/* Escapades de quelques jours (aussi dans Idées de circuits), demandées dans le devis */}
       <section id="escapades" className="scroll-mt-24 py-14 md:py-20" aria-labelledby="escapes-title">
         <div className="container-custom">
           <h2 id="escapes-title" className="text-center text-[clamp(1.8rem,3.6vw,2.6rem)] font-light text-ink">{t.escapesTitle}</h2>
           <p className="mx-auto mt-3 max-w-2xl text-center text-ink/70">{t.escapesIntro}</p>
           <div className="mt-10 grid gap-6 lg:grid-cols-3">
             {SHORT_ESCAPES.map((escape) => (
-              <article key={escape.id} className="flex flex-col rounded-[2rem] border border-ink/10 bg-white p-6 md:p-7">
-                <p className="text-xs font-semibold uppercase tracking-wider text-accent">{escape.when[locale]}</p>
-                <h3 className="mt-2 font-caflisch text-2xl font-normal leading-tight text-[#13302A]">{escape.title[locale]}</h3>
-                <p className="mt-1 text-sm font-medium text-ink/70">{escape.length[locale]}</p>
-                <p className="mt-3 text-sm leading-6 text-ink/80">{escape.summary[locale]}</p>
-                {escape.days.length > 0 && (
-                  <details className="group mt-4 rounded-2xl border border-ink/10 bg-cream/50 px-4 py-3">
-                    <summary className="cursor-pointer list-none text-sm font-semibold text-ink [&::-webkit-details-marker]:hidden">
-                      <span className="mr-1 inline-block transition-transform group-open:rotate-90" aria-hidden="true">›</span>
-                      {t.escapesDays}
-                    </summary>
-                    <ol className="mt-3 space-y-2.5">
-                      {escape.days.map((day) => (
-                        <li key={day.fr} className="text-[0.85rem] leading-6 text-ink/80">{day[locale]}</li>
-                      ))}
-                    </ol>
-                  </details>
-                )}
-                <div className="mt-auto pt-6">
-                  <Link href={`/${locale}/contact?escapade=${encodeURIComponent(escape.title[locale])}`} className="btn-ink inline-flex w-full justify-center sm:w-fit">
-                    {t.escapesCta}
-                  </Link>
-                </div>
-              </article>
+              <EscapeCard key={escape.id} escape={escape} locale={locale} />
             ))}
           </div>
           <p className="mt-6 text-center text-xs text-ink/55">{SHORT_ESCAPES_NOTE[locale]}</p>

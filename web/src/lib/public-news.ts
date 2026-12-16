@@ -25,9 +25,9 @@ export const PUBLIC_NEWS: PublicNewsItem[] = [
     date: '2026-12-16',
     href: '/tour-ideas',
     text: {
-      fr: { title: 'Classic tours et Beyond the classic', body: 'Mes circuits sont maintenant rangés en deux familles : les grands classiques de Madagascar (Classic tours), puis les voyages qui sortent des sentiers battus (Beyond the classic).', link: 'Voir les circuits' },
-      en: { title: 'Classic tours and Beyond the classic', body: 'My tours are now arranged in two families: the great Madagascar classics, then the journeys off the beaten track.', link: 'See the tours' },
-      it: { title: 'Classic tours e Beyond the classic', body: 'I miei circuiti sono ora divisi in due famiglie: i grandi classici del Madagascar (Classic tours), poi i viaggi fuori dai sentieri battuti (Beyond the classic).', link: 'Vedi i circuiti' },
+      fr: { title: 'Classic tours et Beyond the classic', body: 'Mes circuits sont maintenant rangés en deux familles : les grands classiques de Madagascar (Classic tours), puis les voyages qui sortent des sentiers battus (Beyond the classic), avec mes offres du moment et mes escapades de quelques jours.', link: 'Voir les circuits' },
+      en: { title: 'Classic tours and Beyond the classic', body: 'My tours are now arranged in two families: the great Madagascar classics, then the journeys off the beaten track, with my current offers and short escapes of a few days.', link: 'See the tours' },
+      it: { title: 'Classic tours e Beyond the classic', body: 'I miei circuiti sono ora divisi in due famiglie: i grandi classici del Madagascar (Classic tours), poi i viaggi fuori dai sentieri battuti (Beyond the classic), con le mie offerte del momento e le mie fughe di qualche giorno.', link: 'Vedi i circuiti' },
     },
   },
   {
