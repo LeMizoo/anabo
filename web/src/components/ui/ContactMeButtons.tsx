@@ -1,5 +1,5 @@
 import { Mail, MessageCircle, Phone } from 'lucide-react'
-import { OFFICIAL_CONTACT, LEGAL_IDENTITY, telHref, whatsappHref } from '@/lib/contact'
+import { OFFICIAL_CONTACT, telHref, whatsappHref } from '@/lib/contact'
 
 type Locale = 'fr' | 'en' | 'it'
 type Tone = 'dark' | 'light' | 'hero' | 'solid'
@@ -44,7 +44,7 @@ type Props = {
 }
 
 /**
- * « Contactez-moi » (WhatsApp de Vonjy) et « Écrivez-moi » (e-mail), à placer à côté des boutons d'action.
+ * « Contactez-moi » (WhatsApp de la plateforme) et « Écrivez-moi » (e-mail de Vonjy), à placer à côté des boutons d'action.
  * C'est Vonjy qui parle : libellés à la première personne, dans les trois langues.
  */
 export function ContactMeButtons({ locale, tone = 'dark', existingHrefs = [], compact = false, size = 'sm', only, withCall = false, channels, className = '' }: Props) {
@@ -54,7 +54,7 @@ export function ContactMeButtons({ locale, tone = 'dark', existingHrefs = [], co
   const hasMail = existing.some((href) => href.startsWith('mailto:'))
 
   const whatsapp = `${whatsappHref(OFFICIAL_CONTACT.whatsapp)}?text=${encodeURIComponent(l.hello)}`
-  const mail = `mailto:${LEGAL_IDENTITY.email}?subject=${encodeURIComponent(l.subject)}`
+  const mail = `mailto:${OFFICIAL_CONTACT.driverGuideEmail}?subject=${encodeURIComponent(l.subject)}`
   const showCall = channels ? channels.includes('call') : withCall
   const items = (
     [

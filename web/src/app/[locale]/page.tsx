@@ -113,6 +113,7 @@ export default async function HomePage({ params }: Props) {
     email: LEGAL_IDENTITY.email,
     address: {
       '@type': 'PostalAddress',
+      streetAddress: 'Itaosy',
       addressLocality: 'Antananarivo',
       postalCode: '102',
       addressCountry: 'MG',

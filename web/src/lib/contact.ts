@@ -1,7 +1,8 @@
 /**
- * Coordonnées officielles (validées le 25/11/2026).
- * - contact@anabo.mg : adresse générale de l'entreprise et expéditeur des e-mails (Resend).
- * - Vonjy, chauffeur-guide : e-mail direct, téléphone direct, WhatsApp.
+ * Coordonnées officielles (validées le 25/11/2026, rôles précisés par Vonjy le 17/12/2026).
+ * - Plateforme : contact@anabo.mg (adresse générale, expéditeur des e-mails Resend) et WhatsApp +261 34 14 914 54.
+ * - Vonjy, chauffeur-guide : mytrip.mada@gmail.com et téléphone +261 32 99 298 60.
+ * - Adresse : « Itaosy Antananarivo 102 - Madagascar » (partout, Réglages Sanity compris).
  * Les valeurs des Réglages du site (Sanity) sont prioritaires ; celles-ci servent de repli
  * et d'unique source pour les e-mails automatiques.
  */
@@ -12,7 +13,7 @@ export const OFFICIAL_CONTACT = {
   driverGuideEmail: 'mytrip.mada@gmail.com',
   driverGuidePhone: '+261 32 99 298 60',
   whatsapp: '+261 34 14 914 54',
-  address: 'Itaosy, Antananarivo, Madagascar',
+  address: 'Itaosy Antananarivo 102 - Madagascar',
 } as const
 
 /** Identité légale de l'entreprise (pages juridiques). */
@@ -21,9 +22,11 @@ export const LEGAL_IDENTITY = {
   legalName: 'Société Individuelle',
   activity: 'Location de véhicules avec chauffeur-guide et organisation de circuits touristiques à Madagascar.',
   commercialDescription: 'Madagascar Car Rental with Driver-Guide - Malagasy Company',
-  address: 'Antananarivo 102, Madagascar',
+  address: 'Itaosy Antananarivo 102 - Madagascar',
+  /** WhatsApp de la plateforme */
   phone: '+261 34 14 914 54',
-  email: 'mytrip.mada@gmail.com',
+  /** E-mail de la plateforme */
+  email: 'contact@anabo.mg',
   mainDomain: 'https://anabo.mg',
   website: 'https://roadtrip.anabo.mg',
   domainAlias: 'https://madagascar-roadtrip.anabo.mg',

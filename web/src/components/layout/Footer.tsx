@@ -125,10 +125,14 @@ export async function Footer({ settings }: { settings?: SiteSettings | null }) {
             </h2>
 
             <div className="mt-4 space-y-4">
-              {/* Entreprise */}
+              {/* Plateforme : e-mail et WhatsApp */}
               <a href={`mailto:${companyEmail}`} className="flex items-start gap-3 text-sm text-white/75 hover:text-accent-light dark:text-gray-400 dark:hover:text-white">
                 <Mail className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>{companyEmail}</span>
+              </a>
+              <a href={whatsappHref(whatsapp)} target="_blank" rel="noopener noreferrer" className="flex items-start gap-3 text-sm text-white/75 hover:text-accent-light dark:text-gray-400 dark:hover:text-white">
+                <MessageCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>WhatsApp {whatsapp}</span>
               </a>
 
               {/* Vonjy, chauffeur-guide : coordonnées directes */}
@@ -136,10 +140,6 @@ export async function Footer({ settings }: { settings?: SiteSettings | null }) {
               <a href={telHref(phone)} className="flex items-start gap-3 text-sm text-white/75 hover:text-accent-light dark:text-gray-400 dark:hover:text-white">
                 <Phone className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                 <span>{phone}</span>
-              </a>
-              <a href={whatsappHref(whatsapp)} target="_blank" rel="noopener noreferrer" className="flex items-start gap-3 text-sm text-white/75 hover:text-accent-light dark:text-gray-400 dark:hover:text-white">
-                <MessageCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>WhatsApp {whatsapp}</span>
               </a>
               <a href={`mailto:${driverEmail}`} className="flex items-start gap-3 text-sm text-white/75 hover:text-accent-light dark:text-gray-400 dark:hover:text-white">
                 <Mail className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
