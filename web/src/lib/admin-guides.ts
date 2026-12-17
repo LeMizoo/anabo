@@ -269,6 +269,7 @@ const GUIDES: Record<string, AdminGuide> = {
       'À côté, les chiffres écrits dans les textes du circuit (FR, EN, IT) : cochez « Mettre aussi à jour les chiffres écrits » pour qu’ils prennent la même valeur.',
       'Les circuits « Bientôt » (en préparation) ont un fond violet et une étiquette « Bientôt » dans la liste des circuits, pour les repérer d’un coup d’œil.',
       'Retours à vide plus simples : 4 questions (où se termine le voyage, combien de jours, combien de km, quels circuits). Les réglages rares (bateau, mots-clés, codes) sont rangés dans « Options avancées ». Une liste montre les circuits sans retour à vide.',
+      'Fiche PDF de chaque circuit : créée automatiquement à partir du site et de l’Admin, toujours à jour (FR, EN, IT). Les clients la téléchargent librement sur la page du circuit ; liens FR/EN/IT sous le titre du circuit, onglet Durées et distances.',
       'Durées : le raccourci « Appliquer partout » remplit d’un coup les 6 cases quand la durée est la même toute l’année et sur toutes les routes.',
     ] },
     sections: [

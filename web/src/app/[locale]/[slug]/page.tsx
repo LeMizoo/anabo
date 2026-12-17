@@ -9,7 +9,7 @@ import type { Page, Circuit, DiscoverVideo } from '@/lib/types'
 import { PageRenderer } from '@/components/pages/PageRenderer'
 import { getTourRouteStops } from '@/lib/tour-routes'
 import { titleCase, titleSizeClass } from '@/lib/typography'
-import { ChevronDown, MapPinned } from 'lucide-react'
+import { ChevronDown, FileDown, MapPinned } from 'lucide-react'
 import { AccentTitle } from '@/components/ui/AccentTitle'
 import { CircuitFacts } from '@/components/circuit/CircuitFacts'
 import { CircuitEssentials } from '@/components/circuit/CircuitEssentials'
@@ -228,7 +228,17 @@ export default async function PageBySlug({ params }: Props) {
         <CircuitFacts duration={duration} dayCount={days.length} stops={stops} slug={slug} locale={locale} />
         <CircuitMarketingStrip slug={slug} locale={locale} />
         <CircuitEssentials slug={slug} locale={locale} reviewsAnchor="avis" />
-        <div className="container-custom flex justify-end pt-4">
+        <div className="container-custom flex flex-wrap items-start justify-end gap-3 pt-4">
+          {/* Fiche PDF du circuit, fabriquée à la demande (toujours à jour) : téléchargement libre */}
+          <a
+            href={`/api/fiche-circuit?circuit=${encodeURIComponent(slug)}&lang=${locale}&telecharger=1`}
+            download
+            rel="nofollow"
+            className="inline-flex items-center gap-2 rounded-full border border-[#13302A]/20 bg-white px-4 py-2.5 text-sm font-semibold text-[#13302A] shadow-sm transition hover:border-accent hover:text-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          >
+            <FileDown aria-hidden="true" className="h-4 w-4" />
+            {{ fr: 'Fiche du circuit (PDF)', en: 'Tour sheet (PDF)', it: 'Scheda del circuito (PDF)' }[locale]}
+          </a>
           <MyWayAddButton circuitSlug={slug} circuitTitle={titleCase(page.title, locale)} locale={locale} />
         </div>
         <div className="h-8 md:h-12" />

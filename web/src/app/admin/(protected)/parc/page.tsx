@@ -831,6 +831,12 @@ export default async function ParcPage({ searchParams }: Props) {
                     {circuit.title || circuit.slug}
                     {isComingSoon(circuit.slug) && <span className="rounded bg-violet-600 px-1.5 text-[0.65rem] font-semibold uppercase tracking-wide text-white">Bientôt</span>}
                   </h3>
+                  <p className="mt-1 flex flex-wrap items-center gap-2 text-xs text-gray-600">
+                    Fiche PDF du circuit (créée automatiquement, téléchargeable par les clients) :
+                    {(['fr', 'en', 'it'] as const).map((l) => (
+                      <a key={l} href={`/api/fiche-circuit?circuit=${encodeURIComponent(circuit.slug)}&lang=${l}`} target="_blank" rel="noopener" className="rounded border border-gray-300 bg-white px-1.5 font-semibold uppercase text-gray-700 hover:border-ink">{l}</a>
+                    ))}
+                  </p>
                 </div>
 
                 <div id="distance" className="scroll-mt-24 border-b border-gray-200 p-5">

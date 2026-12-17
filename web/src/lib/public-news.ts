@@ -21,6 +21,16 @@ export const PUBLIC_NEWS_EVENT = 'anabo-public-news'
 
 export const PUBLIC_NEWS: PublicNewsItem[] = [
   {
+    id: 'fiche-circuit-pdf',
+    date: '2026-12-17',
+    href: '/tour-ideas',
+    text: {
+      fr: { title: 'La fiche PDF de chaque circuit', body: 'Sur chaque circuit, « Fiche du circuit (PDF) » vous donne l’essentiel à garder ou à partager : programme jour par jour, durée, saison, parcs et détail du prix. Libre à vous de la télécharger.', link: 'Voir les circuits' },
+      en: { title: 'A PDF sheet for every tour', body: 'On every tour, “Tour sheet (PDF)” gives you the essentials to keep or share: day-by-day programme, duration, season, parks and price breakdown. Download it if you wish.', link: 'See the tours' },
+      it: { title: 'La scheda PDF di ogni circuito', body: 'Su ogni circuito, «Scheda del circuito (PDF)» vi offre l’essenziale da conservare o condividere: programma giorno per giorno, durata, stagione, parchi e dettaglio del prezzo. Liberi di scaricarla.', link: 'Scoprite i circuiti' },
+    },
+  },
+  {
     id: 'detail-du-prix',
     date: '2026-12-17',
     href: '/tour-ideas',
