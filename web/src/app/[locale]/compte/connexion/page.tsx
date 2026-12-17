@@ -38,7 +38,7 @@ const copy = {
     intro: 'Ritrovate le vostre richieste e preparate il vostro prossimo viaggio in Madagascar.',
     signIn: 'Continua con Google',
     signInError: 'Si è verificato un errore. Riprovate.',
-    unavailable: 'L’accesso Google non è ancora configurato. Contatta ANABO per assistenza.',
+    unavailable: 'L’accesso Google non è ancora configurato. Contattate ANABO per assistenza.',
     back: 'Tornate al sito',
     privacy: 'Continuando, la vostra e-mail Google verificata viene usata per trovare le richieste ANABO.',
   },

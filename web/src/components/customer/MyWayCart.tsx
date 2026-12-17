@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { clearGuestCart, readGuestCart } from '@/lib/guest-cart'
-import { Trash2 } from 'lucide-react'
+import { FileDown, Trash2 } from 'lucide-react'
 import { LinkIcon } from '@/components/ui/LinkIcon'
 import { QuoteRow } from '@/components/ui/QuoteRow'
 
@@ -109,6 +109,15 @@ export function MyWayCart({ items: initialItems, locale }: Props) {
             <Link href={`/${locale}/${item.circuitSlug}`} className="font-medium text-[#13302A] underline-offset-4 hover:underline">
               {item.circuitTitle}
             </Link>
+            {/* Fiche PDF du circuit : réservée aux comptes My Way (ce panier est celui d'un client connecté) */}
+            <a
+              href={`/api/fiche-circuit?circuit=${encodeURIComponent(item.circuitSlug)}&lang=${locale}&telecharger=1`}
+              rel="nofollow"
+              className="ml-auto inline-flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-sm text-ink/70 transition hover:bg-cream hover:text-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            >
+              <FileDown aria-hidden="true" className="h-4 w-4" />
+              <span className="sr-only sm:not-sr-only">{{ fr: 'Fiche PDF', en: 'PDF sheet', it: 'Scheda PDF' }[locale as 'fr' | 'en' | 'it'] ?? 'Fiche PDF'}</span>
+            </a>
             <button type="button" onClick={() => void remove(item.circuitSlug)} className="inline-flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-sm text-ink/70 transition hover:bg-red-50 hover:text-red-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent">
               <Trash2 aria-hidden="true" className="h-4 w-4" />
               <span className="sr-only sm:not-sr-only">{copy.remove}</span>
