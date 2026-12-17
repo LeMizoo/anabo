@@ -180,7 +180,7 @@ Règles : préserver l’existant (My Way, connexion Google, formulaires, base),
 
 Points d’attention relevés par l’audit : les migrations appliquées par scripts phpMyAdmin ne figuraient pas dans `_prisma_migrations` — corrigé le 14/12/2026 par le script de réconciliation (voir Base de données), mais la production reste modifiée uniquement par phpMyAdmin ; les limites de tentatives sont désormais partagées en base (0025) ; le dépôt de documents par les clients vérifie le lien et le quota avant de lire le fichier (8 Mo maximum, refus si le comptage échoue) ; le build peut manquer de mémoire (`NODE_OPTIONS=--max-old-space-size=4096 npm run build`).
 
-**Documents** (D:\Vonjy) : `Livraison-ANABO-Roadtrip-20261204-complet.docx/.pdf` (état actuel, règles, architecture, déploiement, audit, feuille de route) et `Guide-Sanity-facile-ANABO-Roadtrip-20261204.docx/.pdf` (recettes pas à pas pour modifier le contenu).
+**Documents** (D:\Vonjy) : `Livraison-ANABO-Roadtrip-20261217-complet.docx/.pdf` (document simplifié : site public, Admin et Sanity, version du 17/12/2026) et `Guide-Sanity-facile-ANABO-Roadtrip-20261217.docx/.pdf` (recettes pas à pas pour modifier le contenu, dont la préparation d’un circuit « Bientôt »). Les versions précédentes restent dans le même dossier.
 
 **Sauvegarde complète du 04/12/2026** : `D:\Vonjyackups\projet-20261204` (historique Git, fichiers du projet, documents Sanity, tables de la base ; mode d’emploi dans `LISEZMOI-restauration.md`).
 
