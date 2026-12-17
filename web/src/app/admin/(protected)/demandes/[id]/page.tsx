@@ -54,6 +54,8 @@ import { SeasonMark } from '@/components/ui/SeasonMark'
 import { checkEmailAddress, emailIssues } from '@/lib/email-check'
 import { correctQuoteEmailAction } from '@/lib/email-check-actions'
 import { StatusTimeline } from '@/components/admin/StatusTimeline'
+import { QuoteProgrammeEditor } from '@/components/admin/QuoteProgrammeEditor'
+import { loadQuoteProgramme } from '@/lib/quote-programme'
 
 export const dynamic = 'force-dynamic'
 
@@ -267,6 +269,14 @@ export default async function AdminDemandeDetailPage({ params, searchParams }: P
         .catch(() => [])
     : []
   const isoDay = (d: Date | null) => (d ? d.toISOString().slice(0, 10) : '')
+  // Programme personnalisé (table QuoteProgramme, script 0028) et circuits dont on peut reprendre les jours
+  const [{ programme, missing: programmeTableMissing }, programmeCircuits] = await Promise.all([
+    loadQuoteProgramme(quote.id),
+    circuitOptions.length
+      ? Promise.resolve(circuitOptions)
+      : sanityClient.fetch<{ slug: string; title: string }[]>(circuitsQuery, { locale: 'fr' }).then((rows) => rows.filter((row) => row.slug && row.title)).catch(() => []),
+  ])
+  const programmeLang = quote.locale === 'en' || quote.locale === 'it' ? quote.locale : 'fr'
   const kindLabel: Record<string, string> = { AVANT_ACCEPTATION: 'Avant acceptation', FORCE_MAJEURE: 'Force majeure', PENDANT_SEJOUR: 'Pendant le séjour (accord commun)' }
   // Horodatages : heure de Madagascar (GMT+3) + équivalent GMT. Dates de voyage : UTC.
   const mgDateTime = (d: Date) => formatTimestamp(d, 'fr')
@@ -1286,6 +1296,44 @@ export default async function AdminDemandeDetailPage({ params, searchParams }: P
                   </p>
                 </section>
               )}
+
+              <section id="programme" className="scroll-mt-24 rounded-xl border border-gray-200 bg-white p-6 shadow-sm text-sm print:hidden">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <h2 className="text-lg font-semibold">Programme personnalisé</h2>
+                  {programme && programme.days.length > 0 && (
+                    <a href={`/admin/demandes/${quote.id}/pdf/programme`} target="_blank" rel="noopener" className="text-xs font-semibold text-blue-700 hover:underline">Voir le programme PDF</a>
+                  )}
+                </div>
+                <p className="mb-3 text-xs text-gray-500">
+                  Le programme jour par jour de ce client, en PDF : partez des jours d’un circuit, puis retirez, ajoutez ou déplacez des jours.
+                  Le PDF reprend les dates, le parcours, les parcs et le montant détaillé (retour à vide et kilomètres compris).
+                </p>
+                {programmeTableMissing ? (
+                  <p className="rounded-lg bg-amber-50 p-3 text-amber-900">
+                    Pas encore disponible : lancez d’abord le script <code>0028_quote_programme_phpmyadmin.sql</code> dans phpMyAdmin.
+                  </p>
+                ) : (
+                  <>
+                    {programme && programme.days.length > 0 && (
+                      <p className="mb-3 rounded-lg bg-gray-50 p-3 text-gray-800">
+                        <strong>{programme.title || 'Programme'}</strong> · {programme.days.length} jour{programme.days.length > 1 ? 's' : ''} ·{' '}
+                        {programme.sharedWithClient ? <span className="font-semibold text-green-800">visible par le client</span> : <span className="text-gray-600">pas encore visible par le client</span>}
+                        {programme.updatedAt && <span className="text-xs text-gray-500"> · modifié le {mgDateTime(programme.updatedAt)}{programme.updatedBy ? ` par ${programme.updatedBy}` : ''}</span>}
+                      </p>
+                    )}
+                    <EditDisclosure label={programme && programme.days.length ? 'Modifier le programme' : 'Préparer le programme'} kind={programme && programme.days.length ? 'edit' : 'add'}>
+                      <QuoteProgrammeEditor
+                        quoteId={quote.id}
+                        lang={programmeLang}
+                        circuits={programmeCircuits}
+                        defaultCircuit={quote.circuitSlug}
+                        startDate={isoDay(quote.acceptedStartDate || quote.startDate) || null}
+                        initial={programme}
+                      />
+                    </EditDisclosure>
+                  </>
+                )}
+              </section>
 
               <section id="devis" className="scroll-mt-24 rounded-xl border border-gray-200 bg-white p-6 shadow-sm text-sm">
                 <div className="flex flex-wrap items-baseline justify-between gap-2">

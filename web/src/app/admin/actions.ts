@@ -128,13 +128,26 @@ export async function updateQuoteStatus(
         }
       }
 
-      // Devis envoyé : le devis PDF est joint à l'e-mail (l'e-mail part même si le PDF échoue)
+      // Devis envoyé : le devis PDF est joint à l'e-mail, avec le programme personnalisé s'il est partagé
+      // (l'e-mail part même si un PDF échoue)
       let attachments: { filename: string; content: Buffer }[] | undefined
       if (newStatus === 'DEVIS_ENVOYE') {
         try {
           const { buildQuotePdf, loadQuoteDocumentContext, pdfFileName } = await import('@/lib/pdf/quote-documents')
           const ctx = await loadQuoteDocumentContext(updatedQuote.id)
-          if (ctx) attachments = [{ filename: pdfFileName('devis', ctx), content: await buildQuotePdf(ctx) }]
+          if (ctx) {
+            attachments = [{ filename: pdfFileName('devis', ctx), content: await buildQuotePdf(ctx) }]
+            try {
+              const { loadQuoteProgramme } = await import('@/lib/quote-programme')
+              const { programme } = await loadQuoteProgramme(updatedQuote.id)
+              if (programme?.sharedWithClient && programme.days.length) {
+                const { buildProgrammePdf, programmeFileName } = await import('@/lib/pdf/programme-sheet')
+                attachments.push({ filename: programmeFileName(ctx), content: await buildProgrammePdf(ctx, programme) })
+              }
+            } catch (error) {
+              console.error('[admin] Programme PDF impossible :', error)
+            }
+          }
         } catch (error) {
           console.error('[admin] Devis PDF impossible :', error)
         }

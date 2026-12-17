@@ -14,7 +14,8 @@ import { parseVehicleEstimateSnapshot, type FuelEstimateSnapshot } from '@/lib/t
 import { legacyDepositAmount } from '@/lib/payments'
 import { ClientDocumentUpload } from '@/components/customer/ClientDocumentUpload'
 import { DOCUMENT_KIND_LABELS, type DocumentKind } from '@/lib/document-kinds'
-import { Paperclip } from 'lucide-react'
+import { Paperclip, Route } from 'lucide-react'
+import { loadQuoteProgramme } from '@/lib/quote-programme'
 
 const REFERENCE_PATTERN = /^AR-[A-Z0-9]+-[A-F0-9]+$/
 
@@ -92,9 +93,9 @@ const MODIFICATION_COPY = {
 }
 
 const DOCUMENTS_COPY = {
-  fr: { title: 'Mes documents', quote: 'Devis (PDF)', reservation: 'Confirmation de réservation (PDF)', receipt: 'Reçu', paid: 'Payé', remaining: 'Reste à payer' },
-  en: { title: 'My documents', quote: 'Quote (PDF)', reservation: 'Booking confirmation (PDF)', receipt: 'Receipt', paid: 'Paid', remaining: 'Remaining' },
-  it: { title: 'I miei documenti', quote: 'Preventivo (PDF)', reservation: 'Conferma di prenotazione (PDF)', receipt: 'Ricevuta', paid: 'Pagato', remaining: 'Resta da pagare' },
+  fr: { title: 'Mes documents', programme: 'Programme personnalisé (PDF)', quote: 'Devis (PDF)', reservation: 'Confirmation de réservation (PDF)', receipt: 'Reçu', paid: 'Payé', remaining: 'Reste à payer' },
+  en: { title: 'My documents', programme: 'Tailor-made itinerary (PDF)', quote: 'Quote (PDF)', reservation: 'Booking confirmation (PDF)', receipt: 'Receipt', paid: 'Paid', remaining: 'Remaining' },
+  it: { title: 'I miei documenti', programme: 'Programma su misura (PDF)', quote: 'Preventivo (PDF)', reservation: 'Conferma di prenotazione (PDF)', receipt: 'Ricevuta', paid: 'Pagato', remaining: 'Resta da pagare' },
 }
 
 export default async function DevisPage({ params, searchParams }: Props) {
@@ -145,6 +146,8 @@ export default async function DevisPage({ params, searchParams }: Props) {
   const receipts = hasValidToken
     ? await prisma.quotePayment.findMany({ where: { quoteId: quote.id, cancelledAt: null }, orderBy: { paidAt: 'asc' } }).catch(() => [])
     : []
+  // Programme personnalisé, seulement s'il est partagé (table absente tant que le script 0028 n'est pas passé)
+  const sharedProgramme = hasValidToken ? Boolean((await loadQuoteProgramme(quote.id)).programme?.sharedWithClient) : false
   // Documents envoyés par le client ou partagés par l'équipe (table absente tant que la migration 0022 n'est pas passée)
   const clientDocuments = hasValidToken
     ? await prisma.quoteDocument
@@ -328,10 +331,13 @@ export default async function DevisPage({ params, searchParams }: Props) {
           </p>
         )}
 
-        {hasValidToken && (hasQuotePdf || quote.depositPaidAt || receipts.length > 0 || clientDocuments !== null) && (
+        {hasValidToken && (hasQuotePdf || sharedProgramme || quote.depositPaidAt || receipts.length > 0 || clientDocuments !== null) && (
           <section className="mt-6 rounded-xl border border-ink/10 bg-white p-5 text-sm text-ink" aria-labelledby="client-docs-title">
             <h2 id="client-docs-title" className="text-lg font-semibold">{dc.title}</h2>
             <ul className="mt-3 space-y-2">
+              {sharedProgramme && (
+                <li><a href={pdfHref('programme')} target="_blank" rel="noopener" className="inline-flex items-center gap-2 font-medium text-accent underline underline-offset-4"><Route className="h-4 w-4" aria-hidden="true" />{dc.programme}</a></li>
+              )}
               {hasQuotePdf && (
                 <li><a href={pdfHref('devis')} target="_blank" rel="noopener" className="inline-flex items-center gap-2 font-medium text-accent underline underline-offset-4"><FileText className="h-4 w-4" aria-hidden="true" />{dc.quote}</a></li>
               )}

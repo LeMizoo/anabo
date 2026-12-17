@@ -548,3 +548,20 @@ model CustomerTestimonial {
   @@index([status, createdAt])
   @@index([circuitSlug])
 }
+
+/// Programme personnalisé d'une demande (jours choisis par l'équipe) : sert au PDF « Programme personnalisé ».
+/// Table à part (migration 0028) : tant qu'elle n'existe pas, le reste de l'Admin fonctionne normalement.
+model QuoteProgramme {
+  quoteId          String   @id @db.VarChar(30)
+  /// Titre du programme (ex. « Oiseaux et photo – 14 jours »)
+  title            String?  @db.VarChar(191)
+  /// Mot d'introduction facultatif, dans la langue du client
+  intro            String?  @db.Text
+  /// Jours au format JSON : [{ "place": "Antananarivo – Andasibe", "text": "…", "circuit": "birding-tour" }]
+  days             String   @db.Text
+  /// Visible par le client (page de suivi) et joint à l'e-mail du devis
+  sharedWithClient Boolean  @default(false)
+  updatedBy        String?  @db.VarChar(191)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}

@@ -2,6 +2,7 @@ import { prisma } from '@/lib/prisma'
 import { verifyQuoteToken } from '@/lib/quote-token'
 import { loadQuoteDocumentContext } from '@/lib/pdf/quote-documents'
 import { isPdfKind, pdfResponse } from '@/lib/pdf/serve'
+import { loadQuoteProgramme } from '@/lib/quote-programme'
 
 export const dynamic = 'force-dynamic'
 
@@ -9,7 +10,7 @@ const REFERENCE_PATTERN = /^AR-[A-Z0-9]+-[A-F0-9]+$/
 
 /**
  * PDF pour le client, avec son lien signé : devis (une fois envoyé), confirmation de réservation
- * (acompte reçu), reçus de ses paiements (jamais un paiement annulé).
+ * (acompte reçu), reçus de ses paiements (jamais un paiement annulé), programme personnalisé (seulement s'il est partagé).
  */
 export async function GET(request: Request) {
   const url = new URL(request.url)
@@ -25,6 +26,7 @@ export async function GET(request: Request) {
   const { quote } = ctx
   if (kind === 'devis' && !['DEVIS_ENVOYE', 'CONFIRME'].includes(quote.status)) return new Response('Devis pas encore disponible.', { status: 404 })
   if (kind === 'reservation' && !quote.depositPaidAt) return new Response('Réservation pas encore confirmée.', { status: 404 })
+  if (kind === 'programme' && !(await loadQuoteProgramme(quote.id)).programme?.sharedWithClient) return new Response('Programme pas encore disponible.', { status: 404 })
   if (kind === 'recu' && !ctx.active.some((p) => p.id === paymentId)) return new Response('Reçu introuvable.', { status: 404 })
   return pdfResponse(ctx, kind, paymentId, url.searchParams.get('telecharger') === '1')
 }

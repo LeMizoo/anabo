@@ -111,9 +111,9 @@ const GUIDES: Record<string, AdminGuide> = {
   },
   'demandes-fiche': {
     title: 'Fiche d’une demande',
-    news: { date: '2026-12-14', items: [
-      'Nouveau bouton « Classer en test » (sur téléphone : « Autres actions ») pour ranger une demande d’essai ; « Retirer des tests » en refait une vraie demande.',
-      'Sous le résumé du voyage, une frise montre où en est le dossier : Nouveau → Contacté → Devis envoyé → Confirmé → Terminé (étapes franchies en vert, étape en cours en foncé, « Perdu » en rouge).',
+    news: { date: '2026-12-17', items: [
+      'Rubrique 02 : nouveau bloc « Programme personnalisé ». Partez des jours d’un circuit, retirez, ajoutez, dupliquez ou déplacez des jours, retouchez les textes : la plateforme fabrique un PDF dans la langue du client (dates, parcours, parcs, montant détaillé).',
+      'Cochez « Visible par le client » : le programme apparaît dans « Mes documents » de sa page de suivi et part avec l’e-mail du devis.',
     ] },
     intro: 'Tout le dossier d’un client sur une seule page : le voyage, le devis, les paiements, les documents, les échanges, le chauffeur et le véhicule.',
     sections: [
@@ -126,7 +126,7 @@ const GUIDES: Record<string, AdminGuide> = {
       ] },
       { heading: 'Les 7 rubriques', items: [
         '01 Vue d’ensemble : prochaines actions, résumé, changement de statut (« Devis envoyé » et « Confirmé » préviennent le client par e-mail). Un voyage terminé affiche « Terminé » ; « Corriger le statut » reste possible en cas d’erreur.',
-        '02 Voyage et devis : circuit, dates, durée, texte du devis.',
+        '02 Voyage et devis : circuit, dates, durée, programme personnalisé (PDF), texte du devis.',
         '03 Paiements et comptabilité : le montant total et sa ventilation (location, indemnité, carburant, autres frais), le montant calculé par la plateforme, les paiements et reçus, l’indemnité du chauffeur.',
         '04 Documents : pièces du client et documents envoyés.',
         '05 Échanges et client : journal des échanges, notes privées, fiche client.',
@@ -139,6 +139,13 @@ const GUIDES: Record<string, AdminGuide> = {
         '« Lettre de remerciement » : envoyée au client le lendemain du retour, une seule fois.',
         '« Contrôle e-mail » : adresse refusée par la messagerie du client, ou adresse corrigée par l’équipe.',
         'Si un envoi échoue, la note le dit : prévenez alors le client vous-même par WhatsApp ou téléphone.',
+      ] },
+      { heading: 'Programme personnalisé (pas à pas)', items: [
+        '1. Rubrique 02 > « Préparer le programme ». Choisissez un circuit, puis « Reprendre ses jours » : ils arrivent dans la langue du client.',
+        '2. Retirez les jours qui ne conviennent pas (corbeille), déplacez-les (flèches), dupliquez un jour pour deux nuits au même endroit, ajoutez les jours d’un autre circuit ou un jour vide.',
+        '3. Retouchez les lieux et les textes : par exemple, enlevez une phrase qui parle d’un lieu retiré. Donnez un titre (ex. « Oiseaux et photo – 14 jours ») et, si vous voulez, un mot d’introduction.',
+        '4. « Enregistrer le programme », puis « Voir le programme PDF » pour le relire. Les dates suivent la date de départ de la demande ; le montant est celui de la rubrique 03 (sinon l’estimation de la plateforme), toujours détaillé.',
+        '5. Quand il est prêt : cochez « Visible par le client » et enregistrez. Il part avec l’e-mail du devis et reste dans « Mes documents » du client.',
       ] },
       { heading: 'Montant du devis', items: [
         'Total = A + B. A = jours du devis × (location du véhicule + indemnité du chauffeur 30 €). B = carburant : (distance du circuit + retour à vide + 200 km) × 16 L/100 km × prix du litre, converti au taux « 1 € = … Ar » de Gestion du parc.',
