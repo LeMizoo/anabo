@@ -263,7 +263,11 @@ const GUIDES: Record<string, AdminGuide> = {
   },
   parc: {
     title: 'Gestion du parc',
-    intro: 'Tout le parc sur une seule page, en quatre onglets : Véhicules, Chauffeurs, Durées des circuits, Retours à vide. Les prix servent au calcul automatique des devis.',
+    intro: 'Tout le parc sur une seule page, en quatre onglets : Véhicules, Chauffeurs, Durées et distances, Retours à vide. Les prix servent au calcul automatique des devis.',
+    news: { date: '2026-12-17', items: [
+      'Onglet « Durées et distances » : pour chaque circuit, la distance se saisit ici (km parcourus avec les voyageurs, sans retour à vide ni les 200 km de visites). Elle est enregistrée dans Sanity et sert au carburant des devis et du prix « À partir de ».',
+      'À côté, les chiffres écrits dans les textes du circuit (FR, EN, IT) : cochez « Mettre aussi à jour les chiffres écrits » pour qu’ils prennent la même valeur.',
+    ] },
     sections: [
       { heading: 'Onglet Véhicules', items: [
         'Une catégorie par ligne (par exemple « van », Hyundai County, 14 places) : places, prix par jour, devise et « Véhicules dans la flotte ».',
@@ -285,7 +289,7 @@ const GUIDES: Record<string, AdminGuide> = {
         'Total du devis = A + B.',
       ] },
       { heading: 'Autres onglets', items: [
-        'Durées : durée de chaque circuit selon la saison et l’état des routes.',
+        'Durées et distances : durée de chaque circuit selon la saison et l’état des routes, et distance du circuit (enregistrée dans Sanity, avec mise à jour possible des chiffres écrits dans les textes).',
         'Retours à vide : jours et distances du retour vers Antananarivo selon la fin du circuit.',
       ] },
     ],

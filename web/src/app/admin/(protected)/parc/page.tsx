@@ -8,12 +8,14 @@ import { sanityClient } from '@/lib/sanity'
 import {
   deactivateVehicleType,
   deleteEmptyReturnRule,
+  saveCircuitDistance,
   saveCircuitDurations,
   saveEmptyReturnRule,
   saveFuelPricingSettings,
   saveVehicleType,
 } from '@/app/admin/(protected)/prix/actions'
 import { DriversSection } from './DriversSection'
+import { getCircuitDistanceInfo, hasSanityWriteToken, type CircuitDistanceInfo } from '@/lib/circuit-distance'
 import { DEFAULT_EMPTY_RETURN_RULES, splitList } from '@/lib/trip-pricing'
 
 export const dynamic = 'force-dynamic'
@@ -201,7 +203,7 @@ function ParcHeader({ tab, tabs, ok, erreur }: { tab: Tab; tabs: { key: Tab; lab
 const TAB_LABELS: { key: Tab; label: string; short: string }[] = [
   { key: 'vehicules', label: 'Véhicules', short: 'Véhicules' },
   { key: 'chauffeurs', label: 'Chauffeurs', short: 'Chauffeurs' },
-  { key: 'durees', label: 'Durées des circuits', short: 'Durées' },
+  { key: 'durees', label: 'Durées et distances', short: 'Durées' },
   { key: 'retours', label: 'Retours à vide', short: 'Retours' },
 ]
 
@@ -366,10 +368,19 @@ export default async function ParcPage({ searchParams }: Props) {
   const durationCount = (slug: string) => durations.filter((d) => d.circuitSlug === slug).length
   const selectedCircuit = circuits.find((c) => c.slug === params.circuit)?.slug || circuits[0]?.slug || ''
   const configuredCircuits = circuits.filter((c) => durationCount(c.slug) > 0).length
+  let distanceInfo: CircuitDistanceInfo | null = null
+  if (tab === 'durees' && selectedCircuit && selectedCircuit !== 'sur-mesure') {
+    try {
+      distanceInfo = await getCircuitDistanceInfo(selectedCircuit)
+    } catch (error) {
+      console.error('[admin/parc] Distance du circuit indisponible :', error)
+    }
+  }
+  const canWriteSanity = hasSanityWriteToken()
   const tabs: { key: Tab; label: string; short: string; count: string }[] = [
     { key: 'vehicules', label: 'Véhicules', short: 'Véhicules', count: `${vehicles.filter((v) => v.active).length}` },
     { key: 'chauffeurs', label: 'Chauffeurs', short: 'Chauffeurs', count: `${fleetDrivers.filter((d) => d.active).length}` },
-    { key: 'durees', label: 'Durées des circuits', short: 'Durées', count: `${configuredCircuits}/${circuits.length}` },
+    { key: 'durees', label: 'Durées et distances', short: 'Durées', count: `${configuredCircuits}/${circuits.length}` },
     { key: 'retours', label: 'Retours à vide', short: 'Retours', count: emptyReturnRules ? `${emptyReturnRules.filter((r) => r.active).length}` : '!' },
   ]
 
@@ -744,7 +755,7 @@ export default async function ParcPage({ searchParams }: Props) {
       <section className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
         <div className="mb-6">
           <h2 className="text-xl font-bold text-gray-900">
-            Durées des circuits
+            Durées et distances des circuits
           </h2>
           <p className="mt-1 text-sm text-gray-500">
             Configurez une durée minimale et maximale pour chaque
@@ -799,6 +810,51 @@ export default async function ParcPage({ searchParams }: Props) {
                   <p className="mt-1 text-xs text-gray-500">
                     {circuit.slug}
                   </p>
+                </div>
+
+                <div id="distance" className="scroll-mt-24 border-b border-gray-200 p-5">
+                  <h4 className="font-semibold text-gray-800">Distance du circuit</h4>
+                  <p className="mt-1 max-w-2xl text-xs text-gray-500">
+                    Kilomètres de route parcourus avec les voyageurs. Sans le retour à vide ni les 200 km de visites : le calcul les ajoute tout seul.
+                    Utilisée pour le carburant des devis et du prix « À partir de ».
+                  </p>
+                  {distanceInfo ? (
+                    <>
+                      <dl className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
+                        <div className="rounded-lg bg-gray-50 p-3">
+                          <dt className="text-xs font-medium text-gray-500">Distance enregistrée (calcul du carburant)</dt>
+                          <dd className="mt-0.5 font-semibold text-gray-900">{distanceInfo.totalDistanceKm ? `${distanceInfo.totalDistanceKm} km` : 'Non renseignée : carburant ajouté plus tard dans le devis'}</dd>
+                        </div>
+                        <div className="rounded-lg bg-gray-50 p-3">
+                          <dt className="text-xs font-medium text-gray-500">Chiffres écrits dans les textes du circuit</dt>
+                          <dd className="mt-0.5 space-y-0.5 text-gray-900">
+                            {distanceInfo.mentions.length === 0 ? <span className="text-gray-500">Aucun chiffre repéré</span> : distanceInfo.mentions.map((m, i) => (
+                              <span key={i} className="block"><span className="mr-1 rounded bg-white px-1 text-[11px] font-semibold uppercase text-gray-500">{m.language}</span>{m.text}</span>
+                            ))}
+                          </dd>
+                        </div>
+                      </dl>
+                      {!canWriteSanity && (
+                        <p className="mt-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
+                          Enregistrement indisponible : ajoutez la clé SANITY_API_WRITE_TOKEN dans le .env du serveur, puis redémarrez l’application.
+                        </p>
+                      )}
+                      <form action={saveCircuitDistance} className="mt-3 flex flex-wrap items-end gap-3">
+                        <input type="hidden" name="circuitSlug" value={circuit.slug} />
+                        <label className="text-xs font-medium text-gray-600">
+                          Nouvelle distance (km)
+                          <input className={`${input} w-40`} name="distanceKm" type="number" min="1" max="20000" required defaultValue={distanceInfo.totalDistanceKm ?? ''} placeholder="Ex. 1220" disabled={!canWriteSanity} />
+                        </label>
+                        <label className="flex items-center gap-2 pb-2 text-sm text-gray-700">
+                          <input type="checkbox" name="updateTexts" defaultChecked disabled={!canWriteSanity} />
+                          Mettre aussi à jour les chiffres écrits (FR, EN, IT)
+                        </label>
+                        <button className={button} disabled={!canWriteSanity}>Enregistrer la distance</button>
+                      </form>
+                    </>
+                  ) : (
+                    <p className="mt-3 text-sm text-gray-500">Distance indisponible pour le moment (Sanity ne répond pas).</p>
+                  )}
                 </div>
 
                 <form

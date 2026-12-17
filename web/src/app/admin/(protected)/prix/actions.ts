@@ -2,6 +2,8 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
+import { redirect } from 'next/navigation'
+import { saveCircuitDistanceToSanity } from '@/lib/circuit-distance'
 import { requireSuperAdmin as requireSuperAdminAccess } from '@/lib/admin-access'
 import { prisma } from '@/lib/prisma'
 import type {
@@ -228,6 +230,30 @@ export async function saveCircuitDurations(formData: FormData) {
   }
 
   revalidatePath('/admin/parc')
+}
+
+/**
+ * Distance d'un circuit (km parcourus avec les voyageurs, sans retour à vide ni les 200 km de visites).
+ * Enregistrée dans Sanity (champ de la version française) ; les chiffres écrits dans les textes peuvent suivre.
+ */
+export async function saveCircuitDistance(formData: FormData) {
+  await requireSuperAdmin()
+  const circuitSlug = readText(formData, 'circuitSlug').toLowerCase()
+  if (!/^[a-z0-9-]{1,191}$/.test(circuitSlug)) throw new Error('Circuit invalide.')
+  const back = (key: 'ok' | 'erreur', message: string) =>
+    `/admin/parc?onglet=durees&circuit=${encodeURIComponent(circuitSlug)}&${key}=${encodeURIComponent(message)}#distance`
+  let target: string
+  try {
+    const km = readPositiveInteger(readText(formData, 'distanceKm'), 'Distance', 20000)
+    const { textsUpdated } = await saveCircuitDistanceToSanity(circuitSlug, km, formData.get('updateTexts') === 'on')
+    revalidatePath('/[locale]/[slug]', 'page')
+    revalidatePath('/[locale]/tour-ideas', 'page')
+    target = back('ok', `Distance enregistrée : ${km} km${textsUpdated ? ` (${textsUpdated} texte${textsUpdated > 1 ? 's' : ''} mis à jour)` : ''}. Le site et les devis l’utilisent d’ici une minute.`)
+  } catch (error) {
+    target = back('erreur', error instanceof Error ? error.message : 'Enregistrement impossible.')
+  }
+  revalidatePath('/admin/parc')
+  redirect(target)
 }
 
 // ======================================================
