@@ -21,6 +21,7 @@ import { DEFAULT_EMPTY_RETURN_RULES, splitList } from '@/lib/trip-pricing'
 export const dynamic = 'force-dynamic'
 
 import { SeasonMark } from '@/components/ui/SeasonMark'
+import { isComingSoon } from '@/lib/coming-soon'
 const input =
   'mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-accent focus:outline-none focus:ring-2 focus:ring-blue-100'
 
@@ -781,16 +782,22 @@ export default async function ParcPage({ searchParams }: Props) {
             <nav aria-label="Circuit" className="flex flex-wrap gap-2">
               {circuits.map((c) => {
                 const n = durationCount(c.slug)
+                // Circuits « Bientôt » : fond violet pour les repérer d'un coup d'œil
+                const soon = isComingSoon(c.slug)
+                const selected = c.slug === selectedCircuit
                 return (
                   <Link
                     key={c.slug}
                     href={`/admin/parc?onglet=durees&circuit=${encodeURIComponent(c.slug)}`}
                     aria-current={c.slug === selectedCircuit ? 'true' : undefined}
                     className={`inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 text-sm transition ${
-                      c.slug === selectedCircuit ? 'border-ink bg-blue-50 font-semibold text-blue-900' : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50'
+                      selected
+                        ? soon ? 'border-violet-700 bg-violet-100 font-semibold text-violet-950' : 'border-ink bg-blue-50 font-semibold text-blue-900'
+                        : soon ? 'border-violet-200 bg-violet-50 text-violet-900 hover:bg-violet-100' : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50'
                     }`}
                   >
                     {c.title || c.slug}
+                    {soon && <span className="rounded bg-violet-600 px-1.5 text-[0.65rem] font-semibold uppercase tracking-wide text-white">Bientôt</span>}
                     <span className={`rounded-full px-1.5 text-xs ${n === 6 ? 'bg-green-100 text-green-800' : n === 0 ? 'bg-gray-100 text-gray-500' : 'bg-amber-100 text-amber-800'}`}>
                       {n}/6
                     </span>
@@ -803,9 +810,10 @@ export default async function ParcPage({ searchParams }: Props) {
                 key={circuit.slug}
                 className="overflow-hidden rounded-xl border border-gray-200"
               >
-                <div className="border-b border-gray-200 bg-gray-50 px-5 py-4">
-                  <h3 className="font-bold text-gray-900">
+                <div className={`border-b border-gray-200 px-5 py-4 ${isComingSoon(circuit.slug) ? 'bg-violet-50' : 'bg-gray-50'}`}>
+                  <h3 className="flex flex-wrap items-center gap-2 font-bold text-gray-900">
                     {circuit.title || circuit.slug}
+                    {isComingSoon(circuit.slug) && <span className="rounded bg-violet-600 px-1.5 text-[0.65rem] font-semibold uppercase tracking-wide text-white">Bientôt</span>}
                   </h3>
                   <p className="mt-1 text-xs text-gray-500">
                     {circuit.slug}
