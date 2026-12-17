@@ -229,10 +229,10 @@ export default async function PageBySlug({ params }: Props) {
         <CircuitMarketingStrip slug={slug} locale={locale} />
         <CircuitEssentials slug={slug} locale={locale} reviewsAnchor="avis" />
         <div className="container-custom flex flex-wrap items-start justify-end gap-3 pt-4">
-          {/* Fiche PDF du circuit (toujours à jour), réservée aux clients My Way : sans compte, la connexion Google s'ouvre puis ramène ici */}
+          {/* Fiche PDF du circuit (toujours à jour), réservée aux voyageurs qui nous ont écrit : référence de la demande ou compte My Way (Google) */}
           <a
             id="fiche"
-            title={{ fr: 'Réservée aux clients My Way (connexion Google)', en: 'For My Way customers (Google sign-in)', it: 'Riservata ai clienti My Way (accesso Google)' }[locale]}
+            title={{ fr: 'Avec la référence de votre demande ou votre compte My Way', en: 'With your request reference or your My Way account', it: 'Con il riferimento della vostra richiesta o il vostro account My Way' }[locale]}
             href={`/api/fiche-circuit?circuit=${encodeURIComponent(slug)}&lang=${locale}&telecharger=1`}
             rel="nofollow"
             className="inline-flex items-center gap-2 rounded-full border border-[#13302A]/20 bg-white px-4 py-2.5 text-sm font-semibold text-[#13302A] shadow-sm transition hover:border-accent hover:text-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"

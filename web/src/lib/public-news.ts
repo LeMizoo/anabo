@@ -25,9 +25,9 @@ export const PUBLIC_NEWS: PublicNewsItem[] = [
     date: '2026-12-17',
     href: '/tour-ideas',
     text: {
-      fr: { title: 'La fiche PDF de chaque circuit', body: 'Sur chaque circuit, « Fiche du circuit (PDF) » vous donne l’essentiel à garder ou à partager : programme jour par jour, durée, saison, parcs et détail du prix. Elle est réservée aux comptes My Way : il suffit de vous connecter avec Google.', link: 'Voir les circuits' },
-      en: { title: 'A PDF sheet for every tour', body: 'On every tour, “Tour sheet (PDF)” gives you the essentials to keep or share: day-by-day programme, duration, season, parks and price breakdown. It is available to My Way accounts: just sign in with Google.', link: 'See the tours' },
-      it: { title: 'La scheda PDF di ogni circuito', body: 'Su ogni circuito, «Scheda del circuito (PDF)» vi offre l’essenziale da conservare o condividere: programma giorno per giorno, durata, stagione, parchi e dettaglio del prezzo. È riservata agli account My Way: basta accedere con Google.', link: 'Scoprite i circuiti' },
+      fr: { title: 'La fiche PDF de chaque circuit', body: 'Sur chaque circuit, « Fiche du circuit (PDF) » vous donne l’essentiel à garder ou à partager : programme jour par jour, durée, saison, parcs et détail du prix. Elle est réservée aux voyageurs qui nous ont écrit : saisissez la référence de votre demande (AR-…) ou connectez-vous à My Way avec Google.', link: 'Voir les circuits' },
+      en: { title: 'A PDF sheet for every tour', body: 'On every tour, “Tour sheet (PDF)” gives you the essentials to keep or share: day-by-day programme, duration, season, parks and price breakdown. It is for travellers who have written to us: enter your request reference (AR-…) or sign in to My Way with Google.', link: 'See the tours' },
+      it: { title: 'La scheda PDF di ogni circuito', body: 'Su ogni circuito, «Scheda del circuito (PDF)» vi offre l’essenziale da conservare o condividere: programma giorno per giorno, durata, stagione, parchi e dettaglio del prezzo. È riservata ai viaggiatori che ci hanno scritto: inserite il riferimento della vostra richiesta (AR-…) oppure accedete a My Way con Google.', link: 'Scoprite i circuiti' },
     },
   },
   {
