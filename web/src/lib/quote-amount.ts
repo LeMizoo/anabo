@@ -14,7 +14,7 @@ export type CalculatedAmount = {
   /** (B) carburant compris dans le total ; 0 si non calculable */
   fuel: number
   /** Détail du carburant : litres, distance et montant en ariary ; null si la distance du circuit est inconnue */
-  fuelDetail: { litres: number; distanceKm: number; costMGA: number; mgaPerEur: number | null } | null
+  fuelDetail: { litres: number; distanceKm: number; costMGA: number; mgaPerEur: number | null; circuitKm?: number; returnKm?: number; localKm?: number } | null
   /** Raison pour laquelle le carburant n'est pas compris : distance inconnue ou taux de change non réglé */
   fuelMissing: 'distance' | 'rate' | null
   currency: string
@@ -108,7 +108,7 @@ export async function calculateQuoteAmount(q: QuoteForAmount): Promise<Calculate
   const fuelMGA = fuelSource ? Math.round(fuelSource.totalCostMGA * fuelScale) : null
   const fuel = fuelMGA !== null && mgaPerEur && estimate.currency === 'EUR' ? Math.round(fuelMGA / mgaPerEur) : 0
   const fuelDetail = fuelSource && fuelMGA !== null
-    ? { litres: Math.round(fuelSource.estimatedLitres * fuelScale * 10) / 10, distanceKm: fuelSource.totalDistanceKm, costMGA: fuelMGA, mgaPerEur }
+    ? { litres: Math.round(fuelSource.estimatedLitres * fuelScale * 10) / 10, distanceKm: fuelSource.totalDistanceKm, costMGA: fuelMGA, mgaPerEur, circuitKm: fuelSource.circuitDistanceKm, returnKm: fuelSource.emptyReturnDistanceKm, localKm: fuelSource.localDistanceKm }
     : null
   const fuelMissing: CalculatedAmount['fuelMissing'] = fuel > 0 ? null : fuelSource ? 'rate' : 'distance'
 
