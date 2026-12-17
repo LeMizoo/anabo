@@ -14,7 +14,7 @@ Site web multilingue (FR / EN / IT) de **roadtrip.anabo.mg** : location de voitu
 - **Adresse** : Itaosy Antananarivo 102 - Madagascar (identique partout : code, Réglages Sanity, page Contact)
 - **Plateforme** : e-mail <contact@anabo.mg> et WhatsApp +261 34 14 914 54
 - **Vonjy (chauffeur-guide)** : e-mail <mytrip.mada@gmail.com> et téléphone +261 32 99 298 60
-- **Calcul des prix** (devis et « À partir de ») : durée minimale de l’Admin × (location du véhicule + indemnité chauffeur) + carburant (distance du circuit + 200 km par circuit + distance du retour à vide) + retour à vide (location et indemnité chauffeur pour ses jours). Le carburant n’est compris que si le circuit a une distance (`totalDistanceKm` dans Sanity) et une règle de retour à vide avec distance (Admin > Gestion du parc > Retours à vide).
+- **Calcul des prix** (devis et « À partir de ») : durée minimale de l’Admin × (location du véhicule + indemnité chauffeur) + carburant (distance du circuit + 200 km par circuit + distance du retour à vide) + retour à vide (location et indemnité chauffeur pour ses jours). Le carburant n’est compris que si le circuit a une distance (`totalDistanceKm` dans Sanity, saisie dans Admin > Gestion du parc > Durées et distances, qui peut aussi mettre à jour les chiffres écrits dans les textes FR/EN/IT ; nécessite `SANITY_API_WRITE_TOKEN` dans le .env du serveur) et une règle de retour à vide avec distance (Admin > Gestion du parc > Retours à vide).
 - **NIF / STAT** : 2000644400 / 11 2011 0 06 705
 - **Hébergeur** : Simafri (Madagascar)
 
