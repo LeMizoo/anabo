@@ -4,7 +4,8 @@ import { formatTripDate } from '@/lib/datetime'
 /**
  * Brouillon du texte du devis, préparé par la plateforme dans la langue du client (FR / EN / IT).
  * Uniquement des faits connus de la fiche (aucun prix ni service inventé) ; Vonjy parle à la première personne.
- * Il n'est enregistré que lorsque l'équipe le valide ou le modifie.
+ * Il se réécrit à chaque changement de la fiche tant que l'équipe ne l'a pas modifié ; il est enregistré
+ * (figé) à l'envoi du devis.
  */
 type DraftQuote = {
   locale: string
@@ -34,6 +35,7 @@ const T = {
     trip: 'Votre voyage', circuit: 'Circuit', dates: 'Dates', duration: 'Durée', travellers: 'Voyageurs', vehicle: 'Véhicule', toDefine: 'à définir',
     days: (n: number) => `${n} jour${n > 1 ? 's' : ''}`, people: (a: number, c: number) => `${a} adulte${a > 1 ? 's' : ''}${c ? `, ${c} enfant${c > 1 ? 's' : ''}` : ''}`,
     price: 'Prix', total: 'Montant total', rental: 'Location du véhicule', allowance: 'Indemnité du chauffeur-guide', fuel: 'Carburant', other: 'Autres frais', emptyReturn: (n: number) => `(retour à vide de ${n} jour${n > 1 ? 's' : ''} compris)`,
+    programme: (title: string, n: number) => `Votre programme personnalisé « ${title} » (${n} jour${n > 1 ? 's' : ''}, jour par jour) est joint à ce devis et se trouve aussi dans vos documents.`,
     emptyReturnLine: (n: number) => `dont ${n} jour${n > 1 ? 's' : ''} de retour à vide vers Antananarivo (véhicule + chauffeur), car le voyage se termine loin d’Antananarivo`,
     fuelKm: (t: string, c: string, r: string | null, l: string) => `${t} : ${c} de circuit${r ? ` + ${r} de retour à vide` : ''} + ${l} pour les déplacements pendant les visites`,
     included: 'Le prix comprend la location du véhicule, mon accompagnement comme chauffeur-guide et le carburant. Les droits d’accès aux visites et les entrées de parcs restent à votre charge.',
@@ -46,6 +48,7 @@ const T = {
     trip: 'Your trip', circuit: 'Tour', dates: 'Dates', duration: 'Duration', travellers: 'Travellers', vehicle: 'Vehicle', toDefine: 'to be confirmed',
     days: (n: number) => `${n} day${n > 1 ? 's' : ''}`, people: (a: number, c: number) => `${a} adult${a > 1 ? 's' : ''}${c ? `, ${c} child${c > 1 ? 'ren' : ''}` : ''}`,
     price: 'Price', total: 'Total amount', rental: 'Vehicle rental', allowance: 'Driver-guide allowance', fuel: 'Fuel', other: 'Other fees', emptyReturn: (n: number) => `(including ${n} empty-return day${n > 1 ? 's' : ''})`,
+    programme: (title: string, n: number) => `Your tailor-made itinerary “${title}” (${n} day${n > 1 ? 's' : ''}, day by day) is attached to this quote and also available in your documents.`,
     emptyReturnLine: (n: number) => `including ${n} empty-return day${n > 1 ? 's' : ''} to Antananarivo (vehicle + driver), as the trip ends far from Antananarivo`,
     fuelKm: (t: string, c: string, r: string | null, l: string) => `${t}: ${c} of touring${r ? ` + ${r} of empty return` : ''} + ${l} for trips during visits`,
     included: 'The price includes the vehicle rental, my services as your driver-guide and fuel. Entrance fees for visits and parks are paid by you.',
@@ -58,6 +61,7 @@ const T = {
     trip: 'Il vostro viaggio', circuit: 'Circuito', dates: 'Date', duration: 'Durata', travellers: 'Viaggiatori', vehicle: 'Veicolo', toDefine: 'da definire',
     days: (n: number) => `${n} giorn${n > 1 ? 'i' : 'o'}`, people: (a: number, c: number) => `${a} adult${a > 1 ? 'i' : 'o'}${c ? `, ${c} bambin${c > 1 ? 'i' : 'o'}` : ''}`,
     price: 'Prezzo', total: 'Importo totale', rental: 'Noleggio del veicolo', allowance: 'Indennità dell’autista-guida', fuel: 'Carburante', other: 'Altre spese', emptyReturn: (n: number) => `(compresi ${n} giorn${n > 1 ? 'i' : 'o'} di rientro a vuoto)`,
+    programme: (title: string, n: number) => `Il vostro programma su misura «${title}» (${n} giorn${n > 1 ? 'i' : 'o'}, giorno per giorno) è allegato a questo preventivo e si trova anche nei vostri documenti.`,
     emptyReturnLine: (n: number) => `di cui ${n} giorn${n > 1 ? 'i' : 'o'} di rientro a vuoto verso Antananarivo (veicolo + autista), perché il viaggio termina lontano da Antananarivo`,
     fuelKm: (t: string, c: string, r: string | null, l: string) => `${t}: ${c} di circuito${r ? ` + ${r} di rientro a vuoto` : ''} + ${l} per gli spostamenti durante le visite`,
     included: 'Il prezzo comprende il noleggio del veicolo, il mio accompagnamento come autista-guida e il carburante. I biglietti d’ingresso alle visite e ai parchi sono a vostro carico.',
@@ -66,14 +70,17 @@ const T = {
   },
 }
 
-export function buildQuoteDraft(q: DraftQuote, amount: DraftAmount | null, settings: DraftSettings) {
+/** Programme personnalisé partagé avec le client (titre et nombre de jours) */
+type DraftProgramme = { title: string; days: number } | null
+
+export function buildQuoteDraft(q: DraftQuote, amount: DraftAmount | null, settings: DraftSettings, programme: DraftProgramme = null) {
   const lang = q.locale === 'en' || q.locale === 'it' ? q.locale : 'fr'
   const t = T[lang]
   const intl = lang === 'en' ? 'en-GB' : lang === 'it' ? 'it-IT' : 'fr-FR'
   const money = (n: number) => formatAmount(n, amount?.currency || 'EUR', intl).replace(/[  ]/g, ' ')
   const start = q.acceptedStartDate || q.startDate
   const end = q.acceptedEndDate || q.endDate
-  const days = q.selectedDurationDays || (start && end && end >= start ? Math.round((end.getTime() - start.getTime()) / 86_400_000) + 1 : null)
+  const days = q.selectedDurationDays || (start && end && end >= start ? Math.round((end.getTime() - start.getTime()) / 86_400_000) + 1 : null) || programme?.days || null
 
   const lines = [
     t.hello(q.firstName),
@@ -87,6 +94,7 @@ export function buildQuoteDraft(q: DraftQuote, amount: DraftAmount | null, setti
     `- ${t.travellers} : ${t.people(q.adults, q.children)}`,
     `- ${t.vehicle} : ${q.vehicleLabel ? `${q.vehicleLabel}${q.vehicleCount > 1 ? ` × ${q.vehicleCount}` : ''}` : t.toDefine}`,
   ]
+  if (programme) lines.push('', t.programme(programme.title, programme.days))
   if (amount) {
     lines.push('', t.price, `- ${t.total} : ${money(amount.total)}${amount.emptyReturnDays ? ` ${t.emptyReturn(amount.emptyReturnDays)}` : ''}`)
     if (amount.vehicle) lines.push(`  · ${t.rental} : ${money(amount.vehicle)}`)

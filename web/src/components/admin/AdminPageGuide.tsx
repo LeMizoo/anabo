@@ -1,8 +1,8 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { usePathname } from 'next/navigation'
-import { HelpCircle, Sparkles } from 'lucide-react'
+import { ChevronUp, HelpCircle, Sparkles } from 'lucide-react'
 import { freshNews, GUIDE_SEEN_EVENT, guideByKey, guideKeyForPath, guideSeenStorageKey, newsVersion } from '@/lib/admin-guides'
 
 const formatNewsDate = (date: string) => new Date(`${date}T12:00:00+03:00`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
@@ -11,6 +11,7 @@ const formatNewsDate = (date: string) => new Date(`${date}T12:00:00+03:00`).toLo
  * Guide repliable en haut de chaque page de l'Admin (fermé par défaut), d'après l'adresse ouverte.
  * Quand la page a changé (guide.news), une pastille « Nouveau » s'affiche jusqu'à l'ouverture du guide
  * (mémorisée sur l'appareil), et les nouveautés apparaissent en tête du guide.
+ * « Afficher le guide » en haut, « Masquer le guide » en haut et à la fin : on sait toujours où le guide s'arrête.
  */
 export function AdminPageGuide({ role }: { role: string }) {
   const pathname = usePathname()
@@ -18,6 +19,7 @@ export function AdminPageGuide({ role }: { role: string }) {
   const guide = key ? guideByKey(key) : null
   const news = freshNews(guide)
   const [unseen, setUnseen] = useState(false)
+  const detailsRef = useRef<HTMLDetailsElement>(null)
 
   useEffect(() => {
     if (!key || !news) return setUnseen(false)
@@ -39,11 +41,20 @@ export function AdminPageGuide({ role }: { role: string }) {
     window.dispatchEvent(new Event(GUIDE_SEEN_EVENT))
   }
 
+  // Fin du guide : le referme et ramène à son titre, pour reprendre la lecture de la page
+  const closeGuide = () => {
+    const el = detailsRef.current
+    if (!el) return
+    el.open = false
+    el.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+  }
+
   return (
     <details
+      ref={detailsRef}
       key={pathname}
       onToggle={(event) => markSeen((event.currentTarget as HTMLDetailsElement).open)}
-      className={`group mx-auto mb-5 max-w-7xl rounded-xl border text-sm text-blue-950 print:hidden ${unseen ? 'border-orange-300 bg-orange-50/70' : 'border-blue-100 bg-blue-50/60'}`}
+      className={`group mx-auto mb-5 max-w-7xl rounded-xl border text-sm text-blue-950 print:hidden open:border-2 open:border-blue-300 open:shadow-sm ${unseen ? 'border-orange-300 bg-orange-50/70' : 'border-blue-100 bg-blue-50/60'}`}
     >
       <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-2.5 font-semibold">
         <HelpCircle className="h-4 w-4 shrink-0 text-blue-700" aria-hidden="true" />
@@ -56,8 +67,8 @@ export function AdminPageGuide({ role }: { role: string }) {
             </span>
           )}
         </span>
-        <span className="text-xs font-medium text-blue-700 group-open:hidden">{unseen ? 'Voir les nouveautés' : 'Afficher'}</span>
-        <span className="hidden text-xs font-medium text-blue-700 group-open:inline">Masquer</span>
+        <span className="rounded-md border border-blue-200 bg-white px-2 py-0.5 text-xs font-semibold text-blue-800 group-open:hidden">{unseen ? 'Voir les nouveautés' : 'Afficher le guide'}</span>
+        <span className="hidden rounded-md border border-blue-200 bg-white px-2 py-0.5 text-xs font-semibold text-blue-800 group-open:inline">Masquer le guide</span>
         <span aria-hidden="true" className="text-blue-700 transition group-open:rotate-180">▾</span>
       </summary>
       <div className="border-t border-blue-100 px-4 pb-4 pt-3">
@@ -86,6 +97,13 @@ export function AdminPageGuide({ role }: { role: string }) {
               </ul>
             </div>
           ))}
+        </div>
+        <div className="mt-4 flex items-center justify-between gap-3 border-t border-blue-200 pt-3">
+          <span className="text-xs text-blue-800/80">Fin du guide</span>
+          <button type="button" onClick={closeGuide} className="inline-flex items-center gap-1.5 rounded-lg border border-blue-300 bg-white px-3 py-1.5 text-xs font-semibold text-blue-800 hover:bg-blue-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400">
+            <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
+            Masquer le guide
+          </button>
         </div>
       </div>
     </details>

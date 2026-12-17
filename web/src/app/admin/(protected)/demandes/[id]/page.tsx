@@ -19,7 +19,7 @@ import { daysSinceTripEnd, displayStatus, settlementChecklist } from '@/lib/trip
 import { calculateQuoteAmount } from '@/lib/quote-amount'
 import { validateCalculatedAmountAction } from '@/lib/quote-amount-actions'
 import { quoteDraftFor } from '@/lib/quote-prep'
-import { sendQuoteAction, validateDraftAction } from '@/lib/quote-prep-actions'
+import { restoreAutoTextAction, sendQuoteAction } from '@/lib/quote-prep-actions'
 import { signQuoteToken } from '@/lib/quote-token'
 import { SITE_URL } from '@/lib/site'
 import { CopyButton } from '@/components/admin/CopyButton'
@@ -56,6 +56,7 @@ import { correctQuoteEmailAction } from '@/lib/email-check-actions'
 import { StatusTimeline } from '@/components/admin/StatusTimeline'
 import { QuoteProgrammeEditor } from '@/components/admin/QuoteProgrammeEditor'
 import { loadQuoteProgramme } from '@/lib/quote-programme'
+import { requestedDuration } from '@/lib/quote-programme-shared'
 
 export const dynamic = 'force-dynamic'
 
@@ -277,6 +278,7 @@ export default async function AdminDemandeDetailPage({ params, searchParams }: P
       : sanityClient.fetch<{ slug: string; title: string }[]>(circuitsQuery, { locale: 'fr' }).then((rows) => rows.filter((row) => row.slug && row.title)).catch(() => []),
   ])
   const programmeLang = quote.locale === 'en' || quote.locale === 'it' ? quote.locale : 'fr'
+  const requestedDays = requestedDuration({ startDate: quote.acceptedStartDate || quote.startDate, endDate: quote.acceptedEndDate || quote.endDate, selectedDurationDays: quote.selectedDurationDays, message: quote.message })
   const kindLabel: Record<string, string> = { AVANT_ACCEPTATION: 'Avant acceptation', FORCE_MAJEURE: 'Force majeure', PENDANT_SEJOUR: 'Pendant le séjour (accord commun)' }
   // Horodatages : heure de Madagascar (GMT+3) + équivalent GMT. Dates de voyage : UTC.
   const mgDateTime = (d: Date) => formatTimestamp(d, 'fr')
@@ -368,9 +370,13 @@ export default async function AdminDemandeDetailPage({ params, searchParams }: P
   const shownStatus = displayStatus(quote)
   // Montant calculé par la plateforme (proposé ; enregistré seulement quand on le valide)
   const calculated = quote.status === 'PERDU' ? null : await calculateQuoteAmount(quote).catch(() => null)
-  // Brouillon du devis préparé par la plateforme (tant qu'aucun texte n'est enregistré)
-  const draft = quote.quoteDetails?.trim() || quote.status === 'PERDU' ? null : await quoteDraftFor(quote, calculated).catch(() => null)
-  const canSendQuote = (quote.status === 'NOUVEAU' || quote.status === 'CONTACTE') && !!quote.quoteDetails?.trim() && quote.quoteTotalAmount !== null
+  // Texte automatique du devis : réécrit à chaque affichage d'après la fiche (circuit, dates, durée, montant, programme).
+  // Tant que l'équipe ne l'a pas modifié, c'est lui qui part à l'envoi (il est alors enregistré, figé).
+  const beforeSending = quote.status === 'NOUVEAU' || quote.status === 'CONTACTE'
+  const draft = quote.status === 'PERDU' ? null : await quoteDraftFor(quote, calculated).catch(() => null)
+  const customText = quote.quoteDetails?.trim() || null
+  const autoTextChanged = !!customText && !!draft && draft.trim() !== customText
+  const canSendQuote = beforeSending && !!(customText || draft) && quote.quoteTotalAmount !== null
   const calcDiffers = !!calculated && (quote.quoteTotalAmount === null || quote.quoteTotalAmount !== calculated.total || (quote.quoteCurrency || 'EUR') !== calculated.currency)
   const settlement = settlementChecklist(quote)
   const daysSinceEnd = shownStatus.finished ? daysSinceTripEnd(quote) : null
@@ -379,7 +385,7 @@ export default async function AdminDemandeDetailPage({ params, searchParams }: P
   if (quote.status !== 'PERDU' && !quote.archivedAt) {
     if (quote.status === 'NOUVEAU' && !(interactions && interactions.length)) nextActions.push({ label: 'Contacter le client puis noter l’échange au journal', href: '#rubrique-echanges', tone: 'todo' })
     if (quote.quoteTotalAmount === null) nextActions.push({ label: calculated ? `Valider le montant calculé (${formatAmount(calculated.total, calculated.currency)})` : 'Saisir le montant du devis', href: '#montant', tone: 'todo' })
-    if (!quote.quoteDetails?.trim() && (quote.status === 'NOUVEAU' || quote.status === 'CONTACTE')) nextActions.push({ label: draft ? 'Valider le brouillon du devis' : 'Rédiger le texte du devis', href: '#devis', tone: 'todo' })
+    if (!customText && !draft && beforeSending) nextActions.push({ label: 'Rédiger le texte du devis', href: '#devis', tone: 'todo' })
     if (canSendQuote) nextActions.push({ label: 'Envoyer le devis au client', href: '#devis', tone: 'todo' })
     if (quote.status === 'DEVIS_ENVOYE') nextActions.push({ label: `En attente de la réponse du client${quote.quoteSentAt ? ` (devis envoyé le ${formatTripDate(quote.quoteSentAt)})` : ''}`, href: '#rubrique-echanges', tone: 'wait' })
     if (quote.status === 'CONFIRME' && !quote.depositPaidAt) nextActions.push({ label: 'Enregistrer l’acompte dès réception', href: '#paiements', tone: 'todo' })
@@ -390,6 +396,9 @@ export default async function AdminDemandeDetailPage({ params, searchParams }: P
     if (shownStatus.finished && settlement.settled) nextActions.push({ label: 'Tout est réglé : archiver le dossier', href: '#voyage-termine', tone: 'todo' })
   }
   const lastInteraction = interactions && interactions.length ? interactions[0] : null
+  // Le chauffeur s'affecte une fois le devis confirmé : avant, « non affecté » n'est pas un oubli
+  const driverDue = quote.status === 'CONFIRME'
+  const driverPending = <span className="text-gray-500">à affecter après confirmation</span>
   const summaryWarnings = [
     !tripStart && 'date de départ non renseignée',
     quote.quoteTotalAmount === null && 'montant du devis non saisi',
@@ -432,7 +441,7 @@ export default async function AdminDemandeDetailPage({ params, searchParams }: P
             <p className="mt-1 text-sm text-gray-800">
               Montant : <strong>{quote.quoteTotalAmount !== null ? formatAmount(quote.quoteTotalAmount, currencyCode) : 'non saisi'}</strong>
               {quote.quoteTotalAmount !== null && <> · reste à payer : <strong className={remainingAmount ? 'text-amber-800' : 'text-green-800'}>{formatAmount(remainingAmount ?? 0, currencyCode)}</strong></>}
-              {' · '}Chauffeur : {assignedDriver ? assignedDriver.name : <span className="text-orange-700">non affecté<AssignShortcut href="#affectation" kind="driver" /></span>}
+              {' · '}Chauffeur : {assignedDriver ? assignedDriver.name : driverDue ? <span className="text-orange-700">non affecté<AssignShortcut href="#affectation" kind="driver" /></span> : driverPending}
             </p>
           </div>
           <div className="flex shrink-0 flex-col gap-2 print:hidden">
@@ -559,7 +568,7 @@ export default async function AdminDemandeDetailPage({ params, searchParams }: P
         initial="apercu"
         tabs={[
           { id: 'apercu', number: '01', label: 'Vue d’ensemble', badge: summaryWarnings.length || null },
-          { id: 'voyage', number: '02', label: 'Voyage et devis', badge: quote.quoteDetails || quote.status === 'PERDU' ? null : '!' },
+          { id: 'voyage', number: '02', label: 'Voyage et devis', badge: canSendQuote || (beforeSending && !customText && !draft) ? '!' : null },
           { id: 'finances', number: '03', label: 'Paiements et comptabilité', badge: quote.quoteTotalAmount !== null && remainingAmount === 0 ? '✓' : null, tone: 'ok' },
           { id: 'documents', number: '04', label: 'Documents', badge: unseenDocuments || null },
           { id: 'echanges', number: '05', label: 'Échanges et client', badge: interactions && interactions.length ? interactions.length : null, tone: 'ok' },
@@ -637,8 +646,8 @@ export default async function AdminDemandeDetailPage({ params, searchParams }: P
                       {quote.vehicleLabel || quote.vehicleCode || <><span className="text-orange-700">véhicule non choisi</span><AssignShortcut href="#affectation" kind="vehicle" label="Choisir le véhicule" /></>}
                       {quote.vehicleCount > 1 ? ` × ${quote.vehicleCount}` : ''}
                     </p>
-                    <p className={`mt-1 text-sm ${assignedDriver ? 'text-gray-900' : 'text-orange-700'}`}>
-                      Chauffeur : {assignedDriver ? assignedDriver.name : <>non affecté<AssignShortcut href="#affectation" kind="driver" /></>}
+                    <p className={`mt-1 text-sm ${assignedDriver || !driverDue ? 'text-gray-900' : 'text-orange-700'}`}>
+                      Chauffeur : {assignedDriver ? assignedDriver.name : driverDue ? <>non affecté<AssignShortcut href="#affectation" kind="driver" /></> : driverPending}
                       {assignedDriver && !assignedDriver.vehicleLabel && (
                         <span className="ml-2 text-xs text-orange-700">
                           véhicule non précisé
@@ -942,7 +951,7 @@ export default async function AdminDemandeDetailPage({ params, searchParams }: P
                   <div className="rounded-lg bg-gray-50 p-3"><dt className="text-xs text-gray-500">Durée indicative</dt><dd className="mt-1 font-medium text-gray-900">{quote.indicativeMinDays !== null && quote.indicativeMaxDays !== null ? `${quote.indicativeMinDays} à ${quote.indicativeMaxDays} jours` : '—'}</dd></div>
                   <div className="rounded-lg bg-gray-50 p-3"><dt className="text-xs text-gray-500">Durée retenue</dt><dd className="mt-1 font-semibold text-gray-900">{quote.selectedDurationDays ? `${quote.selectedDurationDays} jours` : <span className="font-normal text-amber-800">à définir</span>}</dd></div>
                 </dl>
-                <EditDisclosure label="Modifier la préparation" open={!quote.selectedDurationDays && quote.status !== 'PERDU'}>
+                <EditDisclosure label="Modifier la préparation">
                   <form action={saveTripPlanningForm} className="space-y-4">
                     <input type="hidden" name="id" value={quote.id} />
 
@@ -1314,6 +1323,10 @@ export default async function AdminDemandeDetailPage({ params, searchParams }: P
                   </p>
                 ) : (
                   <>
+                    <p className="mb-3 text-sm text-gray-800">
+                      <span className="text-gray-500">Demande du client :</span>{' '}
+                      {requestedDays ? <><strong>{requestedDays.days} jours</strong> <span className="text-xs text-gray-500">({requestedDays.detail})</span></> : <span className="text-amber-800">durée non précisée</span>}
+                    </p>
                     {programme && programme.days.length > 0 && (
                       <p className="mb-3 rounded-lg bg-gray-50 p-3 text-gray-800">
                         <strong>{programme.title || 'Programme'}</strong> · {programme.days.length} jour{programme.days.length > 1 ? 's' : ''} ·{' '}
@@ -1329,6 +1342,7 @@ export default async function AdminDemandeDetailPage({ params, searchParams }: P
                         defaultCircuit={quote.circuitSlug}
                         startDate={isoDay(quote.acceptedStartDate || quote.startDate) || null}
                         initial={programme}
+                        requested={requestedDays}
                       />
                     </EditDisclosure>
                   </>
@@ -1340,45 +1354,54 @@ export default async function AdminDemandeDetailPage({ params, searchParams }: P
                   <h2 className="text-lg font-semibold">Devis rédigé</h2>
                   <a href={`/admin/demandes/${quote.id}/pdf/devis`} target="_blank" rel="noopener" className="text-xs font-semibold text-blue-700 hover:underline print:hidden">Voir le devis PDF</a>
                 </div>
-                <p className="mb-3 text-xs text-gray-500">Texte envoyé au client avec son devis (PDF et page de suivi).</p>
-                {quote.quoteDetails ? (
-                  <div className="max-h-72 overflow-y-auto whitespace-pre-wrap rounded-lg bg-gray-50 p-4 text-gray-800 print:max-h-none">{quote.quoteDetails}</div>
+                <p className="mb-3 text-xs text-gray-500">Texte envoyé au client avec son devis (PDF et page de suivi). Il se rédige tout seul d’après la fiche ; vous pouvez le modifier à tout moment.</p>
+                {customText ? (
+                  <div className={`rounded-lg border p-4 ${beforeSending ? 'border-amber-200 bg-amber-50/60' : 'border-gray-200 bg-gray-50'}`}>
+                    <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-700">{beforeSending ? 'Texte modifié par l’équipe · ne se met plus à jour tout seul' : 'Texte envoyé au client'}</p>
+                    <div className="max-h-72 overflow-y-auto whitespace-pre-wrap text-gray-800 print:max-h-none">{customText}</div>
+                    {autoTextChanged && quote.status !== 'PERDU' && (
+                      <form action={restoreAutoTextAction} className="mt-3 flex flex-wrap items-center gap-3 rounded-lg bg-white p-3 print:hidden">
+                        <input type="hidden" name="quoteId" value={quote.id} />
+                        <input type="hidden" name="returnTo" value={`/admin/demandes/${quote.id}#devis`} />
+                        <span className="flex-1 text-xs text-amber-900">La fiche a changé depuis ce texte (circuit, dates, durée, montant ou programme) : le texte automatique est différent.</span>
+                        <FormSubmitButton label={beforeSending ? 'Reprendre le texte automatique' : 'Remplacer par le texte automatique à jour'} pendingLabel="…" className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-semibold text-gray-800 hover:bg-gray-50 disabled:opacity-60" />
+                      </form>
+                    )}
+                  </div>
                 ) : draft ? (
                   <div className="rounded-lg border border-blue-200 bg-blue-50 p-4">
-                    <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-blue-900">Brouillon préparé par la plateforme · à valider</p>
+                    <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-blue-900">Texte rédigé automatiquement · se met à jour à chaque modification de la fiche</p>
                     <div className="max-h-72 overflow-y-auto whitespace-pre-wrap text-gray-800">{draft}</div>
-                    <form action={validateDraftAction} className="mt-3 print:hidden">
-                      <input type="hidden" name="quoteId" value={quote.id} />
-                      <input type="hidden" name="returnTo" value={`/admin/demandes/${quote.id}#devis`} />
-                      <FormSubmitButton label="Valider ce brouillon" pendingLabel="Validation…" className="rounded-lg bg-ink px-4 py-2 text-sm font-semibold text-white hover:bg-ink-soft disabled:opacity-60" />
-                    </form>
                   </div>
                 ) : (
                   <p className="rounded-lg bg-amber-50 p-3 text-amber-900">Devis pas encore rédigé.</p>
+                )}
+                {beforeSending && !canSendQuote && quote.quoteTotalAmount === null && (customText || draft) && (
+                  <p className="mt-3 rounded-lg bg-amber-50 p-3 text-xs text-amber-900 print:hidden">Pour envoyer le devis, validez d’abord le montant (rubrique 03 Paiements et comptabilité).</p>
                 )}
                 {canSendQuote && (
                   <form action={sendQuoteAction} className="mt-3 flex flex-wrap items-center gap-3 rounded-lg border border-green-200 bg-green-50 p-3 print:hidden">
                     <input type="hidden" name="quoteId" value={quote.id} />
                     <input type="hidden" name="returnTo" value={`/admin/demandes/${quote.id}`} />
                     <FormSubmitButton label="Valider et envoyer le devis au client" pendingLabel="Envoi…" className="rounded-lg bg-green-700 px-4 py-2 text-sm font-semibold text-white hover:bg-green-800 disabled:opacity-60" />
-                    <span className="text-xs text-green-900">Texte et montant prêts. Le client reçoit son lien et le devis PDF{quote.email ? ' par e-mail' : ' (sans e-mail : partagez le lien client par WhatsApp)'}.</span>
+                    <span className="text-xs text-green-900">Texte et montant prêts{customText ? '' : ' : le texte automatique ci-dessus est enregistré tel quel à l’envoi'}. Le client reçoit son lien et le devis PDF{quote.email ? ' par e-mail' : ' (sans e-mail : partagez le lien client par WhatsApp)'}.</span>
                   </form>
                 )}
-                <EditDisclosure label={quote.quoteDetails ? 'Modifier le devis' : draft ? 'Modifier le brouillon' : 'Rédiger le devis'} open={!quote.quoteDetails && !draft && quote.status !== 'PERDU'}>
+                <EditDisclosure label={customText || draft ? 'Modifier le texte du devis' : 'Rédiger le devis'} open={!customText && !draft && quote.status !== 'PERDU'}>
                   <form action={save} className="space-y-3">
                     <input type="hidden" name="id" value={quote.id} />
                     <label htmlFor="quote-details" className="block text-sm font-medium text-gray-700">Texte du devis</label>
                     <textarea
                       id="quote-details"
                       name="quoteDetails"
-                      defaultValue={quote.quoteDetails || draft || ''}
+                      defaultValue={customText || draft || ''}
                       rows={14}
                       maxLength={20000}
                       className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
                       placeholder="Contenu du devis envoyé au client..."
                     />
                     <div className="flex justify-end">
-                      <FormSubmitButton label="Enregistrer le devis" pendingLabel="Enregistrement..." className="rounded-lg bg-ink px-4 py-2 text-sm font-medium text-white hover:bg-ink-soft disabled:opacity-60" />
+                      <FormSubmitButton label="Enregistrer mon texte" pendingLabel="Enregistrement..." className="rounded-lg bg-ink px-4 py-2 text-sm font-medium text-white hover:bg-ink-soft disabled:opacity-60" />
                     </div>
                   </form>
                 </EditDisclosure>
@@ -1842,7 +1865,7 @@ export default async function AdminDemandeDetailPage({ params, searchParams }: P
                         )}
                       </p>
                     ) : (
-                      <p className="mt-0.5 text-xs font-semibold text-orange-700">Chauffeur non affecté</p>
+                      <p className={`mt-0.5 text-xs font-semibold ${driverDue ? 'text-orange-700' : 'text-gray-500'}`}>{driverDue ? 'Chauffeur non affecté' : 'Chauffeur à affecter après confirmation du devis'}</p>
                     )}
                     {!assignedUnit && assignedDriver && (
                       <p className="text-xs text-blue-900">

@@ -9,7 +9,7 @@ import { prisma } from '@/lib/prisma'
 import { NOT_ARCHIVED } from '@/lib/quote-archive'
 import { calculateQuoteAmount } from '@/lib/quote-amount'
 import { validateCalculatedAmountAction } from '@/lib/quote-amount-actions'
-import { sendQuoteAction, validateDraftAction } from '@/lib/quote-prep-actions'
+import { sendQuoteAction } from '@/lib/quote-prep-actions'
 import { archiveQuotes } from '@/app/admin/actions'
 import { isReadyToArchive, isTripFinished } from '@/lib/trip-status'
 import { formatAmount } from '@/lib/payment-settings'
@@ -164,7 +164,7 @@ export default async function AValiderPage({ searchParams }: { searchParams: Pro
                     <p className="text-gray-700">{q.circuitTitle || 'Circuit à définir'} · {q.startDate ? formatTripDate(q.startDate) : 'dates à définir'}</p>
                     <p className="text-xs text-gray-500">
                       Montant : {hasAmount ? <strong>{formatAmount(q.quoteTotalAmount ?? 0, q.quoteCurrency)}</strong> : calc ? <>calculé <strong>{formatAmount(calc.total, calc.currency)}</strong> (à valider)</> : <span className="text-amber-800">à saisir (véhicule ou durée manquants)</span>}
-                      {' · '}Texte : {hasText ? 'prêt' : 'brouillon à valider'}
+                      {' · '}Texte : {hasText ? 'modifié par l’équipe' : 'automatique'}
                     </p>
                   </div>
                   <div className="flex shrink-0 flex-wrap gap-2">
@@ -175,14 +175,7 @@ export default async function AValiderPage({ searchParams }: { searchParams: Pro
                         <FormSubmitButton label="Valider le montant" pendingLabel="…" className={btn} />
                       </form>
                     )}
-                    {!hasText && (
-                      <form action={validateDraftAction}>
-                        <input type="hidden" name="quoteId" value={q.id} />
-                        <input type="hidden" name="returnTo" value={RETURN} />
-                        <FormSubmitButton label="Valider le brouillon" pendingLabel="…" className={btn} />
-                      </form>
-                    )}
-                    {hasText && hasAmount && (
+                    {hasAmount && (
                       <form action={sendQuoteAction}>
                         <input type="hidden" name="quoteId" value={q.id} />
                         <input type="hidden" name="returnTo" value={RETURN} />

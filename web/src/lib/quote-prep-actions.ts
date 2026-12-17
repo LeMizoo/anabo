@@ -29,15 +29,35 @@ export async function validateDraftAction(formData: FormData) {
 }
 
 /**
+ * Texte du devis : revenir au texte automatique. Avant l'envoi, le texte modifié est retiré (le texte automatique
+ * se remet à jour tout seul) ; après l'envoi, il est remplacé par le texte automatique à jour.
+ */
+export async function restoreAutoTextAction(formData: FormData) {
+  await requireStaff()
+  const quoteId = String(formData.get('quoteId') || '')
+  const quote = await prisma.quoteRequest.findUnique({ where: { id: quoteId } })
+  if (!quote) throw new Error('Demande introuvable.')
+  const beforeSending = quote.status === 'NOUVEAU' || quote.status === 'CONTACTE'
+  await prisma.quoteRequest.update({ where: { id: quoteId }, data: { quoteDetails: beforeSending ? null : await quoteDraftFor(quote) } })
+  revalidatePath(`/admin/demandes/${quoteId}`)
+  await flash(beforeSending ? 'Texte automatique rétabli' : 'Texte du devis mis à jour')
+  redirect(back(formData, `/admin/demandes/${quoteId}#devis`))
+}
+
+/**
  * « Valider et envoyer » : passe la demande en « Devis envoyé », ce qui envoie au client son lien et le devis PDF.
- * Exige un texte de devis et un montant enregistrés ; jamais déclenché sans ce clic.
+ * Exige un montant enregistré. Sans texte modifié par l'équipe, le texte automatique du moment est enregistré
+ * (figé) : c'est celui que le client reçoit. Jamais déclenché sans ce clic.
  */
 export async function sendQuoteAction(formData: FormData) {
   await requireStaff()
   const quoteId = String(formData.get('quoteId') || '')
-  const quote = await prisma.quoteRequest.findUnique({ where: { id: quoteId }, select: { status: true, quoteDetails: true, quoteTotalAmount: true } })
+  const quote = await prisma.quoteRequest.findUnique({ where: { id: quoteId } })
   if (!quote) throw new Error('Demande introuvable.')
-  if (!quote.quoteDetails?.trim() || quote.quoteTotalAmount === null) throw new Error('Validez d’abord le texte du devis et le montant.')
+  if (quote.quoteTotalAmount === null) throw new Error('Validez d’abord le montant du devis (rubrique 03).')
+  if (!quote.quoteDetails?.trim()) {
+    await prisma.quoteRequest.update({ where: { id: quoteId }, data: { quoteDetails: await quoteDraftFor(quote) } })
+  }
   if (quote.status === 'NOUVEAU' || quote.status === 'CONTACTE') await updateQuoteStatus(quoteId, 'DEVIS_ENVOYE')
   revalidatePath('/admin/a-valider')
   await flash('Devis envoyé au client')

@@ -62,12 +62,15 @@ const GUIDES: Record<string, AdminGuide> = {
   },
   'a-valider': {
     title: 'À valider',
+    news: { date: '2026-12-17', items: [
+      'Plus de « Valider le brouillon » : le texte du devis se rédige tout seul. Dès que le montant est validé, « Valider et envoyer » suffit.',
+    ] },
     intro: 'La liste de tout ce qui attend votre clic. La plateforme prépare, vous validez : aucun e-mail ne part au client sans votre bouton.',
     sections: [
       { heading: 'Les rubriques', items: [
         'E-mails refusés (en rouge, s’il y en a) : la messagerie du client a refusé notre e-mail (adresse inexistante, boîte pleine) ou l’a signalé comme spam. Les e-mails automatiques sont arrêtés pour ce client. « WhatsApp » demande la bonne adresse au client ; « Corriger l’adresse » ouvre la fiche.',
         'À relancer (en orange, s’il y en a) : demandes sans date de départ ni montant, sans nouvelles depuis 7 jours. Un e-mail de relance est déjà parti automatiquement (ce qui manque, dans la langue du client). Le bouton WhatsApp ouvre le même message déjà rédigé ; après une relance de votre part, cliquez sur « J’ai relancé ».',
-        'Devis à préparer : montant calculé et brouillon du devis. « Valider et envoyer » envoie le devis au client ; « Modifier » ouvre la fiche.',
+        'Devis à préparer : montant calculé et texte du devis (automatique, ou modifié par l’équipe). Dès que le montant est validé, « Valider et envoyer » envoie le devis au client ; « Modifier » ouvre la fiche.',
         'Acomptes attendus : voyages confirmés dont l’acompte n’est pas encore reçu. « Enregistrer un paiement » ouvre la saisie du paiement et du reçu.',
         'Documents reçus des clients : pièces envoyées par le client, à consulter.',
         'Voyages terminés : à archiver quand tout est réglé (solde, indemnité du chauffeur).',
@@ -114,6 +117,10 @@ const GUIDES: Record<string, AdminGuide> = {
     news: { date: '2026-12-17', items: [
       'Rubrique 02 : nouveau bloc « Programme personnalisé ». Partez des jours d’un circuit, retirez, ajoutez, dupliquez ou déplacez des jours, retouchez les textes : la plateforme fabrique un PDF dans la langue du client (dates, parcours, parcs, montant détaillé).',
       'Cochez « Visible par le client » : le programme apparaît dans « Mes documents » de sa page de suivi et part avec l’e-mail du devis.',
+      'Programme : la durée demandée par le client s’affiche en tête (dates, durée retenue, ou repérée dans son message), et le programme d’un circuit s’affiche dès qu’on le choisit, avant de reprendre ses jours. Un compteur indique l’écart avec la demande.',
+      'Texte du devis automatique : il se réécrit à chaque changement de la fiche (circuit, dates, durée, montant, programme). « Modifier le texte du devis » reste possible ; si la fiche change ensuite, « Reprendre le texte automatique » le remet à jour. Il est figé à l’envoi.',
+      'Préparation du voyage : le formulaire reste fermé, bouton « Modifier la préparation ».',
+      'Guide de chaque page : « Afficher le guide » en haut, « Masquer le guide » à la fin.',
     ] },
     intro: 'Tout le dossier d’un client sur une seule page : le voyage, le devis, les paiements, les documents, les échanges, le chauffeur et le véhicule.',
     sections: [
@@ -126,7 +133,7 @@ const GUIDES: Record<string, AdminGuide> = {
       ] },
       { heading: 'Les 7 rubriques', items: [
         '01 Vue d’ensemble : prochaines actions, résumé, changement de statut (« Devis envoyé » et « Confirmé » préviennent le client par e-mail). Un voyage terminé affiche « Terminé » ; « Corriger le statut » reste possible en cas d’erreur.',
-        '02 Voyage et devis : circuit, dates, durée, programme personnalisé (PDF), texte du devis.',
+        '02 Voyage et devis : circuit, dates, durée, programme personnalisé (PDF), texte du devis (rédigé automatiquement, modifiable).',
         '03 Paiements et comptabilité : le montant total et sa ventilation (location, indemnité, carburant, autres frais), le montant calculé par la plateforme, les paiements et reçus, l’indemnité du chauffeur.',
         '04 Documents : pièces du client et documents envoyés.',
         '05 Échanges et client : journal des échanges, notes privées, fiche client.',
@@ -141,8 +148,8 @@ const GUIDES: Record<string, AdminGuide> = {
         'Si un envoi échoue, la note le dit : prévenez alors le client vous-même par WhatsApp ou téléphone.',
       ] },
       { heading: 'Programme personnalisé (pas à pas)', items: [
-        '1. Rubrique 02 > « Préparer le programme ». Choisissez un circuit, puis « Reprendre ses jours » : ils arrivent dans la langue du client.',
-        '2. Retirez les jours qui ne conviennent pas (corbeille), déplacez-les (flèches), dupliquez un jour pour deux nuits au même endroit, ajoutez les jours d’un autre circuit ou un jour vide.',
+        '1. Rubrique 02 > « Préparer le programme ». En tête : la durée demandée par le client. Choisissez un circuit : son programme s’affiche aussitôt (nombre de jours, liste). « Reprendre ces jours » les ajoute, dans la langue du client.',
+        '2. Le compteur compare le programme à la demande du client. Retirez les jours qui ne conviennent pas (corbeille), déplacez-les (flèches), dupliquez un jour pour deux nuits au même endroit, ajoutez les jours d’un autre circuit ou un jour vide.',
         '3. Retouchez les lieux et les textes : par exemple, enlevez une phrase qui parle d’un lieu retiré. Donnez un titre (ex. « Oiseaux et photo – 14 jours ») et, si vous voulez, un mot d’introduction.',
         '4. « Enregistrer le programme », puis « Voir le programme PDF » pour le relire. Les dates suivent la date de départ de la demande ; le montant est celui de la rubrique 03 (sinon l’estimation de la plateforme), toujours détaillé.',
         '5. Quand il est prêt : cochez « Visible par le client » et enregistrez. Il part avec l’e-mail du devis et reste dans « Mes documents » du client.',

@@ -1,10 +1,10 @@
 'use client'
 
-import { useRef, useState, useTransition } from 'react'
+import { useEffect, useRef, useState, useTransition } from 'react'
 import { ArrowDown, ArrowUp, Copy, Loader2, Plus, Trash2 } from 'lucide-react'
 import { FormSubmitButton } from '@/components/admin/FormSubmitButton'
 import { loadCircuitDaysAction, saveProgrammeAction } from '@/lib/quote-programme-actions'
-import { PROGRAMME_LIMITS, type ProgrammeDay } from '@/lib/quote-programme-shared'
+import { PROGRAMME_LIMITS, type ProgrammeDay, type RequestedDuration } from '@/lib/quote-programme-shared'
 
 type Props = {
   quoteId: string
@@ -15,6 +15,8 @@ type Props = {
   /** Premier jour du voyage (AAAA-MM-JJ) : chaque jour affiche sa date */
   startDate: string | null
   initial: { title: string | null; intro: string | null; days: ProgrammeDay[]; sharedWithClient: boolean } | null
+  /** Nombre de jours demandé par le client (dates, durée retenue ou message) */
+  requested: RequestedDuration
 }
 
 type Row = ProgrammeDay & { key: number }
@@ -22,7 +24,7 @@ type Row = ProgrammeDay & { key: number }
 const LANG_LABEL = { fr: 'français', en: 'anglais', it: 'italien' } as const
 const input = 'w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20'
 
-export function QuoteProgrammeEditor({ quoteId, lang, circuits, defaultCircuit, startDate, initial }: Props) {
+export function QuoteProgrammeEditor({ quoteId, lang, circuits, defaultCircuit, startDate, initial, requested }: Props) {
   const nextKey = useRef(0)
   const withKey = (d: ProgrammeDay): Row => ({ ...d, key: nextKey.current++ })
   const [days, setDays] = useState<Row[]>(() => (initial?.days || []).map(withKey))
@@ -47,19 +49,32 @@ export function QuoteProgrammeEditor({ quoteId, lang, circuits, defaultCircuit, 
   const remove = (key: number) => setDays((rows) => rows.filter((r) => r.key !== key))
   const addEmpty = () => setDays((rows) => (rows.length >= PROGRAMME_LIMITS.days ? rows : [...rows, withKey({ place: '', text: '', circuit: null })]))
 
-  const addCircuitDays = () => {
+  // Aperçu du programme du circuit choisi, chargé dès la sélection
+  const [preview, setPreview] = useState<{ slug: string; days: ProgrammeDay[] } | null>(null)
+  useEffect(() => {
     if (!circuit) return
+    let cancelled = false
     setMessage(null)
     startLoading(async () => {
       const found = await loadCircuitDaysAction(circuit, lang).catch(() => [])
-      if (!found.length) {
-        setMessage(`Ce circuit n’a pas de programme jour par jour en ${LANG_LABEL[lang]} dans Sanity.`)
-        return
-      }
-      setDays((rows) => [...rows, ...found.map(withKey)].slice(0, PROGRAMME_LIMITS.days))
-      setMessage(`${found.length} jour${found.length > 1 ? 's' : ''} ajouté${found.length > 1 ? 's' : ''} à la fin : retirez ou déplacez ceux qui ne conviennent pas.`)
+      if (!cancelled) setPreview({ slug: circuit, days: found })
     })
+    return () => { cancelled = true }
+  }, [circuit, lang])
+  const previewDays = preview?.slug === circuit ? preview.days : null
+
+  const addCircuitDays = () => {
+    if (!previewDays?.length) return
+    setDays((rows) => [...rows, ...previewDays.map(withKey)].slice(0, PROGRAMME_LIMITS.days))
+    setMessage(`${previewDays.length} jour${previewDays.length > 1 ? 's' : ''} ajouté${previewDays.length > 1 ? 's' : ''} au programme : retirez ou déplacez ceux qui ne conviennent pas.`)
   }
+
+  // Écart avec la demande du client
+  const gap = requested ? days.length - requested.days : 0
+  const gapText = !requested || !days.length ? null
+    : gap === 0 ? `✓ ${days.length} jours, comme demandé par le client`
+    : gap > 0 ? `${days.length} jours : ${gap} de plus que la demande du client (${requested.days}), retirez-en ${gap} ou confirmez avec lui`
+    : `${days.length} jours : il manque ${-gap} jour${-gap > 1 ? 's' : ''} par rapport à la demande du client (${requested.days})`
 
   const json = JSON.stringify(days.map(({ place, text, circuit: c }) => ({ place, text, circuit: c ?? null })))
 
@@ -67,6 +82,15 @@ export function QuoteProgrammeEditor({ quoteId, lang, circuits, defaultCircuit, 
     <form action={saveProgrammeAction} className="space-y-4">
       <input type="hidden" name="quoteId" value={quoteId} />
       <input type="hidden" name="days" value={json} />
+
+      <div className={`rounded-lg border-2 p-3 ${requested ? 'border-accent/40 bg-accent/5' : 'border-amber-200 bg-amber-50'}`}>
+        <p className="text-xs font-semibold uppercase tracking-wide text-gray-600">Demande du client</p>
+        {requested ? (
+          <p className="mt-1 text-base font-bold text-gray-900">{requested.days} jours <span className="text-xs font-normal text-gray-600">({requested.detail})</span></p>
+        ) : (
+          <p className="mt-1 text-sm text-amber-900">Durée non précisée : vérifiez son message, ou renseignez ses dates ou la durée retenue.</p>
+        )}
+      </div>
 
       <p className="rounded-lg bg-blue-50 p-3 text-xs leading-5 text-blue-900">
         Le programme est écrit en <strong>{LANG_LABEL[lang]}</strong>, la langue du client : les jours ajoutés depuis un circuit
@@ -93,12 +117,39 @@ export function QuoteProgrammeEditor({ quoteId, lang, circuits, defaultCircuit, 
             ))}
           </select>
         </label>
-        <button type="button" onClick={addCircuitDays} disabled={loading || !circuit} className="inline-flex items-center gap-2 rounded-lg bg-ink px-4 py-2 text-sm font-semibold text-white hover:bg-ink-soft disabled:opacity-60">
-          {loading ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Plus className="h-4 w-4" aria-hidden="true" />}
-          {days.length ? 'Ajouter ses jours' : 'Reprendre ses jours'}
-        </button>
+        <div className="w-full">
+          {loading || !previewDays ? (
+            <p className="flex items-center gap-2 text-xs text-gray-600"><Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />Chargement du programme du circuit…</p>
+          ) : previewDays.length === 0 ? (
+            <p className="text-xs text-amber-900">Ce circuit n’a pas de programme jour par jour en {LANG_LABEL[lang]} dans Sanity.</p>
+          ) : (
+            <div className="rounded-lg border border-gray-200 bg-white p-3">
+              <p className="text-sm font-semibold text-gray-900">
+                Programme proposé par ce circuit : {previewDays.length} jour{previewDays.length > 1 ? 's' : ''}
+                {requested && (
+                  <span className={`ml-2 text-xs font-medium ${previewDays.length === requested.days ? 'text-green-800' : 'text-amber-800'}`}>
+                    {previewDays.length === requested.days ? '✓ même durée que la demande' : `(le client demande ${requested.days} jours)`}
+                  </span>
+                )}
+              </p>
+              <ol className="mt-2 max-h-48 space-y-0.5 overflow-y-auto text-xs text-gray-700">
+                {previewDays.map((d, i) => (
+                  <li key={i}><span className="font-semibold">Jour {i + 1}</span> – {d.place || '…'}</li>
+                ))}
+              </ol>
+              <button type="button" onClick={addCircuitDays} className="mt-3 inline-flex items-center gap-2 rounded-lg bg-ink px-4 py-2 text-sm font-semibold text-white hover:bg-ink-soft">
+                <Plus className="h-4 w-4" aria-hidden="true" />
+                {days.length ? `Ajouter ces ${previewDays.length} jours à la suite` : `Reprendre ces ${previewDays.length} jours`}
+              </button>
+            </div>
+          )}
+        </div>
         {message && <p role="status" className="w-full text-xs text-gray-700">{message}</p>}
       </div>
+
+      {gapText && (
+        <p role="status" className={`rounded-lg p-2.5 text-sm font-medium ${gap === 0 ? 'bg-green-50 text-green-900' : 'bg-amber-50 text-amber-900'}`}>{gapText}</p>
+      )}
 
       {days.length > 0 && (
         <ol className="space-y-3">
