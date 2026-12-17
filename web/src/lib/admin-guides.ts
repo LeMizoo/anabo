@@ -267,6 +267,9 @@ const GUIDES: Record<string, AdminGuide> = {
     news: { date: '2026-12-17', items: [
       'Onglet « Durées et distances » : pour chaque circuit, la distance se saisit ici (km parcourus avec les voyageurs, sans retour à vide ni les 200 km de visites). Elle est enregistrée dans Sanity et sert au carburant des devis et du prix « À partir de ».',
       'À côté, les chiffres écrits dans les textes du circuit (FR, EN, IT) : cochez « Mettre aussi à jour les chiffres écrits » pour qu’ils prennent la même valeur.',
+      'Les circuits « Bientôt » (en préparation) ont un fond violet et une étiquette « Bientôt » dans la liste des circuits, pour les repérer d’un coup d’œil.',
+      'Retours à vide plus simples : 4 questions (où se termine le voyage, combien de jours, combien de km, quels circuits). Les réglages rares (bateau, mots-clés, codes) sont rangés dans « Options avancées ». Une liste montre les circuits sans retour à vide.',
+      'Durées : le raccourci « Appliquer partout » remplit d’un coup les 6 cases quand la durée est la même toute l’année et sur toutes les routes.',
     ] },
     sections: [
       { heading: 'Onglet Véhicules', items: [
@@ -291,6 +294,13 @@ const GUIDES: Record<string, AdminGuide> = {
       { heading: 'Autres onglets', items: [
         'Durées et distances : durée de chaque circuit selon la saison et l’état des routes, et distance du circuit (enregistrée dans Sanity, avec mise à jour possible des chiffres écrits dans les textes).',
         'Retours à vide : jours et distances du retour vers Antananarivo selon la fin du circuit.',
+      ] },
+      { heading: 'Ajouter un retour à vide (pas à pas)', items: [
+        'Onglet Retours à vide, « + Ajouter une fin de voyage ».',
+        '1. Où se termine le voyage ? (ex. Tuléar). 2. Combien de jours pour rentrer à Antananarivo ? 3. Combien de km par la route ? 4. Cochez les circuits qui se terminent là.',
+        'Voyage sur mesure : cochez aussi la région concernée (une case couvre le français, l’anglais et l’italien).',
+        '« Ajouter ». Le devis compte alors ces jours (véhicule + chauffeur) et le carburant du retour.',
+        'Un circuit qui se termine à Antananarivo n’a besoin d’aucune règle.',
       ] },
     ],
   },

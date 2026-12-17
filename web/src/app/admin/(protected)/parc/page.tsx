@@ -348,13 +348,16 @@ export default async function ParcPage({ searchParams }: Props) {
 
   // Régions proposées dans le formulaire « voyage sur mesure » (valeurs par langue).
   const regionOptions = new Map<string, string[]>()
+  // Position de chaque région dans la liste de sa langue (FR, EN, IT sont dans le même ordre dans Sanity).
+  const regionPosition = new Map<string, number>()
   try {
     const trips = await sanityClient.fetch<{ language?: string; regions?: { value?: string; title?: string }[] }[]>(
       `*[_type == "page" && pageType == "custom-trip" && !(_id in path("drafts.**"))]{ language, "regions": modules[_type == "customQuoteBlock"][0].regions[]{ value, title } }`,
     )
     for (const trip of trips) {
-      for (const r of trip.regions || []) {
+      for (const [index, r] of (trip.regions || []).entries()) {
         if (!r.value) continue
+        if (!regionPosition.has(r.value)) regionPosition.set(r.value, index)
         const list = regionOptions.get(r.value) || []
         list.push(`${(trip.language || '').toUpperCase()} : ${r.title || r.value}`)
         regionOptions.set(r.value, list)
@@ -364,6 +367,19 @@ export default async function ParcPage({ searchParams }: Props) {
     console.error('[admin/prix] Régions du sur-mesure indisponibles :', error)
   }
   const circuitOptions = circuits.filter((c) => c.slug !== 'sur-mesure')
+
+  // Régions du voyage sur mesure regroupées : une case par région (valeurs FR/EN/IT ensemble, libellé français).
+  const regionGroups: { pos: number; label: string; values: string[] }[] = []
+  for (const [value, labels] of regionOptions.entries()) {
+    const pos = regionPosition.get(value) ?? -1
+    const fr = labels.find((l) => l.startsWith('FR : '))?.slice(5)
+    let g = regionGroups.find((x) => x.pos === pos)
+    if (!g || pos < 0) { g = { pos, label: '', values: [] }; regionGroups.push(g) }
+    g.values.push(value)
+    if (fr) g.label = fr
+    else if (!g.label) g.label = labels[0]?.replace(/^\w+ : /, '') || value
+  }
+
 
   // Onglet « Durées » : un seul circuit affiché à la fois.
   const durationCount = (slug: string) => durations.filter((d) => d.circuitSlug === slug).length
@@ -815,9 +831,6 @@ export default async function ParcPage({ searchParams }: Props) {
                     {circuit.title || circuit.slug}
                     {isComingSoon(circuit.slug) && <span className="rounded bg-violet-600 px-1.5 text-[0.65rem] font-semibold uppercase tracking-wide text-white">Bientôt</span>}
                   </h3>
-                  <p className="mt-1 text-xs text-gray-500">
-                    {circuit.slug}
-                  </p>
                 </div>
 
                 <div id="distance" className="scroll-mt-24 border-b border-gray-200 p-5">
@@ -865,10 +878,28 @@ export default async function ParcPage({ searchParams }: Props) {
                   )}
                 </div>
 
+                <form action={saveCircuitDurations} className="flex flex-wrap items-end gap-3 border-b border-gray-200 bg-blue-50/40 p-5">
+                  <input type="hidden" name="circuitSlug" value={circuit.slug} />
+                  <p className="w-full text-sm font-medium text-gray-800">
+                    Raccourci : même durée toute l’année et sur toutes les routes ?
+                    <span className="block text-xs font-normal text-gray-500">Remplit les 6 cases ci-dessous d’un coup. Vous pourrez ensuite ajuster une saison ou un état des routes.</span>
+                  </p>
+                  <label className="text-xs font-medium text-gray-600">
+                    Minimum (jours)
+                    <input className={`${input} w-28`} name="all_min" type="number" min="1" max="365" required placeholder="Ex. 7" />
+                  </label>
+                  <label className="text-xs font-medium text-gray-600">
+                    Maximum (jours)
+                    <input className={`${input} w-28`} name="all_max" type="number" min="1" max="365" required placeholder="Ex. 8" />
+                  </label>
+                  <button className={button}>Appliquer partout</button>
+                </form>
+
                 <form
                   action={saveCircuitDurations}
                   className="space-y-5 p-5"
                 >
+                  <p className="text-sm font-medium text-gray-800">Ou durée par saison et par état des routes :</p>
                   <input
                     type="hidden"
                     name="circuitSlug"
@@ -961,11 +992,13 @@ export default async function ParcPage({ searchParams }: Props) {
       <section className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm" id="retours-a-vide">
         <div className="mb-6">
           <h2 className="text-xl font-bold text-gray-900">Retours à vide</h2>
-          <p className="mt-1 text-sm text-gray-500">
-            Quand un voyage se termine hors d’Antananarivo, le client prend en charge les jours de retour du véhicule et du
-            chauffeur (location + indemnité chauffeur). Une règle s’applique au circuit choisi, aux régions cochées dans le
-            voyage sur mesure ou, à défaut, aux mots-clés reconnus. Si plusieurs règles correspondent, la plus longue
-            s’applique. Les distances routières de retour et de retour avec véhicule embarqué sont nécessaires à l’estimation du carburant ; si elles manquent, Vonjy la confirme dans le devis.
+          <p className="mt-1 text-sm text-gray-600">
+            Quand un voyage se termine loin d’Antananarivo, le véhicule et le chauffeur rentrent à vide. Ces jours de retour
+            (location + indemnité chauffeur) et le carburant du retour sont ajoutés automatiquement au devis.
+          </p>
+          <p className="mt-2 text-sm text-gray-600">
+            Pour chaque fin de voyage, il suffit de répondre à 4 questions : <strong>où</strong>, <strong>combien de jours</strong>,{' '}
+            <strong>combien de km</strong> et <strong>quels circuits</strong>.
           </p>
         </div>
 
@@ -987,114 +1020,142 @@ export default async function ParcPage({ searchParams }: Props) {
           </div>
         ) : (
           <div className="space-y-5">
+            {(() => {
+              // Circuits qu'aucune règle active ne couvre : normal s'ils se terminent à Antananarivo.
+              const covered = new Set(emptyReturnRules.filter((r) => r.active).flatMap((r) => splitList(r.circuitSlugs)))
+              const free = circuitOptions.filter((c) => !covered.has(c.slug))
+              if (!free.length) return null
+              return (
+                <div className="rounded-xl border border-gray-200 bg-gray-50 p-4 text-sm text-gray-700">
+                  <p className="font-medium text-gray-900">Circuits sans retour à vide</p>
+                  <p className="mt-0.5 text-xs text-gray-500">C’est normal si le circuit se termine à Antananarivo. Sinon, ajoutez-le à une règle ci-dessous ou créez-en une.</p>
+                  <ul className="mt-2 flex flex-wrap gap-1.5">
+                    {free.map((c) => (
+                      <li key={c.slug} className={`rounded-full border px-2.5 py-0.5 text-xs ${isComingSoon(c.slug) ? 'border-violet-200 bg-violet-50 text-violet-900' : 'border-gray-200 bg-white text-gray-700'}`}>
+                        {c.title}{isComingSoon(c.slug) ? ' · Bientôt' : ''}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )
+            })()}
             {[...emptyReturnRules, null].map((rule) => {
               const ruleCircuits = splitList(rule?.circuitSlugs)
               const ruleRegions = splitList(rule?.regionValues)
               const extraCircuits = ruleCircuits.filter((c) => !circuitOptions.some((o) => o.slug === c))
               const extraRegions = ruleRegions.filter((r) => !regionOptions.has(r))
+              const hasAdvanced = !!rule && (rule.ferryDays !== null || rule.ferryDistanceKm !== null || extraCircuits.length > 0 || extraRegions.length > 0 || !!rule.keywords)
               return (
                 <details
                   key={rule?.id || 'new'}
                   className={`group rounded-xl border ${rule ? (rule.active ? 'border-gray-200' : 'border-gray-200 bg-gray-50 opacity-80') : 'border-dashed border-blue-300 bg-blue-50/40'}`}
                 >
                   <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-3 px-5 py-4">
-                    <span className="font-semibold text-gray-900">{rule ? rule.label : '+ Ajouter une règle'}</span>
+                    <span className="font-semibold text-gray-900">{rule ? rule.label : '+ Ajouter une fin de voyage'}</span>
                     {rule && (
                       <span className="flex flex-wrap items-center gap-2 text-xs text-gray-600">
                         <span className="rounded-full bg-blue-50 px-2 py-0.5 font-semibold text-blue-900">{rule.days} j</span>
-                        {rule.ferryDays !== null && <span className="rounded-full bg-amber-50 px-2 py-0.5 text-amber-900">véhicule embarqué : {rule.ferryDays} j</span>}
-                        {rule.returnDistanceKm !== null && <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-emerald-900">retour : {rule.returnDistanceKm} km</span>}
-                        {rule.days > 0 && rule.returnDistanceKm === null && <span className="rounded-full bg-amber-50 px-2 py-0.5 text-amber-900">distance retour à renseigner</span>}
-                        {rule.ferryDistanceKm !== null && <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-emerald-900">retour embarqué : {rule.ferryDistanceKm} km</span>}
-                        {rule.ferryDays !== null && rule.ferryDays > 0 && rule.ferryDistanceKm === null && <span className="rounded-full bg-amber-50 px-2 py-0.5 text-amber-900">distance retour embarqué à renseigner</span>}
-                        <span>{ruleCircuits.length} circuit(s) · {ruleRegions.length} région(s)</span>
-                        {!rule.active && <span className="rounded-full bg-gray-200 px-2 py-0.5">inactive</span>}
+                        {rule.returnDistanceKm !== null && <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-emerald-900">{rule.returnDistanceKm} km</span>}
+                        {rule.days > 0 && rule.returnDistanceKm === null && <span className="rounded-full bg-amber-50 px-2 py-0.5 text-amber-900">km à renseigner</span>}
+                        {rule.ferryDays !== null && <span className="rounded-full bg-amber-50 px-2 py-0.5 text-amber-900">en bateau : {rule.ferryDays} j</span>}
+                        {rule.ferryDays !== null && rule.ferryDays > 0 && rule.ferryDistanceKm === null && <span className="rounded-full bg-amber-50 px-2 py-0.5 text-amber-900">km en bateau à renseigner</span>}
+                        <span>{ruleCircuits.length} circuit(s)</span>
+                        {!rule.active && <span className="rounded-full bg-gray-200 px-2 py-0.5">désactivée</span>}
                         <span className="text-gray-500 transition group-open:rotate-90">›</span>
                       </span>
                     )}
                   </summary>
                   <div className="border-t border-gray-100 p-5">
-                  <form action={saveEmptyReturnRule} className="space-y-4">
+                  <form action={saveEmptyReturnRule} className="space-y-5">
                     {rule && <input type="hidden" name="id" value={rule.id} />}
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <h3 className="text-sm font-medium text-gray-500">{rule ? 'Modifier la règle' : 'Nouvelle règle'}</h3>
-                      <label className="inline-flex items-center gap-2 text-sm text-gray-700">
-                        <input type="checkbox" name="active" defaultChecked={rule ? rule.active : true} className="h-4 w-4" /> Active
+                      <h3 className="text-sm font-medium text-gray-500">{rule ? 'Modifier' : 'Nouvelle fin de voyage'}</h3>
+                      <label className="inline-flex items-center gap-2 text-sm text-gray-700" title="Décochez pour ne plus l’appliquer aux devis, sans la supprimer.">
+                        <input type="checkbox" name="active" defaultChecked={rule ? rule.active : true} className="h-4 w-4" /> Utilisée dans les devis
                       </label>
                     </div>
 
-                    <div className="grid gap-4 sm:grid-cols-6">
-                      <label className="text-sm font-medium text-gray-700 sm:col-span-2">
-                        Nom (fin du voyage)
-                        <input name="label" required maxLength={120} defaultValue={rule?.label || ''} placeholder="Ex. Sud – RN7 (Tuléar)" className={input} />
+                    <div className="grid gap-4 sm:grid-cols-3">
+                      <label className="text-sm font-medium text-gray-700">
+                        1. Où se termine le voyage ?
+                        <input name="label" required maxLength={120} defaultValue={rule?.label || ''} placeholder="Ex. Tuléar" className={input} />
                       </label>
                       <label className="text-sm font-medium text-gray-700">
-                        Jours de retour à vide
-                        <input name="days" type="number" min={0} max={60} required defaultValue={rule?.days ?? ''} className={input} />
+                        2. Combien de jours pour rentrer à Antananarivo ?
+                        <input name="days" type="number" min={0} max={60} required defaultValue={rule?.days ?? ''} placeholder="Ex. 2" className={input} />
                       </label>
                       <label className="text-sm font-medium text-gray-700">
-                        Jours si véhicule embarqué
-                        <input name="ferryDays" type="number" min={0} max={60} defaultValue={rule?.ferryDays ?? ''} placeholder="Vide = non proposé" className={input} />
-                      </label>
-                      <label className="text-sm font-medium text-gray-700">
-                        Distance du retour routier (km)
-                        <input name="returnDistanceKm" type="number" min={1} max={20000} step={1} defaultValue={rule?.returnDistanceKm ?? ''} placeholder="À renseigner" className={input} />
-                        <span className="mt-1 block text-xs font-normal text-gray-500">Kilomètres par la route jusqu’à Antananarivo, hors traversée en bac.</span>
-                      </label>
-                      <label className="text-sm font-medium text-gray-700">
-                        Distance du retour avec véhicule embarqué (km)
-                        <input name="ferryDistanceKm" type="number" min={1} max={20000} step={1} defaultValue={rule?.ferryDistanceKm ?? ''} placeholder="Si applicable" className={input} />
-                        <span className="mt-1 block text-xs font-normal text-gray-500">Kilomètres par la route ; ne pas compter la traversée en bac.</span>
+                        3. Combien de km par la route ?
+                        <input name="returnDistanceKm" type="number" min={1} max={20000} step={1} defaultValue={rule?.returnDistanceKm ?? ''} placeholder="Ex. 940" className={input} />
+                        <span className="mt-1 block text-xs font-normal text-gray-500">Sert au carburant du retour. Vide : le carburant du retour sera à préciser dans le devis.</span>
                       </label>
                     </div>
 
                     <fieldset>
-                      <legend className="text-sm font-medium text-gray-700">Circuits concernés</legend>
+                      <legend className="text-sm font-medium text-gray-700">4. Quels circuits se terminent là ?</legend>
                       <div className="mt-2 grid gap-1.5 sm:grid-cols-2 xl:grid-cols-3">
                         {circuitOptions.map((c) => (
-                          <label key={c.slug} className="inline-flex items-center gap-2 text-sm text-gray-700">
+                          <label key={c.slug} className={`inline-flex items-center gap-2 rounded-md px-1.5 py-0.5 text-sm ${isComingSoon(c.slug) ? 'bg-violet-50 text-violet-900' : 'text-gray-700'}`}>
                             <input type="checkbox" name="circuitSlugs" value={c.slug} defaultChecked={ruleCircuits.includes(c.slug)} className="h-4 w-4" />
-                            <span>{c.title}</span>
+                            <span>{c.title}{isComingSoon(c.slug) && <span className="ml-1.5 rounded bg-violet-600 px-1 text-[0.6rem] font-semibold uppercase text-white">Bientôt</span>}</span>
                           </label>
                         ))}
                       </div>
-                      <input name="circuitSlugsExtra" defaultValue={extraCircuits.join(', ')} placeholder="Autres identifiants de circuit (séparés par des virgules)" className={input} />
                     </fieldset>
 
                     <fieldset>
-                      <legend className="text-sm font-medium text-gray-700">Régions du voyage sur mesure</legend>
+                      <legend className="text-sm font-medium text-gray-700">Voyage sur mesure : régions qui se terminent là <span className="font-normal text-gray-500">(facultatif)</span></legend>
                       <div className="mt-2 grid gap-1.5 sm:grid-cols-2 xl:grid-cols-3">
-                        {[...regionOptions.entries()].map(([value, labels]) => (
-                          <label key={value} className="inline-flex items-start gap-2 text-sm text-gray-700" title={labels.join(' · ')}>
-                            <input type="checkbox" name="regionValues" value={value} defaultChecked={ruleRegions.includes(value)} className="mt-0.5 h-4 w-4" />
-                            <span>
-                              <code className="text-xs">{value}</code> <span className="text-xs text-gray-500">{labels.join(' · ')}</span>
-                            </span>
+                        {regionGroups.map((g) => (
+                          <label key={g.values.join(',')} className="inline-flex items-center gap-2 text-sm text-gray-700" title={g.values.join(', ')}>
+                            <input type="checkbox" name="regionValues" value={g.values.join(',')} defaultChecked={g.values.some((v) => ruleRegions.includes(v))} className="h-4 w-4" />
+                            <span>{g.label}</span>
                           </label>
                         ))}
                       </div>
-                      <input name="regionValuesExtra" defaultValue={extraRegions.join(', ')} placeholder="Autres valeurs reconnues (séparées par des virgules)" className={input} />
                     </fieldset>
 
-                    <div className="grid gap-4 sm:grid-cols-4">
-                      <label className="text-sm font-medium text-gray-700 sm:col-span-3">
-                        Mots-clés de secours (titre ou destination, séparés par des virgules)
-                        <input name="keywords" defaultValue={rule?.keywords || ''} className={input} />
-                      </label>
-                      <label className="text-sm font-medium text-gray-700">
-                        Ordre d’affichage
-                        <input name="sortOrder" type="number" min={0} max={999} defaultValue={rule?.sortOrder ?? ''} className={input} />
-                      </label>
-                    </div>
+                    {/* Fermé par défaut : les champs restent envoyés à l'enregistrement, rien n'est perdu. */}
+                    <details className="rounded-lg border border-gray-200 bg-gray-50/60">
+                      <summary className="cursor-pointer px-4 py-2.5 text-sm font-medium text-gray-700">Options avancées <span className="font-normal text-gray-500">{hasAdvanced ? '(réglages enregistrés, rarement à modifier)' : '(rarement utiles)'}</span></summary>
+                      <div className="space-y-4 border-t border-gray-200 p-4">
+                        <div className="grid gap-4 sm:grid-cols-2">
+                          <label className="text-sm font-medium text-gray-700">
+                            Si le véhicule rentre en bateau : nombre de jours
+                            <input name="ferryDays" type="number" min={0} max={60} defaultValue={rule?.ferryDays ?? ''} placeholder="Vide = pas de bateau" className={input} />
+                          </label>
+                          <label className="text-sm font-medium text-gray-700">
+                            Si le véhicule rentre en bateau : km par la route
+                            <input name="ferryDistanceKm" type="number" min={1} max={20000} step={1} defaultValue={rule?.ferryDistanceKm ?? ''} placeholder="Sans compter la traversée" className={input} />
+                          </label>
+                        </div>
+                        <label className="block text-sm font-medium text-gray-700">
+                          Mots du titre ou de la destination qui déclenchent aussi cette règle (séparés par des virgules)
+                          <input name="keywords" defaultValue={rule?.keywords || ''} placeholder="Ex. tulear, toliara" className={input} />
+                        </label>
+                        <div className="grid gap-4 sm:grid-cols-4">
+                          <label className="text-sm font-medium text-gray-700 sm:col-span-3">
+                            Autres codes reconnus (circuits, puis régions), séparés par des virgules
+                            <input name="circuitSlugsExtra" defaultValue={extraCircuits.join(', ')} placeholder="Codes de circuits" className={input} />
+                            <input name="regionValuesExtra" defaultValue={extraRegions.join(', ')} placeholder="Codes de régions" className={input} />
+                          </label>
+                          <label className="text-sm font-medium text-gray-700">
+                            Position dans la liste
+                            <input name="sortOrder" type="number" min={0} max={999} defaultValue={rule?.sortOrder ?? ''} className={input} />
+                          </label>
+                        </div>
+                        <p className="text-xs text-gray-500">Si plusieurs règles correspondent à un devis, la plus longue s’applique.</p>
+                      </div>
+                    </details>
 
                     <div className="flex flex-wrap items-center justify-end gap-3 border-t border-gray-100 pt-4">
-                      <button className={button}>{rule ? 'Enregistrer la règle' : 'Ajouter la règle'}</button>
+                      <button className={button}>{rule ? 'Enregistrer' : 'Ajouter'}</button>
                     </div>
                   </form>
                   {rule && (
                     <form action={deleteEmptyReturnRule} className="mt-2 text-right">
                       <input type="hidden" name="id" value={rule.id} />
-                      <button className="text-xs font-medium text-red-700 hover:underline">Supprimer cette règle</button>
+                      <button className="text-xs font-medium text-red-700 hover:underline">Supprimer</button>
                     </form>
                   )}
                   </div>

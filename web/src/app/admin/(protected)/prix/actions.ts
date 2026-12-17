@@ -167,6 +167,8 @@ export async function deactivateVehicleType(formData: FormData) {
 
 const seasons: TravelSeason[] = ['DRY', 'RAINY']
 const roadConditions: RoadCondition[] = ['GOOD', 'MEDIUM', 'DIFFICULT']
+const SEASON_FR: Record<string, string> = { DRY: 'saison sèche', RAINY: 'saison des pluies' }
+const ROAD_FR: Record<string, string> = { GOOD: 'routes bonnes', MEDIUM: 'routes moyennes', DIFFICULT: 'routes difficiles' }
 
 export async function saveCircuitDurations(formData: FormData) {
   await requireSuperAdmin()
@@ -180,8 +182,9 @@ export async function saveCircuitDurations(formData: FormData) {
   for (const season of seasons) {
     for (const roadCondition of roadConditions) {
       const prefix = `${season}_${roadCondition}`
-      const minRaw = readText(formData, `${prefix}_min`)
-      const maxRaw = readText(formData, `${prefix}_max`)
+      // Raccourci « Appliquer partout » : la même durée pour toutes les saisons et tous les états des routes.
+      const minRaw = readText(formData, 'all_min') || readText(formData, `${prefix}_min`)
+      const maxRaw = readText(formData, 'all_max') || readText(formData, `${prefix}_max`)
 
       // Deux champs vides : cette combinaison reste non configurée.
       if (!minRaw && !maxRaw) {
@@ -193,7 +196,7 @@ export async function saveCircuitDurations(formData: FormData) {
 
       if (!minRaw || !maxRaw) {
         throw new Error(
-          `Complétez les deux durées pour ${season} / ${roadCondition}.`,
+          `Complétez les deux durées pour ${SEASON_FR[season]}, ${ROAD_FR[roadCondition]}.`,
         )
       }
 
@@ -202,7 +205,7 @@ export async function saveCircuitDurations(formData: FormData) {
 
       if (maxDays < minDays) {
         throw new Error(
-          `La durée maximale doit être supérieure ou égale à la durée minimale (${season} / ${roadCondition}).`,
+          `La durée maximale doit être supérieure ou égale à la durée minimale (${SEASON_FR[season]}, ${ROAD_FR[roadCondition]}).`,
         )
       }
 
@@ -270,7 +273,8 @@ const slugifyValue = (v: string) =>
 
 function readList(formData: FormData, checkboxKey: string, extraKey: string, mode: 'slug' | 'phrase') {
   const values = [
-    ...formData.getAll(checkboxKey).map(String),
+    // Une case peut porter plusieurs valeurs séparées par des virgules (région en FR, EN et IT).
+    ...formData.getAll(checkboxKey).flatMap((v) => String(v).split(',')),
     ...String(formData.get(extraKey) || '').split(/[,\n;]+/),
   ]
     .map((v) => v.trim())
