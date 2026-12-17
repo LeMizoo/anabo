@@ -102,13 +102,13 @@ function getRoadConditionLabel(condition: RoadCondition, locale: string): string
 const EMAIL_SUGGEST_COPY = {
   fr: (s: string) => `Vouliez-vous dire ${s} ? Cliquez pour corriger.`,
   en: (s: string) => `Did you mean ${s}? Click to correct.`,
-  it: (s: string) => `Intendevi ${s}? Clicca per correggere.`,
+  it: (s: string) => `Intendevate ${s}? Cliccate per correggere.`,
 }
 
 const SERVICE_COPY = {
   fr: { legend: 'Type de prestation', CIRCUIT: { title: 'Circuit', hint: 'Un de mes circuits ou une combinaison' }, LOCATION_CHAUFFEUR: { title: 'Location avec chauffeur', hint: 'Voiture et chauffeur-guide, à vos dates' }, TRANSFERT: { title: 'Transfert', hint: 'Aéroport, hôtel, gare…' }, pickup: 'Lieu de prise en charge', pickupPlaceholder: 'Ex. aéroport d’Ivato', dropoff: 'Destination', dropoffPlaceholder: 'Ex. hôtel à Antananarivo', transferNote: 'Le tarif du transfert vous est communiqué dans votre devis personnalisé.' },
   en: { legend: 'Type of service', CIRCUIT: { title: 'Tour', hint: 'One of my tours or a combination' }, LOCATION_CHAUFFEUR: { title: 'Car with driver', hint: 'Car and driver-guide, on your dates' }, TRANSFERT: { title: 'Transfer', hint: 'Airport, hotel, station…' }, pickup: 'Pick-up place', pickupPlaceholder: 'e.g. Ivato airport', dropoff: 'Destination', dropoffPlaceholder: 'e.g. hotel in Antananarivo', transferNote: 'The transfer rate is given in your personalised quote.' },
-  it: { legend: 'Tipo di servizio', CIRCUIT: { title: 'Circuito', hint: 'Uno dei miei circuiti o una combinazione' }, LOCATION_CHAUFFEUR: { title: 'Auto con autista', hint: 'Auto e autista-guida, nelle tue date' }, TRANSFERT: { title: 'Transfer', hint: 'Aeroporto, hotel, stazione…' }, pickup: 'Luogo di partenza', pickupPlaceholder: 'Es. aeroporto di Ivato', dropoff: 'Destinazione', dropoffPlaceholder: 'Es. hotel ad Antananarivo', transferNote: 'La tariffa del transfer ti viene comunicata nel preventivo personalizzato.' },
+  it: { legend: 'Tipo di servizio', CIRCUIT: { title: 'Circuito', hint: 'Uno dei miei circuiti o una combinazione' }, LOCATION_CHAUFFEUR: { title: 'Auto con autista', hint: 'Auto e autista-guida, nelle vostre date' }, TRANSFERT: { title: 'Transfer', hint: 'Aeroporto, hotel, stazione…' }, pickup: 'Luogo di partenza', pickupPlaceholder: 'Es. aeroporto di Ivato', dropoff: 'Destinazione', dropoffPlaceholder: 'Es. hotel ad Antananarivo', transferNote: 'La tariffa del transfer vi viene comunicata nel preventivo personalizzato.' },
 }
 
 export function ContactForm({
@@ -703,7 +703,7 @@ export function ContactForm({
                   {locale === 'en'
                     ? 'Select a departure date to view the indicative duration for the corresponding season.'
                     : locale === 'it'
-                      ? 'Seleziona una data di partenza per visualizzare la durata indicativa in base alla stagione.'
+                      ? 'Selezionate una data di partenza per visualizzare la durata indicativa in base alla stagione.'
                       : 'Indiquez une date de départ pour afficher la durée indicative selon la saison.'}
                 </p>
               ) : durationLoading ? (
@@ -728,7 +728,7 @@ export function ContactForm({
                     {detectedSeason && <SeasonMark season={detectedSeason} className="mr-1.5" />}
                     {detectedSeason
                       ? getSeasonLabel(detectedSeason, locale)
-                      : locale === 'en' ? 'All seasons (add your departure date to refine)' : locale === 'it' ? 'Tutte le stagioni (indica la data di partenza per affinare)' : 'Toutes saisons (indiquez votre date de départ pour affiner)'}
+                      : locale === 'en' ? 'All seasons (add your departure date to refine)' : locale === 'it' ? 'Tutte le stagioni (indicate la data di partenza per affinare)' : 'Toutes saisons (indiquez votre date de départ pour affiner)'}
                     {detectedSeason && availableRoadConditions.length > 0 && (
                       <>
                         {' · '}

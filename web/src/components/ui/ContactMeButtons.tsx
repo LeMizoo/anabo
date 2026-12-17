@@ -11,7 +11,7 @@ const ICON_SIZES: Record<IconSize, string> = { sm: 'h-10 w-10', md: 'h-11 w-11',
 const LABELS: Record<Locale, { group: string; contact: string; mail: string; call: string; hello: string; subject: string }> = {
   fr: { group: 'Entrer en contact avec moi', contact: 'Contactez-moi', mail: 'Écrivez-moi', call: 'Appelez-moi', hello: 'Bonjour Vonjy,', subject: 'Demande d’information – ANABO Roadtrip' },
   en: { group: 'Get in touch with me', contact: 'Contact me', mail: 'Mail me', call: 'Call me', hello: 'Hello Vonjy,', subject: 'Information request – ANABO Roadtrip' },
-  it: { group: 'Mettiti in contatto con me', contact: 'Contattami', mail: 'Scrivimi', call: 'Chiamami', hello: 'Ciao Vonjy,', subject: 'Richiesta di informazioni – ANABO Roadtrip' },
+  it: { group: 'Mettetevi in contatto con me', contact: 'Contattatemi', mail: 'Scrivetemi', call: 'Chiamatemi', hello: 'Buongiorno Vonjy,', subject: 'Richiesta di informazioni – ANABO Roadtrip' },
 }
 
 const TONES: Record<Tone, string> = {

@@ -37,7 +37,7 @@ const TEXTS: Record<
   it: {
     title: 'Si fidano di noi',
     loading: 'Caricamento delle recensioni Tripadvisor…',
-    blocked: 'Le recensioni Tripadvisor non hanno potuto essere visualizzate: il blocco contenuti del tuo browser (Orion, Brave, Safari con un blocco…) potrebbe impedirne il caricamento. Autorizza questo sito nel blocco contenuti, poi ricarica la pagina.',
+    blocked: 'Le recensioni Tripadvisor non hanno potuto essere visualizzate: il blocco contenuti del vostro browser (Orion, Brave, Safari con un blocco…) potrebbe impedirne il caricamento. Autorizzate questo sito nel blocco contenuti, poi ricaricate la pagina.',
     link: 'Vedi le nostre recensioni su Tripadvisor',
   },
 }

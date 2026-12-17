@@ -12,7 +12,7 @@ import { testimonialTranslation, type TestimonialTranslations } from '@/lib/test
 const COPY = {
   fr: { year: (y: number | string) => `Circuit de l’année ${y}`, promo: (badge: string, title: string) => `${badge} : ${title}`, promoCta: 'Découvrir l’offre', reviews: 'Ils ont fait ce circuit', reviewsTagline: 'Invités au départ, amis à la fin !' },
   en: { year: (y: number | string) => `Tour of the year ${y}`, promo: (badge: string, title: string) => `${badge}: ${title}`, promoCta: 'Discover the offer', reviews: 'They did this tour', reviewsTagline: 'Guests at the start, friends at the end!' },
-  it: { year: (y: number | string) => `Circuito dell’anno ${y}`, promo: (badge: string, title: string) => `${badge}: ${title}`, promoCta: 'Scopri l’offerta', reviews: 'Hanno fatto questo circuito', reviewsTagline: 'Ospiti alla partenza, amici all’arrivo!' },
+  it: { year: (y: number | string) => `Circuito dell’anno ${y}`, promo: (badge: string, title: string) => `${badge}: ${title}`, promoCta: 'Scoprite l’offerta', reviews: 'Hanno fatto questo circuito', reviewsTagline: 'Ospiti alla partenza, amici all’arrivo!' },
 }
 
 /** Pastille « Circuit de l’année » et offre en cours, sous les repères du circuit. */

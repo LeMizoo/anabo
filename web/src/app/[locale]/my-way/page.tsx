@@ -42,13 +42,13 @@ const copy = {
   },
   it: {
     title: 'My Way',
-    intro: 'I circuiti scelti, tutti in un unico posto. Prepara il viaggio e poi richiedi un preventivo.',
+    intro: 'I circuiti scelti, tutti in un unico posto. Preparate il viaggio e poi richiedete un preventivo.',
     account: 'Account connesso',
-    signIn: 'Accedi con Google per ritrovare il carrello sui tuoi dispositivi e seguire le tue richieste.',
+    signIn: 'Accedete con Google per ritrovare il carrello sui vostri dispositivi e seguire le vostre richieste.',
     connect: 'Continua con Google',
-    signInError: 'Si è verificato un errore. Riprova.',
+    signInError: 'Si è verificato un errore. Riprovate.',
     unavailable: 'L’accesso Google non è ancora configurato.',
-    explore: 'Scopri i circuiti',
+    explore: 'Scoprite i circuiti',
     accountLink: 'Vedi le mie richieste e i miei viaggi',
   },
 }

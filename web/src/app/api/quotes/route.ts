@@ -113,7 +113,7 @@ export async function POST(request: Request) {
     const messages = {
       fr: `L’adresse ${data.email} ne peut pas recevoir d’e-mails : vérifiez-la.${suggestion ? ` Vouliez-vous dire ${suggestion} ?` : ''}`,
       en: `The address ${data.email} cannot receive e-mails: please check it.${suggestion ? ` Did you mean ${suggestion}?` : ''}`,
-      it: `L’indirizzo ${data.email} non può ricevere e-mail: controllalo.${suggestion ? ` Intendevi ${suggestion}?` : ''}`,
+      it: `L’indirizzo ${data.email} non può ricevere e-mail: controllatelo.${suggestion ? ` Intendevi ${suggestion}?` : ''}`,
     }
     return NextResponse.json({ error: messages[data.locale === 'en' || data.locale === 'it' ? data.locale : 'fr'], suggestion }, { status: 400 })
   }

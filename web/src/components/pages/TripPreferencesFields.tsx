@@ -7,7 +7,7 @@ type Lang = 'fr' | 'en' | 'it'
 const TEXT: Record<Lang, { interests: string; interestsHint: string; budget: string; budgetHint: string }> = {
   fr: { interests: 'Vos centres d’intérêt (facultatif)', interestsHint: 'Cochez ce qui vous fait envie : j’adapte l’itinéraire.', budget: 'Votre budget par personne, hors vols (facultatif)', budgetHint: 'Pour vous proposer le voyage le plus juste.' },
   en: { interests: 'Your interests (optional)', interestsHint: 'Tick what appeals to you: I adapt the itinerary.', budget: 'Your budget per person, excluding flights (optional)', budgetHint: 'So I can suggest the trip that suits you best.' },
-  it: { interests: 'I tuoi interessi (facoltativo)', interestsHint: 'Seleziona ciò che ti piace: adatto l’itinerario.', budget: 'Il tuo budget a persona, voli esclusi (facoltativo)', budgetHint: 'Per proporti il viaggio più adatto.' },
+  it: { interests: 'I vostri interessi (facoltativo)', interestsHint: 'Selezionate ciò che vi piace: adatto l’itinerario.', budget: 'Il vostro budget a persona, voli esclusi (facoltativo)', budgetHint: 'Per proporvi il viaggio più adatto.' },
 }
 
 /** Centres d'intérêt (cases) et budget (choix unique) de la demande de devis. */

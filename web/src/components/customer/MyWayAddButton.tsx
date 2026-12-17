@@ -16,7 +16,7 @@ type Props = {
 const labels = {
   fr: { add: 'Ajouter à My Way', added: 'Ajouté à My Way', loading: 'Ajout…', error: 'Impossible d’ajouter ce circuit.', view: 'Voir mon panier My Way' },
   en: { add: 'Add to My Way', added: 'Added to My Way', loading: 'Adding…', error: 'Could not add this circuit.', view: 'View my My Way basket' },
-  it: { add: 'Aggiungi a My Way', added: 'Aggiunto a My Way', loading: 'Aggiunta…', error: 'Impossibile aggiungere questo circuito.', view: 'Vedi il mio carrello My Way' },
+  it: { add: 'Aggiungi a My Way', added: 'Aggiunto a My Way', loading: 'Aggiunta…', error: 'Impossibile aggiungere questo circuito.', view: 'Il mio carrello My Way' },
 }
 
 export function MyWayAddButton({ circuitSlug, circuitTitle, locale }: Props) {

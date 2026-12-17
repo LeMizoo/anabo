@@ -53,7 +53,7 @@ export const SHORT_ESCAPES: ShortEscape[] = [
       {
         fr: 'Jour 5 : retour vers Antananarivo (10 à 11 h). Si le temps est compté : vol Mahajanga – Antananarivo.',
         en: 'Day 5: back to Antananarivo (10 to 11 hours). If time is short: Mahajanga – Antananarivo flight.',
-        it: 'Giorno 5: ritorno ad Antananarivo (10-11 ore). Se hai poco tempo: volo Mahajanga – Antananarivo.',
+        it: 'Giorno 5: ritorno ad Antananarivo (10-11 ore). Se avete poco tempo: volo Mahajanga – Antananarivo.',
       },
     ],
   },
@@ -103,7 +103,7 @@ export const SHORT_ESCAPES: ShortEscape[] = [
     id: 'sainte-marie-baleines',
     title: { fr: 'Sainte-Marie et les baleines à bosse', en: 'Sainte-Marie and the humpback whales', it: 'Sainte-Marie e le megattere' },
     when: { fr: 'Les baleines à bosse sont là de juillet à septembre', en: 'The humpback whales are there from July to September', it: 'Le megattere ci sono da luglio a settembre' },
-    length: { fr: 'Quelques jours, selon votre programme', en: 'A few days, depending on your plans', it: 'Qualche giorno, secondo il tuo programma' },
+    length: { fr: 'Quelques jours, selon votre programme', en: 'A few days, depending on your plans', it: 'Qualche giorno, secondo il vostro programma' },
     summary: {
       fr: 'Route vers Toamasina par la RN2, puis bateau ou vol vers l’île Sainte-Marie, pour la saison des baleines à bosse.',
       en: 'Drive to Toamasina on the RN2, then boat or flight to Sainte-Marie island, for the humpback whale season.',

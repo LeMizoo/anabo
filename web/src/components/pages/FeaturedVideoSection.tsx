@@ -23,7 +23,7 @@ const videoContent: Record<
     it: {
       eyebrow: 'Da scoprire',
       title: 'Valahara in video',
-      description: 'Scopri Valahara attraverso questo video.',
+      description: 'Scoprite Valahara attraverso questo video.',
       fallback: 'Il browser non supporta la riproduzione video.',
     },
   },

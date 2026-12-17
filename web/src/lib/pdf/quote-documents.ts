@@ -44,7 +44,7 @@ const COPY = {
   },
   it: {
     quote: 'Preventivo', receipt: 'Ricevuta di pagamento', reservation: 'Conferma di prenotazione',
-    ref: 'Riferimento', issued: 'Emesso il', client: 'Cliente', trip: 'Il tuo viaggio', details: 'Dettaglio del preventivo', amounts: 'Importi', payment: 'Pagamento dell’acconto', conditions: 'Condizioni',
+    ref: 'Riferimento', issued: 'Emesso il', client: 'Cliente', trip: 'Il vostro viaggio', details: 'Dettaglio del preventivo', amounts: 'Importi', payment: 'Pagamento dell’acconto', conditions: 'Condizioni',
     name: 'Nome', email: 'E-mail', phone: 'Telefono', country: 'Paese', service: 'Servizio', circuit: 'Circuito', dates: 'Date', duration: 'Durata', travellers: 'Viaggiatori', vehicle: 'Veicolo', driver: 'Autista-guida',
     days: (n: number) => `${n} giorn${n > 1 ? 'i' : 'o'}`, adults: (a: number, c: number) => `${a} adult${a > 1 ? 'i' : 'o'}${c ? `, ${c} bambin${c > 1 ? 'i' : 'o'}` : ''}`,
     toDefine: 'da definire', vehicleRental: 'Noleggio del veicolo', driverAllowance: 'Indennità dell’autista-guida', fuelLine: 'Carburante', otherFees: 'Altre spese', total: 'Importo totale', deposit: (p: number) => `Acconto (${p}%)`, balance: 'Saldo', notSet: 'Importo comunicato via messaggio',
@@ -54,8 +54,8 @@ const COPY = {
     change: 'Dopo l’accettazione, un cambio di circuito o di date è possibile solo in caso di forza maggiore; durante il soggiorno, solo di comune accordo.',
     receiptNo: 'Ricevuta n.', paymentDetail: 'Dettaglio del pagamento', paidOn: 'Data del pagamento', receivedFrom: 'Ricevuto da', forQuote: 'Per il preventivo', kind: 'Tipo', amount: 'Importo', received: 'Importo incassato', txRef: 'Riferimento della transazione', note: 'Nota', mobileMoney: 'Mobile Money',
     kinds: { ACOMPTE: 'Acconto', SOLDE: 'Saldo', AUTRE: 'Pagamento' } as Record<string, string>,
-    quoteTotal: 'Importo del preventivo', paidToDate: 'Totale pagato a oggi', remaining: 'Resta da pagare', issuedBy: 'Ricevuta emessa da', cancelled: 'ANNULLATA', thanks: 'Grazie per la tua fiducia.',
-    confirmed: 'La tua prenotazione è confermata.', confirmedText: 'Abbiamo ricevuto il tuo acconto: il tuo viaggio è prenotato. Ti ricontatteremo per gli ultimi dettagli prima della partenza.', depositOn: 'Acconto ricevuto il', summary: 'Riepilogo dei pagamenti', contact: 'Domande? Scrivici o contattaci su WhatsApp.',
+    quoteTotal: 'Importo del preventivo', paidToDate: 'Totale pagato a oggi', remaining: 'Resta da pagare', issuedBy: 'Ricevuta emessa da', cancelled: 'ANNULLATA', thanks: 'Grazie per la vostra fiducia.',
+    confirmed: 'La vostra prenotazione è confermata.', confirmedText: 'Abbiamo ricevuto il vostro acconto: il vostro viaggio è prenotato. Vi ricontatteremo per gli ultimi dettagli prima della partenza.', depositOn: 'Acconto ricevuto il', summary: 'Riepilogo dei pagamenti', contact: 'Domande? Scriveteci o contattateci su WhatsApp.',
   },
 }
 

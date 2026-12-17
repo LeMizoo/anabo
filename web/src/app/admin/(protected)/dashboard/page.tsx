@@ -106,12 +106,26 @@ export default async function AdminDashboardPage() {
     },
   ]
 
+  // Salutation selon l'heure de Madagascar (UTC+3) et prénom de la personne connectée.
+  const mgHour = (now.getUTCHours() + 3) % 24
+  const greeting = mgHour >= 18 || mgHour < 4 ? 'Bonsoir' : 'Bonjour'
+  const firstName = (session.user?.name || '').trim().split(/\s+/)[0] || ''
+
   return (
     <div className="max-w-7xl mx-auto space-y-8">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
           <h1 className="text-3xl font-bold text-gray-900">Tableau de bord</h1>
-          <p className="text-gray-500 mt-1">Bienvenue, {session.user?.name || 'Admin'}</p>
+          <p className="mt-1 text-gray-700">
+            {greeting}{firstName ? `, ${firstName}` : ''} !{' '}
+            <span className="text-gray-500">
+              {newQuotes === 0
+                ? 'Aucune nouvelle demande : tout est à jour.'
+                : newQuotes === 1
+                  ? 'Une nouvelle demande vous attend.'
+                  : `${newQuotes} nouvelles demandes vous attendent.`}
+            </span>
+          </p>
         </div>
         <div className="flex gap-2">
           <Link href="/admin/planning" className="flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2.5 font-medium text-gray-700 shadow-sm hover:bg-gray-50">

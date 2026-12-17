@@ -21,13 +21,23 @@ export const PUBLIC_NEWS_EVENT = 'anabo-public-news'
 
 export const PUBLIC_NEWS: PublicNewsItem[] = [
   {
+    id: 'mot-de-vonjy-devis',
+    date: '2026-12-17',
+    href: '/tour-ideas',
+    text: {
+      fr: { title: 'Un mot de moi dans votre demande', body: 'En ouvrant la demande de devis, vous me voyez désormais avec un petit mot : moi et mon équipe lisons chaque demande avec attention. Les confirmations par e-mail sont aussi signées de ma main.', link: 'Voir les circuits' },
+      en: { title: 'A word from me in your request', body: 'When you open the quote request, you now see me with a short note: my team and I read every request carefully. Confirmation e-mails are now signed by me too.', link: 'See the tours' },
+      it: { title: 'Una parola da parte mia nella vostra richiesta', body: 'Aprendo la richiesta di preventivo, ora mi vedete con un breve messaggio: io e il mio team leggiamo con attenzione ogni richiesta. Anche le e-mail di conferma sono firmate da me.', link: 'Scoprite i circuiti' },
+    },
+  },
+  {
     id: 'escapades-groupe',
     date: '2026-12-17',
     href: '/tour-ideas#escapades',
     text: {
       fr: { title: 'Short escapes', body: 'Votre circuit est terminé et il vous reste quelques jours ? J’ai spécialement créé des « Short escapes » pour vous, que vous ayez voyagé avec moi ou avec une autre agence.', link: 'Voir les Short escapes' },
       en: { title: 'Short escapes', body: 'Your tour is over and you still have a few days? I have specially created Short escapes for you, whether you travelled with me or with another agency.', link: 'See the Short escapes' },
-      it: { title: 'Short escapes', body: 'Il tuo circuito è finito e ti restano ancora alcuni giorni? Ho creato apposta delle «Short escapes» per te, che tu abbia viaggiato con me o con un’altra agenzia.', link: 'Vedi le Short escapes' },
+      it: { title: 'Short escapes', body: 'Il vostro circuito è finito e vi restano ancora alcuni giorni? Ho creato apposta delle «Short escapes» per voi, che abbiate viaggiato con me o con un’altra agenzia.', link: 'Scoprite le Short escapes' },
     },
   },
   {
@@ -37,7 +47,7 @@ export const PUBLIC_NEWS: PublicNewsItem[] = [
     text: {
       fr: { title: 'Bientôt : 4 nouveaux circuits', body: 'Sud sauvage, Andringitra et le Pic Boby, l’extrême Sud-Est, la baie de Baly et Namoroka : je prépare leur programme, et vous pouvez déjà me demander un devis.', link: 'Découvrir Beyond the classic' },
       en: { title: 'Coming soon: 4 new tours', body: 'Southern Wilderness, Andringitra and Pic Boby, the hidden Southeast, Baly Bay and Namoroka: I am preparing their programmes, and you can already ask me for a quote.', link: 'Discover Beyond the classic' },
-      it: { title: 'Prossimamente: 4 nuovi circuiti', body: 'Sud selvaggio, Andringitra e il Pic Boby, l’estremo Sud-Est, la baia di Baly e Namoroka: sto preparando i loro programmi, e puoi già chiedermi un preventivo.', link: 'Scopri Beyond the classic' },
+      it: { title: 'Prossimamente: 4 nuovi circuiti', body: 'Sud selvaggio, Andringitra e il Pic Boby, l’estremo Sud-Est, la baia di Baly e Namoroka: sto preparando i loro programmi, e potete già chiedermi un preventivo.', link: 'Scopri Beyond the classic' },
     },
   },
   {
@@ -47,7 +57,7 @@ export const PUBLIC_NEWS: PublicNewsItem[] = [
     text: {
       fr: { title: 'Classic tours et Beyond the classic', body: 'Mes circuits sont maintenant rangés en deux familles : les grands classiques de Madagascar (Classic tours), puis les voyages qui sortent des sentiers battus (Beyond the classic), avec mes offres du moment et mes escapades de quelques jours.', link: 'Voir les circuits' },
       en: { title: 'Classic tours and Beyond the classic', body: 'My tours are now arranged in two families: the great Madagascar classics, then the journeys off the beaten track, with my current offers and short escapes of a few days.', link: 'See the tours' },
-      it: { title: 'Classic tours e Beyond the classic', body: 'I miei circuiti sono ora divisi in due famiglie: i grandi classici del Madagascar (Classic tours), poi i viaggi fuori dai sentieri battuti (Beyond the classic), con le mie offerte del momento e le mie fughe di qualche giorno.', link: 'Vedi i circuiti' },
+      it: { title: 'Classic tours e Beyond the classic', body: 'I miei circuiti sono ora divisi in due famiglie: i grandi classici del Madagascar (Classic tours), poi i viaggi fuori dai sentieri battuti (Beyond the classic), con le mie offerte del momento e le mie fughe di qualche giorno.', link: 'Scoprite i circuiti' },
     },
   },
   {
@@ -57,7 +67,7 @@ export const PUBLIC_NEWS: PublicNewsItem[] = [
     text: {
       fr: { title: 'Les parcs nationaux de chaque circuit', body: 'Sur chaque fiche circuit, retrouvez les parcs nationaux traversés, leurs chiffres clés et un lien vers leur page officielle Madagascar National Parks.', link: 'Voir les circuits' },
       en: { title: 'The national parks of each tour', body: 'On each tour page, find the national parks along the way, their key figures and a link to their official Madagascar National Parks page.', link: 'See the tours' },
-      it: { title: 'I parchi nazionali di ogni circuito', body: 'In ogni scheda circuito trovi i parchi nazionali attraversati, i loro dati principali e un link alla loro pagina ufficiale di Madagascar National Parks.', link: 'Vedi i circuiti' },
+      it: { title: 'I parchi nazionali di ogni circuito', body: 'In ogni scheda circuito trovi i parchi nazionali attraversati, i loro dati principali e un link alla loro pagina ufficiale di Madagascar National Parks.', link: 'Scoprite i circuiti' },
     },
   },
   {
@@ -67,7 +77,7 @@ export const PUBLIC_NEWS: PublicNewsItem[] = [
     text: {
       fr: { title: 'Pas de saison morte', body: 'Pour chaque circuit, je vous indique sa période idéale et ses atouts en saison verte, de novembre à mars.', link: 'Voir les circuits' },
       en: { title: 'No off-season', body: 'For each tour, I show you its ideal period and its highlights in the green season, from November to March.', link: 'See the tours' },
-      it: { title: 'Nessuna bassa stagione', body: 'Per ogni circuito ti indico il periodo ideale e i suoi punti di forza nella stagione verde, da novembre a marzo.', link: 'Vedi i circuiti' },
+      it: { title: 'Nessuna bassa stagione', body: 'Per ogni circuito vi indico il periodo ideale e i suoi punti di forza nella stagione verde, da novembre a marzo.', link: 'Scoprite i circuiti' },
     },
   },
   {
@@ -77,7 +87,7 @@ export const PUBLIC_NEWS: PublicNewsItem[] = [
     text: {
       fr: { title: 'Appelez-moi ou écrivez-moi', body: 'À côté de chaque « Demander un devis », un geste suffit pour m’appeler ou m’écrire. Le devis est toujours gratuit.', link: 'Demander un devis' },
       en: { title: 'Call me or write to me', body: 'Next to every “Request a quote”, one tap is enough to call me or write to me. Quotes are always free.', link: 'Request a quote' },
-      it: { title: 'Chiamami o scrivimi', body: 'Accanto a ogni «Richiedi un preventivo», basta un gesto per chiamarmi o scrivermi. Il preventivo è sempre gratuito.', link: 'Richiedi un preventivo' },
+      it: { title: 'Chiamatemi o scrivetemi', body: 'Accanto a ogni «Richiedete un preventivo», basta un gesto per chiamarmi o scrivermi. Il preventivo è sempre gratuito.', link: 'Richiedete un preventivo' },
     },
   },
   {
@@ -87,7 +97,7 @@ export const PUBLIC_NEWS: PublicNewsItem[] = [
     text: {
       fr: { title: 'Il vous reste quelques jours ?', body: 'Avant ou après un circuit : mes escapades de quelques jours vers Mahajanga, les Hauts Plateaux ou Sainte-Marie.', link: 'Voir les escapades' },
       en: { title: 'A few days to spare?', body: 'Before or after a tour: my short trips to Mahajanga, the Highlands or Sainte-Marie.', link: 'See the short trips' },
-      it: { title: 'Ti restano ancora alcuni giorni?', body: 'Prima o dopo un circuito: le mie fughe di qualche giorno verso Mahajanga, gli Altopiani o Sainte-Marie.', link: 'Vedi le fughe' },
+      it: { title: 'Ti restano ancora alcuni giorni?', body: 'Prima o dopo un circuito: le mie fughe di qualche giorno verso Mahajanga, gli Altopiani o Sainte-Marie.', link: 'Scoprite le fughe' },
     },
   },
   {
@@ -97,7 +107,7 @@ export const PUBLIC_NEWS: PublicNewsItem[] = [
     text: {
       fr: { title: 'Des fiches de circuits plus claires', body: 'Sur chaque circuit : le prix à partir duquel il est proposé, ce qui est inclus et ce qui ne l’est pas.', link: 'Voir les circuits' },
       en: { title: 'Clearer tour pages', body: 'On every tour: the starting price, what is included and what is not.', link: 'See the tours' },
-      it: { title: 'Schede dei circuiti più chiare', body: 'Su ogni circuito: il prezzo di partenza, cosa è incluso e cosa no.', link: 'Vedi i circuiti' },
+      it: { title: 'Schede dei circuiti più chiare', body: 'Su ogni circuito: il prezzo di partenza, cosa è incluso e cosa no.', link: 'Scoprite i circuiti' },
     },
   },
   {
@@ -107,7 +117,7 @@ export const PUBLIC_NEWS: PublicNewsItem[] = [
     text: {
       fr: { title: 'Mon profil de chauffeur-guide', body: 'Mon parcours depuis 2007, mes circuits et les avis de mes voyageurs, réunis sur une page.', link: 'Voir mon profil' },
       en: { title: 'My driver-guide profile', body: 'My background since 2007, my tours and my travellers’ reviews, all on one page.', link: 'See my profile' },
-      it: { title: 'Il mio profilo di autista-guida', body: 'Il mio percorso dal 2007, i miei circuiti e le recensioni dei miei viaggiatori, in una sola pagina.', link: 'Vedi il mio profilo' },
+      it: { title: 'Il mio profilo di autista-guida', body: 'Il mio percorso dal 2007, i miei circuiti e le recensioni dei miei viaggiatori, in una sola pagina.', link: 'Scoprite il mio profilo' },
     },
   },
   {
@@ -117,7 +127,7 @@ export const PUBLIC_NEWS: PublicNewsItem[] = [
     text: {
       fr: { title: 'Vos envies et votre budget', body: 'Dans la demande de devis, indiquez vos centres d’intérêt et votre budget : j’adapte l’itinéraire.', link: 'Demander un devis' },
       en: { title: 'Your interests and budget', body: 'In the quote request, tell me your interests and budget: I adapt the itinerary.', link: 'Request a quote' },
-      it: { title: 'I tuoi interessi e il tuo budget', body: 'Nella richiesta di preventivo indica i tuoi interessi e il tuo budget: adatto l’itinerario.', link: 'Richiedi un preventivo' },
+      it: { title: 'I vostri interessi e il vostro budget', body: 'Nella richiesta di preventivo indicate i vostri interessi e il vostro budget: adatto l’itinerario.', link: 'Richiedete un preventivo' },
     },
   },
   {
@@ -136,8 +146,8 @@ export const PUBLIC_NEWS: PublicNewsItem[] = [
         link: 'My account',
       },
       it: {
-        title: 'Condividi la tua testimonianza',
-        body: 'Hai viaggiato con me e il mio team? Ora puoi raccontare il tuo viaggio dal tuo account My Way.',
+        title: 'Condividete la vostra testimonianza',
+        body: 'Avete viaggiato con me e il mio team? Ora potete raccontare il vostro viaggio dal vostro account My Way.',
         link: 'Il mio account',
       },
     },
@@ -159,8 +169,8 @@ export const PUBLIC_NEWS: PublicNewsItem[] = [
       },
       it: {
         title: 'Quando partire, circuito per circuito',
-        body: 'Tutti i miei circuiti si possono fare tutto l’anno; per ognuno ora ti indico il periodo ideale.',
-        link: 'Vedi i circuiti',
+        body: 'Tutti i miei circuiti si possono fare tutto l’anno; per ognuno ora vi indico il periodo ideale.',
+        link: 'Scoprite i circuiti',
       },
     },
   },
@@ -181,7 +191,7 @@ export const PUBLIC_NEWS: PublicNewsItem[] = [
       },
       it: {
         title: 'Pagine leggibili offline',
-        body: 'Le pagine che hai già visto restano leggibili senza connessione, se la casella «Pagine offline» è selezionata nelle tue preferenze.',
+        body: 'Le pagine che avete già visto restano leggibili senza connessione, se la casella «Pagine offline» è selezionata nelle vostre preferenze.',
         link: 'Le mie preferenze',
       },
     },
@@ -213,7 +223,7 @@ export const PUBLIC_TIPS: PublicTip[] = [
     text: {
       fr: { title: 'Ce circuit vous plaît ?', body: 'Demandez votre devis : il est gratuit, sans aucun paiement à ce stade, et je l’adapte à vos dates et à votre rythme.', link: 'Demander mon devis gratuit' },
       en: { title: 'Like this tour?', body: 'Ask for your quote: it is free, with no payment at this stage, and I adapt it to your dates and pace.', link: 'Get my free quote' },
-      it: { title: 'Ti piace questo circuito?', body: 'Chiedi il tuo preventivo: è gratuito, senza alcun pagamento in questa fase, e lo adatto alle tue date e ai tuoi ritmi.', link: 'Chiedi il preventivo gratuito' },
+      it: { title: 'Ti piace questo circuito?', body: 'Chiedete il vostro preventivo: è gratuito, senza alcun pagamento in questa fase, e lo adatto alle vostre date e ai vostri ritmi.', link: 'Chiedete il preventivo gratuito' },
     },
   },
   {
@@ -223,7 +233,7 @@ export const PUBLIC_TIPS: PublicTip[] = [
     text: {
       fr: { title: 'Envie de combiner plusieurs circuits ?', body: 'Dans la demande de devis, ajoutez un ou plusieurs circuits : le montant estimé s’affiche aussitôt. Le devis reste gratuit.', link: 'Composer mon voyage' },
       en: { title: 'Want to combine several tours?', body: 'In the quote request, add one or more tours: the estimated amount appears right away. The quote is still free.', link: 'Build my trip' },
-      it: { title: 'Vuoi combinare più circuiti?', body: 'Nella richiesta di preventivo aggiungi uno o più circuiti: l’importo stimato appare subito. Il preventivo resta gratuito.', link: 'Componi il mio viaggio' },
+      it: { title: 'Vuoi combinare più circuiti?', body: 'Nella richiesta di preventivo aggiungete uno o più circuiti: l’importo stimato appare subito. Il preventivo resta gratuito.', link: 'Componi il mio viaggio' },
     },
   },
   {
@@ -233,7 +243,7 @@ export const PUBLIC_TIPS: PublicTip[] = [
     text: {
       fr: { title: 'Quelques jours de plus ?', body: 'Ajoutez une escapade avant ou après votre circuit : demandez-la dans votre devis, toujours gratuit.', link: 'Voir les escapades' },
       en: { title: 'A few more days?', body: 'Add a short trip before or after your tour: ask for it in your quote, always free.', link: 'See the short trips' },
-      it: { title: 'Qualche giorno in più?', body: 'Aggiungi una fuga prima o dopo il tuo circuito: chiedila nel tuo preventivo, sempre gratuito.', link: 'Vedi le fughe' },
+      it: { title: 'Qualche giorno in più?', body: 'Aggiungete una fuga prima o dopo il vostro circuito: chiedetela nel vostro preventivo, sempre gratuito.', link: 'Scoprite le fughe' },
     },
   },
   {
@@ -243,7 +253,7 @@ export const PUBLIC_TIPS: PublicTip[] = [
     text: {
       fr: { title: 'Votre devis est gratuit', body: 'Indiquez vos dates, vos envies et votre budget : je vous prépare un devis personnalisé, sans aucun paiement à ce stade.', link: 'Demander mon devis gratuit' },
       en: { title: 'Your quote is free', body: 'Tell me your dates, interests and budget: I prepare a personalised quote, with no payment at this stage.', link: 'Get my free quote' },
-      it: { title: 'Il tuo preventivo è gratuito', body: 'Indicami le tue date, i tuoi interessi e il tuo budget: ti preparo un preventivo su misura, senza alcun pagamento in questa fase.', link: 'Chiedi il preventivo gratuito' },
+      it: { title: 'Il vostro preventivo è gratuito', body: 'Indicatemi le vostre date, i vostri interessi e il vostro budget: vi preparo un preventivo su misura, senza alcun pagamento in questa fase.', link: 'Chiedete il preventivo gratuito' },
     },
   },
   {
@@ -253,7 +263,7 @@ export const PUBLIC_TIPS: PublicTip[] = [
     text: {
       fr: { title: 'Un voyage rien que pour vous', body: 'Choisissez les régions et les expériences qui vous font envie : je compose votre itinéraire sur mesure. Le devis est gratuit.', link: 'Créer mon voyage sur mesure' },
       en: { title: 'A trip just for you', body: 'Choose the regions and experiences you like: I put together your tailor-made itinerary. The quote is free.', link: 'Create my tailor-made trip' },
-      it: { title: 'Un viaggio solo per te', body: 'Scegli le regioni e le esperienze che ti piacciono: compongo il tuo itinerario su misura. Il preventivo è gratuito.', link: 'Crea il mio viaggio su misura' },
+      it: { title: 'Un viaggio solo per voi', body: 'Scegliete le regioni e le esperienze che vi piacciono: compongo il vostro itinerario su misura. Il preventivo è gratuito.', link: 'Crea il mio viaggio su misura' },
     },
   },
   {
@@ -263,7 +273,7 @@ export const PUBLIC_TIPS: PublicTip[] = [
     text: {
       fr: { title: 'Le prix, tout de suite', body: 'Sur chaque circuit, le prix « à partir de » et ce qui est inclus sont indiqués. Le devis détaillé, lui, est gratuit.', link: 'Voir les circuits' },
       en: { title: 'The price, right away', body: 'Every tour shows its starting price and what is included. The detailed quote is free.', link: 'See the tours' },
-      it: { title: 'Il prezzo, subito', body: 'Ogni circuito indica il prezzo di partenza e cosa è incluso. Il preventivo dettagliato è gratuito.', link: 'Vedi i circuiti' },
+      it: { title: 'Il prezzo, subito', body: 'Ogni circuito indica il prezzo di partenza e cosa è incluso. Il preventivo dettagliato è gratuito.', link: 'Scoprite i circuiti' },
     },
   },
 ]

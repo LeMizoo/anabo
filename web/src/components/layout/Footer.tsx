@@ -111,7 +111,7 @@ export async function Footer({ settings }: { settings?: SiteSettings | null }) {
                   className="inline-flex items-center gap-2 text-sm text-white/75 transition-colors hover:text-accent-light dark:text-gray-400 dark:hover:text-white"
                 >
                   <LinkIcon href={item.href || '/'} className="h-3.5 w-3.5 opacity-70" />
-                  {item.key === 'promotions' ? { fr: 'Promotions', en: 'Special offers', it: 'Promozioni' }[locale as 'fr' | 'en' | 'it'] || 'Promotions' : item.key === 'driverGuide' ? { fr: 'Votre chauffeur-guide', en: 'Your driver-guide', it: 'Il tuo autista-guida' }[locale as 'fr' | 'en' | 'it'] || 'Votre chauffeur-guide' : nav(item.key)}
+                  {item.key === 'promotions' ? { fr: 'Promotions', en: 'Special offers', it: 'Promozioni' }[locale as 'fr' | 'en' | 'it'] || 'Promotions' : item.key === 'driverGuide' ? { fr: 'Votre chauffeur-guide', en: 'Your driver-guide', it: 'Il vostro autista-guida' }[locale as 'fr' | 'en' | 'it'] || 'Votre chauffeur-guide' : nav(item.key)}
                 </Link>
               ))}
               <Link href={`/${locale}/faq`} className="inline-flex items-center gap-2 text-sm text-white/75 transition-colors hover:text-accent-light dark:text-gray-400 dark:hover:text-white"><LinkIcon href="/faq" className="h-3.5 w-3.5 opacity-70" />{t('faq')}</Link>

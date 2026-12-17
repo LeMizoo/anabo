@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation'
 import { FileText } from 'lucide-react'
 import { QuoteRow } from '@/components/ui/QuoteRow'
 
-const QUOTE_LABEL: Record<string, string> = { fr: 'Demander un devis', en: 'Get a quote', it: 'Chiedi un preventivo' }
+const QUOTE_LABEL: Record<string, string> = { fr: 'Demander un devis', en: 'Get a quote', it: 'Chiedete un preventivo' }
 // Petits écrans (moins de 370 px) : libellé court, pour garder Appelez-moi et Écrivez-moi sur la même ligne
 const SHORT_QUOTE_LABEL: Record<string, string> = { fr: 'Devis', en: 'Quote', it: 'Preventivo' }
 // Pages où la barre « Demander un devis » ferait doublon (formulaire déjà là, espace client, suivi d'un devis)

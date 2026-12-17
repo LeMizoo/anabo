@@ -91,10 +91,10 @@ const copy = {
   },
   it: {
     title: 'I miei viaggi',
-    intro: 'Ritrova le richieste di preventivo e i viaggi associati al tuo indirizzo Google.',
-    signIn: 'Accedi con Google per ritrovare le richieste e seguire i tuoi viaggi.',
+    intro: 'Ritrovate le richieste di preventivo e i viaggi associati al vostro indirizzo Google.',
+    signIn: 'Accedete con Google per ritrovare le richieste e seguire i vostri viaggi.',
     connect: 'Continua con Google',
-    signInError: 'Si è verificato un errore. Riprova.',
+    signInError: 'Si è verificato un errore. Riprovate.',
     unavailable: 'L’accesso Google non è ancora configurato.',
     noRequests: 'Nessuna richiesta è ancora associata a questo indirizzo.',
     requested: 'Richiesta inviata',
@@ -109,7 +109,7 @@ const copy = {
     pending: 'In attesa',
     accepted: 'Viaggio confermato il',
     proposal: 'Dettagli della proposta',
-    yourMessage: 'Il tuo messaggio inviato con la richiesta',
+    yourMessage: 'Il vostro messaggio inviato con la richiesta',
     contact: 'Contatta ANABO',
     status: {
       NOUVEAU: 'Nuova richiesta',
@@ -119,7 +119,7 @@ const copy = {
       PERDU: 'Richiesta chiusa',
     },
     signOut: 'Esci',
-    myWay: 'Apri My Way',
+    myWay: 'Aprite My Way',
     account: 'Account Google',
   },
 }

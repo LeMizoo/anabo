@@ -33,10 +33,10 @@ const labels = {
     error: 'Could not update your basket.',
   },
   it: {
-    empty: 'Il tuo carrello è vuoto. Sfoglia i circuiti e aggiungi quelli che ti interessano.',
-    explore: 'Scopri i circuiti',
+    empty: 'Il vostro carrello è vuoto. Sfogliate i circuiti e aggiungete quelli che vi interessano.',
+    explore: 'Scoprite i circuiti',
     remove: 'Rimuovi',
-    quote: 'Richiedi un preventivo per questi circuiti',
+    quote: 'Richiedete un preventivo per questi circuiti',
     error: 'Impossibile aggiornare il carrello.',
   },
 }

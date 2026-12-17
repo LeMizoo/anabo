@@ -16,7 +16,7 @@ type Props = { params: Promise<{ locale: string }> }
 const COPY = {
   fr: { title: 'Promotions et offres spéciales', eyebrow: 'Offres du moment', intro: 'Réductions, forfaits et promotions saisonnières sur mes circuits privés avec chauffeur-guide à Madagascar. Chaque offre est précisée dans votre devis personnalisé.', meta: 'Promotions sur les circuits privés avec chauffeur-guide à Madagascar : tarifs spéciaux, forfaits et offres saisonnières.' },
   en: { title: 'Promotions and special offers', eyebrow: 'Current offers', intro: 'Discounts, packages and seasonal offers on my private tours with a driver-guide in Madagascar. Every offer is detailed in your personalised quote.', meta: 'Promotions on private driver-guide tours in Madagascar: special rates, packages and seasonal offers.' },
-  it: { title: 'Promozioni e offerte speciali', eyebrow: 'Offerte del momento', intro: 'Sconti, pacchetti e promozioni stagionali sui miei circuiti privati con autista-guida in Madagascar. Ogni offerta viene precisata nel tuo preventivo personalizzato.', meta: 'Promozioni sui circuiti privati con autista-guida in Madagascar: tariffe speciali, pacchetti e offerte stagionali.' },
+  it: { title: 'Promozioni e offerte speciali', eyebrow: 'Offerte del momento', intro: 'Sconti, pacchetti e promozioni stagionali sui miei circuiti privati con autista-guida in Madagascar. Ogni offerta viene precisata nel vostro preventivo personalizzato.', meta: 'Promozioni sui circuiti privati con autista-guida in Madagascar: tariffe speciali, pacchetti e offerte stagionali.' },
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

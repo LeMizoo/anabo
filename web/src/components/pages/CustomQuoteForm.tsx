@@ -99,7 +99,7 @@ export function CustomQuoteForm({ block, locale, circuits = [] }: Props) {
     email: 'E-mail',
     phone: locale === 'en' ? 'Phone / WhatsApp' : locale === 'it' ? 'Telefono / WhatsApp' : 'Téléphone / WhatsApp',
     country: locale === 'en' ? 'Country' : locale === 'it' ? 'Paese' : 'Pays',
-    message: locale === 'en' ? 'Your project & notes' : locale === 'it' ? 'Il tuo progetto e note' : 'Votre projet et remarques',
+    message: locale === 'en' ? 'Your project & notes' : locale === 'it' ? 'Il vostro progetto e note' : 'Votre projet et remarques',
     successTitle: locale === 'en' ? 'Quote request sent' : locale === 'it' ? 'Richiesta inviata' : 'Demande envoyée',
     successRef: locale === 'en' ? 'Reference:' : locale === 'it' ? 'Riferimento:' : 'Référence :',
     successNext:
@@ -112,19 +112,19 @@ export function CustomQuoteForm({ block, locale, circuits = [] }: Props) {
       locale === 'en'
         ? 'Send another request'
         : locale === 'it'
-          ? 'Invia un’altra richiesta'
+          ? 'Inviate un’altra richiesta'
           : 'Envoyer une autre demande',
     accountLink:
       locale === 'en'
         ? 'Track this request in My Way'
         : locale === 'it'
-          ? 'Segui questa richiesta in My Way'
+          ? 'Seguite questa richiesta in My Way'
           : 'Suivre cette demande dans My Way',
     required:
       locale === 'en'
         ? 'Please fill in your name, email and phone number.'
         : locale === 'it'
-          ? 'Compila nome, email e telefono.'
+          ? 'Compilate nome, email e telefono.'
           : 'Merci de renseigner votre prénom, e-mail et téléphone.',
   }
 

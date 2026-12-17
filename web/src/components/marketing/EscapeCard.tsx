@@ -11,7 +11,7 @@ import { QuoteRow } from '@/components/ui/QuoteRow'
 const COPY = {
   fr: { label: 'Escapade de quelques jours', days: 'Le programme jour par jour', cta: 'Demander cette escapade' },
   en: { label: 'A few days’ escape', days: 'Day-by-day programme', cta: 'Ask for this trip' },
-  it: { label: 'Fuga di qualche giorno', days: 'Il programma giorno per giorno', cta: 'Chiedi questa fuga' },
+  it: { label: 'Fuga di qualche giorno', days: 'Il programma giorno per giorno', cta: 'Chiedete questa fuga' },
 }
 
 export function EscapeCard({ escape, locale, showLabel = false, className = '' }: { escape: ShortEscape; locale: Locale; showLabel?: boolean; className?: string }) {

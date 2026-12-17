@@ -33,7 +33,7 @@ const localVideos: Record<Locale, VideoCard[]> = {
     { id: 'rn7', title: 'The South and the RN7', description: 'A video glimpse of the journey along the RN7.', url: '/videos/rn7.mp4' },
   ],
   it: [
-    { id: 'valahara', title: 'Valahara in video', description: 'Scopri Valahara attraverso questo video.', url: '/videos/valahara.mp4' },
+    { id: 'valahara', title: 'Valahara in video', description: 'Scoprite Valahara attraverso questo video.', url: '/videos/valahara.mp4' },
     { id: 'rn7', title: 'Il Sud e la RN7', description: 'Uno scorcio video del viaggio lungo la RN7.', url: '/videos/rn7.mp4' },
   ],
 }

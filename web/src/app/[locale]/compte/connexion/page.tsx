@@ -35,12 +35,12 @@ const copy = {
   },
   it: {
     title: 'Accedi a My Way',
-    intro: 'Ritrova le tue richieste e prepara il tuo prossimo viaggio in Madagascar.',
+    intro: 'Ritrovate le vostre richieste e preparate il vostro prossimo viaggio in Madagascar.',
     signIn: 'Continua con Google',
-    signInError: 'Si è verificato un errore. Riprova.',
+    signInError: 'Si è verificato un errore. Riprovate.',
     unavailable: 'L’accesso Google non è ancora configurato. Contatta ANABO per assistenza.',
-    back: 'Torna al sito',
-    privacy: 'Continuando, la tua e-mail Google verificata viene usata per trovare le richieste ANABO.',
+    back: 'Tornate al sito',
+    privacy: 'Continuando, la vostra e-mail Google verificata viene usata per trovare le richieste ANABO.',
   },
 }
 

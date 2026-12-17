@@ -248,47 +248,47 @@ function buildClientEmail(data: QuoteData, depositPercent = 0) {
   const subjects: Record<string, string> = {
     fr: 'Votre demande de devis a bien été reçue',
     en: 'Your quote request has been received',
-    it: 'La tua richiesta di preventivo è stata ricevuta',
+    it: 'La vostra richiesta di preventivo è stata ricevuta',
   }
 
   const bodies: Record<string, (d: QuoteData) => string> = {
     fr: (d) => `
       <p>Bonjour ${escapeHtml(d.firstName)},</p>
-      <p>Nous avons bien reçu votre demande de devis et vous remercions de votre confiance.</p>
+      <p>Merci pour votre demande de devis, et pour votre confiance. Je l’ai bien reçue.</p>
       <p><strong>Référence :</strong> ${escapeHtml(d.reference)}</p>
       ${d.createdAt ? `<p style="font-size: 13px; color: #475569;">${RECEIVED_LABEL.fr} ${escapeHtml(formatTimestamp(d.createdAt, 'fr'))}</p>` : ''}
       <p><a href="${clientQuoteUrl(d, 'fr')}">Suivre votre demande</a> · <a href="${SITE_URL}/fr/annulation">Conditions d’annulation et de remboursement</a></p>
       ${d.circuitTitle ? `<p><strong>Itinéraire :</strong> ${escapeHtml(d.circuitTitle)}</p>` : ''}
-      <p>Notre équipe vous répondra sous 24 à 48 heures ouvrées.</p>
+      <p>Moi et mon équipe vous répondrons sous 24 à 48 heures ouvrées, avec une proposition à votre mesure.</p>
       ${depositPercent > 0 ? `<p>Bon à savoir : la réservation se confirme avec un acompte de ${depositPercent} % du montant du devis.</p>` : ''}
       ${fuelHtml('fr', d.vehicleEstimate?.fuelEstimate, !!d.vehicleEstimate?.fuelIncluded)}
-      <p>À très bientôt,<br />L'équipe ANABO Roadtrip Madagascar</p>
+      <p>À très bientôt,<br />Vonjy – ANABO Roadtrip Madagascar</p>
       ${contactFooterHtml('fr')}
     `,
     en: (d) => `
       <p>Hello ${escapeHtml(d.firstName)},</p>
-      <p>We have received your quote request and thank you for your trust.</p>
+      <p>Thank you for your quote request, and for your trust. I have received it.</p>
       <p><strong>Reference:</strong> ${escapeHtml(d.reference)}</p>
       ${d.createdAt ? `<p style="font-size: 13px; color: #475569;">${RECEIVED_LABEL.en} ${escapeHtml(formatTimestamp(d.createdAt, 'en'))}</p>` : ''}
       <p><a href="${clientQuoteUrl(d, 'en')}">Track your request</a> · <a href="${SITE_URL}/en/annulation">Cancellation and refund policy</a></p>
       ${d.circuitTitle ? `<p><strong>Itinerary:</strong> ${escapeHtml(d.circuitTitle)}</p>` : ''}
-      <p>Our team will reply within 24 to 48 business hours.</p>
+      <p>My team and I will reply within 24 to 48 business hours, with a proposal tailored to you.</p>
       ${depositPercent > 0 ? `<p>Good to know: your booking is confirmed with a deposit of ${depositPercent}% of the quote amount.</p>` : ''}
       ${fuelHtml('en', d.vehicleEstimate?.fuelEstimate, !!d.vehicleEstimate?.fuelIncluded)}
-      <p>See you soon,<br />The ANABO Roadtrip Madagascar team</p>
+      <p>See you soon,<br />Vonjy – ANABO Roadtrip Madagascar</p>
       ${contactFooterHtml('en')}
     `,
     it: (d) => `
-      <p>Ciao ${escapeHtml(d.firstName)},</p>
-      <p>Abbiamo ricevuto la tua richiesta di preventivo e ti ringraziamo per la fiducia.</p>
+      <p>Buongiorno ${escapeHtml(d.firstName)},</p>
+      <p>Grazie per la vostra richiesta di preventivo e per la vostra fiducia. L’ho ricevuta.</p>
       <p><strong>Riferimento:</strong> ${escapeHtml(d.reference)}</p>
       ${d.createdAt ? `<p style="font-size: 13px; color: #475569;">${RECEIVED_LABEL.it} ${escapeHtml(formatTimestamp(d.createdAt, 'it'))}</p>` : ''}
-      <p><a href="${clientQuoteUrl(d, 'it')}">Segui la tua richiesta</a> · <a href="${SITE_URL}/it/annulation">Condizioni di cancellazione e rimborso</a></p>
+      <p><a href="${clientQuoteUrl(d, 'it')}">Seguite la vostra richiesta</a> · <a href="${SITE_URL}/it/annulation">Condizioni di cancellazione e rimborso</a></p>
       ${d.circuitTitle ? `<p><strong>Itinerario:</strong> ${escapeHtml(d.circuitTitle)}</p>` : ''}
-      <p>Il nostro team risponderà entro 24-48 ore lavorative.</p>
+      <p>Io e il mio team vi risponderemo entro 24-48 ore lavorative, con una proposta su misura per voi.</p>
       ${depositPercent > 0 ? `<p>Da sapere: la prenotazione si conferma con un acconto del ${depositPercent}% dell’importo del preventivo.</p>` : ''}
       ${fuelHtml('it', d.vehicleEstimate?.fuelEstimate, !!d.vehicleEstimate?.fuelIncluded)}
-      <p>A presto,<br />Il team ANABO Roadtrip Madagascar</p>
+      <p>A presto,<br />Vonjy – ANABO Roadtrip Madagascar</p>
       ${contactFooterHtml('it')}
     `,
   }
@@ -361,7 +361,7 @@ const STATUS_TEXTS: Record<
     confirmBody2: 'Nous avons hâte de vous accueillir et de vous faire découvrir notre belle île.',
     hello: 'Bonjour',
     bye: 'À très bientôt,',
-    team: "L'équipe ANABO Roadtrip",
+    team: 'Vonjy – ANABO Roadtrip',
   },
   en: {
     quoteSubject: (r) => `Your ANABO Roadtrip quote is ready (Ref: ${r})`,
@@ -375,21 +375,21 @@ const STATUS_TEXTS: Record<
     confirmBody2: 'We look forward to welcoming you and showing you our beautiful island.',
     hello: 'Hello',
     bye: 'See you soon,',
-    team: 'The ANABO Roadtrip team',
+    team: 'Vonjy – ANABO Roadtrip',
   },
   it: {
-    quoteSubject: (r) => `Il tuo preventivo ANABO Roadtrip è pronto (Rif: ${r})`,
+    quoteSubject: (r) => `Il vostro preventivo ANABO Roadtrip è pronto (Rif: ${r})`,
     quoteIntro:
-      'Siamo lieti di informarti che il tuo preventivo personalizzato per il viaggio in Madagascar è pronto.',
-    quoteButton: 'Consulta il preventivo',
-    quoteOutro: 'Potrai consultarlo e confermarlo direttamente da questo link.',
+      'Siamo lieti di informarvi che il vostro preventivo personalizzato per il viaggio in Madagascar è pronto.',
+    quoteButton: 'Consultate il preventivo',
+    quoteOutro: 'Potrete consultarlo e confermarlo direttamente da questo link.',
     cancellationNote: 'Importante: il termine di annullamento si calcola tra la data della conferma e la data di partenza. Un preventivo accettato a meno di 15 giorni di calendario dalla partenza non può essere annullato secondo la procedura abituale. In caso di partenza anticipata, i giorni non utilizzati non vengono rimborsati.',
-    confirmSubject: (r) => `Il tuo viaggio in Madagascar è confermato! (Rif: ${r})`,
-    confirmBody1: 'Siamo felici di confermare la tua prenotazione per il viaggio in Madagascar.',
-    confirmBody2: 'Non vediamo l’ora di accoglierti e di farti scoprire la nostra bellissima isola.',
-    hello: 'Ciao',
+    confirmSubject: (r) => `Il vostro viaggio in Madagascar è confermato! (Rif: ${r})`,
+    confirmBody1: 'Siamo felici di confermare la vostra prenotazione per il viaggio in Madagascar.',
+    confirmBody2: 'Non vediamo l’ora di accogliervi e di farvi scoprire la nostra bellissima isola.',
+    hello: 'Buongiorno',
     bye: 'A presto,',
-    team: 'Il team ANABO Roadtrip',
+    team: 'Vonjy – ANABO Roadtrip',
   },
 }
 
@@ -520,7 +520,7 @@ export async function sendNewUserEmail(
 const DEPOSIT_RECEIVED = {
   fr: { subject: (r: string) => `Acompte reçu — votre voyage est réservé (Réf : ${r})`, hello: 'Bonjour', body: 'Nous avons bien reçu votre acompte. Votre réservation est désormais définitive.', next: 'Nous reviendrons vers vous pour les derniers détails avant le départ.', bye: 'À très bientôt,', team: "L'équipe ANABO Roadtrip Madagascar" },
   en: { subject: (r: string) => `Deposit received — your trip is booked (Ref: ${r})`, hello: 'Hello', body: 'We have received your deposit. Your booking is now final.', next: 'We will be in touch with the final details before your departure.', bye: 'See you soon,', team: 'The ANABO Roadtrip Madagascar team' },
-  it: { subject: (r: string) => `Acconto ricevuto — il tuo viaggio è prenotato (Rif: ${r})`, hello: 'Ciao', body: 'Abbiamo ricevuto il tuo acconto. La prenotazione è ora definitiva.', next: 'Ti ricontatteremo per gli ultimi dettagli prima della partenza.', bye: 'A presto,', team: 'Il team ANABO Roadtrip Madagascar' },
+  it: { subject: (r: string) => `Acconto ricevuto — il vostro viaggio è prenotato (Rif: ${r})`, hello: 'Buongiorno', body: 'Abbiamo ricevuto il vostro acconto. La prenotazione è ora definitiva.', next: 'Vi ricontatteremo per gli ultimi dettagli prima della partenza.', bye: 'A presto,', team: 'Il team ANABO Roadtrip Madagascar' },
 }
 
 /** E-mail au client lorsque l'administrateur marque l'acompte comme reçu. */
@@ -606,14 +606,14 @@ export async function sendTripModificationEmail(data: {
       bye: 'See you soon,', team: 'Vonjy – ANABO Roadtrip',
     },
     it: {
-      subject: `Modifica del tuo viaggio – ${data.reference}`,
-      hello: 'Ciao',
+      subject: `Modifica del vostro viaggio – ${data.reference}`,
+      hello: 'Buongiorno',
       intro: data.kind === 'FORCE_MAJEURE'
-        ? 'A causa di un caso di forza maggiore, ti propongo la seguente modifica del viaggio:'
-        : 'Come concordato insieme durante il soggiorno, ecco la modifica del tuo viaggio:',
+        ? 'A causa di un caso di forza maggiore, vi propongo la seguente modifica del viaggio:'
+        : 'Come concordato insieme durante il soggiorno, ecco la modifica del vostro viaggio:',
       reason: 'Motivo', before: 'Prima', after: 'Dopo',
-      cta: 'Vedi e accetta la modifica',
-      outro: 'La modifica si applica non appena la accetti dalla tua pagina di monitoraggio. La tua prima accettazione del preventivo resta il riferimento per le condizioni di cancellazione.',
+      cta: 'Vedete e accettate la modifica',
+      outro: 'La modifica si applica non appena la accettate dalla vostra pagina di monitoraggio. La vostra prima accettazione del preventivo resta il riferimento per le condizioni di cancellazione.',
       bye: 'A presto,', team: 'Vonjy – ANABO Roadtrip',
     },
   }[lang]
@@ -641,7 +641,7 @@ export async function sendTripModificationEmail(data: {
 const PAYMENT_RECEIVED = {
   fr: { subject: (r: string, n: string) => `Paiement reçu — reçu ${n} (Réf : ${r})`, hello: 'Bonjour', body: (a: string) => `Nous avons bien reçu votre paiement de <strong>${a}</strong>. Vous trouverez votre reçu en pièce jointe.`, booked: 'Votre acompte est réglé : votre réservation est désormais définitive. La confirmation de réservation est également jointe.', remaining: (a: string) => `Reste à payer : <strong>${a}</strong>.`, settled: 'Votre voyage est entièrement réglé.', link: 'Retrouvez vos documents à tout moment sur votre page de suivi :', button: 'Voir ma demande', bye: 'Merci pour votre confiance,', team: "L'équipe ANABO Roadtrip Madagascar" },
   en: { subject: (r: string, n: string) => `Payment received — receipt ${n} (Ref: ${r})`, hello: 'Hello', body: (a: string) => `We have received your payment of <strong>${a}</strong>. Your receipt is attached.`, booked: 'Your deposit is paid: your booking is now final. The booking confirmation is also attached.', remaining: (a: string) => `Remaining: <strong>${a}</strong>.`, settled: 'Your trip is fully paid.', link: 'Your documents are available at any time on your tracking page:', button: 'View my request', bye: 'Thank you for your trust,', team: 'The ANABO Roadtrip Madagascar team' },
-  it: { subject: (r: string, n: string) => `Pagamento ricevuto — ricevuta ${n} (Rif: ${r})`, hello: 'Ciao', body: (a: string) => `Abbiamo ricevuto il tuo pagamento di <strong>${a}</strong>. In allegato trovi la ricevuta.`, booked: 'Il tuo acconto è saldato: la prenotazione è ora definitiva. In allegato trovi anche la conferma di prenotazione.', remaining: (a: string) => `Resta da pagare: <strong>${a}</strong>.`, settled: 'Il tuo viaggio è interamente saldato.', link: 'Trovi i tuoi documenti in qualsiasi momento sulla tua pagina di monitoraggio:', button: 'Vedi la mia richiesta', bye: 'Grazie per la tua fiducia,', team: 'Il team ANABO Roadtrip Madagascar' },
+  it: { subject: (r: string, n: string) => `Pagamento ricevuto — ricevuta ${n} (Rif: ${r})`, hello: 'Buongiorno', body: (a: string) => `Abbiamo ricevuto il vostro pagamento di <strong>${a}</strong>. In allegato trovate la ricevuta.`, booked: 'Il vostro acconto è saldato: la prenotazione è ora definitiva. In allegato trovate anche la conferma di prenotazione.', remaining: (a: string) => `Resta da pagare: <strong>${a}</strong>.`, settled: 'Il vostro viaggio è interamente saldato.', link: 'Trovate i vostri documenti in qualsiasi momento sulla vostra pagina di monitoraggio:', button: 'Vedete la vostra richiesta', bye: 'Grazie per la vostra fiducia,', team: 'Il team ANABO Roadtrip Madagascar' },
 }
 
 /** E-mail au client après l'enregistrement d'un paiement : reçu PDF (+ confirmation de réservation si l'acompte vient d'être atteint). */

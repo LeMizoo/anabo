@@ -5,7 +5,7 @@ import { QuoteRow } from '@/components/ui/QuoteRow'
 const COPY = {
   fr: { text: 'Pas de compte Google ? Demandez votre devis directement : vous recevrez par e-mail un lien pour suivre votre demande.', cta: 'Demander un devis' },
   en: { text: 'No Google account? Request your quote directly: you will receive a link by email to follow your request.', cta: 'Request a quote' },
-  it: { text: 'Non hai un account Google? Chiedi direttamente il tuo preventivo: riceverai via e-mail un link per seguire la richiesta.', cta: 'Chiedi un preventivo' },
+  it: { text: 'Non avete un account Google? Chiedete direttamente il vostro preventivo: riceverete via e-mail un link per seguire la richiesta.', cta: 'Chiedete un preventivo' },
 }
 
 /** Issue pour les visiteurs sans compte Google : la demande de devis classique, suivie par lien e-mail. */

@@ -47,14 +47,14 @@ const T = {
     outro: 'I remain at your disposal to adapt this proposal to your wishes.', bye: 'See you soon,', sign: 'Vonjy',
   },
   it: {
-    hello: (n: string) => `Ciao ${n},`,
-    intro: 'Grazie per la tua richiesta. Ecco la mia proposta per il tuo viaggio in Madagascar.',
-    trip: 'Il tuo viaggio', circuit: 'Circuito', dates: 'Date', duration: 'Durata', travellers: 'Viaggiatori', vehicle: 'Veicolo', toDefine: 'da definire',
+    hello: (n: string) => `Buongiorno ${n},`,
+    intro: 'Grazie per la vostra richiesta. Ecco la mia proposta per il vostro viaggio in Madagascar.',
+    trip: 'Il vostro viaggio', circuit: 'Circuito', dates: 'Date', duration: 'Durata', travellers: 'Viaggiatori', vehicle: 'Veicolo', toDefine: 'da definire',
     days: (n: number) => `${n} giorn${n > 1 ? 'i' : 'o'}`, people: (a: number, c: number) => `${a} adult${a > 1 ? 'i' : 'o'}${c ? `, ${c} bambin${c > 1 ? 'i' : 'o'}` : ''}`,
     price: 'Prezzo', total: 'Importo totale', rental: 'Noleggio del veicolo', allowance: 'Indennità dell’autista-guida', fuel: 'Carburante', other: 'Altre spese', emptyReturn: (n: number) => `(compresi ${n} giorn${n > 1 ? 'i' : 'o'} di rientro a vuoto)`,
-    included: 'Il prezzo comprende il noleggio del veicolo, il mio accompagnamento come autista-guida e il carburante. I biglietti d’ingresso alle visite e ai parchi sono a tuo carico.',
+    included: 'Il prezzo comprende il noleggio del veicolo, il mio accompagnamento come autista-guida e il carburante. I biglietti d’ingresso alle visite e ai parchi sono a vostro carico.',
     deposit: (p: number, a: string) => `Per confermare la prenotazione: acconto del ${p}%, cioè ${a}`, pay: (m: string, n: string, h: string | null) => `tramite ${m} al ${n}${h ? ` (${h})` : ''}, indicando il riferimento del preventivo.`,
-    outro: 'Resto a tua disposizione per adattare questa proposta ai tuoi desideri.', bye: 'A presto,', sign: 'Vonjy',
+    outro: 'Resto a vostra disposizione per adattare questa proposta ai vostri desideri.', bye: 'A presto,', sign: 'Vonjy',
   },
 }
 

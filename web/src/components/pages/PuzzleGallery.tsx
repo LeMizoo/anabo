@@ -90,7 +90,7 @@ export function PuzzleGallery({ block, locale }: Props) {
   const showMoreLabel = {
     fr: 'Afficher plus de photos',
     en: 'Show more photos',
-    it: 'Mostra altre foto',
+    it: 'Altre foto',
   }[locale]
 
   const getItemClasses = (size: NonNullable<PuzzleItem['size']>) => {

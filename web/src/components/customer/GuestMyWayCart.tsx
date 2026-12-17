@@ -20,8 +20,8 @@ const COPY = {
   },
   it: {
     remove: 'Rimuovi',
-    quote: 'Richiedi un preventivo per questi circuiti',
-    device: 'Questi circuiti sono salvati su questo dispositivo. Accedi con Google per ritrovarli su tutti i tuoi dispositivi.',
+    quote: 'Richiedete un preventivo per questi circuiti',
+    device: 'Questi circuiti sono salvati su questo dispositivo. Accedete con Google per ritrovarli su tutti i vostri dispositivi.',
   },
 }
 

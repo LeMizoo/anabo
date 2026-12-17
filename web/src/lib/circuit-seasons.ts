@@ -88,7 +88,7 @@ export function circuitBestSeason(slug: string): CircuitBestSeason {
 const TITLES: Record<Locale, { title: string; note: string }> = {
   fr: { title: 'Quand partir', note: 'Tous mes circuits peuvent se faire toute l’année, sans saison morte ; je vous indique pour chacun la période idéale et ses atouts en saison verte (de novembre à mars).' },
   en: { title: 'When to go', note: 'All my tours can be done all year round, with no off-season; for each one, I show you the ideal period and its highlights in the green season (November to March).' },
-  it: { title: 'Quando partire', note: 'Tutti i miei circuiti si possono fare tutto l’anno, senza bassa stagione; per ognuno ti indico il periodo ideale e i suoi punti di forza nella stagione verde (da novembre a marzo).' },
+  it: { title: 'Quando partire', note: 'Tutti i miei circuiti si possono fare tutto l’anno, senza bassa stagione; per ognuno vi indico il periodo ideale e i suoi punti di forza nella stagione verde (da novembre a marzo).' },
 }
 
 /** Titre du repère et phrase d'explication au-dessus des cartes. */

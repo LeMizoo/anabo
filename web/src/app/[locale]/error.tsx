@@ -8,7 +8,7 @@ import { RefreshCw, Home } from 'lucide-react'
 const texts = {
   fr: { title: 'Oups, la route est coupée un instant', text: 'Un problème inattendu empêche d’afficher cette page. Réessayez : en général, tout revient en quelques secondes.', retry: 'Réessayer', home: 'Retour à l’accueil' },
   en: { title: 'Oops, the road is blocked for a moment', text: 'An unexpected problem is preventing this page from loading. Please try again: it usually comes back within seconds.', retry: 'Try again', home: 'Back to home' },
-  it: { title: 'Ops, la strada è interrotta per un attimo', text: 'Un problema imprevisto impedisce di mostrare questa pagina. Riprova: di solito tutto torna in pochi secondi.', retry: 'Riprova', home: 'Torna alla home' },
+  it: { title: 'Ops, la strada è interrotta per un attimo', text: 'Un problema imprevisto impedisce di mostrare questa pagina. Riprovate: di solito tutto torna in pochi secondi.', retry: 'Riprova', home: 'Tornate alla home' },
 } as const
 
 /** Page d'erreur du site public (trilingue), avec « Réessayer » et retour à l'accueil. */

@@ -15,7 +15,7 @@ type Props = {
 const LABELS: Record<string, { whatsapp: string; call: string; mail: string; top: string; group: string; more: string }> = {
   fr: { whatsapp: 'WhatsApp', call: 'Appeler', mail: 'Écrivez-moi', top: 'Haut de page', group: 'Contact rapide', more: 'Autres moyens de contact' },
   en: { whatsapp: 'WhatsApp', call: 'Call', mail: 'Mail me', top: 'Back to top', group: 'Quick contact', more: 'More ways to contact me' },
-  it: { whatsapp: 'WhatsApp', call: 'Chiama', mail: 'Scrivimi', top: 'Torna su', group: 'Contatto rapido', more: 'Altri modi per contattarmi' },
+  it: { whatsapp: 'WhatsApp', call: 'Chiamatemi', mail: 'Scrivetemi', top: 'Tornate su', group: 'Contatto rapido', more: 'Altri modi per contattarmi' },
 }
 
 const digitsOf = (value?: string) => (value || '').replace(/\D/g, '')

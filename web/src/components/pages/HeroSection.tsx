@@ -21,7 +21,7 @@ type Props = {
   quoteButtons?: boolean
 }
 
-const QUOTE_LABEL = { fr: 'Demander un devis', en: 'Get a quote', it: 'Chiedi un preventivo' }
+const QUOTE_LABEL = { fr: 'Demander un devis', en: 'Get a quote', it: 'Chiedete un preventivo' }
 
 export function HeroSection({ block, locale, contactButtons = false, quoteButtons = false }: Props) {
   const imageUrl = block.backgroundImage

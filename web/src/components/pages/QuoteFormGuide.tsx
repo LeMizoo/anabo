@@ -1,8 +1,17 @@
 /**
  * Guide repliable en haut de la fenêtre « Demande de devis » (comme le guide des pages Admin).
- * C'est Vonjy qui parle ; vouvoiement en français, tutoiement en italien.
+ * C'est Vonjy qui parle ; vouvoiement dans les trois langues (voi en italien).
+ * Au-dessus : un mot personnel de Vonjy avec sa photo, pour que la demande parte vers quelqu'un.
  */
+import Image from 'next/image'
+
 type Lang = 'fr' | 'en' | 'it'
+
+const HELLO: Record<Lang, { name: string; text: string }> = {
+  fr: { name: 'Vonjy, votre chauffeur-guide', text: 'Moi et mon équipe lisons chaque demande avec attention et vous répondons sous 24 à 48 heures ouvrées. Dites-nous simplement ce qui vous ferait plaisir.' },
+  en: { name: 'Vonjy, your driver-guide', text: 'My team and I read every request carefully and reply within 24 to 48 business hours. Just tell us what would make your trip special.' },
+  it: { name: 'Vonjy, il vostro autista-guida', text: 'Io e il mio team leggiamo con attenzione ogni richiesta e vi rispondiamo entro 24-48 ore lavorative. Diteci semplicemente cosa vi farebbe piacere.' },
+}
 
 const GUIDE: Record<Lang, { title: string; sep: string; show: string; hide: string; intro: string; steps: { title: string; text: string }[]; note: string }> = {
   fr: {
@@ -40,27 +49,40 @@ const GUIDE: Record<Lang, { title: string; sep: string; show: string; hide: stri
     note: 'No payment is requested at this stage. My team and I will then send you your personalised quote.',
   },
   it: {
-    title: 'Guida: come compilare la tua richiesta',
+    title: 'Guida: come compilare la vostra richiesta',
     sep: ': ',
     show: 'Mostra',
     hide: 'Nascondi',
-    intro: 'Bastano pochi minuti. Sono obbligatori solo nome, cognome, e-mail e telefono: il resto mi aiuta a prepararti un preventivo preciso.',
+    intro: 'Bastano pochi minuti. Sono obbligatori solo nome, cognome, e-mail e telefono: il resto mi aiuta a prepararvi un preventivo preciso.',
     steps: [
-      { title: 'Tipo di servizio', text: 'Circuito (uno dei miei circuiti o una combinazione), Auto con autista (auto e autista-guida, nelle tue date) o Transfer (aeroporto, hotel…). Per un transfer, indica il luogo di partenza e la destinazione.' },
-      { title: 'Circuito ed estensioni', text: 'Scegli un circuito principale, poi aggiungi se vuoi una o più estensioni. La durata indicativa si mostra secondo la stagione. Non sei sicuro? Lascia vuota la scelta e descrivi i tuoi desideri nel messaggio.' },
-      { title: 'Date', text: 'Indica le date di partenza e di ritorno, anche approssimative. Se il tuo soggiorno è più lungo del circuito, ti propongo un circuito aggiuntivo o di modificare la data di ritorno: scegli tu.' },
-      { title: 'Viaggiatori e veicolo', text: 'Numero di adulti e bambini. La stima sceglie un veicolo adatto; puoi sceglierne un altro.' },
-      { title: 'Stima', text: 'Si mostra un prezzo indicativo: veicolo, autista-guida e carburante inclusi, con l’acconto richiesto alla prenotazione. Il prezzo definitivo è nel tuo preventivo personalizzato.' },
-      { title: 'Messaggio', text: 'I tuoi desideri, le tue domande, il budget, un regime alimentare… tutto ciò che mi aiuta a preparare il tuo viaggio.' },
-      { title: 'Invio', text: 'Prima dell’invio si mostra un riepilogo: controllalo, poi conferma. Ricevi subito un riferimento e un’e-mail di conferma.' },
+      { title: 'Tipo di servizio', text: 'Circuito (uno dei miei circuiti o una combinazione), Auto con autista (auto e autista-guida, nelle vostre date) o Transfer (aeroporto, hotel…). Per un transfer, indicate il luogo di partenza e la destinazione.' },
+      { title: 'Circuito ed estensioni', text: 'Scegliete un circuito principale, poi aggiungete se volete una o più estensioni. La durata indicativa si mostra secondo la stagione. Non siete sicuri? Lasciate vuota la scelta e descrivete i vostri desideri nel messaggio.' },
+      { title: 'Date', text: 'Indicate le date di partenza e di ritorno, anche approssimative. Se il vostro soggiorno è più lungo del circuito, vi propongo un circuito aggiuntivo o di modificare la data di ritorno: scegliete voi.' },
+      { title: 'Viaggiatori e veicolo', text: 'Numero di adulti e bambini. La stima sceglie un veicolo adatto; potete sceglierne un altro.' },
+      { title: 'Stima', text: 'Si mostra un prezzo indicativo: veicolo, autista-guida e carburante inclusi, con l’acconto richiesto alla prenotazione. Il prezzo definitivo è nel vostro preventivo personalizzato.' },
+      { title: 'Messaggio', text: 'I vostri desideri, le vostre domande, il budget, un regime alimentare… tutto ciò che mi aiuta a preparare il vostro viaggio.' },
+      { title: 'Invio', text: 'Prima dell’invio si mostra un riepilogo: controllatelo, poi confermate. Ricevete subito un riferimento e un’e-mail di conferma.' },
     ],
-    note: 'In questa fase non è richiesto alcun pagamento. Io e il mio team ti invieremo poi il tuo preventivo personalizzato.',
+    note: 'In questa fase non è richiesto alcun pagamento. Io e il mio team vi invieremo poi il vostro preventivo personalizzato.',
   },
 }
 
 export function QuoteFormGuide({ locale }: { locale: string }) {
-  const g = GUIDE[locale === 'en' || locale === 'it' ? locale : 'fr']
+  const lang: Lang = locale === 'en' || locale === 'it' ? locale : 'fr'
+  const g = GUIDE[lang]
+  const h = HELLO[lang]
   return (
+    <>
+    <div className="mb-4 flex items-start gap-3 rounded-2xl bg-[#F6F1E9] p-3 text-left">
+      <span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-full ring-2 ring-white">
+        {/* Recadrage sur le visage de Vonjy (même réglage que la fiche circuit) */}
+        <Image src="/sary/vonjy-accueil.jpeg" alt="" fill sizes="160px" className="object-cover" style={{ objectPosition: '23% 60%', transform: 'scale(3.2)', transformOrigin: '5% 63%' }} />
+      </span>
+      <span className="min-w-0 text-sm leading-5 text-[#13302A]">
+        <span className="block font-semibold">{h.name}</span>
+        <span className="block text-[#13302A]/80">{h.text}</span>
+      </span>
+    </div>
     <details className="group mb-6 rounded-2xl border border-[#13302A]/15 bg-white/70 text-left">
       <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-3 text-sm font-semibold text-[#13302A] [&::-webkit-details-marker]:hidden">
         <span aria-hidden="true" className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-[#13302A]/40 text-xs">?</span>
@@ -82,5 +104,6 @@ export function QuoteFormGuide({ locale }: { locale: string }) {
         <p className="rounded-lg bg-[#F6F1E9] px-3 py-2 text-[#13302A]">{g.note}</p>
       </div>
     </details>
+    </>
   )
 }
