@@ -16,17 +16,48 @@ export type QuoteProgrammeData = {
   sharedWithClient: boolean
   updatedAt: Date | null
   updatedBy: string | null
+  /** Jours demandés par le client, saisis par l'équipe (« Honorer la demande ») */
+  requestedDays: number | null
+  /** Points cochés par l'équipe dans « Honorer la demande » (intérêts, offre, message) */
+  checks: Record<string, boolean>
 }
 
 const clip = (value: unknown, max: number) => String(value ?? '').replace(/\r\n/g, '\n').trim().slice(0, max)
 
-/** Jours lus d'un JSON (formulaire ou base) : nettoyés, bornés, jours vides retirés. */
-export function parseProgrammeDays(raw: string | null | undefined): ProgrammeDay[] {
-  let rows: unknown
+/**
+ * Colonne `days` de QuoteProgramme : la liste des jours (ancien format) ou un objet
+ * { v: 2, days, requestedDays, checks } (sans migration de la table).
+ */
+export type ProgrammeStore = { days: ProgrammeDay[]; requestedDays: number | null; checks: Record<string, boolean> }
+
+export function parseProgrammeStore(raw: string | null | undefined): ProgrammeStore {
+  let value: unknown
   try {
-    rows = JSON.parse(raw || '[]')
+    value = JSON.parse(raw || '[]')
   } catch {
-    return []
+    value = []
+  }
+  if (Array.isArray(value)) return { days: parseProgrammeDays(value), requestedDays: null, checks: {} }
+  const obj = (value && typeof value === 'object' ? value : {}) as Record<string, unknown>
+  const n = Number(obj.requestedDays)
+  const checks: Record<string, boolean> = {}
+  if (obj.checks && typeof obj.checks === 'object') for (const [k, v] of Object.entries(obj.checks as Record<string, unknown>)) if (/^[a-z]{1,20}$/.test(k)) checks[k] = v === true
+  return { days: parseProgrammeDays(obj.days), requestedDays: Number.isInteger(n) && n >= 1 && n <= 90 ? n : null, checks }
+}
+
+export function serializeProgrammeStore(store: ProgrammeStore) {
+  return JSON.stringify({ v: 2, days: store.days, requestedDays: store.requestedDays, checks: store.checks })
+}
+
+/** Jours lus d'un JSON (formulaire) ou d'une liste : nettoyés, bornés, jours vides retirés. */
+export function parseProgrammeDays(raw: unknown): ProgrammeDay[] {
+  let rows: unknown = raw
+  if (typeof raw === 'string' || raw == null) {
+    try {
+      rows = JSON.parse((raw as string | null) || '[]')
+    } catch {
+      return []
+    }
   }
   if (!Array.isArray(rows)) return []
   return rows
@@ -48,7 +79,10 @@ export async function loadQuoteProgramme(quoteId: string): Promise<{ programme: 
     const row = await prisma.quoteProgramme.findUnique({ where: { quoteId } })
     if (!row) return { programme: null, missing: false }
     return {
-      programme: { title: row.title, intro: row.intro, days: parseProgrammeDays(row.days), sharedWithClient: row.sharedWithClient, updatedAt: row.updatedAt, updatedBy: row.updatedBy },
+      programme: (() => {
+        const store = parseProgrammeStore(row.days)
+        return { title: row.title, intro: row.intro, days: store.days, sharedWithClient: row.sharedWithClient, updatedAt: row.updatedAt, updatedBy: row.updatedBy, requestedDays: store.requestedDays, checks: store.checks }
+      })(),
       missing: false,
     }
   } catch (error) {

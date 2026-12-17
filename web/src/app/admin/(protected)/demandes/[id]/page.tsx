@@ -57,6 +57,8 @@ import { StatusTimeline } from '@/components/admin/StatusTimeline'
 import { QuoteProgrammeEditor } from '@/components/admin/QuoteProgrammeEditor'
 import { loadQuoteProgramme } from '@/lib/quote-programme'
 import { requestedDuration } from '@/lib/quote-programme-shared'
+import { buildRequestChecklist } from '@/lib/request-checklist'
+import { QuoteRequestChecklist } from '@/components/admin/QuoteRequestChecklist'
 
 export const dynamic = 'force-dynamic'
 
@@ -278,7 +280,7 @@ export default async function AdminDemandeDetailPage({ params, searchParams }: P
       : sanityClient.fetch<{ slug: string; title: string }[]>(circuitsQuery, { locale: 'fr' }).then((rows) => rows.filter((row) => row.slug && row.title)).catch(() => []),
   ])
   const programmeLang = quote.locale === 'en' || quote.locale === 'it' ? quote.locale : 'fr'
-  const requestedDays = requestedDuration({ startDate: quote.acceptedStartDate || quote.startDate, endDate: quote.acceptedEndDate || quote.endDate, selectedDurationDays: quote.selectedDurationDays, message: quote.message })
+  const requestedDays = requestedDuration({ startDate: quote.acceptedStartDate || quote.startDate, endDate: quote.acceptedEndDate || quote.endDate, message: quote.message, saved: programme?.requestedDays ?? null })
   const kindLabel: Record<string, string> = { AVANT_ACCEPTATION: 'Avant acceptation', FORCE_MAJEURE: 'Force majeure', PENDANT_SEJOUR: 'Pendant le séjour (accord commun)' }
   // Horodatages : heure de Madagascar (GMT+3) + équivalent GMT. Dates de voyage : UTC.
   const mgDateTime = (d: Date) => formatTimestamp(d, 'fr')
@@ -377,6 +379,22 @@ export default async function AdminDemandeDetailPage({ params, searchParams }: P
   const customText = quote.quoteDetails?.trim() || null
   const autoTextChanged = !!customText && !!draft && draft.trim() !== customText
   const canSendQuote = beforeSending && !!(customText || draft) && quote.quoteTotalAmount !== null
+  // « Honorer la demande » : souhaits du client face à notre proposition
+  const checklist = buildRequestChecklist({
+    message: quote.message,
+    adults: quote.adults,
+    children: quote.children,
+    vehicleLabel: quote.vehicleLabel,
+    vehicleCount: quote.vehicleCount,
+    startDate: quote.acceptedStartDate || quote.startDate,
+    endDate: quote.acceptedEndDate || quote.endDate,
+    requestedDays: requestedDays?.days ?? null,
+    programmeDays: programme?.days.length ?? 0,
+    selectedDurationDays: quote.selectedDurationDays,
+    amount: quote.quoteTotalAmount !== null ? { total: quote.quoteTotalAmount, currency: quote.quoteCurrency || 'EUR' } : calculated ? { total: calculated.total, currency: calculated.currency } : null,
+    checks: programme?.checks ?? {},
+  })
+  const openPoints = checklist.filter((i) => !i.ok).map((i) => i.label)
   const calcDiffers = !!calculated && (quote.quoteTotalAmount === null || quote.quoteTotalAmount !== calculated.total || (quote.quoteCurrency || 'EUR') !== calculated.currency)
   const settlement = settlementChecklist(quote)
   const daysSinceEnd = shownStatus.finished ? daysSinceTripEnd(quote) : null
@@ -942,6 +960,8 @@ export default async function AdminDemandeDetailPage({ params, searchParams }: P
                 </dl>
               </section>
 
+              {quote.status !== 'PERDU' && <QuoteRequestChecklist quoteId={quote.id} items={checklist} requested={requestedDays} tableMissing={programmeTableMissing} />}
+
               <section id="preparation" className="scroll-mt-24 rounded-xl border border-gray-200 bg-white p-6 shadow-sm text-sm">
                 <h2 className="text-lg font-semibold">Préparation du voyage</h2>
                 <p className="mb-3 text-xs text-gray-500">La saison est calculée d’après la date de départ ; la durée retenue sert aux calculs et au planning.</p>
@@ -1043,6 +1063,49 @@ export default async function AdminDemandeDetailPage({ params, searchParams }: P
                     </div>
                   </form>
                 </EditDisclosure>
+              </section>
+
+              <section id="programme" className="scroll-mt-24 rounded-xl border border-gray-200 bg-white p-6 shadow-sm text-sm print:hidden">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <h2 className="text-lg font-semibold">Programme personnalisé</h2>
+                  {programme && programme.days.length > 0 && (
+                    <a href={`/admin/demandes/${quote.id}/pdf/programme`} target="_blank" rel="noopener" className="text-xs font-semibold text-blue-700 hover:underline">Voir le programme PDF</a>
+                  )}
+                </div>
+                <p className="mb-3 text-xs text-gray-500">
+                  Le programme jour par jour de ce client, en PDF : partez des jours d’un circuit, puis retirez, ajoutez ou déplacez des jours.
+                  Le PDF reprend les dates, le parcours, les parcs et le montant détaillé (retour à vide et kilomètres compris).
+                </p>
+                {programmeTableMissing ? (
+                  <p className="rounded-lg bg-amber-50 p-3 text-amber-900">
+                    Pas encore disponible : lancez d’abord le script <code>0028_quote_programme_phpmyadmin.sql</code> dans phpMyAdmin.
+                  </p>
+                ) : (
+                  <>
+                    <p className="mb-3 text-sm text-gray-800">
+                      <span className="text-gray-500">Demande du client :</span>{' '}
+                      {requestedDays ? <><strong>{requestedDays.days} jours</strong> <span className="text-xs text-gray-500">({requestedDays.detail})</span></> : <span className="text-amber-800">durée non précisée</span>}
+                    </p>
+                    {programme && programme.days.length > 0 && (
+                      <p className="mb-3 rounded-lg bg-gray-50 p-3 text-gray-800">
+                        <strong>{programme.title || 'Programme'}</strong> · {programme.days.length} jour{programme.days.length > 1 ? 's' : ''} ·{' '}
+                        {programme.sharedWithClient ? <span className="font-semibold text-green-800">visible par le client</span> : <span className="text-gray-600">pas encore visible par le client</span>}
+                        {programme.updatedAt && <span className="text-xs text-gray-500"> · modifié le {mgDateTime(programme.updatedAt)}{programme.updatedBy ? ` par ${programme.updatedBy}` : ''}</span>}
+                      </p>
+                    )}
+                    <EditDisclosure label={programme && programme.days.length ? 'Modifier le programme' : 'Préparer le programme'} kind={programme && programme.days.length ? 'edit' : 'add'}>
+                      <QuoteProgrammeEditor
+                        quoteId={quote.id}
+                        lang={programmeLang}
+                        circuits={programmeCircuits}
+                        defaultCircuit={quote.circuitSlug}
+                        startDate={isoDay(quote.acceptedStartDate || quote.startDate) || null}
+                        initial={programme}
+                        requested={requestedDays}
+                      />
+                    </EditDisclosure>
+                  </>
+                )}
               </section>
 
               <details className="group rounded-xl border border-gray-200 bg-white shadow-sm">
@@ -1306,47 +1369,28 @@ export default async function AdminDemandeDetailPage({ params, searchParams }: P
                 </section>
               )}
 
-              <section id="programme" className="scroll-mt-24 rounded-xl border border-gray-200 bg-white p-6 shadow-sm text-sm print:hidden">
-                <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <h2 className="text-lg font-semibold">Programme personnalisé</h2>
-                  {programme && programme.days.length > 0 && (
-                    <a href={`/admin/demandes/${quote.id}/pdf/programme`} target="_blank" rel="noopener" className="text-xs font-semibold text-blue-700 hover:underline">Voir le programme PDF</a>
-                  )}
-                </div>
-                <p className="mb-3 text-xs text-gray-500">
-                  Le programme jour par jour de ce client, en PDF : partez des jours d’un circuit, puis retirez, ajoutez ou déplacez des jours.
-                  Le PDF reprend les dates, le parcours, les parcs et le montant détaillé (retour à vide et kilomètres compris).
-                </p>
-                {programmeTableMissing ? (
-                  <p className="rounded-lg bg-amber-50 p-3 text-amber-900">
-                    Pas encore disponible : lancez d’abord le script <code>0028_quote_programme_phpmyadmin.sql</code> dans phpMyAdmin.
-                  </p>
-                ) : (
-                  <>
-                    <p className="mb-3 text-sm text-gray-800">
-                      <span className="text-gray-500">Demande du client :</span>{' '}
-                      {requestedDays ? <><strong>{requestedDays.days} jours</strong> <span className="text-xs text-gray-500">({requestedDays.detail})</span></> : <span className="text-amber-800">durée non précisée</span>}
-                    </p>
-                    {programme && programme.days.length > 0 && (
-                      <p className="mb-3 rounded-lg bg-gray-50 p-3 text-gray-800">
-                        <strong>{programme.title || 'Programme'}</strong> · {programme.days.length} jour{programme.days.length > 1 ? 's' : ''} ·{' '}
-                        {programme.sharedWithClient ? <span className="font-semibold text-green-800">visible par le client</span> : <span className="text-gray-600">pas encore visible par le client</span>}
-                        {programme.updatedAt && <span className="text-xs text-gray-500"> · modifié le {mgDateTime(programme.updatedAt)}{programme.updatedBy ? ` par ${programme.updatedBy}` : ''}</span>}
-                      </p>
-                    )}
-                    <EditDisclosure label={programme && programme.days.length ? 'Modifier le programme' : 'Préparer le programme'} kind={programme && programme.days.length ? 'edit' : 'add'}>
-                      <QuoteProgrammeEditor
-                        quoteId={quote.id}
-                        lang={programmeLang}
-                        circuits={programmeCircuits}
-                        defaultCircuit={quote.circuitSlug}
-                        startDate={isoDay(quote.acceptedStartDate || quote.startDate) || null}
-                        initial={programme}
-                        requested={requestedDays}
-                      />
-                    </EditDisclosure>
-                  </>
-                )}
+              <section className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm text-sm" aria-labelledby="negotiation-title">
+                <h2 id="negotiation-title" className="mb-1 text-lg font-semibold">Négociation</h2>
+                <p className="mb-4 text-xs text-gray-500">Prix proposé au client et remise éventuelle, avec son motif. Le montant final se règle dans la rubrique 03 (montant du devis).</p>
+                {quote.proposedAmount !== null ? (
+                <dl className="grid gap-3 sm:grid-cols-3">
+                  <div className="rounded-lg bg-gray-50 p-3"><dt className="text-xs text-gray-500">Prix proposé</dt><dd className="mt-1 font-semibold text-gray-900">{formatAmount(quote.proposedAmount, payCurrency)}</dd></div>
+                  <div className="rounded-lg bg-gray-50 p-3"><dt className="text-xs text-gray-500">Remise</dt><dd className="mt-1 font-semibold text-gray-900">{quote.discountAmount ? formatAmount(quote.discountAmount, payCurrency) : '—'}</dd>{quote.discountReason && <dd className="text-xs text-gray-600">{quote.discountReason}</dd>}</div>
+                  <div className="rounded-lg bg-accent/10 p-3"><dt className="text-xs text-gray-500">Après remise</dt><dd className="mt-1 font-bold text-accent">{formatAmount(Math.max(0, quote.proposedAmount - (quote.discountAmount ?? 0)), payCurrency)}</dd></div>
+                </dl>
+              ) : (
+                <p className="text-gray-500">Aucune négociation enregistrée.</p>
+              )}
+              <EditDisclosure label={quote.proposedAmount !== null ? 'Modifier la négociation' : 'Saisir une négociation'} kind={quote.proposedAmount !== null ? 'edit' : 'add'}>
+                <QuoteNegotiationForm
+                    quoteId={quote.id}
+                    currency={(quote.quoteCurrency || 'EUR').toUpperCase()}
+                    proposedAmount={quote.proposedAmount}
+                    discountAmount={quote.discountAmount}
+                    discountReason={quote.discountReason}
+                    quoteTotalAmount={quote.quoteTotalAmount}
+                  />
+              </EditDisclosure>
               </section>
 
               <section id="devis" className="scroll-mt-24 rounded-xl border border-gray-200 bg-white p-6 shadow-sm text-sm">
@@ -1379,6 +1423,11 @@ export default async function AdminDemandeDetailPage({ params, searchParams }: P
                 {beforeSending && !canSendQuote && quote.quoteTotalAmount === null && (customText || draft) && (
                   <p className="mt-3 rounded-lg bg-amber-50 p-3 text-xs text-amber-900 print:hidden">Pour envoyer le devis, validez d’abord le montant (rubrique 03 Paiements et comptabilité).</p>
                 )}
+                {canSendQuote && openPoints.length > 0 && (
+                  <p className="mt-3 rounded-lg bg-amber-50 p-3 text-xs text-amber-900 print:hidden">
+                    Points de la demande encore ouverts : <strong>{openPoints.join(', ')}</strong>. <a href="#honorer" className="font-semibold underline">Vérifier</a> avant d’envoyer (l’envoi reste possible).
+                  </p>
+                )}
                 {canSendQuote && (
                   <form action={sendQuoteAction} className="mt-3 flex flex-wrap items-center gap-3 rounded-lg border border-green-200 bg-green-50 p-3 print:hidden">
                     <input type="hidden" name="quoteId" value={quote.id} />
@@ -1405,30 +1454,6 @@ export default async function AdminDemandeDetailPage({ params, searchParams }: P
                     </div>
                   </form>
                 </EditDisclosure>
-              </section>
-
-              <section className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm text-sm" aria-labelledby="negotiation-title">
-                <h2 id="negotiation-title" className="mb-1 text-lg font-semibold">Négociation</h2>
-                <p className="mb-4 text-xs text-gray-500">Prix proposé au client et remise éventuelle, avec son motif. Le montant final se règle dans la rubrique 03 (montant du devis).</p>
-                {quote.proposedAmount !== null ? (
-                <dl className="grid gap-3 sm:grid-cols-3">
-                  <div className="rounded-lg bg-gray-50 p-3"><dt className="text-xs text-gray-500">Prix proposé</dt><dd className="mt-1 font-semibold text-gray-900">{formatAmount(quote.proposedAmount, payCurrency)}</dd></div>
-                  <div className="rounded-lg bg-gray-50 p-3"><dt className="text-xs text-gray-500">Remise</dt><dd className="mt-1 font-semibold text-gray-900">{quote.discountAmount ? formatAmount(quote.discountAmount, payCurrency) : '—'}</dd>{quote.discountReason && <dd className="text-xs text-gray-600">{quote.discountReason}</dd>}</div>
-                  <div className="rounded-lg bg-accent/10 p-3"><dt className="text-xs text-gray-500">Après remise</dt><dd className="mt-1 font-bold text-accent">{formatAmount(Math.max(0, quote.proposedAmount - (quote.discountAmount ?? 0)), payCurrency)}</dd></div>
-                </dl>
-              ) : (
-                <p className="text-gray-500">Aucune négociation enregistrée.</p>
-              )}
-              <EditDisclosure label={quote.proposedAmount !== null ? 'Modifier la négociation' : 'Saisir une négociation'} kind={quote.proposedAmount !== null ? 'edit' : 'add'}>
-                <QuoteNegotiationForm
-                    quoteId={quote.id}
-                    currency={(quote.quoteCurrency || 'EUR').toUpperCase()}
-                    proposedAmount={quote.proposedAmount}
-                    discountAmount={quote.discountAmount}
-                    discountReason={quote.discountReason}
-                    quoteTotalAmount={quote.quoteTotalAmount}
-                  />
-              </EditDisclosure>
               </section>
             </>
           ),

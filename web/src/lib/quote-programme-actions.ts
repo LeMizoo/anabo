@@ -5,7 +5,8 @@ import { redirect } from 'next/navigation'
 import { flash } from '@/lib/flash'
 import { requireStaff } from '@/lib/admin-access'
 import { prisma } from '@/lib/prisma'
-import { circuitProgrammeDays, parseProgrammeDays, PROGRAMME_LIMITS, type ProgrammeDay } from '@/lib/quote-programme'
+import { circuitProgrammeDays, parseProgrammeDays, parseProgrammeStore, serializeProgrammeStore, PROGRAMME_LIMITS, type ProgrammeDay } from '@/lib/quote-programme'
+import { CHECK_KEYS } from '@/lib/request-checklist'
 
 const clean = (v: FormDataEntryValue | null, max: number) => String(v ?? '').replace(/\r\n/g, '\n').trim().slice(0, max) || null
 
@@ -22,10 +23,13 @@ export async function saveProgrammeAction(formData: FormData) {
   const quote = await prisma.quoteRequest.findUnique({ where: { id: quoteId }, select: { id: true } })
   if (!quote) throw new Error('Demande introuvable.')
   const days = parseProgrammeDays(String(formData.get('days') || '[]'))
+  // Garde la demande du client (jours demandés, cases cochées) enregistrée dans la même colonne
+  const previous = await prisma.quoteProgramme.findUnique({ where: { quoteId }, select: { days: true } }).catch(() => null)
+  const store = parseProgrammeStore(previous?.days)
   const data = {
     title: clean(formData.get('title'), PROGRAMME_LIMITS.title),
     intro: clean(formData.get('intro'), PROGRAMME_LIMITS.intro),
-    days: JSON.stringify(days),
+    days: serializeProgrammeStore({ ...store, days }),
     sharedWithClient: formData.get('shared') === 'on' && days.length > 0,
     updatedBy: user.name || user.email,
   }
@@ -38,4 +42,28 @@ export async function saveProgrammeAction(formData: FormData) {
   revalidatePath(`/admin/demandes/${quoteId}`)
   await flash(data.sharedWithClient ? 'Programme enregistré et visible par le client' : 'Programme enregistré')
   redirect(`/admin/demandes/${quoteId}#programme`)
+}
+
+/** « Honorer la demande » : jours demandés par le client et points cochés par l'équipe (le programme est conservé). */
+export async function saveRequestChecksAction(formData: FormData) {
+  const user = await requireStaff()
+  const quoteId = String(formData.get('quoteId') || '')
+  const quote = await prisma.quoteRequest.findUnique({ where: { id: quoteId }, select: { id: true } })
+  if (!quote) throw new Error('Demande introuvable.')
+  const n = Number(String(formData.get('requestedDays') || '').trim())
+  const requestedDays = Number.isInteger(n) && n >= 1 && n <= 90 ? n : null
+  const checks: Record<string, boolean> = {}
+  for (const key of CHECK_KEYS) checks[key] = formData.get(`check_${key}`) === 'on'
+  try {
+    const previous = await prisma.quoteProgramme.findUnique({ where: { quoteId }, select: { days: true } })
+    const store = parseProgrammeStore(previous?.days)
+    const days = serializeProgrammeStore({ ...store, requestedDays, checks })
+    await prisma.quoteProgramme.upsert({ where: { quoteId }, create: { quoteId, days, updatedBy: user.name || user.email }, update: { days, updatedBy: user.name || user.email } })
+  } catch (error) {
+    console.error('[programme] Demande du client non enregistrée :', error)
+    throw new Error('Non enregistré : la table QuoteProgramme manque (script 0028_quote_programme_phpmyadmin.sql).')
+  }
+  revalidatePath(`/admin/demandes/${quoteId}`)
+  await flash('Demande du client enregistrée')
+  redirect(`/admin/demandes/${quoteId}#honorer`)
 }

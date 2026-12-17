@@ -121,6 +121,7 @@ const GUIDES: Record<string, AdminGuide> = {
       'Texte du devis automatique : il se réécrit à chaque changement de la fiche (circuit, dates, durée, montant, programme). « Modifier le texte du devis » reste possible ; si la fiche change ensuite, « Reprendre le texte automatique » le remet à jour. Il est figé à l’envoi.',
       'Préparation du voyage : le formulaire reste fermé, bouton « Modifier la préparation ».',
       'Guide de chaque page : « Afficher le guide » en haut, « Masquer le guide » à la fin.',
+      'Rubrique 02 : nouveau bloc « Honorer la demande » (durée, dates, voyageurs et véhicule, centres d’intérêt, budget, offre, message) avec le champ « Jours demandés par le client ». Rubrique réordonnée : la demande, Honorer la demande, Préparation, Programme, Estimation, Négociation, puis le devis et son envoi.',
     ] },
     intro: 'Tout le dossier d’un client sur une seule page : le voyage, le devis, les paiements, les documents, les échanges, le chauffeur et le véhicule.',
     sections: [
@@ -133,7 +134,7 @@ const GUIDES: Record<string, AdminGuide> = {
       ] },
       { heading: 'Les 7 rubriques', items: [
         '01 Vue d’ensemble : prochaines actions, résumé, changement de statut (« Devis envoyé » et « Confirmé » préviennent le client par e-mail). Un voyage terminé affiche « Terminé » ; « Corriger le statut » reste possible en cas d’erreur.',
-        '02 Voyage et devis : circuit, dates, durée, programme personnalisé (PDF), texte du devis (rédigé automatiquement, modifiable).',
+        '02 Voyage et devis, dans l’ordre du traitement : la demande du client, « Honorer la demande », préparation du voyage, programme personnalisé (PDF), estimation détaillée, négociation, puis le texte du devis (rédigé automatiquement, modifiable) et son envoi.',
         '03 Paiements et comptabilité : le montant total et sa ventilation (location, indemnité, carburant, autres frais), le montant calculé par la plateforme, les paiements et reçus, l’indemnité du chauffeur.',
         '04 Documents : pièces du client et documents envoyés.',
         '05 Échanges et client : journal des échanges, notes privées, fiche client.',
@@ -146,6 +147,13 @@ const GUIDES: Record<string, AdminGuide> = {
         '« Lettre de remerciement » : envoyée au client le lendemain du retour, une seule fois.',
         '« Contrôle e-mail » : adresse refusée par la messagerie du client, ou adresse corrigée par l’équipe.',
         'Si un envoi échoue, la note le dit : prévenez alors le client vous-même par WhatsApp ou téléphone.',
+      ] },
+      { heading: 'Honorer la demande', items: [
+        'Chaque souhait du client face à notre proposition. Vert : honoré ; orange : à faire. Compteur « 5 / 7 points honorés ».',
+        'Vérifiés tout seuls : la durée (jours demandés face au programme, sinon à la durée retenue), les dates, les voyageurs et le véhicule, le budget par personne (montant du devis divisé par le nombre de voyageurs).',
+        'À cocher par vous : centres d’intérêt pris en compte, offre demandée appliquée ou expliquée, message relu.',
+        'Jours demandés par le client : saisissez le nombre qu’il a proposé. La plateforme le pré-remplit d’après ses dates ou son message (ex. « 14 days ») : « Enregistrer » le confirme.',
+        'Avant « Valider et envoyer », un rappel liste les points encore ouverts (l’envoi reste possible).',
       ] },
       { heading: 'Programme personnalisé (pas à pas)', items: [
         '1. Rubrique 02 > « Préparer le programme ». En tête : la durée demandée par le client. Choisissez un circuit : son programme s’affiche aussitôt (nombre de jours, liste). « Reprendre ces jours » les ajoute, dans la langue du client.',
