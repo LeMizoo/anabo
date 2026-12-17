@@ -234,7 +234,7 @@
     "reviewNoCommitment": "L’invio di questa richiesta è gratuito e senza impegno.",
     "send": "Inviate la richiesta",
     "cancel": "Annulla",
-    "fuelNotice": "Le tariffe comprendono il noleggio del veicolo, l’indennità dell’autista e il carburante (circuito, eventuale rientro a vuoto ad Antananarivo e spostamenti durante le visite). I biglietti d’ingresso alle visite e ai parchi sono a carico del cliente.",
+    "fuelNotice": "Le tariffe comprendono il noleggio del veicolo, l’indennità dell’autista e il carburante (circuito, 200 km per gli spostamenti durante le visite e, se il viaggio termina lontano da Antananarivo, i giorni di rientro a vuoto del veicolo e dell’autista). Tutto è dettagliato voce per voce sotto l’importo. I biglietti d’ingresso alle visite e ai parchi sono a carico del cliente.",
     "fuelEstimate": "Carburante compreso in questo importo: circa {litres} L per {distance} km e {vehicles} veicolo/i.",
     "fuelPending": "Carburante stimato a {amount} (circa {litres} L per {distance} km e {vehicles} veicolo/i): lo aggiungerò all’importo nel preventivo.",
     "fuelManual": "Carburante compreso: calcolerò il suo importo nel preventivo, perché la distanza esatta non è ancora nota.",

@@ -1,3 +1,4 @@
+import { BREAKDOWN_COPY, breakdownRows, toPublicBreakdown } from '@/lib/price-breakdown'
 import { Resend } from 'resend'
 import type { QuoteEstimateSnapshot } from '@/lib/pricing'
 import type { FuelEstimateSnapshot, VehicleEstimateSnapshot } from '@/lib/trip-pricing'
@@ -80,6 +81,22 @@ function contactFooterHtml(lang: 'fr' | 'en' | 'it') {
         · WhatsApp${sep}<a href="https://wa.me/${phoneDigits(c.whatsapp)}" style="color: #6b7280;">${c.whatsapp}</a>
         · <a href="mailto:${c.driverGuideEmail}" style="color: #6b7280;">${c.driverGuideEmail}</a>
       </p>`
+}
+
+/** Détail du prix pour le client (transparence totale) : mêmes lignes que sur le site. */
+function breakdownEmailHtml(lang: 'fr' | 'en' | 'it', estimate?: VehicleEstimateSnapshot | null) {
+  if (!estimate) return ''
+  const { rows, total } = breakdownRows(toPublicBreakdown(estimate), lang)
+  const t = BREAKDOWN_COPY[lang]
+  const line = (label: string, amount: string, help?: string) =>
+    `<tr><td style="padding: 6px 0; vertical-align: top;">${escapeHtml(label)}${help ? `<br/><span style="font-size: 12px; color: #64748b;">${escapeHtml(help)}</span>` : ''}</td><td style="padding: 6px 0 6px 12px; text-align: right; vertical-align: top; white-space: nowrap;"><strong>${escapeHtml(amount)}</strong></td></tr>`
+  return `<div style="font-size: 14px; background: #f8f5ef; padding: 12px 14px; border-radius: 8px;">
+      <p style="margin: 0 0 4px;"><strong>${escapeHtml(t.title)}</strong></p>
+      <p style="margin: 0 0 6px; font-size: 13px; color: #475569;">${escapeHtml(t.intro)}</p>
+      <table style="width: 100%; border-collapse: collapse; font-size: 13px;">${rows.map((r) => line(r.label, r.amount, r.help)).join('')}
+      <tr><td style="padding: 8px 0 0; border-top: 1px solid #e2e8f0;"><strong>${escapeHtml(t.total)}</strong></td><td style="padding: 8px 0 0 12px; border-top: 1px solid #e2e8f0; text-align: right;"><strong>${escapeHtml(total)}</strong></td></tr></table>
+      <p style="margin: 6px 0 0; font-size: 12px; color: #64748b;">${escapeHtml(t.notIncluded)}</p>
+    </div>`
 }
 
 function fuelHtml(lang: 'fr' | 'en' | 'it', estimate?: FuelEstimateSnapshot | null, included = true) {
@@ -261,6 +278,7 @@ function buildClientEmail(data: QuoteData, depositPercent = 0) {
       ${d.circuitTitle ? `<p><strong>Itinéraire :</strong> ${escapeHtml(d.circuitTitle)}</p>` : ''}
       <p>Moi et mon équipe vous répondrons sous 24 à 48 heures ouvrées, avec une proposition à votre mesure.</p>
       ${depositPercent > 0 ? `<p>Bon à savoir : la réservation se confirme avec un acompte de ${depositPercent} % du montant du devis.</p>` : ''}
+      ${breakdownEmailHtml('fr', d.vehicleEstimate)}
       ${fuelHtml('fr', d.vehicleEstimate?.fuelEstimate, !!d.vehicleEstimate?.fuelIncluded)}
       <p>À très bientôt,<br />Vonjy – ANABO Roadtrip Madagascar</p>
       ${contactFooterHtml('fr')}
@@ -274,6 +292,7 @@ function buildClientEmail(data: QuoteData, depositPercent = 0) {
       ${d.circuitTitle ? `<p><strong>Itinerary:</strong> ${escapeHtml(d.circuitTitle)}</p>` : ''}
       <p>My team and I will reply within 24 to 48 business hours, with a proposal tailored to you.</p>
       ${depositPercent > 0 ? `<p>Good to know: your booking is confirmed with a deposit of ${depositPercent}% of the quote amount.</p>` : ''}
+      ${breakdownEmailHtml('en', d.vehicleEstimate)}
       ${fuelHtml('en', d.vehicleEstimate?.fuelEstimate, !!d.vehicleEstimate?.fuelIncluded)}
       <p>See you soon,<br />Vonjy – ANABO Roadtrip Madagascar</p>
       ${contactFooterHtml('en')}
@@ -287,6 +306,7 @@ function buildClientEmail(data: QuoteData, depositPercent = 0) {
       ${d.circuitTitle ? `<p><strong>Itinerario:</strong> ${escapeHtml(d.circuitTitle)}</p>` : ''}
       <p>Io e il mio team vi risponderemo entro 24-48 ore lavorative, con una proposta su misura per voi.</p>
       ${depositPercent > 0 ? `<p>Da sapere: la prenotazione si conferma con un acconto del ${depositPercent}% dell’importo del preventivo.</p>` : ''}
+      ${breakdownEmailHtml('it', d.vehicleEstimate)}
       ${fuelHtml('it', d.vehicleEstimate?.fuelEstimate, !!d.vehicleEstimate?.fuelIncluded)}
       <p>A presto,<br />Vonjy – ANABO Roadtrip Madagascar</p>
       ${contactFooterHtml('it')}

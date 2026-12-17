@@ -10,6 +10,7 @@ import { getPaymentSettings } from '@/lib/payment-settings'
 import { isNosyBeOption, type NosyBeOption, type VehicleShippingContext } from '@/lib/nosy-be-option'
 import { applyPromotionToEstimate } from '@/lib/promo-pricing'
 import { locales, type Locale } from '@/lib/i18n'
+import { toPublicBreakdown, type PublicPriceBreakdown } from '@/lib/price-breakdown'
 
 type CalculateTripVehiclePriceInput = {
   vehicleCode: string
@@ -46,13 +47,15 @@ export type PublicTripVehicleEstimate = {
   /** Estimation indicative distincte du prix de location. */
   fuelEstimate: PublicFuelEstimate | null
   promotion: PublicPromotionEstimate | null
+  /** Détail de chaque poste du montant (transparence totale : location, indemnité, retour à vide, carburant). */
+  breakdown: PublicPriceBreakdown
 }
 
 /**
  * Action publique (appelable depuis le navigateur).
- * Ne renvoie que l'estimation finale : le prix journalier, l'indemnité chauffeur,
- * le détail du retour à vide, l'identifiant interne et la capacité du véhicule
- * restent côté serveur.
+ * Renvoie l'estimation et son détail public (transparence totale, décision du 17/12/2026) :
+ * prix par jour, indemnité, retour à vide et kilomètres du carburant. L'identifiant interne
+ * et la capacité du véhicule restent côté serveur.
  */
 export async function calculateTripVehiclePriceAction(
   input: CalculateTripVehiclePriceInput,
@@ -136,6 +139,7 @@ export async function calculateTripVehiclePriceAction(
     promotion: applied
       ? { title: applied.title, specialTotal: applied.specialTotal, eligible: applied.eligible, travelStart: applied.travelStart, travelEnd: applied.travelEnd }
       : null,
+    breakdown: toPublicBreakdown(result),
   }
 }
 

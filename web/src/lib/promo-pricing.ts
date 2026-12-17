@@ -1,3 +1,4 @@
+import { toPublicBreakdown, type PublicPriceBreakdown } from '@/lib/price-breakdown'
 import type { Locale } from '@/lib/i18n'
 import { prisma } from '@/lib/prisma'
 import { calculateTripVehiclePrice, type TripVehiclePriceSnapshot } from '@/lib/trip-pricing'
@@ -96,7 +97,7 @@ export async function fromSpecialPrice(promotion: Pick<ActivePromotion, 'percent
  * Prix « à partir de » d'un circuit (fiche claire) : durée de programme la plus courte, véhicule actif le moins cher,
  * un véhicule, sans promotion. Même calcul que la demande de devis. null si la durée ou les tarifs manquent.
  */
-export async function circuitFromPrice(circuitSlug: string): Promise<{ total: number; days: number; vehicleName: string; capacity: number; currency: string; fuelIncluded: boolean } | null> {
+export async function circuitFromPrice(circuitSlug: string): Promise<{ total: number; days: number; vehicleName: string; capacity: number; currency: string; fuelIncluded: boolean; breakdown: PublicPriceBreakdown } | null> {
   try {
     const [durations, vehicle] = await Promise.all([
       prisma.circuitDuration.findMany({ where: { circuitSlug }, select: { minDays: true } }),
@@ -106,7 +107,7 @@ export async function circuitFromPrice(circuitSlug: string): Promise<{ total: nu
     if (!days || !vehicle) return null
     const snapshot = await calculateTripVehiclePrice({ vehicleCode: vehicle.code, days, vehicleCount: 1, circuitSlug, circuitSlugs: [circuitSlug] })
     if (!snapshot) return null
-    return { total: snapshot.total, days, vehicleName: snapshot.vehicleName, capacity: snapshot.capacity, currency: snapshot.currency, fuelIncluded: snapshot.fuelIncluded === true }
+    return { total: snapshot.total, days, vehicleName: snapshot.vehicleName, capacity: snapshot.capacity, currency: snapshot.currency, fuelIncluded: snapshot.fuelIncluded === true, breakdown: toPublicBreakdown(snapshot) }
   } catch {
     return null
   }

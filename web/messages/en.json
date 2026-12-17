@@ -234,7 +234,7 @@
     "reviewNoCommitment": "Sending this request is free and without commitment.",
     "send": "Send my request",
     "cancel": "Cancel",
-    "fuelNotice": "Rates include vehicle rental, the driver allowance and fuel (tour, any empty return to Antananarivo and driving during visits). Entrance fees for visits and parks are paid by the client.",
+    "fuelNotice": "Rates include vehicle rental, the driver allowance and fuel (tour, 200 km for driving during visits and, if the trip ends far from Antananarivo, the empty-return days of the vehicle and driver). Everything is broken down line by line below the amount. Entrance fees for visits and parks are paid by the client.",
     "fuelEstimate": "Fuel included in this amount: about {litres} L for {distance} km and {vehicles} vehicle(s).",
     "fuelPending": "Fuel estimated at {amount} (about {litres} L for {distance} km and {vehicles} vehicle(s)): I will add it to the amount in the quote.",
     "fuelManual": "Fuel included: I will calculate its amount in the quote, as the exact distance is not yet known.",

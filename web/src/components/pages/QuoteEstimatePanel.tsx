@@ -11,6 +11,8 @@ import {
   type PublicVehicleOption,
 } from '@/lib/trip-pricing-actions'
 import type { PublicFuelEstimate } from '@/lib/trip-pricing'
+import type { PublicPriceBreakdown } from '@/lib/price-breakdown'
+import { PriceBreakdown } from '@/components/pages/PriceBreakdown'
 import { involvesNorth, NOSY_BE_DEFAULT_OPTION, type NosyBeOption, type VehicleShippingContext } from '@/lib/nosy-be-option'
 
 export type QuoteEstimate = {
@@ -35,6 +37,8 @@ export type QuoteEstimate = {
   fuelEstimate: PublicFuelEstimate | null
   /** Tarif spécial d’une promotion active pour ce voyage */
   promotion?: { title: string; specialTotal: number; eligible: boolean | null; travelStart?: string; travelEnd?: string } | null
+  /** Détail de chaque poste (montant affiché comme total) */
+  breakdown?: PublicPriceBreakdown | null
 }
 
 type Props = {
@@ -239,6 +243,7 @@ export function QuoteEstimatePanel({
             vehicleFerryNotIncluded: res.vehicleFerryNotIncluded,
             fuelEstimate: res.fuelEstimate,
             promotion: res.promotion,
+            breakdown: res.breakdown,
           })
           return
         }
@@ -274,6 +279,7 @@ export function QuoteEstimatePanel({
           vehicleFerryNotIncluded: low.vehicleFerryNotIncluded || high.vehicleFerryNotIncluded,
           fuelEstimate: low.fuelEstimate,
           promotion: low.promotion,
+          breakdown: low.breakdown,
         })
       } catch {
         if (!active) return
@@ -490,6 +496,7 @@ export function QuoteEstimatePanel({
           {estimate.vehicleFerryNotIncluded && (
             <p className="text-xs font-medium text-amber-800">{t('nosyBeFerryFees')}</p>
           )}
+          {estimate.breakdown && <PriceBreakdown breakdown={estimate.breakdown} locale={locale} open className="mt-1" />}
           <p className="text-xs text-slate-500">{t('indicative')}</p>
         </div>
       )}

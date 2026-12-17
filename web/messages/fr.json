@@ -234,7 +234,7 @@
     "reviewNoCommitment": "L’envoi de cette demande est gratuit et sans engagement.",
     "send": "Envoyer ma demande",
     "cancel": "Annuler",
-    "fuelNotice": "Les tarifs comprennent la location du véhicule, l’indemnité chauffeur et le carburant (circuit, éventuel retour à vide vers Antananarivo et déplacements pendant les visites). Les droits d’accès aux visites et les entrées de parcs restent à la charge du client.",
+    "fuelNotice": "Les tarifs comprennent la location du véhicule, l’indemnité chauffeur et le carburant (circuit, 200 km pour les déplacements pendant les visites et, si le voyage se termine loin d’Antananarivo, les jours de retour à vide du véhicule et du chauffeur). Tout est détaillé ligne par ligne sous le montant. Les droits d’accès aux visites et les entrées de parcs restent à la charge du client.",
     "fuelEstimate": "Carburant compris dans ce montant : environ {litres} L pour {distance} km et {vehicles} véhicule(s).",
     "fuelPending": "Carburant estimé à {amount} (environ {litres} L pour {distance} km et {vehicles} véhicule(s)) : je l’ajouterai au montant dans le devis.",
     "fuelManual": "Carburant compris : je calculerai son montant dans le devis, car la distance exacte n’est pas encore connue.",

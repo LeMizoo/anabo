@@ -1,3 +1,4 @@
+import { PriceBreakdown } from '@/components/pages/PriceBreakdown'
 import Image from 'next/image'
 import Link from 'next/link'
 import { Check, ExternalLink, Star, Trees, X } from 'lucide-react'
@@ -123,6 +124,7 @@ export async function CircuitEssentials({ slug, locale, reviewsAnchor }: { slug:
                   {t.perVehicle}
                   {!price.fuelIncluded && <> {t.fuelLater}</>}
                 </p>
+                <PriceBreakdown breakdown={price.breakdown} locale={locale} className="mt-3" />
               </>
             ) : (
               <p className="mt-2 text-sm leading-6 text-ink/75">{t.onRequest}</p>

@@ -21,6 +21,16 @@ export const PUBLIC_NEWS_EVENT = 'anabo-public-news'
 
 export const PUBLIC_NEWS: PublicNewsItem[] = [
   {
+    id: 'detail-du-prix',
+    date: '2026-12-17',
+    href: '/tour-ideas',
+    text: {
+      fr: { title: 'Le détail de chaque prix', body: 'Sur chaque circuit et dans votre demande de devis, « Détail du prix » montre tout, ligne par ligne : location, indemnité du chauffeur-guide, jours de retour à vide et carburant (circuit, retour et 200 km pour les visites). Aucune surprise.', link: 'Voir les circuits' },
+      en: { title: 'Every price, in detail', body: 'On every tour and in your quote request, “Price breakdown” shows everything, line by line: rental, driver-guide allowance, empty-return days and fuel (touring, return and 200 km for visits). No surprises.', link: 'See the tours' },
+      it: { title: 'Il dettaglio di ogni prezzo', body: 'Su ogni circuito e nella vostra richiesta di preventivo, «Dettaglio del prezzo» mostra tutto, voce per voce: noleggio, indennità dell’autista-guida, giorni di rientro a vuoto e carburante (circuito, rientro e 200 km per le visite). Nessuna sorpresa.', link: 'Scoprite i circuiti' },
+    },
+  },
+  {
     id: 'mot-de-vonjy-devis',
     date: '2026-12-17',
     href: '/tour-ideas',
