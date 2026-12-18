@@ -23,6 +23,7 @@ const GUIDES: Record<string, AdminGuide> = {
     title: 'Tableau de bord',
     intro: 'Vue d’ensemble de l’activité : ce qui demande votre attention aujourd’hui et les chiffres des derniers mois.',
     news: { date: '2026-12-18', items: [
+      'Menu en groupes : « Au quotidien » (tableau de bord, demandes de devis, à valider, planning, clients, témoignages), « Gestion de l’activité » (parc et chauffeurs, comptabilité, paiement et acompte, promotions), « Compte et accès » (mon compte, utilisateurs, applications). « Outils externes » est replié : un clic l’ouvre.',
       'Menu réorganisé : « Guide de l’Admin » tout en haut, puis la langue ; « Affichage » (Simple / Avancé) et « Thème » sont maintenant en bas du menu.',
       'Admin en deux langues : en haut du menu, « Langue » : Français ou English (mémorisé sur l’appareil). Toute l’Admin passe en anglais. Les e-mails et documents des clients restent dans la langue du client.',
       'Nouveau « Guide de l’Admin », tout en haut du menu : toutes les tâches du quotidien, avec leurs étapes, une recherche et un bouton « Y aller ». Pour une tâche sur une demande, choisissez la demande : sa fiche s’ouvre directement au bon bloc.',
@@ -58,7 +59,7 @@ const GUIDES: Record<string, AdminGuide> = {
         'La barre du haut (toujours visible) : la saison en cours à Madagascar (sèche d’avril à octobre, des pluies de novembre à mars) et les chiffres clés du tableau de bord en miniature. Cliquez sur un chiffre pour ouvrir la liste. Sur téléphone, les chiffres défilent tout seuls ; posez le doigt dessus pour arrêter le défilement et toucher un chiffre.',
         'Le compteur orange sur « À valider » : le nombre de dossiers qui attendent votre clic.',
         'Le point orange dans le menu (et sur le bouton ☰ du téléphone) : une page a changé. Sur cette page, le guide est encadré en orange avec « Nouveau » ; ouvrez-le pour lire les nouveautés, le point disparaît alors (mémorisé sur chaque appareil, pendant 30 jours au plus).',
-        'L’interrupteur Simple / Avancé, en bas du menu : Simple garde l’essentiel du quotidien ; Clients et les réglages passent sous « Plus d’options ».',
+        'L’interrupteur Simple / Avancé, en bas du menu : Simple replie le groupe « Gestion de l’activité » (un clic l’ouvre) ; Avancé l’affiche toujours.',
         'Le guide repliable en haut de chaque page (celui-ci) et le bouton « Installer sur l’appareil » dans le menu.',
       ] },
     ],
