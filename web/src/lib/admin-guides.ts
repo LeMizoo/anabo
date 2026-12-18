@@ -22,7 +22,9 @@ const GUIDES: Record<string, AdminGuide> = {
   dashboard: {
     title: 'Tableau de bord',
     intro: 'Vue d’ensemble de l’activité : ce qui demande votre attention aujourd’hui et les chiffres des derniers mois.',
-    news: { date: '2026-12-14', items: [
+    news: { date: '2026-12-18', items: [
+      'Admin en deux langues : en haut du menu, « Langue » : Français ou English (mémorisé sur l’appareil). Le menu, la barre du haut, le guide global et les nouveaux blocs passent en anglais ; les autres pages suivent. Les e-mails et documents des clients restent dans la langue du client.',
+      'Nouveau « Guide de l’Admin » (menu, rubrique Compte) : toutes les tâches du quotidien, avec leurs étapes, une recherche et un bouton « Y aller ». Pour une tâche sur une demande, choisissez la demande : sa fiche s’ouvre directement au bon bloc.',
       'Nouvelle barre en haut de toutes les pages de l’Admin, toujours visible : la saison en cours à Madagascar et les chiffres clés en miniature (demandes, ce mois-ci, à répondre, à relancer, départs à 60 jours, conversion). Chaque chiffre ouvre la liste correspondante ; « À répondre » et « À relancer » passent en orange quand une action attend.',
       '« Ce mois-ci » se compare au mois dernier à la même date : ↑ en vert si vous avez plus de demandes, ↓ en rouge si moins.',
       'Recherche rapide partout : Ctrl+K (⌘K sur Mac), le bouton « Rechercher » de la barre du haut ou la loupe sur téléphone. Tapez une référence, un nom, un e-mail ou un téléphone.',
@@ -114,7 +116,10 @@ const GUIDES: Record<string, AdminGuide> = {
   },
   'demandes-fiche': {
     title: 'Fiche d’une demande',
-    news: { date: '2026-12-17', items: [
+    news: { date: '2026-12-18', items: [
+      'En haut de la fiche, la carte « Étape en cours » : les 6 étapes du dossier (préciser la demande, chiffrer, envoyer le devis, accord du client, acompte, voyage et solde) et un seul bouton pour l’étape à faire maintenant. Elle remplace « Prochaines actions » ; les autres actions en attente sont dessous.',
+      'Sans circuit ni dates : la carte vous propose d’appeler le client (son numéro, la langue à parler, les questions à poser, seulement ce qui manque). Pas de réponse : un message WhatsApp déjà rédigé dans sa langue. Puis « Noter l’appel au journal » et « Saisir circuit et dates ».',
+      'Rubrique 05 : « E-mails envoyés au client », le contenu exact de chaque e-mail parti de la plateforme pour cette demande (cliquez pour le lire). Copie conservée à partir du 18/12/2026.',
       'Rubrique 02 : nouveau bloc « Programme personnalisé ». Partez des jours d’un circuit, retirez, ajoutez, dupliquez ou déplacez des jours, retouchez les textes : la plateforme fabrique un PDF dans la langue du client (dates, parcours, parcs, montant détaillé).',
       'Cochez « Visible par le client » : le programme apparaît dans « Mes documents » de sa page de suivi et part avec l’e-mail du devis.',
       'Programme : la durée demandée par le client s’affiche en tête (dates, durée retenue, ou repérée dans son message), et le programme d’un circuit s’affiche dès qu’on le choisit, avant de reprendre ses jours. Un compteur indique l’écart avec la demande.',
@@ -205,9 +210,13 @@ const GUIDES: Record<string, AdminGuide> = {
   'clients-fiche': {
     title: 'Fiche client',
     intro: 'Toutes les demandes et tous les échanges d’un même client.',
+    news: { date: '2026-12-18', items: [
+      'En bas de la fiche : « E-mails envoyés au client », le contenu exact de chaque e-mail parti de la plateforme (devis, paiements, relances…), toutes demandes confondues. Copie conservée à partir du 18/12/2026.',
+    ] },
     sections: [
       { heading: 'Ce que vous voyez', items: [
-        'Les coordonnées du client, ses demandes (statut, montant) et le journal de tous ses échanges.',
+        'Les coordonnées du client, ses demandes (statut, montant), le journal de tous ses échanges et les e-mails que la plateforme lui a envoyés (cliquez pour lire).',
+        'Ses réponses par e-mail arrivent dans la boîte de réception habituelle : résumez-les dans le journal d’une demande.',
         'Cliquez sur une demande pour ouvrir sa fiche.',
       ] },
     ],

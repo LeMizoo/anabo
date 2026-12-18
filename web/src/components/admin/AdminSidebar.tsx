@@ -3,48 +3,52 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { LayoutDashboard, FileText, LogOut, Home, Server, Database, ExternalLink, Users, Mail, Menu, X, UserCircle, CalendarDays, Car, Wallet, Calculator, BadgePercent, Contact, ChevronDown, CheckCircle2, Smartphone, type LucideIcon, MessageSquareQuote } from 'lucide-react'
+import { BookOpen, LayoutDashboard, FileText, LogOut, Home, Server, Database, ExternalLink, Users, Mail, Menu, X, UserCircle, CalendarDays, Car, Wallet, Calculator, BadgePercent, Contact, ChevronDown, CheckCircle2, Smartphone, type LucideIcon, MessageSquareQuote } from 'lucide-react'
 import { signOut } from 'next-auth/react'
 import { clearAdminOfflinePages } from '@/lib/offline-pages'
 import { AlertBell } from './AlertBell'
 import { AdminModeToggle } from './AdminModeToggle'
 import { AdminThemeToggle } from './AdminThemeToggle'
+import { AdminLangToggle } from './AdminLangToggle'
+import type { AdminLang } from '@/lib/admin-lang-shared'
 import { AdminInstallButton } from './AdminInstallButton'
 import { AdminSearchButton } from './AdminSearch'
 import { AdminRefreshButton } from './AdminAutoRefresh'
 import type { AdminAlerts } from '@/lib/admin-alerts'
 import { freshNews, GUIDE_SEEN_EVENT, guideByKey, guideKeysForMenu, guideSeenStorageKey, newsVersion } from '@/lib/admin-guides'
 
-export function AdminSidebar({ userRole, alerts, mode = 'avance' }: { userRole: string; alerts: AdminAlerts | null; mode?: 'simple' | 'avance' }) {
+export function AdminSidebar({ userRole, alerts, mode = 'avance', lang = 'fr' }: { userRole: string; alerts: AdminAlerts | null; mode?: 'simple' | 'avance'; lang?: AdminLang }) {
   const pathname = usePathname()
+  const t = (fr: string, en: string) => (lang === 'en' ? en : fr)
   const [isOpen, setIsOpen] = useState(false)
 
   // Un compte Chauffeur ne voit que ses voyages et son compte.
   const isDriver = userRole === 'CHAUFFEUR'
   const primaryItems = isDriver
-    ? [{ label: 'Mes voyages', href: '/admin/planning', icon: CalendarDays }]
+    ? [{ label: t('Mes voyages', 'My trips'), href: '/admin/planning', icon: CalendarDays }]
     : [
-        { label: 'Tableau de bord', href: '/admin/dashboard', icon: LayoutDashboard },
-        { label: 'À valider', href: '/admin/a-valider', icon: CheckCircle2 },
-        { label: 'Demandes de devis', href: '/admin/demandes', icon: FileText },
-        { label: 'Clients', href: '/admin/clients', icon: Contact },
-        { label: 'Témoignages', href: '/admin/temoignages', icon: MessageSquareQuote },
-        { label: 'Planning', href: '/admin/planning', icon: CalendarDays },
+        { label: t('Tableau de bord', 'Dashboard'), href: '/admin/dashboard', icon: LayoutDashboard },
+        { label: t('À valider', 'To validate'), href: '/admin/a-valider', icon: CheckCircle2 },
+        { label: t('Demandes de devis', 'Quote requests'), href: '/admin/demandes', icon: FileText },
+        { label: t('Clients', 'Clients'), href: '/admin/clients', icon: Contact },
+        { label: t('Témoignages', 'Testimonials'), href: '/admin/temoignages', icon: MessageSquareQuote },
+        { label: t('Planning', 'Schedule'), href: '/admin/planning', icon: CalendarDays },
         // Le Super admin trouve Gestion du parc dans Administration ; l'Admin y gère les chauffeurs.
-        ...(userRole === 'SUPER_ADMIN' ? [] : [{ label: 'Chauffeurs', href: '/admin/parc', icon: Car }]),
+        ...(userRole === 'SUPER_ADMIN' ? [] : [{ label: t('Chauffeurs', 'Drivers'), href: '/admin/parc', icon: Car }]),
       ]
 
   const adminItems = userRole === 'SUPER_ADMIN' ? [
-    { label: 'Comptabilité', href: '/admin/comptabilite', icon: Calculator },
-    { label: 'Gestion du parc', href: '/admin/parc', icon: Car },
-    { label: 'Promotions', href: '/admin/promotions', icon: BadgePercent },
-    { label: 'Paiement et acompte', href: '/admin/paiement', icon: Wallet },
-    { label: 'Utilisateurs', href: '/admin/utilisateurs', icon: Users },
+    { label: t('Comptabilité', 'Accounting'), href: '/admin/comptabilite', icon: Calculator },
+    { label: t('Gestion du parc', 'Fleet management'), href: '/admin/parc', icon: Car },
+    { label: t('Promotions', 'Promotions'), href: '/admin/promotions', icon: BadgePercent },
+    { label: t('Paiement et acompte', 'Payment and deposit'), href: '/admin/paiement', icon: Wallet },
+    { label: t('Utilisateurs', 'Users'), href: '/admin/utilisateurs', icon: Users },
   ] : []
   // « Applications Android » reste visible en mode Simple comme en mode Avancé (Super admin).
   const accountItems = [
-    { label: 'Mon compte', href: '/admin/mon-compte', icon: UserCircle },
-    ...(userRole === 'SUPER_ADMIN' ? [{ label: 'Applications Android', href: '/admin/applications', icon: Smartphone }] : []),
+    ...(isDriver ? [] : [{ label: t('Guide de l’Admin', 'Admin guide'), href: '/admin/guide', icon: BookOpen }]),
+    { label: t('Mon compte', 'My account'), href: '/admin/mon-compte', icon: UserCircle },
+    ...(userRole === 'SUPER_ADMIN' ? [{ label: t('Applications Android', 'Android apps'), href: '/admin/applications', icon: Smartphone }] : []),
   ]
 
   // Mode simple : l'essentiel du quotidien ; Clients et les réglages passent sous « Plus d'options ».
@@ -101,10 +105,10 @@ export function AdminSidebar({ userRole, alerts, mode = 'avance' }: { userRole: 
           <Icon className="h-5 w-5" />
           <span className="flex-1 font-medium">{item.label}</span>
           {newsHrefs.has(item.href) && (
-            <span title="Page mise à jour : ouvrez son guide pour voir les nouveautés" className="relative flex h-2.5 w-2.5">
+            <span title={t('Page mise à jour : ouvrez son guide pour voir les nouveautés', 'Page updated: open its guide to see what’s new')} className="relative flex h-2.5 w-2.5">
               <span className={`absolute inline-flex h-full w-full animate-ping rounded-full opacity-60 ${isActive ? 'bg-white' : 'bg-orange-400'}`} aria-hidden="true" />
               <span className={`relative inline-flex h-2.5 w-2.5 rounded-full ${isActive ? 'bg-white' : 'bg-orange-500'}`} />
-              <span className="sr-only">Nouveautés</span>
+              <span className="sr-only">{t('Nouveautés', 'What’s new')}</span>
             </span>
           )}
           {item.href === '/admin/temoignages' && (alerts?.testimonialsToReview ?? 0) > 0 && (
@@ -127,11 +131,11 @@ export function AdminSidebar({ userRole, alerts, mode = 'avance' }: { userRole: 
         <button
           type="button"
           onClick={() => setIsOpen(true)}
-          aria-label="Ouvrir le menu"
+          aria-label={t('Ouvrir le menu', 'Open the menu')}
           className="relative flex h-10 w-10 items-center justify-center rounded-lg hover:bg-white/10"
         >
           <Menu className="h-6 w-6" />
-          {newsHrefs.size > 0 && <span className="absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full bg-orange-500 ring-2 ring-ink" aria-label="Nouveautés dans l’Admin" />}
+          {newsHrefs.size > 0 && <span className="absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full bg-orange-500 ring-2 ring-ink" aria-label={t('Nouveautés dans l’Admin', 'What’s new in the Admin')} />}
         </button>
         <span className="flex-1 text-lg font-bold tracking-tight">ANABO</span>
         <AdminRefreshButton variant="icon" />
@@ -160,21 +164,22 @@ export function AdminSidebar({ userRole, alerts, mode = 'avance' }: { userRole: 
               {/* Sur mobile, la cloche reste dans la barre du haut : pas de doublon dans le menu. */}
               {alerts && <div className="hidden md:block"><AlertBell initial={alerts} /></div>}
             </div>
-            <p className="text-xs text-white/60 mt-1 uppercase tracking-widest">{isDriver ? 'Espace chauffeur' : 'Administration'}</p>
+            <p className="text-xs text-white/60 mt-1 uppercase tracking-widest">{isDriver ? t('Espace chauffeur', 'Driver area') : t('Administration', 'Administration')}</p>
           </div>
-          <button type="button" onClick={closeMenu} aria-label="Fermer le menu" className="md:hidden text-white/60 hover:text-white">
+          <button type="button" onClick={closeMenu} aria-label={t('Fermer le menu', 'Close the menu')} className="md:hidden text-white/60 hover:text-white">
             <X className="w-6 h-6" />
           </button>
         </div>
 
         <nav className="mt-6 flex-1 shrink-0 space-y-5 px-4">
           <section className="space-y-3 border-b border-white/10 pb-4">
-            {!isDriver && <AdminModeToggle mode={mode} />}
-            <AdminThemeToggle />
+            <AdminLangToggle lang={lang} />
+            {!isDriver && <AdminModeToggle mode={mode} lang={lang} />}
+            <AdminThemeToggle lang={lang} />
           </section>
 
           <section className="space-y-1">
-            <p className="mb-2 px-4 text-xs font-semibold uppercase tracking-wider text-white/50">Espace de travail</p>
+            <p className="mb-2 px-4 text-xs font-semibold uppercase tracking-wider text-white/50">{t('Espace de travail', 'Workspace')}</p>
             {renderItems(workItems)}
           </section>
 
@@ -187,8 +192,8 @@ export function AdminSidebar({ userRole, alerts, mode = 'avance' }: { userRole: 
                 className="flex w-full items-center justify-between rounded-lg px-4 py-2 text-xs font-semibold uppercase tracking-wider text-white/50 hover:bg-white/10 hover:text-white"
               >
                 <span className="flex items-center gap-2">
-                  Plus d’options
-                  {advancedHasNews && !showAdvanced && <span className="h-2 w-2 rounded-full bg-orange-500" title="Une page a des nouveautés" />}
+                  {t('Plus d’options', 'More options')}
+                  {advancedHasNews && !showAdvanced && <span className="h-2 w-2 rounded-full bg-orange-500" title={t('Une page a des nouveautés', 'A page has news')} />}
                 </span>
                 <ChevronDown className={`h-4 w-4 transition ${showAdvanced ? 'rotate-180' : ''}`} aria-hidden="true" />
               </button>
@@ -197,18 +202,18 @@ export function AdminSidebar({ userRole, alerts, mode = 'avance' }: { userRole: 
           )}
 
           {!simple && adminItems.length > 0 && <section className="space-y-1 border-t border-white/10 pt-4">
-            <p className="mb-2 px-4 text-xs font-semibold uppercase tracking-wider text-white/50">Administration</p>
+            <p className="mb-2 px-4 text-xs font-semibold uppercase tracking-wider text-white/50">{t('Administration', 'Administration')}</p>
             {renderItems(adminItems)}
           </section>}
 
           <section className="space-y-1 border-t border-white/10 pt-4">
-            <p className="mb-2 px-4 text-xs font-semibold uppercase tracking-wider text-white/50">Compte</p>
+            <p className="mb-2 px-4 text-xs font-semibold uppercase tracking-wider text-white/50">{t('Compte', 'Account')}</p>
             {renderItems(accountItems)}
           </section>
 
           {!isDriver && <>
           <div className="border-t border-white/10 pt-4 pb-2">
-            <p className="px-4 text-xs font-semibold text-white/50 uppercase tracking-wider mb-2">Outils externes</p>
+            <p className="px-4 text-xs font-semibold text-white/50 uppercase tracking-wider mb-2">{t('Outils externes', 'External tools')}</p>
           </div>
 
           <a href="https://manager.simafri.com/clientarea.php" target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 px-4 py-3 text-white/60 hover:bg-white/10 hover:text-white transition-colors rounded-lg group">
@@ -235,7 +240,7 @@ export function AdminSidebar({ userRole, alerts, mode = 'avance' }: { userRole: 
           <AdminInstallButton />
           <Link href="/fr" onClick={closeMenu} className="flex items-center gap-3 px-4 py-3 text-white/60 hover:text-white transition-colors rounded-lg hover:bg-white/10">
             <Home className="w-5 h-5" />
-            <span className="font-medium">Retour au site</span>
+            <span className="font-medium">{t('Retour au site', 'Back to the site')}</span>
           </Link>
           
           <button 
@@ -247,7 +252,7 @@ export function AdminSidebar({ userRole, alerts, mode = 'avance' }: { userRole: 
             className="w-full flex items-center gap-3 px-4 py-3 text-red-400 hover:text-red-300 transition-colors rounded-lg hover:bg-white/10"
           >
             <LogOut className="w-5 h-5" />
-            <span className="font-medium">Déconnexion</span>
+            <span className="font-medium">{t('Déconnexion', 'Sign out')}</span>
           </button>
         </div>
       </aside>

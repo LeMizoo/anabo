@@ -1,4 +1,6 @@
 import { expireOutdatedQuotes } from '@/lib/quote-expiry'
+import { OPEN_TARGETS } from '@/lib/admin-tasks'
+import { getAdminLang } from '@/lib/admin-lang'
 import { emailIssues } from '@/lib/email-check'
 import { LinkSelect } from '@/components/admin/LinkSelect'
 import { formatMgDateTime, formatTimestamp, formatTripDate } from '@/lib/datetime'
@@ -25,7 +27,7 @@ const FOLLOW_UP_DAYS = 7
 const BULK_FORM_ID = 'bulk-archive-form'
 
 type Props = {
-  searchParams: Promise<{ page?: string; q?: string; status?: string; sort?: string; suivi?: string; vue?: string; type?: string; source?: string }>
+  searchParams: Promise<{ ouvrir?: string; page?: string; q?: string; status?: string; sort?: string; suivi?: string; vue?: string; type?: string; source?: string }>
 }
 
 /** Numéros de pages à afficher : 1 … 4 5 6 … 12 */
@@ -44,7 +46,11 @@ export default async function AdminDemandesPage({ searchParams }: Props) {
   const session = await auth()
   if (!session) redirect('/admin/login')
 
-  const { page, q, status, sort, suivi, vue, type, source } = await searchParams
+  const { page, q, status, sort, suivi, vue, type, source, ouvrir } = await searchParams
+  // Guide global : « Y aller » sur une tâche de demande → la demande choisie s'ouvre au bon bloc de sa fiche
+  const openTarget = ouvrir && OPEN_TARGETS[ouvrir] ? ouvrir : null
+  const anchor = openTarget ? `#${openTarget}` : ''
+  const lang = await getAdminLang()
   const typeFilter = isServiceType(type) ? type : null
   const sourceFilter = isContactSource(source) ? source : null
   // Onglet « Test » : demandes d'essai, conservées hors des listes de travail (se comporte comme les archives)
@@ -253,6 +259,14 @@ export default async function AdminDemandesPage({ searchParams }: Props) {
 
   return (
     <div className="mx-auto max-w-7xl">
+      {openTarget && (
+        <div role="status" className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border-2 border-accent/40 bg-accent/10 px-4 py-3 text-sm text-ink">
+          <span>
+            {lang === 'en' ? <>Pick the request: it opens directly at <strong>{OPEN_TARGETS[openTarget][1]}</strong>.</> : <>Choisissez la demande : elle s’ouvrira directement sur <strong>{OPEN_TARGETS[openTarget][0]}</strong>.</>}
+          </span>
+          <Link href="/admin/guide" className="text-xs font-semibold text-blue-700 hover:underline">{lang === 'en' ? '← Back to the guide' : '← Retour au guide'}</Link>
+        </div>
+      )}
       <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">{testView ? 'Demandes de test' : archivesView ? 'Demandes archivées' : 'Demandes de devis'}</h1>
@@ -493,7 +507,7 @@ export default async function AdminDemandesPage({ searchParams }: Props) {
                   <tr key={quote.id} className="align-top hover:bg-gray-50">
                     <td className="px-3 py-3">{checkbox(quote)}</td>
                     <td className="px-3 py-3">
-                      <Link href={`/admin/demandes/${quote.id}`} className="block truncate font-semibold text-gray-900 hover:text-blue-700 hover:underline" title={quote.reference}>
+                      <Link href={`/admin/demandes/${quote.id}${anchor}`} className="block truncate font-semibold text-gray-900 hover:text-blue-700 hover:underline" title={quote.reference}>
                         {quote.reference}
                       </Link>
                       <span className="block text-xs text-gray-500" title={formatTimestamp(quote.createdAt, 'fr')}>
@@ -546,7 +560,7 @@ export default async function AdminDemandesPage({ searchParams }: Props) {
                     </td>
                     <td className="px-3 py-3">
                       <div className="flex flex-col items-end gap-1">
-                        <Link href={`/admin/demandes/${quote.id}`} className="rounded-md px-2 py-1 text-xs font-semibold text-blue-700 hover:bg-blue-50">
+                        <Link href={`/admin/demandes/${quote.id}${anchor}`} className="rounded-md px-2 py-1 text-xs font-semibold text-blue-700 hover:bg-blue-50">
                           Ouvrir
                         </Link>
                         {rowAction(quote)}
@@ -572,7 +586,7 @@ export default async function AdminDemandesPage({ searchParams }: Props) {
             <div className="flex items-start gap-3">
               <div className="pt-0.5">{checkbox(quote)}</div>
               <div className="min-w-0 flex-1">
-                <Link href={`/admin/demandes/${quote.id}`} className="block truncate font-semibold text-gray-900">
+                <Link href={`/admin/demandes/${quote.id}${anchor}`} className="block truncate font-semibold text-gray-900">
                   {quote.reference}
                 </Link>
                 <p className="text-xs text-gray-500">{formatMgDateTime(quote.createdAt, 'fr')} (GMT+3)</p>
@@ -601,7 +615,7 @@ export default async function AdminDemandesPage({ searchParams }: Props) {
                     <StatusSelect quoteId={quote.id} currentStatus={quote.status} finished={isTripFinished(quote)} />
                   )}
                   <div className="flex items-center gap-1">
-                    <Link href={`/admin/demandes/${quote.id}`} className="rounded-md px-2 py-1 text-xs font-semibold text-blue-700 hover:bg-blue-50">
+                    <Link href={`/admin/demandes/${quote.id}${anchor}`} className="rounded-md px-2 py-1 text-xs font-semibold text-blue-700 hover:bg-blue-50">
                       Ouvrir
                     </Link>
                     {rowAction(quote)}

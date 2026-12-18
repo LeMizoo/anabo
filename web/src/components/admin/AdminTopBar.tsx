@@ -9,25 +9,26 @@ import { AdminRefreshButton } from './AdminAutoRefresh'
  * et chiffres clés du tableau de bord en miniature (chaque chiffre ouvre la liste correspondante).
  * Ordinateur : collée en haut de la zone de contenu. Téléphone : sous la barre du menu, défilement horizontal.
  */
-export function AdminTopBar({ stats }: { stats: AdminHeaderStats | null }) {
+export function AdminTopBar({ stats, lang = 'fr' }: { stats: AdminHeaderStats | null; lang?: 'fr' | 'en' }) {
+  const t = (fr: string, en: string) => (lang === 'en' ? en : fr)
   const season = currentSeason()
   const dry = season.id === 'seche'
   const seasonChip = (
-    <span className="inline-flex shrink-0 items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold" title={dry ? 'Saison sèche à Madagascar : avril à octobre (haute saison)' : 'Saison des pluies à Madagascar : novembre à mars'}>
+    <span className="inline-flex shrink-0 items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold" title={dry ? t('Saison sèche à Madagascar : avril à octobre (haute saison)', 'Dry season in Madagascar: April to October (high season)') : t('Saison des pluies à Madagascar : novembre à mars', 'Rainy season in Madagascar: November to March')}>
       <span className="h-2.5 w-2.5 rounded-full ring-2 ring-white/30" style={{ backgroundColor: dry ? SEASON_COLORS.DRY : SEASON_COLORS.RAINY }} aria-hidden="true" />
-      {dry ? 'Saison sèche' : 'Saison des pluies'}
-      <span className="hidden font-normal text-white/60 md:inline">{dry ? 'avr. → oct.' : 'nov. → mars'}</span>
+      {dry ? t('Saison sèche', 'Dry season') : t('Saison des pluies', 'Rainy season')}
+      <span className="hidden font-normal text-white/60 md:inline">{dry ? t('avr. → oct.', 'Apr → Oct') : t('nov. → mars', 'Nov → Mar')}</span>
     </span>
   )
 
   const items = stats
     ? [
-        { label: 'Demandes', value: String(stats.total), href: '/admin/demandes', title: 'Total des demandes' },
-        { label: 'Ce mois-ci', value: String(stats.thisMonth), trend: stats.thisMonth - stats.lastMonthSamePeriod, href: '/admin/demandes', title: `Demandes reçues ce mois-ci (${stats.lastMonthSamePeriod} à la même date le mois dernier)` },
-        { label: 'À répondre', value: String(stats.toReply), href: '/admin/demandes?status=NOUVEAU', title: 'Nouvelles demandes à traiter', alert: stats.toReply > 0 },
-        { label: 'À relancer', value: String(stats.toFollowUp), href: '/admin/demandes?suivi=relance', title: 'Devis envoyés depuis plus de 7 jours sans réponse', alert: stats.toFollowUp > 0 },
-        { label: 'Départs 60 j', value: String(stats.departures), href: '/admin/planning', title: 'Départs prévus dans les 60 prochains jours' },
-        { label: 'Conversion', value: stats.conversion === null ? '—' : `${stats.conversion} %`, href: '/admin/dashboard', title: `Taux de conversion : ${stats.confirmed} confirmé(s) / ${stats.decided} décidé(s)` },
+        { label: t('Demandes', 'Requests'), value: String(stats.total), href: '/admin/demandes', title: t('Total des demandes', 'Total requests') },
+        { label: t('Ce mois-ci', 'This month'), value: String(stats.thisMonth), trend: stats.thisMonth - stats.lastMonthSamePeriod, href: '/admin/demandes', title: t(`Demandes reçues ce mois-ci (${stats.lastMonthSamePeriod} à la même date le mois dernier)`, `Requests this month (${stats.lastMonthSamePeriod} at the same date last month)`) },
+        { label: t('À répondre', 'To answer'), value: String(stats.toReply), href: '/admin/demandes?status=NOUVEAU', title: t('Nouvelles demandes à traiter', 'New requests to handle'), alert: stats.toReply > 0 },
+        { label: t('À relancer', 'To follow up'), value: String(stats.toFollowUp), href: '/admin/demandes?suivi=relance', title: t('Devis envoyés depuis plus de 7 jours sans réponse', 'Quotes sent over 7 days ago without answer'), alert: stats.toFollowUp > 0 },
+        { label: t('Départs 60 j', 'Departures 60 d'), value: String(stats.departures), href: '/admin/planning', title: t('Départs prévus dans les 60 prochains jours', 'Departures in the next 60 days') },
+        { label: 'Conversion', value: stats.conversion === null ? '—' : `${stats.conversion} %`, href: '/admin/dashboard', title: t(`Taux de conversion : ${stats.confirmed} confirmé(s) / ${stats.decided} décidé(s)`, `Conversion rate: ${stats.confirmed} confirmed / ${stats.decided} decided`) },
       ]
     : []
 
@@ -58,7 +59,7 @@ export function AdminTopBar({ stats }: { stats: AdminHeaderStats | null }) {
       <div className="fixed inset-x-0 top-14 z-30 flex h-10 items-center gap-2 border-b border-white/10 bg-ink pl-3 text-white shadow-md short:hidden md:hidden print:hidden">
         {seasonChip}
         {items.length > 0 && (
-          <nav aria-label="Chiffres clés" className="admin-ticker relative min-w-0 flex-1 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_12px,black_calc(100%-16px),transparent)]">
+          <nav aria-label={t('Chiffres clés', 'Key figures')} className="admin-ticker relative min-w-0 flex-1 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_12px,black_calc(100%-16px),transparent)]">
             <div className="admin-ticker-track flex w-max items-center">
               <div className="flex items-center gap-1 pr-6">{statLinks()}</div>
               <div className="flex items-center gap-1 pr-6">{statLinks(true)}</div>
@@ -84,7 +85,7 @@ export function AdminTopBar({ stats }: { stats: AdminHeaderStats | null }) {
           {stats && <AdminSearchButton />}
         </div>
         {items.length > 0 && (
-          <nav aria-label="Chiffres clés" className="flex items-center gap-1">
+          <nav aria-label={t('Chiffres clés', 'Key figures')} className="flex items-center gap-1">
             {statLinks()}
           </nav>
         )}

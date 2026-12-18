@@ -12,6 +12,7 @@ import { InstallPrompt } from '@/components/ui/InstallPrompt'
 import { getAdminAlerts } from '@/lib/admin-alerts'
 import { canAccessPath, getCurrentAdmin, isStaff } from '@/lib/admin-access'
 import { getAdminMode } from '@/lib/admin-mode'
+import { getAdminLang } from '@/lib/admin-lang'
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   // Compte relu en base : un compte désactivé ou supprimé est déconnecté immédiatement.
@@ -25,18 +26,19 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const userRole = user.role
   const alerts = isStaff(user.role) ? await getAdminAlerts() : null
   const mode = await getAdminMode(user.role)
+  const lang = await getAdminLang()
   // Chiffres clés en miniature dans la barre du haut (équipe seulement ; un chauffeur ne voit que la saison)
   const headerStats = isStaff(user.role) ? await getAdminHeaderStats() : null
 
   return (
-    <div className="flex min-h-screen bg-cream-light">
-      <AdminSidebar userRole={userRole} alerts={alerts} mode={mode} />
+    <div lang={lang} className="flex min-h-screen bg-cream-light">
+      <AdminSidebar userRole={userRole} alerts={alerts} mode={mode} lang={lang} />
       {/* pt-28 sur mobile pour laisser passer la barre du menu et celle des chiffres clés. Pas d’overflow ici : c’est la fenêtre qui défile, ce qui permet aux barres « sticky » de rester visibles. */}
       <main className="min-w-0 flex-1 w-full p-4 pt-28 short:pt-[4.5rem] md:pt-8 md:p-8">
         {/* Ancres (#paiements…) : laissent la place aux barres fixes du haut */}
         <style>{`html{scroll-padding-top:6.5rem}@media(max-height:499px){html{scroll-padding-top:4rem}}@media(min-width:768px) and (min-height:500px){html{scroll-padding-top:3.5rem}}`}</style>
-        <AdminTopBar stats={headerStats} />
-        <AdminPageGuide role={userRole} />
+        <AdminTopBar stats={headerStats} lang={lang} />
+        <AdminPageGuide role={userRole} lang={lang} />
         {children}
       </main>
       {/* Messages de confirmation après une action ; recherche rapide (Ctrl+K) pour l'équipe */}

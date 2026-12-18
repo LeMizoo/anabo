@@ -10,6 +10,10 @@ import { whatsappDigits } from '@/lib/quote-status'
 import { displayStatus } from '@/lib/trip-status'
 import { formatAmount } from '@/lib/payment-settings'
 import { formatTimestamp, formatTripDate } from '@/lib/datetime'
+import { loadEmailHistory } from '@/lib/email-history'
+import { EmailHistory } from '@/components/admin/EmailHistory'
+import { getAdminLang } from '@/lib/admin-lang'
+import { tr } from '@/lib/admin-lang-shared'
 
 export const dynamic = 'force-dynamic'
 
@@ -32,6 +36,9 @@ export default async function ClientDetailPage({ params }: Props) {
   const interactions = await prisma.quoteInteraction
     .findMany({ where: { quoteId: { in: quotes.map((q) => q.id) } }, orderBy: { occurredAt: 'desc' }, take: 200 })
     .catch(() => null) // table absente tant que la migration 0020 n'est pas passée
+  const lang = await getAdminLang()
+  const emails = await loadEmailHistory({ emails: quotes.map((q) => q.email), references: quotes.map((q) => q.reference) })
+  const quoteLinks = new Map(quotes.map((q) => [q.reference, q.id]))
 
   return (
     <div className="space-y-6">
@@ -107,6 +114,12 @@ export default async function ClientDetailPage({ params }: Props) {
           )}
         </section>
       </div>
+
+      <section id="emails" className="scroll-mt-24 rounded-xl border border-gray-200 bg-white p-6 shadow-sm" aria-labelledby="client-emails">
+        <h2 id="client-emails" className="text-lg font-semibold">{tr(lang, 'E-mails envoyés au client', 'Emails sent to the client')}{emails?.length ? <span className="ml-2 text-sm font-normal text-gray-500">({emails.length})</span> : null}</h2>
+        <p className="mb-4 mt-1 text-xs text-gray-500">{tr(lang, 'Contenu exact de chaque e-mail parti de la plateforme (devis, paiements, relances…). Cliquez sur un e-mail pour le lire. Ses réponses arrivent dans la boîte de réception habituelle : notez-les au journal.', 'Exact content of every email sent by the platform (quotes, payments, follow-ups…). Click an email to read it. Their replies arrive in the usual inbox: note them in the log.')}</p>
+        <EmailHistory items={emails} lang={lang} quoteLinks={quoteLinks} />
+      </section>
     </div>
   )
 }

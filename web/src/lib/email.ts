@@ -6,6 +6,7 @@ import { signQuoteToken } from '@/lib/quote-token'
 import { depositAmount, formatAmount, getPaymentSettings, type PaymentSettingsData } from '@/lib/payment-settings'
 import { formatTimestamp, formatTripDate } from '@/lib/datetime'
 import { OFFICIAL_CONTACT, phoneDigits } from '@/lib/contact'
+import { prisma } from '@/lib/prisma'
 import { buildFollowUpMessage, buildThankYouMessage, type FollowUpQuote } from '@/lib/follow-up-message'
 
 const resend = new Resend(process.env.RESEND_API_KEY)
@@ -143,6 +144,30 @@ function formatMoney(value: number, currency: string): string {
 // Resend ne lève pas d'exception : il renvoie { data, error }
 export type MailAttachment = { filename: string; content: Buffer }
 
+/** Copie de l'e-mail client (table EmailMessage, script 0029). Ne bloque jamais l'envoi : table absente = rien. */
+async function logClientMail(payload: { to: string; subject: string; html: string; attachments?: MailAttachment[] }, log: MailLog, outcome: { id?: string; error?: string }) {
+  try {
+    await prisma.emailMessage.create({
+      data: {
+        toEmail: payload.to.trim().toLowerCase().slice(0, 191),
+        reference: log.reference?.slice(0, 32) || null,
+        kind: log.kind.slice(0, 40),
+        subject: payload.subject.slice(0, 255),
+        html: payload.html,
+        attachments: payload.attachments?.length ? payload.attachments.map((a) => a.filename).join(', ').slice(0, 500) : null,
+        status: outcome.error ? 'ECHEC' : 'ENVOYE',
+        error: outcome.error?.slice(0, 500) || null,
+        resendId: outcome.id?.slice(0, 100) || null,
+      },
+    })
+  } catch (err) {
+    console.warn('[email] copie non enregistrée (script 0029 ?) :', err instanceof Error ? err.message : err)
+  }
+}
+
+/** Type d'e-mail client (copie visible dans l'Admin) ; absent = e-mail interne, non copié. */
+type MailLog = { kind: string; reference?: string | null }
+
 async function sendMail(payload: {
   from: string
   to: string
@@ -150,8 +175,9 @@ async function sendMail(payload: {
   html: string
   replyTo?: string
   attachments?: MailAttachment[]
-}) {
-  const { error } = await resend.emails.send(payload)
+}, log?: MailLog) {
+  const { data, error } = await resend.emails.send(payload)
+  if (log) await logClientMail(payload, log, { id: data?.id, error: error?.message })
   if (error) throw new Error(`Resend: ${error.message}`)
 }
 
@@ -342,7 +368,7 @@ export async function sendQuoteEmails(data: QuoteData) {
       replyTo: ADMIN_EMAIL,
       subject: clientEmail.subject,
       html: clientEmail.html,
-    })
+    }, { kind: 'DEMANDE_RECUE', reference: data.reference })
   } catch (err) {
     errors.push(`client: ${err instanceof Error ? err.message : String(err)}`)
   }
@@ -506,7 +532,7 @@ export async function sendQuoteStatusEmail(
 
   if (!subject) return
 
-  await sendMail({ from: FROM_EMAIL, to, subject, html, ...(attachments?.length ? { attachments } : {}) })
+  await sendMail({ from: FROM_EMAIL, to, subject, html, ...(attachments?.length ? { attachments } : {}) }, { kind: `STATUT_${status}`, reference })
 }
 
 export async function sendNewUserEmail(
@@ -558,7 +584,7 @@ export async function sendDepositReceivedEmail(to: string, firstName: string, re
       <p>${t.bye}<br/>${t.team}</p>
       ${contactFooterHtml(lang)}
     `,
-  })
+  }, { kind: 'ACOMPTE', reference })
 }
 
 /** E-mail à l'équipe : le client a accepté son devis en ligne (acompte attendu). */
@@ -654,7 +680,7 @@ export async function sendTripModificationEmail(data: {
     <p>${T.bye}<br/>${T.team}</p>
     ${contactFooterHtml(lang)}
   `
-  await sendMail({ from: FROM_EMAIL, to: data.to, subject: T.subject, html })
+  await sendMail({ from: FROM_EMAIL, to: data.to, subject: T.subject, html }, { kind: 'MODIFICATION', reference: data.reference })
 }
 
 
@@ -695,7 +721,7 @@ export async function sendPaymentReceivedEmail(data: {
       <p>${t.bye}<br/>${t.team}</p>
       ${contactFooterHtml(lang)}
     `,
-  })
+  }, { kind: 'PAIEMENT', reference: data.reference })
 }
 
 /** E-mail à l'équipe : un client a déposé un document depuis son lien de suivi. */
@@ -735,7 +761,7 @@ export async function sendFollowUpEmail(q: FollowUpQuote & { id: string; email: 
       <p>${escapeHtml(m.bye)}<br/>${escapeHtml(m.sign)}</p>
       ${contactFooterHtml(m.lang)}
     `,
-  })
+  }, { kind: 'RELANCE', reference: q.reference })
 }
 
 /** Lettre de remerciement au client, le lendemain du retour (règle automatique, quote-expiry). */
@@ -753,5 +779,5 @@ export async function sendThankYouEmail(q: { reference: string; firstName: strin
       <p>${escapeHtml(m.bye)}<br/>${escapeHtml(m.sign)}</p>
       ${contactFooterHtml(m.lang)}
     `,
-  })
+  }, { kind: 'REMERCIEMENT', reference: q.reference })
 }

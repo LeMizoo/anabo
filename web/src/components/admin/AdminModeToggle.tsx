@@ -4,7 +4,8 @@ import { useRouter } from 'next/navigation'
 import { useTransition } from 'react'
 
 /** Interrupteur « Simple / Avancé » de l'Admin (cookie mémorisé un an sur l'appareil). */
-export function AdminModeToggle({ mode }: { mode: 'simple' | 'avance' }) {
+export function AdminModeToggle({ mode, lang = 'fr' }: { mode: 'simple' | 'avance'; lang?: 'fr' | 'en' }) {
+  const en = lang === 'en'
   const router = useRouter()
   const [pending, startTransition] = useTransition()
   const choose = (value: 'simple' | 'avance') => {
@@ -24,10 +25,10 @@ export function AdminModeToggle({ mode }: { mode: 'simple' | 'avance' }) {
   )
   return (
     <div className={`px-4 ${pending ? 'opacity-60' : ''}`}>
-      <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-white/50">Affichage</p>
-      <div role="group" aria-label="Mode d’affichage de l’Admin" className="flex gap-1 rounded-lg bg-white/10 p-1">
+      <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-white/50">{en ? 'Display' : 'Affichage'}</p>
+      <div role="group" aria-label={en ? 'Admin display mode' : 'Mode d’affichage de l’Admin'} className="flex gap-1 rounded-lg bg-white/10 p-1">
         {button('simple', 'Simple')}
-        {button('avance', 'Avancé')}
+        {button('avance', en ? 'Advanced' : 'Avancé')}
       </div>
     </div>
   )

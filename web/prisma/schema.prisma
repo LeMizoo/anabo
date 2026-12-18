@@ -565,3 +565,24 @@ model QuoteProgramme {
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
 }
+
+/// Copie de chaque e-mail envoyé à un client (contenu visible dans l'Admin, par client et par demande).
+/// Les e-mails internes (notifications à l'équipe) ne sont pas copiés. Les pièces jointes : noms seulement.
+model EmailMessage {
+  id          String   @id @default(cuid()) @db.VarChar(30)
+  toEmail     String   @db.VarChar(191)
+  reference   String?  @db.VarChar(32)
+  /// DEMANDE_RECUE, STATUT_<statut>, ACOMPTE, PAIEMENT, MODIFICATION, RELANCE, REMERCIEMENT…
+  kind        String   @db.VarChar(40)
+  subject     String   @db.VarChar(255)
+  html        String   @db.MediumText
+  attachments String?  @db.VarChar(500)
+  /// ENVOYE | ECHEC
+  status      String   @db.VarChar(10)
+  error       String?  @db.VarChar(500)
+  resendId    String?  @db.VarChar(100)
+  sentAt      DateTime @default(now())
+
+  @@index([toEmail, sentAt])
+  @@index([reference])
+}

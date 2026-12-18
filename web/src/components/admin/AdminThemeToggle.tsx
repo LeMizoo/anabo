@@ -4,7 +4,8 @@ import { useEffect, useState } from 'react'
 import { ADMIN_THEME_KEY, applyAdminTheme, type AdminTheme } from '@/lib/admin-theme'
 
 /** Interrupteur « Clair / Sombre / Auto » de l'Admin (mémorisé sur l'appareil). */
-export function AdminThemeToggle() {
+export function AdminThemeToggle({ lang = 'fr' }: { lang?: 'fr' | 'en' }) {
+  const en = lang === 'en'
   const [theme, setTheme] = useState<AdminTheme>('clair')
 
   useEffect(() => {
@@ -40,10 +41,10 @@ export function AdminThemeToggle() {
   )
   return (
     <div className="px-4">
-      <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-white/50">Thème</p>
-      <div role="group" aria-label="Thème de l’Admin" className="flex gap-1 rounded-lg bg-white/10 p-1">
-        {button('clair', 'Clair')}
-        {button('sombre', 'Sombre')}
+      <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-white/50">{en ? 'Theme' : 'Thème'}</p>
+      <div role="group" aria-label={en ? 'Admin theme' : 'Thème de l’Admin'} className="flex gap-1 rounded-lg bg-white/10 p-1">
+        {button('clair', en ? 'Light' : 'Clair')}
+        {button('sombre', en ? 'Dark' : 'Sombre')}
         {button('auto', 'Auto')}
       </div>
     </div>

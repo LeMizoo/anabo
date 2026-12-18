@@ -1,11 +1,12 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { ChevronUp, HelpCircle, Sparkles } from 'lucide-react'
 import { freshNews, GUIDE_SEEN_EVENT, guideByKey, guideKeyForPath, guideSeenStorageKey, newsVersion } from '@/lib/admin-guides'
 
-const formatNewsDate = (date: string) => new Date(`${date}T12:00:00+03:00`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
+const formatNewsDate = (date: string, lang: 'fr' | 'en') => new Date(`${date}T12:00:00+03:00`).toLocaleDateString(lang === 'en' ? 'en-GB' : 'fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
 
 /**
  * Guide repliable en haut de chaque page de l'Admin (fermé par défaut), d'après l'adresse ouverte.
@@ -13,7 +14,8 @@ const formatNewsDate = (date: string) => new Date(`${date}T12:00:00+03:00`).toLo
  * (mémorisée sur l'appareil), et les nouveautés apparaissent en tête du guide.
  * « Afficher le guide » en haut, « Masquer le guide » en haut et à la fin : on sait toujours où le guide s'arrête.
  */
-export function AdminPageGuide({ role }: { role: string }) {
+export function AdminPageGuide({ role, lang = 'fr' }: { role: string; lang?: 'fr' | 'en' }) {
+  const t = (fr: string, en: string) => (lang === 'en' ? en : fr)
   const pathname = usePathname()
   const key = guideKeyForPath(pathname || '', role)
   const guide = key ? guideByKey(key) : null
@@ -59,16 +61,16 @@ export function AdminPageGuide({ role }: { role: string }) {
       <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-2.5 font-semibold">
         <HelpCircle className="h-4 w-4 shrink-0 text-blue-700" aria-hidden="true" />
         <span className="flex-1">
-          Guide de la page : {guide.title}
+          {t('Guide de la page :', 'Page guide:')} {guide.title}
           {unseen && (
             <span className="ml-2 inline-flex items-center gap-1 rounded-full bg-orange-600 px-2 py-0.5 align-middle text-[11px] font-semibold text-white">
               <Sparkles className="h-3 w-3" aria-hidden="true" />
-              Nouveau
+              {t('Nouveau', 'New')}
             </span>
           )}
         </span>
-        <span className="rounded-md border border-blue-200 bg-white px-2 py-0.5 text-xs font-semibold text-blue-800 group-open:hidden">{unseen ? 'Voir les nouveautés' : 'Afficher le guide'}</span>
-        <span className="hidden rounded-md border border-blue-200 bg-white px-2 py-0.5 text-xs font-semibold text-blue-800 group-open:inline">Masquer le guide</span>
+        <span className="rounded-md border border-blue-200 bg-white px-2 py-0.5 text-xs font-semibold text-blue-800 group-open:hidden">{unseen ? t('Voir les nouveautés', 'See what’s new') : t('Afficher le guide', 'Show the guide')}</span>
+        <span className="hidden rounded-md border border-blue-200 bg-white px-2 py-0.5 text-xs font-semibold text-blue-800 group-open:inline">{t('Masquer le guide', 'Hide the guide')}</span>
         <span aria-hidden="true" className="text-blue-700 transition group-open:rotate-180">▾</span>
       </summary>
       <div className="border-t border-blue-100 px-4 pb-4 pt-3">
@@ -76,7 +78,7 @@ export function AdminPageGuide({ role }: { role: string }) {
           <div className="mb-3 rounded-lg border border-orange-200 bg-white px-3 py-2">
             <h2 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-orange-800">
               <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-              Nouveautés du {formatNewsDate(news.date)}
+              {t('Nouveautés du', 'What’s new,')} {formatNewsDate(news.date, lang)}
             </h2>
             <ul className="mt-1.5 list-disc space-y-1 pl-5 text-[13px] leading-relaxed text-gray-800">
               {news.items.map((item) => (
@@ -85,6 +87,7 @@ export function AdminPageGuide({ role }: { role: string }) {
             </ul>
           </div>
         )}
+        {lang === 'en' && <p className="mb-2 rounded-md bg-white px-2 py-1 text-xs text-blue-800">This page guide is in French for now. The <Link href="/admin/guide" className="font-semibold underline">Admin guide</Link> is available in English.</p>}
         <p className="text-blue-900">{guide.intro}</p>
         <div className="mt-3 grid gap-4 md:grid-cols-2">
           {guide.sections.map((section) => (
@@ -99,10 +102,10 @@ export function AdminPageGuide({ role }: { role: string }) {
           ))}
         </div>
         <div className="mt-4 flex items-center justify-between gap-3 border-t border-blue-200 pt-3">
-          <span className="text-xs text-blue-800/80">Fin du guide</span>
+          <span className="text-xs text-blue-800/80">{t('Fin du guide', 'End of the guide')}</span>
           <button type="button" onClick={closeGuide} className="inline-flex items-center gap-1.5 rounded-lg border border-blue-300 bg-white px-3 py-1.5 text-xs font-semibold text-blue-800 hover:bg-blue-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400">
             <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
-            Masquer le guide
+            {t('Masquer le guide', 'Hide the guide')}
           </button>
         </div>
       </div>

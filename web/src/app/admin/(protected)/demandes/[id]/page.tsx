@@ -59,6 +59,10 @@ import { loadQuoteProgramme } from '@/lib/quote-programme'
 import { requestedDuration } from '@/lib/quote-programme-shared'
 import { buildRequestChecklist } from '@/lib/request-checklist'
 import { QuoteRequestChecklist } from '@/components/admin/QuoteRequestChecklist'
+import { loadEmailHistory } from '@/lib/email-history'
+import { EmailHistory } from '@/components/admin/EmailHistory'
+import { getAdminLang } from '@/lib/admin-lang'
+import { NextStepCard, type NextStepData } from '@/components/admin/NextStepCard'
 
 export const dynamic = 'force-dynamic'
 
@@ -252,6 +256,9 @@ export default async function AdminDemandeDetailPage({ params, searchParams }: P
     .findMany({ where: { quoteId: quote.id }, orderBy: { occurredAt: 'desc' } })
     .catch(() => null)
   const customerKey = clientKey(quote)
+  const lang = await getAdminLang()
+  // Copies des e-mails envoyés au client pour cette demande (null = script 0029 pas encore passé)
+  const sentEmails = await loadEmailHistory({ references: [quote.reference] })
   // Paiements (null = table absente tant que la migration 0021 n'est pas passée)
   const payments = await prisma.quotePayment
     .findMany({ where: { quoteId: quote.id }, orderBy: [{ paidAt: 'asc' }, { createdAt: 'asc' }] })
@@ -434,6 +441,95 @@ export default async function AdminDemandeDetailPage({ params, searchParams }: P
     }
   }
 
+  // « Étape en cours » : 6 étapes, une action principale ; s'il manque circuit ou dates, appeler le client.
+  const T = (fr: string, en: string) => (lang === 'en' ? en : fr)
+  const adminFirstName = String((session.user as { name?: string | null })?.name || '').trim().split(/\s+/)[0] || ''
+  const hasCircuit = !!(quote.circuitSlug || quote.circuitTitle)
+  const phoneHref = quote.phone ? `tel:${quote.phone.replace(/[^\d+]/g, '')}` : ''
+  const clientLang = quote.locale === 'en' || quote.locale === 'it' ? quote.locale : 'fr'
+  const clientLangName = { fr: T('français', 'French'), en: T('anglais', 'English'), it: T('italien', 'Italian') }[clientLang]
+  const missingInfo = [!hasCircuit && 'circuit', !tripStart && 'dates'].filter(Boolean) as ('circuit' | 'dates')[]
+  const askText = (() => {
+    const both = missingInfo.length === 2
+    const onlyDates = missingInfo[0] === 'dates' && !both
+    if (clientLang === 'en') return `Hello ${quote.firstName}, this is Vonjy (ANABO Roadtrip) about your request ${quote.reference}. To prepare an accurate quote, could you tell me ${both ? 'your travel dates and the tour you are interested in' : onlyDates ? 'your travel dates' : 'the tour or the regions you are interested in'}?`
+    if (clientLang === 'it') return `Buongiorno ${quote.firstName}, sono Vonjy (ANABO Roadtrip), a proposito della vostra richiesta ${quote.reference}. Per prepararvi un preventivo preciso, potete indicarmi ${both ? 'le vostre date e il circuito che vi interessa' : onlyDates ? 'le vostre date di viaggio' : 'il circuito o le regioni che vi interessano'}?`
+    return `Bonjour ${quote.firstName}, c’est Vonjy (ANABO Roadtrip) au sujet de votre demande ${quote.reference}. Pour vous préparer un devis précis, pouvez-vous m’indiquer ${both ? 'vos dates et le circuit qui vous intéresse' : onlyDates ? 'vos dates de voyage' : 'le circuit ou les régions qui vous intéressent'} ?`
+  })()
+  const whatsappAsk = quote.phone ? `https://wa.me/${whatsappDigits(quote.phone)}?text=${encodeURIComponent(askText)}` : ''
+  const quoteSent = !!quote.quoteSentAt || quote.status === 'DEVIS_ENVOYE' || quote.status === 'CONFIRME'
+  const accepted = quote.status === 'CONFIRME' || !!quote.clientAcceptedAt
+  const steps = [
+    { label: T('Préciser la demande', 'Clarify the request'), done: (hasCircuit && !!tripStart) || quote.quoteTotalAmount !== null || quoteSent },
+    { label: T('Chiffrer', 'Price it'), done: quote.quoteTotalAmount !== null },
+    { label: T('Envoyer le devis', 'Send the quote'), done: quoteSent },
+    { label: T('Accord du client', 'Client agrees'), done: accepted },
+    { label: T('Acompte', 'Deposit'), done: !!quote.depositPaidAt },
+    { label: T('Voyage et solde', 'Trip and balance'), done: !!shownStatus.finished && settlement.settled },
+  ]
+  const closed = quote.status === 'PERDU' || !!quote.archivedAt
+  const firstOpen = steps.findIndex((s) => !s.done)
+  const currentStep = closed ? null : firstOpen === -1 ? steps.length : firstOpen
+  const callNeeded = currentStep === 0 && missingInfo.length > 0
+  const nextStep: NextStepData = { steps, current: currentStep, title: '' }
+  if (currentStep === null) {
+    nextStep.title = quote.status === 'PERDU' ? T('Demande perdue : aucune action en attente.', 'Lost request: nothing pending.') : T('Dossier archivé : aucune action en attente.', 'Archived file: nothing pending.')
+  } else if (callNeeded) {
+    const who = adminFirstName ? `${adminFirstName}, ` : ''
+    nextStep.title = quote.phone
+      ? T(`${who}appelez ${quote.firstName} pour préciser sa demande`, `${who}call ${quote.firstName} to clarify the request`)
+      : T(`${who}écrivez à ${quote.firstName} pour préciser sa demande`, `${who}write to ${quote.firstName} to clarify the request`)
+    nextStep.text = T(
+      `Il manque ${missingInfo.map((m) => (m === 'circuit' ? 'le circuit' : 'les dates')).join(' et ')} : sans eux, pas de montant. Un appel règle tout en quelques minutes. Langue du client : ${clientLangName}.`,
+      `Missing: ${missingInfo.map((m) => (m === 'circuit' ? 'the tour' : 'the dates')).join(' and ')}. Without them, no price. A call settles it in a few minutes. Client language: ${clientLangName}.`,
+    )
+    nextStep.questions = [
+      !hasCircuit && T('Quel circuit, ou quelles régions et envies (parcs, plages, faune…) ?', 'Which tour, or which regions and interests (parks, beaches, wildlife…)?'),
+      !tripStart && T('Ses dates de départ et de retour (ou la période envisagée).', 'Departure and return dates (or the intended period).'),
+      !requestedDays && !tripStart && T('Combien de jours sur place ?', 'How many days on site?'),
+      T(`Confirmer les voyageurs : ${quote.adults} adulte${quote.adults > 1 ? 's' : ''}${quote.children ? `, ${quote.children} enfant${quote.children > 1 ? 's' : ''}` : ''}.`, `Confirm the travellers: ${quote.adults} adult${quote.adults > 1 ? 's' : ''}${quote.children ? `, ${quote.children} child${quote.children > 1 ? 'ren' : ''}` : ''}.`),
+    ].filter(Boolean) as string[]
+    nextStep.primary = quote.phone
+      ? { label: T(`Appeler ${quote.firstName} · ${quote.phone}`, `Call ${quote.firstName} · ${quote.phone}`), href: phoneHref, kind: 'tel' }
+      : quote.email ? { label: T(`Écrire à ${quote.firstName}`, `Email ${quote.firstName}`), href: `mailto:${quote.email}?subject=${encodeURIComponent(quote.reference)}&body=${encodeURIComponent(askText)}`, kind: 'mail' } : undefined
+    nextStep.secondary = [
+      ...(whatsappAsk ? [{ label: T('Pas de réponse ? Message WhatsApp prêt', 'No answer? Ready WhatsApp message'), href: whatsappAsk, kind: 'whatsapp' as const }] : []),
+      { label: T('Noter l’appel au journal', 'Log the call'), href: '#rubrique-echanges' },
+      { label: T('Saisir circuit et dates', 'Enter tour and dates'), href: '#modifier-voyage' },
+    ]
+  } else if (currentStep === 0 || currentStep === 1) {
+    nextStep.title = calculated ? T(`Valider le montant calculé (${formatAmount(calculated.total, calculated.currency)})`, `Confirm the calculated price (${formatAmount(calculated.total, calculated.currency)})`) : T('Saisir le montant du devis', 'Enter the quote price')
+    nextStep.text = T('Vérifiez l’estimation détaillée, puis enregistrez le montant : le texte du devis se met à jour tout seul.', 'Check the detailed estimate, then save the price: the quote text updates itself.')
+    nextStep.primary = { label: T('Aller au montant', 'Go to the price'), href: '#montant' }
+    nextStep.secondary = [{ label: T('Honorer la demande', 'Honour the request'), href: '#honorer' }]
+  } else if (currentStep === 2) {
+    nextStep.title = T('Relire et envoyer le devis', 'Review and send the quote')
+    nextStep.text = openPoints.length ? T(`Encore ouvert : ${openPoints.join(', ')}. L’envoi reste possible.`, `Still open: ${openPoints.join(', ')}. You can still send.`) : T('Tous les souhaits du client sont honorés.', 'All the client’s wishes are covered.')
+    nextStep.primary = { label: T('Aller au devis', 'Go to the quote'), href: '#devis' }
+    nextStep.secondary = [{ label: T('Honorer la demande', 'Honour the request'), href: '#honorer' }]
+  } else if (currentStep === 3) {
+    nextStep.title = T(`En attente de la réponse de ${quote.firstName}`, `Waiting for ${quote.firstName}’s answer`)
+    nextStep.text = quote.quoteSentAt ? T(`Devis envoyé le ${formatTripDate(quote.quoteSentAt)}. Un appel ou un message aide souvent à décider.`, `Quote sent on ${formatTripDate(quote.quoteSentAt)}. A call or a message often helps to decide.`) : undefined
+    nextStep.primary = quote.phone ? { label: T(`Appeler ${quote.firstName}`, `Call ${quote.firstName}`), href: phoneHref, kind: 'tel' } : undefined
+    nextStep.secondary = [
+      ...(quote.phone ? [{ label: 'WhatsApp', href: `https://wa.me/${whatsappDigits(quote.phone)}`, kind: 'whatsapp' as const }] : []),
+      { label: T('Noter l’échange', 'Log the exchange'), href: '#rubrique-echanges' },
+    ]
+  } else if (currentStep === 4) {
+    nextStep.title = T('Enregistrer l’acompte dès réception', 'Record the deposit when received')
+    nextStep.primary = { label: T('Aller aux paiements', 'Go to payments'), href: '#paiements' }
+    nextStep.secondary = assignedDriver ? [] : [{ label: T('Affecter le chauffeur et le véhicule', 'Assign driver and vehicle'), href: '#affectation' }]
+  } else if (currentStep === 5) {
+    nextStep.title = shownStatus.finished ? T('Clôturer : solde et indemnité du chauffeur', 'Close: balance and driver allowance') : T(`Voyage prêt${tripStart ? ` : départ le ${formatTripDate(tripStart)}` : ''}`, `Trip ready${tripStart ? `: departure on ${formatTripDate(tripStart)}` : ''}`)
+    nextStep.primary = shownStatus.finished ? { label: T('Aller aux paiements', 'Go to payments'), href: '#paiements' } : undefined
+  } else {
+    nextStep.title = T('Tout est réglé : vous pouvez archiver le dossier.', 'Everything is settled: you can archive the file.')
+    nextStep.primary = { label: T('Archiver', 'Archive'), href: '#voyage-termine' }
+  }
+  const mainHrefs = new Set([nextStep.primary?.href, ...(nextStep.secondary || []).map((a) => a.href)])
+  nextStep.others = nextActions.filter((a) => !mainHrefs.has(a.href))
+  if (lastInteraction) nextStep.lastExchange = `${T('Dernier échange', 'Last exchange')} : ${formatTripDate(lastInteraction.occurredAt)} · ${isInteractionChannel(lastInteraction.channel) ? INTERACTION_CHANNEL_LABELS[lastInteraction.channel] : lastInteraction.channel} — « ${lastInteraction.summary.length > 110 ? `${lastInteraction.summary.slice(0, 110)}…` : lastInteraction.summary} »`
+
   return (
     <div className="max-w-6xl mx-auto space-y-6">
       <header className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
@@ -582,6 +678,8 @@ export default async function AdminDemandeDetailPage({ params, searchParams }: P
         </div>
       )}
 
+      <NextStepCard data={nextStep} lang={lang} />
+
       <DossierTabs
         initial="apercu"
         tabs={[
@@ -596,29 +694,6 @@ export default async function AdminDemandeDetailPage({ params, searchParams }: P
         panels={{
           apercu: (
             <>
-              <section className="rounded-xl border border-accent/30 bg-white p-5 shadow-sm" aria-labelledby="next-actions-title">
-                <h2 id="next-actions-title" className="text-lg font-semibold text-gray-900">Prochaines actions</h2>
-                {nextActions.length === 0 ? (
-                  <p className="mt-2 text-sm text-green-800">{quote.status === 'PERDU' || quote.archivedAt ? 'Dossier clos : aucune action en attente.' : '✓ Rien à faire pour l’instant.'}</p>
-                ) : (
-                  <ul className="mt-3 space-y-2">
-                    {nextActions.map((a) => (
-                      <li key={a.label}>
-                        <a href={a.href} className={`flex items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition ${a.tone === 'todo' ? 'bg-accent/10 text-ink hover:bg-accent/20' : 'bg-gray-50 text-gray-700 hover:bg-gray-100'}`}>
-                          <span>{a.tone === 'todo' ? '→ ' : '⏳ '}{a.label}</span>
-                          <span aria-hidden="true" className="text-accent">›</span>
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-                {lastInteraction && (
-                  <p className="mt-3 border-t border-gray-100 pt-3 text-xs text-gray-600">
-                    Dernier échange : {formatTripDate(lastInteraction.occurredAt)} · {isInteractionChannel(lastInteraction.channel) ? INTERACTION_CHANNEL_LABELS[lastInteraction.channel] : lastInteraction.channel} — « {lastInteraction.summary.length > 110 ? `${lastInteraction.summary.slice(0, 110)}…` : lastInteraction.summary} » <a href="#rubrique-echanges" className="font-medium text-blue-700 hover:underline">Journal</a>
-                  </p>
-                )}
-              </section>
-
               <section className="rounded-xl border-2 border-ink/20 bg-white p-5 shadow-sm" aria-labelledby="trip-summary-title">
                 <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
                   <h2 id="trip-summary-title" className="text-lg font-semibold text-gray-900">Résumé du dossier</h2>
@@ -1822,6 +1897,15 @@ export default async function AdminDemandeDetailPage({ params, searchParams }: P
                 )}
               </section>
 
+              <section id="emails" className="scroll-mt-24 rounded-xl border border-gray-200 bg-white p-6 shadow-sm text-sm print:hidden" aria-labelledby="emails-title">
+                <div className="mb-1 flex flex-wrap items-baseline justify-between gap-2">
+                  <h2 id="emails-title" className="text-lg font-semibold">{lang === 'en' ? 'Emails sent to the client' : 'E-mails envoyés au client'}{sentEmails?.length ? <span className="ml-2 text-sm font-normal text-gray-500">({sentEmails.length})</span> : null}</h2>
+                  {customerKey && <Link href={`/admin/clients/${encodeURIComponent(customerKey)}#emails`} className="text-xs font-medium text-blue-700 hover:underline">{lang === 'en' ? 'All their emails' : 'Tous ses e-mails'}</Link>}
+                </div>
+                <p className="mb-4 text-xs text-gray-500">{lang === 'en' ? 'Exact content of every email sent for this request. Click to read.' : 'Contenu exact de chaque e-mail envoyé pour cette demande. Cliquez pour le lire.'}</p>
+                <EmailHistory items={sentEmails} lang={lang} />
+              </section>
+
               <section id="notes" className="scroll-mt-24 rounded-xl border border-gray-200 bg-white p-6 shadow-sm text-sm">
                 <h2 className="text-lg font-semibold">Notes privées</h2>
                 <p className="mb-3 text-xs text-gray-500">Visibles uniquement par l’équipe.</p>
@@ -2018,7 +2102,7 @@ export default async function AdminDemandeDetailPage({ params, searchParams }: P
               </section>
 
               {quote.status !== 'PERDU' && (
-                <section className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm text-sm print:hidden" aria-labelledby="trip-modification-title">
+                <section id="modifier-voyage" className="scroll-mt-24 rounded-xl border border-gray-200 bg-white p-6 shadow-sm text-sm print:hidden" aria-labelledby="trip-modification-title">
                   <h2 id="trip-modification-title" className="mb-1 text-lg font-semibold">Modifier le voyage</h2>
                   <p className="mb-4 text-xs text-gray-500">
                     Changement de circuit, de dates ou de montant. Réservé à Vonjy (super-admin) : un admin ou un chauffeur n’en a pas le droit.
