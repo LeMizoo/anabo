@@ -8,7 +8,7 @@ import { redirect } from 'next/navigation'
 import { ArrowRight, FileText, CheckCircle, Clock, TrendingUp, CalendarDays, BellRing } from 'lucide-react'
 import DashboardCharts from './DashboardCharts'
 import { isTripFinished } from '@/lib/trip-status'
-import { quoteStatusColor, quoteStatusLabel, statusRank } from '@/lib/quote-status'
+import { quoteStatusColor, quoteStatusLabel, STATUS_DISPLAY_ORDER } from '@/lib/quote-status'
 import { getCapacityReport } from '@/lib/fleet-capacity'
 import { getCurrentAdmin } from '@/lib/admin-access'
 import { isRightClickDisabled } from '@/lib/site-protection'
@@ -79,13 +79,13 @@ export default async function AdminDashboardPage() {
   // « Terminé » (calculé) : confirmés dont le retour est passé, séparés des « Confirmé » à venir
   const confirmedTrips = await prisma.quoteRequest.findMany({ where: { status: 'CONFIRME' }, select: { status: true, startDate: true, endDate: true, acceptedStartDate: true, acceptedEndDate: true, selectedDurationDays: true } })
   const finishedCount = confirmedTrips.filter((q) => isTripFinished(q)).length
-  const statusData = statusCounts
-    .map((item): { name: string; value: number } => ({ name: item.status, value: item.status === 'CONFIRME' ? item._count.status - finishedCount : item._count.status }))
-    .concat(finishedCount ? [{ name: 'TERMINE', value: finishedCount }] : [])
-    .filter((item) => item.value > 0)
-    // Même ordre que partout dans l'Admin : Nouveau → Contacté → Devis envoyé → Confirmé → Terminé, puis Perdu
-    .sort((a, b) => statusRank(a.name) - statusRank(b.name))
-    .filter((item) => item.value > 0)
+  // Tous les statuts, même à 0 (18/12/2026 : un statut vide n'est plus masqué), dans l'ordre de l'Admin :
+  // Nouveau → Contacté → Devis envoyé → Confirmé → Terminé, puis Perdu
+  const countOf = (status: string) => statusCounts.find((item) => item.status === status)?._count.status || 0
+  const statusData = STATUS_DISPLAY_ORDER.map((name) => ({
+    name,
+    value: name === 'TERMINE' ? finishedCount : name === 'CONFIRME' ? countOf('CONFIRME') - finishedCount : countOf(name),
+  }))
   const decided = confirmedCount + lostCount
   const conversion = decided > 0 ? Math.round((confirmedCount / decided) * 100) : null
   const ageLabel = (date: Date) => {

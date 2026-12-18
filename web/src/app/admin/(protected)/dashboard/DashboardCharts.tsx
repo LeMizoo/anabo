@@ -1,8 +1,9 @@
 'use client'
 
+import Link from 'next/link'
 import { 
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
-  PieChart, Pie, Cell, Legend
+  PieChart, Pie, Cell
 } from 'recharts'
 
 type ChartData = {
@@ -35,6 +36,12 @@ const STATUS_LABELS: Record<string, string> = {
   'PERDU': 'Perdu',
 }
 
+// Liste des demandes correspondant à chaque statut (« Terminé » est une vue calculée)
+const STATUS_LINKS: Record<string, string> = {
+  'TERMINE': '/admin/demandes?suivi=termines',
+}
+const statusHref = (name: string) => STATUS_LINKS[name] || `/admin/demandes?status=${name}`
+
 export default function DashboardCharts({ data, statusData }: { data: ChartData[], statusData: StatusData[] }) {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -61,11 +68,11 @@ export default function DashboardCharts({ data, statusData }: { data: ChartData[
       {/* Graphique 2 : Répartition par statut */}
       <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
         <h2 className="text-lg font-semibold text-gray-900 mb-6">Répartition par statut</h2>
-        <div className="h-[300px] w-full">
+        <div className="h-[220px] w-full">
           <ResponsiveContainer width="100%" height="100%">
             <PieChart>
               <Pie
-                data={statusData}
+                data={statusData.filter((entry) => entry.value > 0)}
                 cx="50%"
                 cy="50%"
                 innerRadius={60}
@@ -73,7 +80,7 @@ export default function DashboardCharts({ data, statusData }: { data: ChartData[
                 paddingAngle={2}
                 dataKey="value"
               >
-                {statusData.map((entry, index) => (
+                {statusData.filter((entry) => entry.value > 0).map((entry, index) => (
                   <Cell key={`cell-${index}`} fill={STATUS_COLORS[entry.name] || '#9CA3AF'} />
                 ))}
               </Pie>
@@ -84,14 +91,21 @@ export default function DashboardCharts({ data, statusData }: { data: ChartData[
                 }}
                 contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
               />
-              <Legend 
-                formatter={(value) => STATUS_LABELS[String(value)] || String(value)}
-                iconType="circle"
-                wrapperStyle={{ fontSize: '14px' }}
-              />
             </PieChart>
           </ResponsiveContainer>
         </div>
+        {/* Tous les statuts, même à 0, chacun ouvrant sa liste de demandes */}
+        <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-1.5 sm:grid-cols-3">
+          {statusData.map((entry) => (
+            <li key={entry.name}>
+              <Link href={statusHref(entry.name)} className={`flex items-center gap-2 rounded-lg px-2 py-1 text-sm hover:bg-gray-50 ${entry.value === 0 ? 'text-gray-400' : 'text-gray-700'}`}>
+                <span aria-hidden="true" className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: entry.value === 0 ? '#D1D5DB' : STATUS_COLORS[entry.name] || '#9CA3AF' }} />
+                <span className="flex-1 truncate">{STATUS_LABELS[entry.name] || entry.name}</span>
+                <span className="font-semibold tabular-nums">{entry.value}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
       </div>
 
     </div>
