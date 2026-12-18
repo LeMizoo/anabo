@@ -23,6 +23,7 @@ const GUIDES: Record<string, AdminGuide> = {
     title: 'Tableau de bord',
     intro: 'Vue d’ensemble de l’activité : ce qui demande votre attention aujourd’hui et les chiffres des derniers mois.',
     news: { date: '2026-12-18', items: [
+      'Sur Android, l’Admin installée s’ouvre maintenant en plein écran, sans la barre de l’heure et du réseau (glissez depuis le haut pour la revoir). Application téléchargée : installez la version 1.1.0 par-dessus l’ancienne. Admin ajoutée depuis le navigateur : désinstallez-la puis réinstallez-la.',
       'Guide de l’Admin : nouveau groupe « Premiers pas » en tête, pour un nouvel utilisateur (mot de passe, langue et affichage, notifications, installation sur le téléphone, première demande).',
       'Menu en groupes : « Au quotidien » (tableau de bord, demandes de devis, à valider, planning, clients, témoignages), « Gestion de l’activité » (parc et chauffeurs, comptabilité, paiement et acompte, promotions), « Compte et accès » (mon compte, utilisateurs, applications). « Outils externes » est replié : un clic l’ouvre.',
       'Menu réorganisé : « Guide de l’Admin » tout en haut, puis la langue ; « Affichage » (Simple / Avancé) et « Thème » sont maintenant en bas du menu.',

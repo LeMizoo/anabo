@@ -1390,6 +1390,7 @@
 "Supprimer cette demande…":"Delete this request…",
 "Supprimer définitivement":"Delete permanently",
 "Supprimer définitivement le compte de {0} ? Cette action est irréversible.":"Permanently delete {0}’s account? This cannot be undone.",
+"Sur Android, l’Admin installée s’ouvre maintenant en plein écran, sans la barre de l’heure et du réseau (glissez depuis le haut pour la revoir). Application téléchargée : installez la version 1.1.0 par-dessus l’ancienne. Admin ajoutée depuis le navigateur : désinstallez-la puis réinstallez-la.":"On Android, the installed Admin now opens full screen, without the clock and network bar (swipe down from the top to see it again). Downloaded app: install version 1.1.0 over the old one. Admin added from the browser: uninstall it, then reinstall it.",
 "Sur iPhone ou iPad (Safari) : touchez le bouton Partager, puis « Sur l’écran d’accueil ».":"On iPhone or iPad (Safari): tap the Share button, then “Add to Home Screen”.",
 "Sur iPhone ou iPad : touchez le bouton Partager, puis « Sur l’écran d’accueil ».":"On iPhone or iPad: tap the Share button, then “Add to Home Screen”.",
 "Sur iPhone ou sans APK : bouton « Installer sur l’appareil » en bas du menu.":"On iPhone or without APK: “Install on the device” button at the bottom of the menu.",

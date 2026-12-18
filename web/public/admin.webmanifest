@@ -5,7 +5,7 @@
   "id": "/admin",
   "start_url": "/admin/dashboard",
   "scope": "/admin",
-  "display": "standalone",
+  "display": "fullscreen",
   "background_color": "#13302A",
   "theme_color": "#13302A",
   "lang": "fr",

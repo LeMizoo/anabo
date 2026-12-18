@@ -51,6 +51,7 @@ export const ADMIN_TASKS: AdminTask[] = [
   { id: 'installer', group: 'debut', href: '/admin/dashboard', title: ['4. Installer l’Admin sur le téléphone', '4. Install the Admin on the phone'], steps: [
     ['En bas du menu, « Installer sur l’appareil » : l’Admin s’ouvre ensuite en un geste, en plein écran.', 'At the bottom of the menu, “Install on the device”: the Admin then opens in one tap, full screen.'],
     ['Sur iPhone ou iPad (Safari) : bouton Partager, puis « Sur l’écran d’accueil ».', 'On iPhone or iPad (Safari): Share button, then “Add to Home Screen”.'],
+    ['Sur Android, l’Admin occupe tout l’écran, sans l’heure ni le réseau : glissez depuis le haut pour les revoir. Installée avant le 18/12/2026 ? Désinstallez-la puis réinstallez-la (ou installez l’application 1.1.0 par-dessus).', 'On Android, the Admin fills the whole screen, without the clock or network: swipe down from the top to see them. Installed before 18/12/2026? Uninstall and reinstall it (or install app 1.1.0 over it).'],
   ] },
   { id: 'premiere-demande', group: 'debut', href: '/admin/a-valider', title: ['5. Traiter sa première demande', '5. Handle your first request'], steps: [
     ['Ouvrez « À valider », puis la demande.', 'Open “To validate”, then the request.'],
