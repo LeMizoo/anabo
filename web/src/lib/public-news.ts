@@ -21,6 +21,16 @@ export const PUBLIC_NEWS_EVENT = 'anabo-public-news'
 
 export const PUBLIC_NEWS: PublicNewsItem[] = [
   {
+    id: 'voyage-sur-mesure-combiner',
+    date: '2026-12-18',
+    href: '/tour-ideas',
+    text: {
+      fr: { title: 'Composez votre voyage', body: 'Aucun circuit ne vous correspond tout à fait ? Dans le voyage sur mesure, choisissez vos régions et vos envies, combinez plusieurs circuits, et indiquez-moi les étapes à garder ou à ajouter.', link: 'Voir les circuits' },
+      en: { title: 'Build your own trip', body: 'None of the tours quite fits? In the tailor-made trip, choose your regions and interests, combine several tours, and tell me which stops to keep or add.', link: 'See the tours' },
+      it: { title: 'Componete il vostro viaggio', body: 'Nessun circuito vi corrisponde del tutto? Nel viaggio su misura, scegliete le regioni e i vostri interessi, combinate più circuiti e indicatemi le tappe da tenere o da aggiungere.', link: 'Vedere i circuiti' },
+    },
+  },
+  {
     id: 'fiche-circuit-pdf',
     date: '2026-12-17',
     href: '/tour-ideas',

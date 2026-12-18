@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { ConsentMap } from '@/components/pages/ConsentMap'
 import type { Metadata } from 'next'
-import { ChevronDown, ExternalLink, HelpCircle, MapPinned } from 'lucide-react'
+import { ChevronDown, ExternalLink, HelpCircle, MapPinned, Route } from 'lucide-react'
 import { setRequestLocale, getTranslations } from 'next-intl/server'
 import { sanityClient, getImageUrl } from '@/lib/sanity'
 import { pageBySlugQuery, tourIdeasQuery, circuitsQuery } from '@/lib/queries'
@@ -47,6 +47,12 @@ const ESCAPES_INTRO: Record<Locale, string> = {
   fr: 'Pour les « Malaimisaraka », ou pour ceux qui viennent de terminer leur circuit avec moi ou avec une autre agence et qui ont encore quelques jours devant eux, j’ai spécialement créé ces « Short escapes ».',
   en: 'For the “Malaimisaraka”, or for those who have just finished their tour with me or with another agency and still have a few days available, I have specially created these “Short escapes” for you.',
   it: 'Per i «Malaimisaraka», o per chi ha appena finito il suo circuito con me o con un’altra agenzia e ha ancora qualche giorno a disposizione, ho creato apposta queste «Short escapes».',
+}
+// Encadré « Voyage sur mesure » (18/12/2026) : composer son voyage à partir des circuits de la page. Texte seul, sans image ni script.
+const CUSTOM_TRIP_CALLOUT: Record<Locale, { title: string; text: (name: string) => string }> = {
+  fr: { title: 'Votre voyage, à votre façon', text: (name) => `Aucun circuit ne vous correspond tout à fait ? Dans « ${name} », choisissez vos régions et vos envies, combinez plusieurs circuits de cette page, et indiquez-moi dans votre message les étapes à garder ou à ajouter. Moi et mon équipe construisons ensuite l’itinéraire avec vous.` },
+  en: { title: 'Your trip, your way', text: (name) => `None of the tours quite fits? In “${name}”, choose your regions and interests, combine several tours from this page, and tell me in your message which stops to keep or add. My team and I then build the itinerary with you.` },
+  it: { title: 'Il vostro viaggio, a modo vostro', text: (name) => `Nessun circuito vi corrisponde del tutto? In «${name}», scegliete le regioni e i vostri interessi, combinate più circuiti di questa pagina e indicatemi nel messaggio le tappe da tenere o da aggiungere. Io e il mio team costruiamo poi l’itinerario con voi.` },
 }
 const CELL = 'w-full md:w-[calc((100%-2rem)/2)] lg:w-[calc((100%-4rem)/3)]'
 type Entry = { type: 'tour'; tour: TourIdea; index: number } | { type: 'promo'; promo: ActivePromotion } | { type: 'escape'; escape: ShortEscape }
@@ -158,6 +164,7 @@ export default async function TourIdeasPage({ params }: Props) {
   const promoPrices = new Map(
     await Promise.all(promotions.map(async (promo) => [promo.id, promo.showSpecialPrice && promo.circuits[0] ? await fromSpecialPrice(promo, promo.circuits[0]).catch(() => null) : null] as const)),
   )
+  const customTrip = tours.find((tour) => tour.pageType === 'custom-trip')
   const shownSlugs = new Set([...classicTours, ...beyondTours].map((tour) => tour.slug))
   let tourNumber = 0
   const buildEntries = (groupTours: TourIdea[], group: 'classic' | 'beyond'): Entry[] => {
@@ -220,6 +227,18 @@ export default async function TourIdeasPage({ params }: Props) {
         <CircuitSeasonMarks season="YEAR" className="mt-1.5 shrink-0" />
         <span>{circuitSeasonTexts(locale).note}</span>
       </p>
+      {customTrip && (
+        <aside className="container-custom mx-auto mt-8 max-w-3xl" aria-labelledby="custom-trip-callout">
+          <div className="flex flex-col gap-4 rounded-2xl border border-accent/25 bg-white/80 p-5 sm:flex-row sm:items-center">
+            <Route className="h-7 w-7 shrink-0 text-accent" aria-hidden="true" />
+            <div className="flex-1">
+              <h2 id="custom-trip-callout" className="font-semibold text-ink">{CUSTOM_TRIP_CALLOUT[locale].title}</h2>
+              <p className="mt-1 text-sm leading-6 text-ink/70">{CUSTOM_TRIP_CALLOUT[locale].text(titleCase(customTrip.title, locale))}</p>
+            </div>
+            <Link href={`/${locale}/${customTrip.slug}`} className="btn-accent shrink-0 self-start sm:self-center">{t('createTrip')}</Link>
+          </div>
+        </aside>
+      )}
       {groups.map((group, groupIndex) => (
         <section key={group.id} id={group.id} aria-labelledby={`${group.id}-title`} className={`scroll-mt-28 ${groupIndex === 0 ? 'mt-10' : 'mt-20'}`}>
           <h2 id={`${group.id}-title`} className={`container-custom mx-auto text-center font-light text-ink ${titleSizeClass('lg')}`}>
