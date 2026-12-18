@@ -1,6 +1,7 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { ChevronLeft, ChevronRight, Compass } from 'lucide-react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { useTranslations } from 'next-intl'
@@ -12,6 +13,8 @@ import { imageContentStyle, imageFrameStyle } from './ImageFrame'
 import { ImagePlaceholder } from './ImagePlaceholder'
 import { AccentTitle } from '@/components/ui/AccentTitle'
 import { LinkIcon } from '@/components/ui/LinkIcon'
+import { CLASSIC_SLUGS, GROUP_ANCHORS, GROUP_TITLES, slugFromPath, type TourGroup } from '@/lib/tour-groups'
+import { SHORT_ESCAPES } from '@/lib/short-escapes'
 
 type Slide = {
   title?: string
@@ -30,6 +33,8 @@ type Slide = {
   linkLabel?: string
   linkUrl?: string
   imageUrl?: string
+  /** Escapade (texte seul, sans photo) ajoutée au groupe Short escapes */
+  escape?: { when: string; length: string }
 }
 
 type Props = {
@@ -46,21 +51,64 @@ type Props = {
   locale: Locale
 }
 
+/*
+ * Groupes du slider de l'accueil (18/12/2026) : mêmes catégories que la page Idées de circuits.
+ * Classement automatique d'après le lien de chaque slide (Sanity inchangé) ; les escapades (src/lib/short-escapes.ts)
+ * s'ajoutent en cartes texte. Les onglets n'apparaissent que si au moins deux slides mènent à des Classic tours.
+ */
+const GROUP_COPY = {
+  fr: { groups: 'Catégories de circuits', previous: 'Slide précédente', next: 'Slide suivante', all: 'Tout voir', escapeLink: 'Voir les Short escapes' },
+  en: { groups: 'Tour categories', previous: 'Previous slide', next: 'Next slide', all: 'See all', escapeLink: 'See the Short escapes' },
+  it: { groups: 'Categorie di circuiti', previous: 'Slide precedente', next: 'Slide successiva', all: 'Vedere tutto', escapeLink: 'Vedere le Short escapes' },
+}
+
 export function Slider3D({ block, locale }: Props) {
   const t = useTranslations('slider')
-  const slides: Slide[] = block.slides?.length
+  const copy = GROUP_COPY[locale] || GROUP_COPY.fr
+  const baseSlides: Slide[] = useMemo(() => block.slides?.length
     ? block.slides
-    : Array.from({ length: 3 }, () => ({}))
+    : Array.from({ length: 3 }, () => ({})), [block.slides])
+  const grouped = useMemo(() => {
+    const classic = baseSlides.filter((s) => CLASSIC_SLUGS.includes(slugFromPath(s.linkUrl)))
+    if (classic.length < 2) return null
+    const beyond = baseSlides.filter((s) => !classic.includes(s))
+    const escapes: Slide[] = SHORT_ESCAPES.map((e) => ({
+      title: e.title[locale],
+      subtitle: e.summary[locale],
+      linkUrl: `/tour-ideas#${GROUP_ANCHORS.escapes}`,
+      linkLabel: copy.escapeLink,
+      escape: { when: e.when[locale], length: e.length[locale] },
+    }))
+    return ({ classic, beyond, escapes } as Record<TourGroup, Slide[]>)
+  }, [baseSlides, locale, copy.escapeLink])
+  const groupKeys = grouped ? (Object.keys(GROUP_TITLES) as TourGroup[]).filter((g) => grouped[g].length > 0) : []
+  const [group, setGroup] = useState<TourGroup>('classic')
+  const slides = grouped ? grouped[group] : baseSlides
   const n = slides.length
   const autoplay = block.autoplay ?? true
   const interval = block.interval ?? 5
   const [active, setActive] = useState(0)
+  // Défilement en pause au survol, au clavier, onglet du navigateur caché ou animations réduites
+  const [paused, setPaused] = useState(false)
+  const [reduced, setReduced] = useState(false)
+  const touchX = useRef<number | null>(null)
 
   useEffect(() => {
-    if (!autoplay || n < 2) return
-    const timer = setInterval(() => setActive((a) => (a + 1) % n), interval * 1000)
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
+    setReduced(mq.matches)
+    const onChange = () => setReduced(mq.matches)
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  }, [])
+
+  useEffect(() => {
+    if (!autoplay || reduced || paused || n < 2) return
+    const timer = setInterval(() => { if (!document.hidden) setActive((a) => (a + 1) % n) }, interval * 1000)
     return () => clearInterval(timer)
-  }, [autoplay, interval, n])
+  }, [autoplay, interval, n, paused, reduced])
+
+  const go = (delta: number) => setActive((a) => (a + delta + n) % n)
+  const chooseGroup = (g: TourGroup) => { setGroup(g); setActive(0) }
 
   return (
     <section className="overflow-hidden">
@@ -74,7 +122,37 @@ export function Slider3D({ block, locale }: Props) {
           </h2>
         )}
 
+        {grouped && groupKeys.length > 1 && (
+          <div role="tablist" aria-label={copy.groups} className="mx-auto mb-8 flex max-w-full flex-wrap justify-center gap-2">
+            {groupKeys.map((g) => (
+              <button
+                key={g}
+                type="button"
+                role="tab"
+                aria-selected={g === group}
+                onClick={() => chooseGroup(g)}
+                className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition ${g === group ? 'border-ink bg-ink text-white' : 'border-ink/15 bg-white/70 text-ink/75 hover:border-ink/40 hover:text-ink'}`}
+              >
+                {GROUP_TITLES[g]}
+                <span className={`rounded-full px-1.5 text-xs ${g === group ? 'bg-white/20' : 'bg-ink/10'}`}>{grouped[g].length}</span>
+              </button>
+            ))}
+          </div>
+        )}
+
         <div
+          onMouseEnter={() => setPaused(true)}
+          onMouseLeave={() => setPaused(false)}
+          onFocusCapture={() => setPaused(true)}
+          onBlurCapture={() => setPaused(false)}
+          onTouchStart={(e) => { touchX.current = e.touches[0].clientX }}
+          onTouchEnd={(e) => {
+            if (touchX.current === null) return
+            const dx = e.changedTouches[0].clientX - touchX.current
+            touchX.current = null
+            if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1)
+          }}
+          onKeyDown={(e) => { if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1) }}
           className="relative mx-auto h-[300px] max-w-5xl sm:h-[380px] lg:h-[420px]"
           style={{ perspective: '1200px' }}
         >
@@ -87,7 +165,7 @@ export function Slider3D({ block, locale }: Props) {
 
             return (
               <div
-                key={i}
+                key={`${group}-${i}`}
                 onClick={() => setActive(i)}
                 className="absolute left-1/2 top-0 h-full w-[82%] cursor-pointer overflow-hidden rounded-xl shadow-2xl transition-all duration-700 hover:brightness-105 sm:w-[60%]"
                 style={{
@@ -98,7 +176,22 @@ export function Slider3D({ block, locale }: Props) {
                   pointerEvents: abs > 2 ? 'none' : 'auto',
                 }}
               >
-                {s.imageUrl ? (
+                {s.escape ? (
+                  // Escapade : carte texte aux couleurs du site (pas de photo inventée)
+                  <div className="absolute inset-0 flex flex-col justify-center bg-gradient-to-br from-[#13302A] via-[#1d4a3f] to-[#13302A] p-6 text-white sm:p-10">
+                    <Compass className="h-8 w-8 text-accent-light" aria-hidden="true" />
+                    <p className="mt-3 text-xs font-semibold uppercase tracking-wider text-accent-light">{s.escape.when}</p>
+                    <h3 className="mt-2 font-caflisch text-2xl leading-tight sm:text-3xl">{s.title}</h3>
+                    <p className="mt-1 text-sm text-white/75">{s.escape.length}</p>
+                    <p className="mt-3 max-w-xl text-sm leading-6 text-white/85">{s.subtitle}</p>
+                    {i === active && s.linkUrl && (
+                      <Link href={localizeInternalPath(s.linkUrl, locale)} className="mt-4 inline-flex items-center gap-1.5 self-start text-sm font-semibold underline">
+                        <LinkIcon href="/tour-ideas" />
+                        {s.linkLabel}
+                      </Link>
+                    )}
+                  </div>
+                ) : s.imageUrl ? (
                   // Léger zoom en boucle (décalé d'une carte à l'autre) ; désactivé si le visiteur réduit les animations
                   <div className="animate-kenburns absolute inset-0" style={{ animationDelay: `${(i % 4) * -2.2}s` }}>
                   <Image
@@ -119,7 +212,7 @@ export function Slider3D({ block, locale }: Props) {
                   <ImagePlaceholder locale={locale} />
                 )}
                 
-                {(s.title || s.subtitle) && (
+                {!s.escape && (s.title || s.subtitle) && (
                   <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-transparent p-5 text-white">
                     {s.title && (
                       <h3
@@ -155,10 +248,16 @@ export function Slider3D({ block, locale }: Props) {
           })}
         </div>
 
-        <div className="mt-8 flex justify-center gap-0.5">
+        <div className="mt-8 flex items-center justify-center gap-2">
+          {n > 1 && (
+            <button type="button" onClick={() => go(-1)} aria-label={copy.previous} className="flex h-9 w-9 items-center justify-center rounded-full border border-ink/15 bg-white/70 text-ink transition hover:border-ink/40">
+              <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+            </button>
+          )}
+          <div className="flex justify-center gap-0.5">
           {slides.map((_, i) => (
             <button
-              key={i}
+              key={`${group}-dot-${i}`}
               type="button"
               onClick={() => setActive(i)}
               aria-label={t('slide', { number: i + 1 })}
@@ -172,7 +271,22 @@ export function Slider3D({ block, locale }: Props) {
               />
             </button>
           ))}
+          </div>
+          {n > 1 && (
+            <button type="button" onClick={() => go(1)} aria-label={copy.next} className="flex h-9 w-9 items-center justify-center rounded-full border border-ink/15 bg-white/70 text-ink transition hover:border-ink/40">
+              <ChevronRight className="h-4 w-4" aria-hidden="true" />
+            </button>
+          )}
         </div>
+
+        {grouped && (
+          <p className="mt-4 text-center">
+            <Link href={`/${locale}/tour-ideas#${GROUP_ANCHORS[group]}`} className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink underline-offset-4 hover:text-accent hover:underline">
+              <LinkIcon href="/tour-ideas" />
+              {copy.all} : {GROUP_TITLES[group]}
+            </Link>
+          </p>
+        )}
       </div>
     </section>
   )

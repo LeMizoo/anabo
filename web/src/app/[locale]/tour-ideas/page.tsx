@@ -27,6 +27,7 @@ import { EscapeCard } from '@/components/marketing/EscapeCard'
 import { fromSpecialPrice } from '@/lib/promo-pricing'
 import { SHORT_ESCAPES, SHORT_ESCAPES_NOTE, type ShortEscape } from '@/lib/short-escapes'
 import { COMING_SOON_LABEL, comingSoonRank, isComingSoon } from '@/lib/coming-soon'
+import { CLASSIC_SLUGS, GROUP_TITLES } from '@/lib/tour-groups'
 
 /*
  * Deux groupes de circuits (demande de Vonjy du 16/12/2026) :
@@ -34,8 +35,7 @@ import { COMING_SOON_LABEL, comingSoonRank, isComingSoon } from '@/lib/coming-so
  * (adresse contenant « photo »), puis tous les autres, nouveaux circuits compris, dans l'ordre de Sanity ;
  * les circuits « Bientôt » (src/lib/coming-soon.ts, par priorité) viennent ensuite ; le voyage sur mesure et les idées sans page ferment la liste.
  */
-// Ampefy, Andasibe et Grand Sud ajoutés aux classiques (précision de Vonjy du 16/12/2026).
-const CLASSIC_SLUGS = ['sud-et-rn7', 'cote-est-et-lemuriens', 'baobab-et-tsingy', 'circuit-nord-et-nosibe', 'ampefy-et-la-campagne', 'lemuriens-et-circuit-vers-l-est', 'voyage-hors-route-et-baobabs']
+// Groupes partagés avec le slider 3D de l'accueil : src/lib/tour-groups.ts
 const beyondRank = (tour: { slug: string; pageType: string; isCurated?: boolean }) =>
   tour.slug === 'birding-tour' ? 0 : /photo/i.test(tour.slug) ? 1 : tour.pageType === 'custom-trip' || tour.isCurated ? 3 : comingSoonRank(tour.slug) >= 0 ? 2.5 + comingSoonRank(tour.slug) / 100 : 2
 /*
@@ -57,8 +57,6 @@ const CUSTOM_TRIP_CALLOUT: Record<Locale, { title: string; text: (name: string) 
 const CELL = 'w-full md:w-[calc((100%-2rem)/2)] lg:w-[calc((100%-4rem)/3)]'
 type Entry = { type: 'tour'; tour: TourIdea; index: number } | { type: 'promo'; promo: ActivePromotion } | { type: 'escape'; escape: ShortEscape }
 
-// Titres gardés en anglais dans toutes les langues (choix de Vonjy du 16/12/2026).
-const GROUP_TITLES = { classic: 'Classic tours', beyond: 'Beyond the classic', escapes: 'Short escapes' }
 
 type Props = {
   params: Promise<{ locale: string }>

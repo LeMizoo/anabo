@@ -21,6 +21,16 @@ export const PUBLIC_NEWS_EVENT = 'anabo-public-news'
 
 export const PUBLIC_NEWS: PublicNewsItem[] = [
   {
+    id: 'slider-accueil-categories',
+    date: '2026-12-18',
+    href: '/',
+    text: {
+      fr: { title: 'Les circuits par catégorie dès l’accueil', body: 'Sur la page d’accueil, « Nos idées de circuits à Madagascar » se parcourt maintenant par catégorie : Classic tours, Beyond the classic et Short escapes. Faites glisser les photos du doigt ou utilisez les flèches.', link: 'Voir l’accueil' },
+      en: { title: 'Tours by category, right from the home page', body: 'On the home page, our tour ideas can now be browsed by category: Classic tours, Beyond the classic and Short escapes. Swipe the photos or use the arrows.', link: 'See the home page' },
+      it: { title: 'I circuiti per categoria, già dalla home', body: 'Nella home, le nostre idee di viaggio si sfogliano ora per categoria: Classic tours, Beyond the classic e Short escapes. Scorrete le foto con il dito o usate le frecce.', link: 'Vedere la home' },
+    },
+  },
+  {
     id: 'avis-tripadvisor',
     date: '2026-12-18',
     href: '/chauffeur-guide#avis-voyageurs',
