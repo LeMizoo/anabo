@@ -274,6 +274,8 @@ Les migrations Prisma sont dans `web/prisma/migrations/` (0001 à 0029) et les s
 
 > **Nouveau serveur depuis le 07/12/2026** : l’hébergement Simafri est passé de cPanel à **DirectAdmin** (<https://web3.simafri.cloud/evo/>). Le site accède à la base sur `localhost`. Le port MySQL n’est plus ouvert sur Internet : depuis un poste de développement, la base se joint par un tunnel SSH (`ssh -N -L 3307:127.0.0.1:3306 anabomg1@anabo.mg`, puis hôte `127.0.0.1`, port `3307`), après avoir ajouté sa clé dans DirectAdmin → Advanced Features → SSH Keys.
 >
+> **Redirection du domaine** (vérifiée le 18/12/2026) : `anabo.mg` et `www.anabo.mg`, en http comme en https, redirigent en 301 vers `https://roadtrip.anabo.mg/`. La page demandée n’est pas conservée (tout mène à l’accueil) ; pour la garder, adapter la règle côté serveur (`RewriteRule ^(.*)$ https://roadtrip.anabo.mg/$1 [R=301,L]`).
+>
 > **Tâche planifiée** (DirectAdmin → Cron Jobs, créée le 07/12/2026) : chaque jour à 8 h (heure de Madagascar), `curl --silent -H "x-cron-key: …" https://roadtrip.anabo.mg/api/cron/admin-reminders`. La valeur de `CRON_SECRET` est uniquement dans le `.env` du serveur.
 
 1. Construire en local : `cd web && npm run build`.
