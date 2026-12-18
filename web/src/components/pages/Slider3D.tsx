@@ -35,6 +35,8 @@ type Slide = {
   imageUrl?: string
   /** Escapade (texte seul, sans photo) ajoutée au groupe Short escapes */
   escape?: { when: string; length: string }
+  /** Catégorie affichée en haut à droite de la slide */
+  group?: TourGroup
 }
 
 type Props = {
@@ -52,14 +54,15 @@ type Props = {
 }
 
 /*
- * Groupes du slider de l'accueil (18/12/2026) : mêmes catégories que la page Idées de circuits.
- * Classement automatique d'après le lien de chaque slide (Sanity inchangé) ; les escapades (src/lib/short-escapes.ts)
- * s'ajoutent en cartes texte. Les onglets n'apparaissent que si au moins deux slides mènent à des Classic tours.
+ * Catégorie de chaque slide de l'accueil (18/12/2026) : pastille en haut à droite (Classic tours, Beyond the classic,
+ * Short escapes), mêmes catégories que la page Idées de circuits. Classement automatique d'après le lien de chaque slide
+ * (Sanity inchangé), slides rangées dans l'ordre des catégories ; les escapades (src/lib/short-escapes.ts) s'ajoutent
+ * en cartes texte. Actif seulement si au moins deux slides mènent à des Classic tours.
  */
 const GROUP_COPY = {
-  fr: { groups: 'Catégories de circuits', previous: 'Slide précédente', next: 'Slide suivante', all: 'Tout voir', escapeLink: 'Voir les Short escapes' },
-  en: { groups: 'Tour categories', previous: 'Previous slide', next: 'Next slide', all: 'See all', escapeLink: 'See the Short escapes' },
-  it: { groups: 'Categorie di circuiti', previous: 'Slide precedente', next: 'Slide successiva', all: 'Vedere tutto', escapeLink: 'Vedere le Short escapes' },
+  fr: { previous: 'Slide précédente', next: 'Slide suivante', escapeLink: 'Voir les Short escapes' },
+  en: { previous: 'Previous slide', next: 'Next slide', escapeLink: 'See the Short escapes' },
+  it: { previous: 'Slide precedente', next: 'Slide successiva', escapeLink: 'Vedere le Short escapes' },
 }
 
 export function Slider3D({ block, locale }: Props) {
@@ -68,9 +71,9 @@ export function Slider3D({ block, locale }: Props) {
   const baseSlides: Slide[] = useMemo(() => block.slides?.length
     ? block.slides
     : Array.from({ length: 3 }, () => ({})), [block.slides])
-  const grouped = useMemo(() => {
+  const slides: Slide[] = useMemo(() => {
     const classic = baseSlides.filter((s) => CLASSIC_SLUGS.includes(slugFromPath(s.linkUrl)))
-    if (classic.length < 2) return null
+    if (classic.length < 2) return baseSlides
     const beyond = baseSlides.filter((s) => !classic.includes(s))
     const escapes: Slide[] = SHORT_ESCAPES.map((e) => ({
       title: e.title[locale],
@@ -78,12 +81,14 @@ export function Slider3D({ block, locale }: Props) {
       linkUrl: `/tour-ideas#${GROUP_ANCHORS.escapes}`,
       linkLabel: copy.escapeLink,
       escape: { when: e.when[locale], length: e.length[locale] },
+      group: 'escapes' as const,
     }))
-    return ({ classic, beyond, escapes } as Record<TourGroup, Slide[]>)
+    return [
+      ...classic.map((x) => ({ ...x, group: 'classic' as const })),
+      ...beyond.map((x) => ({ ...x, group: 'beyond' as const })),
+      ...escapes,
+    ]
   }, [baseSlides, locale, copy.escapeLink])
-  const groupKeys = grouped ? (Object.keys(GROUP_TITLES) as TourGroup[]).filter((g) => grouped[g].length > 0) : []
-  const [group, setGroup] = useState<TourGroup>('classic')
-  const slides = grouped ? grouped[group] : baseSlides
   const n = slides.length
   const autoplay = block.autoplay ?? true
   const interval = block.interval ?? 5
@@ -108,7 +113,6 @@ export function Slider3D({ block, locale }: Props) {
   }, [autoplay, interval, n, paused, reduced])
 
   const go = (delta: number) => setActive((a) => (a + delta + n) % n)
-  const chooseGroup = (g: TourGroup) => { setGroup(g); setActive(0) }
 
   return (
     <section className="overflow-hidden">
@@ -120,24 +124,6 @@ export function Slider3D({ block, locale }: Props) {
           >
             <AccentTitle text={titleCase(block.title, locale)} />
           </h2>
-        )}
-
-        {grouped && groupKeys.length > 1 && (
-          <div role="tablist" aria-label={copy.groups} className="mx-auto mb-8 flex max-w-full flex-wrap justify-center gap-2">
-            {groupKeys.map((g) => (
-              <button
-                key={g}
-                type="button"
-                role="tab"
-                aria-selected={g === group}
-                onClick={() => chooseGroup(g)}
-                className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition ${g === group ? 'border-ink bg-ink text-white' : 'border-ink/15 bg-white/70 text-ink/75 hover:border-ink/40 hover:text-ink'}`}
-              >
-                {GROUP_TITLES[g]}
-                <span className={`rounded-full px-1.5 text-xs ${g === group ? 'bg-white/20' : 'bg-ink/10'}`}>{grouped[g].length}</span>
-              </button>
-            ))}
-          </div>
         )}
 
         <div
@@ -165,7 +151,7 @@ export function Slider3D({ block, locale }: Props) {
 
             return (
               <div
-                key={`${group}-${i}`}
+                key={i}
                 onClick={() => setActive(i)}
                 className="absolute left-1/2 top-0 h-full w-[82%] cursor-pointer overflow-hidden rounded-xl shadow-2xl transition-all duration-700 hover:brightness-105 sm:w-[60%]"
                 style={{
@@ -176,6 +162,11 @@ export function Slider3D({ block, locale }: Props) {
                   pointerEvents: abs > 2 ? 'none' : 'auto',
                 }}
               >
+                {s.group && (
+                  <span className={`absolute right-3 top-3 z-[5] rounded-full px-3 py-1 text-[0.7rem] font-semibold uppercase tracking-wider shadow ${s.group === 'classic' ? 'bg-white/90 text-ink' : s.group === 'beyond' ? 'bg-accent text-white' : 'bg-accent-light text-ink'}`}>
+                    {GROUP_TITLES[s.group]}
+                  </span>
+                )}
                 {s.escape ? (
                   // Escapade : carte texte aux couleurs du site (pas de photo inventée)
                   <div className="absolute inset-0 flex flex-col justify-center bg-gradient-to-br from-[#13302A] via-[#1d4a3f] to-[#13302A] p-6 text-white sm:p-10">
@@ -257,7 +248,7 @@ export function Slider3D({ block, locale }: Props) {
           <div className="flex justify-center gap-0.5">
           {slides.map((_, i) => (
             <button
-              key={`${group}-dot-${i}`}
+              key={i}
               type="button"
               onClick={() => setActive(i)}
               aria-label={t('slide', { number: i + 1 })}
@@ -279,14 +270,6 @@ export function Slider3D({ block, locale }: Props) {
           )}
         </div>
 
-        {grouped && (
-          <p className="mt-4 text-center">
-            <Link href={`/${locale}/tour-ideas#${GROUP_ANCHORS[group]}`} className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink underline-offset-4 hover:text-accent hover:underline">
-              <LinkIcon href="/tour-ideas" />
-              {copy.all} : {GROUP_TITLES[group]}
-            </Link>
-          </p>
-        )}
       </div>
     </section>
   )
