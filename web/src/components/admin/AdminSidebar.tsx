@@ -46,7 +46,6 @@ export function AdminSidebar({ userRole, alerts, mode = 'avance', lang = 'fr' }:
   ] : []
   // « Applications Android » reste visible en mode Simple comme en mode Avancé (Super admin).
   const accountItems = [
-    ...(isDriver ? [] : [{ label: t('Guide de l’Admin', 'Admin guide'), href: '/admin/guide', icon: BookOpen }]),
     { label: t('Mon compte', 'My account'), href: '/admin/mon-compte', icon: UserCircle },
     ...(userRole === 'SUPER_ADMIN' ? [{ label: t('Applications Android', 'Android apps'), href: '/admin/applications', icon: Smartphone }] : []),
   ]
@@ -172,10 +171,13 @@ export function AdminSidebar({ userRole, alerts, mode = 'avance', lang = 'fr' }:
         </div>
 
         <nav className="mt-6 flex-1 shrink-0 space-y-5 px-4">
-          <section className="space-y-3 border-b border-white/10 pb-4">
+          {!isDriver && (
+            <section className="space-y-1">
+              {renderItems([{ label: t('Guide de l’Admin', 'Admin guide'), href: '/admin/guide', icon: BookOpen }])}
+            </section>
+          )}
+          <section className="border-b border-white/10 pb-4">
             <AdminLangToggle lang={lang} />
-            {!isDriver && <AdminModeToggle mode={mode} lang={lang} />}
-            <AdminThemeToggle lang={lang} />
           </section>
 
           <section className="space-y-1">
@@ -237,6 +239,11 @@ export function AdminSidebar({ userRole, alerts, mode = 'avance', lang = 'fr' }:
         </nav>
 
         <div className="p-4 border-t border-white/10 space-y-2 mt-auto">
+          {/* Affichage et thème : réglages rares, en bas du menu */}
+          <div className="-mx-4 space-y-3 pb-2">
+            {!isDriver && <AdminModeToggle mode={mode} lang={lang} />}
+            <AdminThemeToggle lang={lang} />
+          </div>
           <AdminInstallButton />
           <Link href="/fr" onClick={closeMenu} className="flex items-center gap-3 px-4 py-3 text-white/60 hover:text-white transition-colors rounded-lg hover:bg-white/10">
             <Home className="w-5 h-5" />

@@ -1,7 +1,6 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { ChevronUp, HelpCircle, Sparkles } from 'lucide-react'
 import { freshNews, GUIDE_SEEN_EVENT, guideByKey, guideKeyForPath, guideSeenStorageKey, newsVersion } from '@/lib/admin-guides'
@@ -87,7 +86,6 @@ export function AdminPageGuide({ role, lang = 'fr' }: { role: string; lang?: 'fr
             </ul>
           </div>
         )}
-        {lang === 'en' && <p className="mb-2 rounded-md bg-white px-2 py-1 text-xs text-blue-800">This page guide is in French for now. The <Link href="/admin/guide" className="font-semibold underline">Admin guide</Link> is available in English.</p>}
         <p className="text-blue-900">{guide.intro}</p>
         <div className="mt-3 grid gap-4 md:grid-cols-2">
           {guide.sections.map((section) => (

@@ -1028,7 +1028,7 @@ export default async function AdminDemandeDetailPage({ params, searchParams }: P
 
                   <div className="sm:col-span-2">
                     <dt className="text-gray-500">Message</dt>
-                    <dd className="mt-1 whitespace-pre-wrap text-gray-900">
+                    <dd translate="no" className="mt-1 whitespace-pre-wrap text-gray-900">
                       {quote.message || '—'}
                     </dd>
                   </div>
@@ -1477,7 +1477,7 @@ export default async function AdminDemandeDetailPage({ params, searchParams }: P
                 {customText ? (
                   <div className={`rounded-lg border p-4 ${beforeSending ? 'border-amber-200 bg-amber-50/60' : 'border-gray-200 bg-gray-50'}`}>
                     <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-700">{beforeSending ? 'Texte modifié par l’équipe · ne se met plus à jour tout seul' : 'Texte envoyé au client'}</p>
-                    <div className="max-h-72 overflow-y-auto whitespace-pre-wrap text-gray-800 print:max-h-none">{customText}</div>
+                    <div translate="no" className="max-h-72 overflow-y-auto whitespace-pre-wrap text-gray-800 print:max-h-none">{customText}</div>
                     {autoTextChanged && quote.status !== 'PERDU' && (
                       <form action={restoreAutoTextAction} className="mt-3 flex flex-wrap items-center gap-3 rounded-lg bg-white p-3 print:hidden">
                         <input type="hidden" name="quoteId" value={quote.id} />
@@ -1490,7 +1490,7 @@ export default async function AdminDemandeDetailPage({ params, searchParams }: P
                 ) : draft ? (
                   <div className="rounded-lg border border-blue-200 bg-blue-50 p-4">
                     <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-blue-900">Texte rédigé automatiquement · se met à jour à chaque modification de la fiche</p>
-                    <div className="max-h-72 overflow-y-auto whitespace-pre-wrap text-gray-800">{draft}</div>
+                    <div translate="no" className="max-h-72 overflow-y-auto whitespace-pre-wrap text-gray-800">{draft}</div>
                   </div>
                 ) : (
                   <p className="rounded-lg bg-amber-50 p-3 text-amber-900">Devis pas encore rédigé.</p>

@@ -13,6 +13,7 @@ import { getAdminAlerts } from '@/lib/admin-alerts'
 import { canAccessPath, getCurrentAdmin, isStaff } from '@/lib/admin-access'
 import { getAdminMode } from '@/lib/admin-mode'
 import { getAdminLang } from '@/lib/admin-lang'
+import { AdminTranslator } from '@/components/admin/AdminTranslator'
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   // Compte relu en base : un compte désactivé ou supprimé est déconnecté immédiatement.
@@ -31,7 +32,10 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const headerStats = isStaff(user.role) ? await getAdminHeaderStats() : null
 
   return (
-    <div lang={lang} className="flex min-h-screen bg-cream-light">
+    <div lang={lang} data-admin-i18n={lang === 'en' ? '' : undefined} className="flex min-h-screen bg-cream-light">
+      {/* Anglais : la page reste masquée jusqu’à la traduction de l’affichage (3 s au plus) */}
+      {lang === 'en' && <style>{`html:not(.admin-i18n-ready) [data-admin-i18n]{visibility:hidden;animation:admin-i18n-show 0s 3s forwards}@keyframes admin-i18n-show{to{visibility:visible}}`}</style>}
+      <AdminTranslator lang={lang} />
       <AdminSidebar userRole={userRole} alerts={alerts} mode={mode} lang={lang} />
       {/* pt-28 sur mobile pour laisser passer la barre du menu et celle des chiffres clés. Pas d’overflow ici : c’est la fenêtre qui défile, ce qui permet aux barres « sticky » de rester visibles. */}
       <main className="min-w-0 flex-1 w-full p-4 pt-28 short:pt-[4.5rem] md:pt-8 md:p-8">
