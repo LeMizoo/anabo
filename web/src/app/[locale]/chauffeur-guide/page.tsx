@@ -21,6 +21,7 @@ import { EscapeCard } from '@/components/marketing/EscapeCard'
 import { COMING_SOON_LABEL, isComingSoon } from '@/lib/coming-soon'
 import { testimonialTranslation, type TestimonialTranslations } from '@/lib/testimonial-translation'
 import { QuoteRow } from '@/components/ui/QuoteRow'
+import { TripadvisorLink } from '@/components/ui/TripadvisorLink'
 
 export const revalidate = 300
 
@@ -313,6 +314,7 @@ export default async function DriverGuidePage({ params }: Props) {
         <div className="container-custom">
           <h2 id="reviews-title" className="text-center text-[clamp(1.8rem,3.6vw,2.6rem)] font-light text-ink">{t.reviewsTitle}</h2>
           <p className="mt-3 text-center font-accent text-lg italic text-ink/70">{t.reviewsTagline}</p>
+          <p className="mt-2 text-center"><TripadvisorLink locale={locale} className="text-accent" /></p>
           {reviews.length > 0 && (
             <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
               {reviews.map((review) => (

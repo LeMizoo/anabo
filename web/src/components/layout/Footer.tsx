@@ -7,6 +7,8 @@ import { titleCase } from '@/lib/typography'
 import { BRAND_SLOGAN, SITE_NAME } from '@/lib/site'
 import { ThemeToggle } from '@/components/ui/ThemeToggle'
 import { LinkIcon } from '@/components/ui/LinkIcon'
+import { TripadvisorLink } from '@/components/ui/TripadvisorLink'
+import { vonjyWord } from '@/lib/tripadvisor'
 
 const navigation = [
   { key: 'home', href: '' },
@@ -82,8 +84,7 @@ export async function Footer({ settings }: { settings?: SiteSettings | null }) {
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
           
           {/* Slogan et description */}
-          {((footer?.showTagline !== false && tagline) ||
-            (footer?.showDescription !== false && description)) && <div className="lg:col-span-2 space-y-4">
+          <div className="lg:col-span-2 space-y-4">
             {footer?.showTagline !== false && tagline && (
               <p className="max-w-md text-lg leading-relaxed text-white/90 dark:text-gray-300">
                 {tagline}
@@ -95,7 +96,14 @@ export async function Footer({ settings }: { settings?: SiteSettings | null }) {
                 {description}
               </p>
             )}
-          </div>}
+
+            {/* Petit mot de Vonjy et ses avis Tripadvisor (18/12/2026), sur toutes les pages publiques */}
+            <figure className="max-w-md border-l-2 border-accent-light/60 pl-4">
+              <blockquote className="font-accent text-lg italic text-white/90 dark:text-gray-300">« {vonjyWord(locale).quote} »</blockquote>
+              <figcaption className="mt-1 text-xs uppercase tracking-wider text-white/60">— {driverName}</figcaption>
+              <TripadvisorLink locale={locale} className="mt-2 text-accent-light dark:text-gray-200" />
+            </figure>
+          </div>
 
           {/* Liens de navigation */}
           {footer?.showNavigation !== false && <div>

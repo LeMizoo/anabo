@@ -21,6 +21,16 @@ export const PUBLIC_NEWS_EVENT = 'anabo-public-news'
 
 export const PUBLIC_NEWS: PublicNewsItem[] = [
   {
+    id: 'avis-tripadvisor',
+    date: '2026-12-18',
+    href: '/chauffeur-guide#avis-voyageurs',
+    text: {
+      fr: { title: 'Invités au départ, amis à la fin !', body: 'Les avis de mes voyageurs sur Tripadvisor sont maintenant à un clic, en bas de chaque page.', link: 'Voir les avis' },
+      en: { title: 'Guests at the start, friends at the end!', body: 'My travellers’ reviews on Tripadvisor are now one click away, at the bottom of every page.', link: 'See the reviews' },
+      it: { title: 'Ospiti alla partenza, amici all’arrivo!', body: 'Le recensioni dei miei viaggiatori su Tripadvisor sono ora a un clic, in fondo a ogni pagina.', link: 'Vedere le recensioni' },
+    },
+  },
+  {
     id: 'voyage-sur-mesure-combiner',
     date: '2026-12-18',
     href: '/tour-ideas',

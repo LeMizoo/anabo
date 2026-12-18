@@ -8,6 +8,7 @@ import { allowCategory, useConsent } from '@/lib/consent'
 import { brandTextColor, titleCase, titleSizeClass } from '@/lib/typography'
 import type { BrandTextColor } from '@/lib/types'
 import { AccentTitle } from '@/components/ui/AccentTitle'
+import { TRIPADVISOR_URL } from '@/lib/tripadvisor'
 
 const JOTFORM_WIDGET_ID =
   '01a1ca2cc4b070008c5f6a0c0746e3ba68b6'
@@ -43,7 +44,6 @@ const TEXTS: Record<
 }
 
 // Page Tripadvisor (facultative) : lien de secours quand le widget ne peut pas s'afficher
-const TRIPADVISOR_URL = process.env.NEXT_PUBLIC_TRIPADVISOR_URL || ''
 
 type Props = {
   title?: string
