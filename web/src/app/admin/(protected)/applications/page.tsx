@@ -69,7 +69,7 @@ export default async function AndroidAppsPage() {
           <li>Ouvrez le fichier téléchargé. Android demande d’autoriser l’installation depuis le navigateur : acceptez pour cette fois.</li>
           <li>Touchez <strong>Installer</strong>. L’icône apparaît avec les autres applications.</li>
         </ol>
-        <p className="mt-3 text-xs text-gray-500">L’application Admin demande de se connecter comme sur le site. Les notifications de l’Admin s’activent depuis « Mon compte », comme dans Chrome.</p>
+        <p className="mt-3 text-xs text-gray-500">L’application Admin demande de se connecter comme sur le site. Les notifications de l’Admin s’activent depuis la cloche, comme dans Chrome.</p>
       </div>
     </div>
   )

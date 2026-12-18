@@ -23,6 +23,7 @@ const GUIDES: Record<string, AdminGuide> = {
     title: 'Tableau de bord',
     intro: 'Vue d’ensemble de l’activité : ce qui demande votre attention aujourd’hui et les chiffres des derniers mois.',
     news: { date: '2026-12-18', items: [
+      'Guide de l’Admin : nouveau groupe « Premiers pas » en tête, pour un nouvel utilisateur (mot de passe, langue et affichage, notifications, installation sur le téléphone, première demande).',
       'Menu en groupes : « Au quotidien » (tableau de bord, demandes de devis, à valider, planning, clients, témoignages), « Gestion de l’activité » (parc et chauffeurs, comptabilité, paiement et acompte, promotions), « Compte et accès » (mon compte, utilisateurs, applications). « Outils externes » est replié : un clic l’ouvre.',
       'Menu réorganisé : « Guide de l’Admin » tout en haut, puis la langue ; « Affichage » (Simple / Avancé) et « Thème » sont maintenant en bas du menu.',
       'Admin en deux langues : en haut du menu, « Langue » : Français ou English (mémorisé sur l’appareil). Toute l’Admin passe en anglais. Les e-mails et documents des clients restent dans la langue du client.',
@@ -400,11 +401,11 @@ const GUIDES: Record<string, AdminGuide> = {
   },
   'mon-compte': {
     title: 'Mon compte',
-    intro: 'Vos informations de connexion et vos notifications.',
+    intro: 'Vos informations de connexion et votre mot de passe.',
     sections: [
       { heading: 'Ce que vous pouvez faire', items: [
         'Changer votre mot de passe.',
-        'Activer les notifications sur cet appareil pour recevoir les rappels (nouvelles demandes, devis à relancer, acomptes…).',
+        'Les notifications ne se règlent pas ici : ouvrez la cloche, puis « Activer les notifications sur cet appareil ».',
         'Installer l’Admin sur cet appareil : bouton « Installer sur l’appareil » en bas du menu.',
       ] },
     ],

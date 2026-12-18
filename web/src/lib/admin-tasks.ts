@@ -7,7 +7,7 @@ import type { AdminLang } from '@/lib/admin-lang-shared'
  */
 export type AdminTask = {
   id: string
-  group: 'demandes' | 'voyage' | 'site'
+  group: 'debut' | 'demandes' | 'voyage' | 'site'
   title: [string, string]
   steps: [string, string][]
   href: string
@@ -34,6 +34,29 @@ export const OPEN_TARGETS: Record<string, [string, string]> = {
 const open = (target: keyof typeof OPEN_TARGETS) => `/admin/demandes?ouvrir=${target}`
 
 export const ADMIN_TASKS: AdminTask[] = [
+  { id: 'mot-de-passe', group: 'debut', href: '/admin/mon-compte', title: ['1. Changer le mot de passe temporaire', '1. Change the temporary password'], steps: [
+    ['« Mon compte » : saisissez le mot de passe reçu par e-mail, puis le vôtre (10 caractères au moins).', '“My account”: enter the password received by email, then your own (at least 10 characters).'],
+    ['Ne le partagez avec personne : chaque membre de l’équipe a son propre compte.', 'Do not share it with anyone: each team member has their own account.'],
+  ] },
+  { id: 'langue', group: 'debut', href: '/admin/guide#langue', title: ['2. Choisir la langue et l’affichage', '2. Choose the language and display'], steps: [
+    ['En haut du menu, « Langue » : Français ou English. Les e-mails et documents des clients restent dans leur langue.', 'At the top of the menu, “Language”: Français or English. Client emails and documents stay in their language.'],
+    ['En bas du menu, « Affichage » : Simple (l’essentiel) ou Avancé (tout), et « Thème » : Clair, Sombre ou Auto.', 'At the bottom of the menu, “Display”: Simple (the essentials) or Advanced (everything), and “Theme”: Light, Dark or Auto.'],
+    ['Ces choix sont gardés sur chaque appareil.', 'These choices are remembered on each device.'],
+  ] },
+  { id: 'notifications', group: 'debut', href: '/admin/dashboard', title: ['3. Activer les notifications', '3. Turn on notifications'], steps: [
+    ['Ouvrez la cloche (en haut du menu ; sur téléphone, en haut de l’écran), puis « Activer les notifications sur cet appareil ».', 'Open the bell (at the top of the menu; on phone, at the top of the screen), then “Enable notifications on this device”.'],
+    ['Vous êtes prévenu des nouvelles demandes, des devis à relancer, des acomptes et des documents reçus.', 'You are alerted to new requests, quotes to follow up, deposits and documents received.'],
+    ['Sur iPhone : installez d’abord l’Admin sur l’écran d’accueil (étape 4).', 'On iPhone: first install the Admin on the home screen (step 4).'],
+  ] },
+  { id: 'installer', group: 'debut', href: '/admin/dashboard', title: ['4. Installer l’Admin sur le téléphone', '4. Install the Admin on the phone'], steps: [
+    ['En bas du menu, « Installer sur l’appareil » : l’Admin s’ouvre ensuite en un geste, en plein écran.', 'At the bottom of the menu, “Install on the device”: the Admin then opens in one tap, full screen.'],
+    ['Sur iPhone ou iPad (Safari) : bouton Partager, puis « Sur l’écran d’accueil ».', 'On iPhone or iPad (Safari): Share button, then “Add to Home Screen”.'],
+  ] },
+  { id: 'premiere-demande', group: 'debut', href: '/admin/a-valider', title: ['5. Traiter sa première demande', '5. Handle your first request'], steps: [
+    ['Ouvrez « À valider », puis la demande.', 'Open “To validate”, then the request.'],
+    ['Suivez la carte « Étape en cours » en haut de la fiche : elle dit quoi faire, avec un seul bouton.', 'Follow the “Current step” card at the top of the file: it says what to do, with a single button.'],
+    ['Besoin d’aide sur une page : « Afficher le guide », en haut de chaque page.', 'Need help on a page: “Show the guide”, at the top of each page.'],
+  ] },
   { id: 'nouvelle-demande', group: 'demandes', href: '/admin/a-valider', title: ['Traiter une nouvelle demande', 'Handle a new request'], steps: [
     ['Ouvrez « À valider » (ou la cloche) et cliquez sur la demande.', 'Open “To validate” (or the bell) and click the request.'],
     ['En haut de la fiche, la carte « Étape en cours » dit quoi faire et propose un seul bouton.', 'At the top of the file, the “Current step” card says what to do with a single button.'],
@@ -109,16 +132,10 @@ export const ADMIN_TASKS: AdminTask[] = [
   { id: 'utilisateurs', group: 'site', href: '/admin/utilisateurs', superOnly: true, title: ['Ajouter un utilisateur', 'Add a user'], steps: [
     ['Inviter, changer le rôle, désactiver un compte.', 'Invite, change the role, deactivate an account.'],
   ] },
-  { id: 'compte', group: 'site', href: '/admin/mon-compte', title: ['Mot de passe et notifications', 'Password and notifications'], steps: [
-    ['« Mon compte » : changer le mot de passe, activer les notifications sur l’appareil.', '“My account”: change the password, turn on notifications on the device.'],
-  ] },
-  { id: 'langue', group: 'site', href: '/admin/guide#langue', title: ['Changer la langue de l’Admin (FR / EN)', 'Change the Admin language (FR / EN)'], steps: [
-    ['En haut du menu, « Langue » : Français ou English, mémorisé sur l’appareil.', 'At the top of the menu, “Language”: Français or English, remembered on the device.'],
-    ['Les e-mails et documents des clients restent dans la langue du client.', 'Client emails and documents stay in the client’s language.'],
-  ] },
 ]
 
 export const TASK_GROUPS: Record<AdminTask['group'], [string, string]> = {
+  debut: ['Premiers pas', 'First steps'],
   demandes: ['Demandes et devis', 'Requests and quotes'],
   voyage: ['Paiements et voyages', 'Payments and trips'],
   site: ['Site et réglages', 'Site and settings'],
