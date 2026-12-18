@@ -49,6 +49,9 @@ const nextConfig = {
     return [
       { source: '/:locale(fr|en|it)/gallery', destination: '/:locale/madagascar#photos', permanent: true },
       { source: '/gallery', destination: '/fr/madagascar#photos', permanent: true },
+      // Ancienne galerie WordPress (« gallery-2 », signalée par Search Console le 18/12/2026)
+      { source: '/:locale(fr|en|it)/gallery-2', destination: '/:locale/madagascar#photos', permanent: true },
+      { source: '/gallery-2', destination: '/fr/madagascar#photos', permanent: true },
       // Anciennes archives WordPress (catégories, étiquettes, auteurs) encore connues de Google : vers l'accueil (18/12/2026).
       { source: '/:locale(fr|en|it)/:archive(category|tag|author)/:path*', destination: '/:locale', permanent: true },
       { source: '/:archive(category|tag|author)/:path*', destination: '/', permanent: true },
