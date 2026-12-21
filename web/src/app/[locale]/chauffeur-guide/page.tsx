@@ -17,6 +17,7 @@ import { CircuitSeasonMarks } from '@/components/ui/SeasonMark'
 import { JotformWidget } from '@/components/pages/JotformWidget'
 import { SITE_URL } from '@/lib/site'
 import { getCatalog } from '@/lib/content'
+import { getDriverProfile } from '@/lib/driver-profile'
 import { EscapeCard } from '@/components/marketing/EscapeCard'
 import { comingSoonLabel, isComingSoon } from '@/lib/coming-soon'
 import { QuoteRow } from '@/components/ui/QuoteRow'
@@ -28,111 +29,8 @@ type Props = { params: Promise<{ locale: string }> }
 
 /*
  * Profil de Vonjy, chauffeur-guide (à la manière des profils de guides privés).
- * Tous les faits viennent de la page À propos (Sanity) et de l'accueil : ne rien ajouter sans source.
+ * Textes dans Sanity (Profil du chauffeur-guide) ; faits tirés de la page À propos et de l'accueil : ne rien ajouter sans source.
  */
-/** Institut où Vonjy a été formé et certifié (précision de Vonjy du 16/12/2026). */
-const INTH_NAME = 'Institut National de Tourisme et d’Hôtellerie'
-const INTH_URL = 'https://inthmadagascar.com/'
-
-const COPY = {
-  fr: {
-    meta: 'Vonjy, chauffeur-guide malgache certifié depuis 2007 : circuits privés et sur mesure à Madagascar, avis de voyageurs, véhicules entretenus, entreprise locale.',
-    eyebrow: 'Votre chauffeur-guide à Madagascar',
-    title: 'Vonjy',
-    subtitle: 'Chauffeur-guide malgache certifié depuis 2007',
-    intro: 'Malgache, fier de mon pays et passionné de voyage, je suis guide et chauffeur-guide à Madagascar depuis 2007. Je propose des circuits privés et sur mesure, adaptés aux envies de chaque voyageur, qu’il s’agisse de photographie, de nature ou de culture. Toutes les images du site sont mes œuvres.',
-    facts: [
-      { icon: 'award', label: 'Depuis 2007', text: 'Formé et certifié par l’INTH (Institut National de Tourisme et d’Hôtellerie)', link: { text: INTH_NAME, href: INTH_URL } },
-      { icon: 'route', label: 'Expérience', text: 'Une solide expérience acquise auprès de différents tours opérateurs' },
-      { icon: 'languages', label: 'Langues', text: 'Mon équipe parle malgache, français, anglais et italien' },
-      { icon: 'badge', label: 'Entreprise locale', text: 'Une entreprise malgache : vous voyagez directement avec moi et mon équipe' },
-      { icon: 'shield', label: 'Agréé par l’État', text: 'Guide touristique national, agréé par l’État' },
-      { icon: 'key', label: 'Assuré', text: 'Je loue mon propre 4x4 Land Cruiser vintage, assuré à tous les niveaux' },
-    ],
-    reviewsSummary: (avg: string, count: number) => `${avg}/5 sur ${count} avis de voyageurs`,
-    whyTitle: 'Voyager avec une équipe locale',
-    why: [
-      { icon: 'map', title: 'Un itinéraire adapté', text: 'Je mise sur la souplesse, pour que vous puissiez découvrir l’île à votre rythme et profiter pleinement de chaque instant.' },
-      { icon: 'heart', title: 'Rencontres avec les habitants', text: 'Nos relations au sein des communautés facilitent vos échanges avec les habitants, dans le respect de l’harmonie locale.' },
-      { icon: 'users', title: 'Directement avec les gens d’ici', text: 'Nous travaillons directement avec des chauffeurs-guides qualifiés, des guides locaux, des hébergements familiaux autant que possible et de petites entreprises.' },
-      { icon: 'car', title: 'Véhicules bien entretenus', text: 'Nos voitures appartiennent à leurs propriétaires, qui les entretiennent régulièrement pour éviter toute panne pendant votre voyage.' },
-    ],
-    circuitsTitle: 'Mes circuits',
-    circuitsIntro: 'Chaque circuit s’adapte à vos dates et à vos envies ; on peut aussi les combiner.',
-    custom: 'Créer mon voyage sur mesure',
-    escapesTitle: 'Il vous reste quelques jours ?',
-    escapesIntro: 'Avant ou après un circuit, je vous propose aussi ces escapades au départ d’Antananarivo. Demandez-les simplement dans votre devis, seules ou ajoutées à votre voyage.',
-    reviewsTitle: 'Ce que disent mes voyageurs',
-    reviewsTagline: 'Invités au départ, amis à la fin !',
-    cta: 'Demander un devis',
-    about: 'Mon parcours en détail',
-  },
-  en: {
-    meta: 'Vonjy, certified Malagasy driver-guide since 2007: private, tailor-made tours in Madagascar, traveller reviews, well-maintained vehicles, local business.',
-    eyebrow: 'Your driver-guide in Madagascar',
-    title: 'Vonjy',
-    subtitle: 'Certified Malagasy driver-guide since 2007',
-    intro: 'Malagasy, proud of my country and passionate about travel, I have been a guide and driver-guide in Madagascar since 2007. I offer private, tailor-made tours suited to each traveller’s interests, whether photography, nature or culture. All the images on this site are my own work.',
-    facts: [
-      { icon: 'award', label: 'Since 2007', text: 'Trained and certified by the INTH (Institut National de Tourisme et d’Hôtellerie)', link: { text: INTH_NAME, href: INTH_URL } },
-      { icon: 'route', label: 'Experience', text: 'Solid experience gained with different tour operators' },
-      { icon: 'languages', label: 'Languages', text: 'My team speaks Malagasy, French, English and Italian' },
-      { icon: 'badge', label: 'Local business', text: 'A Malagasy company: you travel directly with my team and me' },
-      { icon: 'shield', label: 'State-approved', text: 'National tourist guide, approved by the State' },
-      { icon: 'key', label: 'Insured', text: 'I rent out my own vintage 4x4 Land Cruiser, insured at every level' },
-    ],
-    reviewsSummary: (avg: string, count: number) => `${avg}/5 from ${count} traveller reviews`,
-    whyTitle: 'Travel with a local team',
-    why: [
-      { icon: 'map', title: 'An itinerary made for you', text: 'I value flexibility, so that you can explore the island at your own pace and enjoy every moment.' },
-      { icon: 'heart', title: 'Meeting local people', text: 'Our relationships within communities make it easier for you to connect with local people, respecting local harmony.' },
-      { icon: 'users', title: 'Directly with people from here', text: 'We work directly with qualified driver-guides, local guides, family-run accommodation wherever possible and small businesses.' },
-      { icon: 'car', title: 'Well-maintained vehicles', text: 'Our cars belong to their owners, who service them regularly to prevent any breakdown during your trip.' },
-    ],
-    circuitsTitle: 'My tours',
-    circuitsIntro: 'Every tour adapts to your dates and wishes; they can also be combined.',
-    custom: 'Create my tailor-made trip',
-    escapesTitle: 'A few days to spare?',
-    escapesIntro: 'Before or after a tour, I also offer these short trips from Antananarivo. Simply ask for them in your quote, on their own or added to your trip.',
-    reviewsTitle: 'What my travellers say',
-    reviewsTagline: 'Guests at the start, friends at the end!',
-    cta: 'Request a quote',
-    about: 'My story in detail',
-  },
-  it: {
-    meta: 'Vonjy, autista-guida malgascio certificato dal 2007: circuiti privati e su misura in Madagascar, recensioni di viaggiatori, veicoli curati, impresa locale.',
-    eyebrow: 'Il vostro autista-guida in Madagascar',
-    title: 'Vonjy',
-    subtitle: 'Autista-guida malgascio certificato dal 2007',
-    intro: 'Malgascio, orgoglioso del mio paese e appassionato di viaggi, sono guida e autista-guida in Madagascar dal 2007. Propongo tour privati e su misura, adattati ai desideri di ogni viaggiatore, che si tratti di fotografia, natura o cultura. Tutte le immagini del sito sono opera mia.',
-    facts: [
-      { icon: 'award', label: 'Dal 2007', text: 'Formato e certificato dall’INTH (Institut National de Tourisme et d’Hôtellerie)', link: { text: INTH_NAME, href: INTH_URL } },
-      { icon: 'route', label: 'Esperienza', text: 'Una solida esperienza maturata con vari tour operator' },
-      { icon: 'languages', label: 'Lingue', text: 'Il mio team parla malgascio, francese, inglese e italiano' },
-      { icon: 'badge', label: 'Impresa locale', text: 'Un’impresa malgascia: viaggi direttamente con me e il mio team' },
-      { icon: 'shield', label: 'Riconosciuto dallo Stato', text: 'Guida turistica nazionale, riconosciuta dallo Stato' },
-      { icon: 'key', label: 'Assicurato', text: 'Noleggio il mio 4x4 Land Cruiser d’epoca, assicurato a tutti i livelli' },
-    ],
-    reviewsSummary: (avg: string, count: number) => `${avg}/5 su ${count} recensioni di viaggiatori`,
-    whyTitle: 'Viaggiare con un team locale',
-    why: [
-      { icon: 'map', title: 'Un itinerario su misura', text: 'Punto sulla flessibilità, perché possiate scoprire l’isola con i vostri tempi e godervi ogni momento.' },
-      { icon: 'heart', title: 'Incontri con gli abitanti', text: 'Il nostro rapporto con le comunità facilita i vostri scambi con gli abitanti, nel rispetto dell’armonia locale.' },
-      { icon: 'users', title: 'Direttamente con la gente del posto', text: 'Lavoriamo direttamente con autisti-guida qualificati, guide locali, alloggi familiari quando possibile e piccole imprese.' },
-      { icon: 'car', title: 'Veicoli ben curati', text: 'Le nostre auto appartengono ai loro proprietari, che le tagliandano regolarmente per evitare guasti durante il viaggio.' },
-    ],
-    circuitsTitle: 'I miei circuiti',
-    circuitsIntro: 'Ogni circuito si adatta alle vostre date e ai vostri desideri; si possono anche combinare.',
-    custom: 'Crea il mio viaggio su misura',
-    escapesTitle: 'Ti restano ancora alcuni giorni?',
-    escapesIntro: 'Prima o dopo un circuito vi propongo anche queste fughe in partenza da Antananarivo. Chiedetele semplicemente nel vostro preventivo, da sole o aggiunte al vostro viaggio.',
-    reviewsTitle: 'Cosa dicono i miei viaggiatori',
-    reviewsTagline: 'Ospiti alla partenza, amici all’arrivo!',
-    cta: 'Richiedete un preventivo',
-    about: 'Il mio percorso in dettaglio',
-  },
-}
-
 const ICONS = { award: Award, route: Route, languages: Languages, badge: BadgeCheck, map: MapPinned, heart: HeartHandshake, users: Users, car: Car, shield: ShieldCheck, key: KeyRound } as const
 const intlLocale = (locale: Locale) => (locale === 'en' ? 'en-GB' : locale === 'it' ? 'it-IT' : 'fr-FR')
 
@@ -141,8 +39,9 @@ type StudioReview = { _id: string; authorName: string; authorCountry?: string; c
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params
   if (!locales.includes(locale as Locale)) return {}
-  const t = COPY[locale as Locale]
-  const title = `${t.title}, ${t.subtitle.charAt(0).toLowerCase()}${t.subtitle.slice(1)}`
+  const t = await getDriverProfile(locale as Locale)
+  if (!t?.title) return {}
+  const title = t.subtitle ? `${t.title}, ${t.subtitle.charAt(0).toLowerCase()}${t.subtitle.slice(1)}` : t.title
   return { title, description: t.meta, alternates: pageAlternates(locale, '/chauffeur-guide'), openGraph: { title, description: t.meta, images: ['/sary/vonjy-accueil.jpeg'] } }
 }
 
@@ -151,7 +50,8 @@ export default async function DriverGuidePage({ params }: Props) {
   if (!locales.includes(raw as Locale)) notFound()
   const locale = raw as Locale
   setRequestLocale(locale)
-  const t = COPY[locale]
+  const t = await getDriverProfile(locale)
+  if (!t?.title) notFound()
 
   const [circuitsRaw, stats, clientReviews, studioReviews, catalog] = await Promise.all([
     sanityClient.fetch<Circuit[]>(circuitsQuery, { locale }, { next: { revalidate: 300 } }).catch(() => [] as Circuit[]),
@@ -199,29 +99,31 @@ export default async function DriverGuidePage({ params }: Props) {
                       <Star key={i} className={`h-4 w-4 ${i < Math.round(stats.average) ? 'fill-[#E9B949] text-[#E9B949]' : 'text-ink/20'}`} />
                     ))}
                   </span>
-                  {t.reviewsSummary(stats.average.toLocaleString(intlLocale(locale)), stats.count)}
+                  {(t.reviewsSummary || '{avg}/5 · {count}').replace('{avg}', stats.average.toLocaleString(intlLocale(locale))).replace('{count}', String(stats.count))}
                 </a>
               )}
               <p className="mt-5 max-w-xl leading-7 text-ink/75">{t.intro}</p>
               <dl className="mt-7 grid gap-3 sm:grid-cols-2">
-                {t.facts.map((fact) => {
-                  const Icon = ICONS[fact.icon as keyof typeof ICONS]
+                {(t.facts || []).map((fact) => {
+                  const Icon = ICONS[fact.icon as keyof typeof ICONS] || BadgeCheck
+                  const text = fact.text || ''
+                  const link = fact.linkText && fact.linkUrl && text.includes(fact.linkText) ? { text: fact.linkText, href: fact.linkUrl } : null
                   return (
-                    <div key={fact.label} className="flex gap-3 rounded-2xl border border-ink/10 bg-cream/50 p-4">
+                    <div key={fact._key} className="flex gap-3 rounded-2xl border border-ink/10 bg-cream/50 p-4">
                       <Icon className="mt-0.5 h-5 w-5 shrink-0 text-accent" aria-hidden="true" />
                       <div>
                         <dt className="text-xs font-semibold uppercase tracking-wider text-ink/55">{fact.label}</dt>
                         <dd className="mt-1 text-sm leading-5 text-ink">
-                          {fact.link && fact.text.includes(fact.link.text) ? (
+                          {link ? (
                             <>
-                              {fact.text.slice(0, fact.text.indexOf(fact.link.text))}
-                              <a href={fact.link.href} target="_blank" rel="noopener" className="underline decoration-ink/30 underline-offset-2 hover:text-accent hover:decoration-accent">
-                                {fact.link.text}
+                              {text.slice(0, text.indexOf(link.text))}
+                              <a href={link.href} target="_blank" rel="noopener" className="underline decoration-ink/30 underline-offset-2 hover:text-accent hover:decoration-accent">
+                                {link.text}
                               </a>
-                              {fact.text.slice(fact.text.indexOf(fact.link.text) + fact.link.text.length)}
+                              {text.slice(text.indexOf(link.text) + link.text.length)}
                             </>
                           ) : (
-                            fact.text
+                            text
                           )}
                         </dd>
                       </div>
@@ -244,10 +146,10 @@ export default async function DriverGuidePage({ params }: Props) {
       <section className="container-custom py-14 md:py-20" aria-labelledby="why-local">
         <h2 id="why-local" className="text-center text-[clamp(1.8rem,3.6vw,2.6rem)] font-light text-ink">{t.whyTitle}</h2>
         <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {t.why.map((item) => {
-            const Icon = ICONS[item.icon as keyof typeof ICONS]
+          {(t.why || []).map((item) => {
+            const Icon = ICONS[item.icon as keyof typeof ICONS] || BadgeCheck
             return (
-              <div key={item.title} className="rounded-[1.5rem] border border-ink/10 bg-white p-6">
+              <div key={item._key} className="rounded-[1.5rem] border border-ink/10 bg-white p-6">
                 <span className="flex h-11 w-11 items-center justify-center rounded-full bg-accent/10 text-accent">
                   <Icon className="h-5 w-5" aria-hidden="true" />
                 </span>

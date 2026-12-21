@@ -13,7 +13,7 @@ type Props = {
 
 export async function VonjyIntroduction({ locale, intro }: Props) {
   const t = await getTranslations('home')
-  // Textes et photo modifiables dans Sanity ; un champ vide garde le texte du site.
+  // Textes, points forts, lien du profil et photo modifiables dans Sanity (Paramètres du site > Accueil – Vonjy) ; un champ vide garde le texte du site.
   const texts = intro?.[locale] || {}
   const photoUrl = (intro?.photo?.asset?.url && getImageUrl(intro.photo.asset.url, 1200, 85)) || '/sary/vonjy-accueil.jpeg'
   const hotspot = intro?.photo?.asset?.url ? intro.photo.hotspot : undefined
@@ -42,7 +42,7 @@ export async function VonjyIntroduction({ locale, intro }: Props) {
             {texts.text || t('vonjyPresentationText')}
           </p>
           <ul className="mt-5 grid gap-2 sm:grid-cols-2">
-            {[t('localGuideHighlight'), t('allInOneHighlight')].map((highlight) => (
+            {[texts.highlight1?.trim() || t('localGuideHighlight'), texts.highlight2?.trim() || t('allInOneHighlight')].map((highlight) => (
               <li
                 key={highlight}
                 className="rounded-xl border border-ink/10 bg-cream/60 px-4 py-3 text-sm font-medium leading-6 text-ink"
@@ -52,7 +52,7 @@ export async function VonjyIntroduction({ locale, intro }: Props) {
             ))}
           </ul>
           <Link href={`/${locale}/chauffeur-guide`} className="mt-4 w-fit text-sm font-semibold text-accent underline underline-offset-4">
-            {{ fr: 'Voir mon profil de chauffeur-guide', en: 'See my driver-guide profile', it: 'Scoprite il mio profilo di autista-guida' }[locale]} →
+            {texts.profileLinkLabel || { fr: 'Voir mon profil de chauffeur-guide', en: 'See my driver-guide profile', it: 'Scoprite il mio profilo di autista-guida' }[locale]} →
           </Link>
           <div className="mt-7 flex flex-col items-stretch gap-3 sm:flex-row sm:flex-wrap sm:items-center">
             <ContactMeButtons locale={locale} />

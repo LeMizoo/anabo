@@ -14,9 +14,9 @@ export const siteSettingsQuery = `
     },
     homeIntro{
       photo{ asset->{url, metadata{dimensions}}, hotspot },
-      fr{heroBadge, eyebrow, title, text, linkLabel, photoAlt},
-      en{heroBadge, eyebrow, title, text, linkLabel, photoAlt},
-      it{heroBadge, eyebrow, title, text, linkLabel, photoAlt}
+      fr{heroBadge, eyebrow, title, text, linkLabel, photoAlt, highlight1, highlight2, profileLinkLabel},
+      en{heroBadge, eyebrow, title, text, linkLabel, photoAlt, highlight1, highlight2, profileLinkLabel},
+      it{heroBadge, eyebrow, title, text, linkLabel, photoAlt, highlight1, highlight2, profileLinkLabel}
     },
     typography {
       globalHeadingFont,
@@ -447,8 +447,8 @@ export const circuitsQuery = `
 export const homeIntroQuery = `
   *[_type == "siteSettings"][0].homeIntro{
     photo{ asset->{url, metadata{dimensions}}, hotspot },
-    fr{heroBadge, eyebrow, title, text, linkLabel, photoAlt},
-    en{heroBadge, eyebrow, title, text, linkLabel, photoAlt},
-    it{heroBadge, eyebrow, title, text, linkLabel, photoAlt}
+    fr{heroBadge, eyebrow, title, text, linkLabel, photoAlt, highlight1, highlight2, profileLinkLabel},
+    en{heroBadge, eyebrow, title, text, linkLabel, photoAlt, highlight1, highlight2, profileLinkLabel},
+    it{heroBadge, eyebrow, title, text, linkLabel, photoAlt, highlight1, highlight2, profileLinkLabel}
   }
 `

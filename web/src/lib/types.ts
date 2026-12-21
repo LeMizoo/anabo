@@ -13,6 +13,9 @@ export type HomeIntroTexts = {
   text?: string
   linkLabel?: string
   photoAlt?: string
+  highlight1?: string
+  highlight2?: string
+  profileLinkLabel?: string
 }
 
 /** Présentation de Vonjy (accueil), réglée dans Paramètres du site > Accueil – Vonjy. */

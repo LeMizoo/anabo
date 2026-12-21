@@ -8,6 +8,8 @@ import circuitTexts from './documents/circuitTexts'
 import mnpPark from './documents/mnpPark'
 import shortEscape from './documents/shortEscape'
 import place from './documents/place'
+import legalPage, { legalSection } from './documents/legalPage'
+import driverProfile from './documents/driverProfile'
 import { localizedString, localizedText } from './objects/localized'
 
 import seoFields from './objects/seoFields'
@@ -75,6 +77,9 @@ export const schemaTypes = [
   mnpPark,
   shortEscape,
   place,
+  legalPage,
+  legalSection,
+  driverProfile,
   localizedString,
   localizedText,
   discoverVideo,

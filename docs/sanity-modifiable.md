@@ -38,6 +38,7 @@
 - **Nouveau, onglet « Accueil – Vonjy »** :
   - badge du hero (« Local & experienced. »),
   - surtitre, titre, texte et bouton de la présentation de Vonjy,
+  - les deux petites cartes « Point fort – carte 1 / carte 2 » et le lien « Voir mon profil de chauffeur-guide » (21/12/2026),
   - photo de Vonjy avec son cadrage (point focal) et son texte alternatif.
 
   Un champ laissé vide garde le texte actuel. Il faut redéployer Studio une fois pour voir cet onglet.
@@ -58,11 +59,21 @@ Avant, ces contenus étaient écrits dans le code. Ils ont été importés tels 
 
 Il faut redéployer Studio une fois pour voir ces nouveaux types.
 
+### Pages juridiques (nouveau, 21/12/2026)
+Annulation et remboursement, Conditions de paiement, CGU, Confidentialité, Avertissement, Préférences cookies : un document par page et par langue (menu « Pages juridiques », puis la langue).
+- Titre, description Google, introduction, note de bas de page, objet de l'e-mail (annulation).
+- Sections en texte enrichi : gras, liens, listes à puces ou numérotées, « petit texte » pour les notes.
+- Par section : « Ajouter l'identité de l'entreprise » (liste automatique : raison sociale, adresse, NIF, STAT…), « Seulement si un acompte est demandé », présentation en carte ou en encadré doré, ancre (ex. `modification`).
+- Repères remplacés automatiquement : `{email}` (lien vers contact@anabo.mg), `{companyPhone}`, et les valeurs de l'Admin `{deposit}`, `{method}`, `{phone}`, `{holder}`. Ne pas les effacer.
+
+### Profil du chauffeur-guide (nouveau, 21/12/2026)
+Un seul document, un onglet par langue : description Google, surtitre, nom, sous-titre, présentation, points clés de la carte (icône, intitulé, texte, lien facultatif comme l'INTH), résumé des avis (`{avg}`, `{count}`), « Voyager avec une équipe locale », titres et phrases des circuits, escapades et avis, boutons. Les circuits, escapades et avis viennent de leurs propres rubriques. Ne rien ajouter sans source.
+
 ### Avis clients
 Nom, texte, photo, note. Les avis s'affichent tels que le client les a écrits : ils ne sont plus traduits (21/12/2026).
 
 ### Se repérer et chercher dans Studio (21/12/2026)
-- Menu de gauche rangé : Paramètres du site, Accueil, Pages des circuits, Autres pages (chacune par langue), Toutes les pages, Circuits (fiches, parcs, escapades, lieux, textes), Avis clients, Promotions.
+- Menu de gauche rangé : Paramètres du site, Accueil, Pages des circuits, Autres pages (chacune par langue), Toutes les pages, Circuits (fiches, parcs, escapades, lieux, textes), Profil du chauffeur-guide, Pages juridiques (par langue), Avis clients, Promotions.
 - Dans une page, au-dessus des blocs : **champ de recherche** (ex. « baobab », « Jour 3 ») ; un clic sur un résultat ouvre le bloc.
 - Barre de recherche du haut : cherche maintenant dans tout le contenu, pas seulement les titres.
 - Chaque bloc montre son nom, sa photo et la mention « masqué » s'il est caché ; « Add item » range les blocs par famille, avec une recherche.
@@ -83,8 +94,6 @@ C'est voulu : ce sont des données de gestion, pas du contenu.
 |---|---|---|
 | Menu de l'en-tête et du pied de page (liens, ordre, libellés), bouton « Demander un devis » | code + fichiers de traduction | Oui, facilement (priorité 1) |
 | Identité légale : raison sociale, NIF, STAT, adresse du siège | `lib/contact.ts` | Oui, facilement (priorité 1) |
-| Textes des pages juridiques : annulation, confidentialité, CGU, avertissement, paiement, cookies | `lib/legal-pages.ts`, `annulation/page.tsx` | Oui (prochaine étape : un type « Page juridique » avec les valeurs de l'Admin insérées) |
-| Textes du profil du chauffeur-guide (`/chauffeur-guide`) hors circuits et escapades | `chauffeur-guide/page.tsx` | Oui (prochaine étape) |
 | Nouveautés du site (carte « Nouveau » des visiteurs) | `lib/public-news.ts` | Non : journal des évolutions du site, tenu avec le code |
 | Boutons « Contactez-moi / Écrivez-moi », message WhatsApp pré-rempli, objet de l'e-mail | composant `ContactMeButtons` | Oui (priorité 2) |
 | Libellés des pages circuit : « Durée », « Étapes », « Formule : voyage privé avec chauffeur-guide », « Sur cette page »… | fichiers de traduction | Possible, mais peu utile |
@@ -106,7 +115,7 @@ Le principe est le même partout : chaque nouveau champ Sanity est **optionnel**
 1. **Fait (21/12/2026)** : saisons, groupes, « Bientôt », parcs MNP, escapades et lieux des circuits.
 2. Menu de l'en-tête et du pied de page, avec les liens juridiques.
 3. Identité légale : un seul endroit, repris dans les pages juridiques, le pied de page et les données de référencement.
-4. Pages juridiques en texte enrichi, dans les 3 langues.
+4. **Fait (21/12/2026)** : pages juridiques en texte enrichi, dans les 3 langues, et profil du chauffeur-guide.
 5. Boutons « Contactez-moi / Écrivez-moi » et message WhatsApp.
 6. Masquer les champs de police inutiles, ou les brancher.
 

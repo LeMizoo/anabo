@@ -11,13 +11,15 @@ import {
   SunIcon,
   TagIcon,
   TextIcon,
+  UserIcon,
+  DocumentTextIcon,
 } from '@sanity/icons'
 
 /**
  * Menu de Studio rangé par usage (21/12/2026). Les listes sont de simples filtres : aucun effet sur le site.
  * Paramètres du site et Textes des circuits s'ouvrent directement (un seul document chacun).
  */
-export const SINGLETONS = { siteSettings: '1cf9094f-5e48-42d8-83c7-e94336d75355', circuitTexts: 'circuitTexts' } as const
+export const SINGLETONS = { siteSettings: '1cf9094f-5e48-42d8-83c7-e94336d75355', circuitTexts: 'circuitTexts', driverProfile: 'driverProfile' } as const
 
 const LANGS = [
   { id: 'fr', title: 'Français' },
@@ -92,6 +94,35 @@ export const structure: StructureResolver = (S) => {
                 .child(S.document().schemaType('circuitTexts').documentId(SINGLETONS.circuitTexts).title('Textes des circuits')),
             ]),
         ),
+      S.listItem()
+        .id('driverProfile')
+        .title('Profil du chauffeur-guide')
+        .icon(UserIcon)
+        .child(S.document().schemaType('driverProfile').documentId(SINGLETONS.driverProfile).title('Profil du chauffeur-guide')),
+      S.listItem()
+        .id('legalPages')
+        .title('Pages juridiques (annulation, paiement, CGU…)')
+        .icon(DocumentTextIcon)
+        .child(
+          S.list()
+            .title('Pages juridiques')
+            .items(
+              LANGS.map((lang) =>
+                S.listItem()
+                  .id(`legal-${lang.id}`)
+                  .title(lang.title)
+                  .icon(EarthGlobeIcon)
+                  .child(
+                    S.documentTypeList('legalPage')
+                      .title(`Pages juridiques · ${lang.title}`)
+                      .filter('_type == "legalPage" && language == $lang')
+                      .params({ lang: lang.id })
+                      .defaultOrdering([{ field: 'key', direction: 'asc' }]),
+                  ),
+              ),
+            ),
+        ),
+      S.divider(),
       S.documentTypeListItem('testimonial').title('Avis clients').icon(CommentIcon),
       S.documentTypeListItem('promotion').title('Promotions (masquées si les offres sont désactivées)').icon(TagIcon),
     ])
