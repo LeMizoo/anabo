@@ -4,9 +4,11 @@ import { motion } from 'framer-motion'
 import type { Locale } from '@/lib/i18n'
 import { brandTextColor, titleCase, titleSizeClass, headingFont } from '@/lib/typography'
 import { AccentTitle } from '@/components/ui/AccentTitle'
+import { gridColumns } from '@/lib/columns'
 
 type Props = {
   block: {
+    settings?: { columns?: string }
     title?: string
     titleFont?: string
     titleColor?: 'navy' | 'gold' | 'charcoal' | 'white'
@@ -44,7 +46,7 @@ export function Features({ block, locale, globalHeadingFont, globalHeadingWeight
             {block.content}
           </p>
         )}
-        <div className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div className={`mt-8 grid gap-4 ${gridColumns(block.settings?.columns, 'md:grid-cols-2 lg:grid-cols-3')}`}>
           {features.map((f, i) => (
             <motion.div
               key={f._key}

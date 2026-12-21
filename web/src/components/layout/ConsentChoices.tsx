@@ -44,7 +44,8 @@ export function ConsentChoices({
         </div>
       </div>
 
-      {CONSENT_CATEGORIES.map((key) => {
+      {/* Avis Tripadvisor toujours chargés (choix du 21/12/2026) : plus de case pour eux. */}
+      {CONSENT_CATEGORIES.filter((key) => key !== 'reviews').map((key) => {
         const id = `consent-${key}${compact ? '-c' : ''}`
         return (
           <label

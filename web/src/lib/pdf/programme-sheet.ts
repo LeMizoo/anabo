@@ -1,4 +1,5 @@
-import { LEGAL_IDENTITY, OFFICIAL_CONTACT } from '@/lib/contact'
+import { OFFICIAL_CONTACT } from '@/lib/contact'
+import { getPdfFooter } from '@/lib/legal-identity'
 import { PdfWriter, MUTED } from '@/lib/pdf/pdf-writer'
 import { formatAmount } from '@/lib/payment-settings'
 import { calculateQuoteAmount } from '@/lib/quote-amount'
@@ -54,10 +55,6 @@ const COPY = {
   },
 } as const
 
-const FOOTER = [
-  `${LEGAL_IDENTITY.name} · ${LEGAL_IDENTITY.legalName} · NIF ${LEGAL_IDENTITY.nif} · STAT ${LEGAL_IDENTITY.stat}`,
-  `${LEGAL_IDENTITY.address} · WhatsApp ${OFFICIAL_CONTACT.whatsapp} · ${OFFICIAL_CONTACT.companyEmail} · roadtrip.anabo.mg`,
-]
 
 /** Lieux du parcours, chacun une fois, à partir des jours (« A – B »). */
 function routeOf(places: string[]) {
@@ -97,7 +94,7 @@ export async function buildProgrammePdf(ctx: QuoteDocumentContext, programme: Qu
   const money = (n: number, currency: string | null) => formatAmount(n, currency, intl)
 
   const title = programme.title || q.circuitTitle || t.doc
-  const w = await PdfWriter.create({ title: `${t.doc} – ${title}`, header: `${t.doc} · ${q.reference}`, footer: FOOTER })
+  const w = await PdfWriter.create({ title: `${t.doc} – ${title}`, header: `${t.doc} · ${q.reference}`, footer: await getPdfFooter() })
   const issued = new Intl.DateTimeFormat(intl, { dateStyle: 'long', timeZone: 'Indian/Antananarivo' }).format(new Date())
   w.title(title, `${t.preparedFor} ${q.firstName} · ${t.ref} ${q.reference} · ${t.issued} ${issued}`)
   if (programme.intro) w.text(programme.intro, { size: 10 })

@@ -10,12 +10,16 @@ import shortEscape from './documents/shortEscape'
 import place from './documents/place'
 import legalPage, { legalSection } from './documents/legalPage'
 import driverProfile from './documents/driverProfile'
+import menuLink from './objects/menuLink'
 import { localizedString, localizedText } from './objects/localized'
 
 import seoFields from './objects/seoFields'
 import blockSettings from './objects/blockSettings'
 
 import heroBlock from './objects/blocks/heroBlock'
+import vonjyIntroBlock from './objects/blocks/vonjyIntroBlock'
+import circuitOfYearBlock from './objects/blocks/circuitOfYearBlock'
+import homeFaqBlock from './objects/blocks/homeFaqBlock'
 import textMediaBlock from './objects/blocks/textMediaBlock'
 import galleryBlock from './objects/blocks/galleryBlock'
 import testimonialBlock from './objects/blocks/testimonialBlock'
@@ -41,6 +45,9 @@ import { withBlockMeta } from './blockMeta'
 
 const pageBlockTypes = [
   heroBlock,
+  vonjyIntroBlock,
+  circuitOfYearBlock,
+  homeFaqBlock,
   textMediaBlock,
   galleryBlock,
   testimonialBlock,
@@ -80,6 +87,7 @@ export const schemaTypes = [
   legalPage,
   legalSection,
   driverProfile,
+  menuLink,
   localizedString,
   localizedText,
   discoverVideo,

@@ -1,5 +1,6 @@
 import { sanityClient } from '@/lib/sanity'
-import { LEGAL_IDENTITY, OFFICIAL_CONTACT } from '@/lib/contact'
+import { OFFICIAL_CONTACT } from '@/lib/contact'
+import { getPdfFooter } from '@/lib/legal-identity'
 import { PdfWriter, MUTED } from '@/lib/pdf/pdf-writer'
 import { DAY_TITLE } from '@/lib/circuit-layout'
 import { getPublicCircuitDurations } from '@/lib/circuit-duration-actions'
@@ -67,10 +68,6 @@ const COPY = {
 } as const
 
 const INTL: Record<Lang, string> = { fr: 'fr-FR', en: 'en-GB', it: 'it-IT' }
-const FOOTER = [
-  `${LEGAL_IDENTITY.name} · ${LEGAL_IDENTITY.legalName} · NIF ${LEGAL_IDENTITY.nif} · STAT ${LEGAL_IDENTITY.stat}`,
-  `${LEGAL_IDENTITY.address} · WhatsApp ${OFFICIAL_CONTACT.whatsapp} · ${OFFICIAL_CONTACT.companyEmail} · roadtrip.anabo.mg`,
-]
 
 /** Première phrase utile d'un jour (étape, temps de route…), raccourcie pour tenir sur une ou deux lignes. */
 function dayLine(text: string | null) {
@@ -114,7 +111,7 @@ export async function buildCircuitSheetPdf(slug: string, locale: string): Promis
   const km = data.km ? `${new Intl.NumberFormat(INTL[lang], { useGrouping: 'always' }).format(data.km)} km` : null
   const pageUrl = `${SITE_URL}/${lang}/${slug}`
 
-  const w = await PdfWriter.create({ title: `${t.sheet} – ${title}`, header: t.sheet, footer: FOOTER })
+  const w = await PdfWriter.create({ title: `${t.sheet} – ${title}`, header: t.sheet, footer: await getPdfFooter() })
   w.title(title, `${t.private} · ${pageUrl.replace(/^https?:\/\//, '')}`)
   if (page.excerpt) w.text(page.excerpt, { size: 10, color: MUTED })
   if (isComingSoon(catalog, slug)) { w.gap(4); w.note(t.soon) }

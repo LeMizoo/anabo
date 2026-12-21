@@ -14,7 +14,7 @@ import { locales, type Locale } from '@/lib/i18n'
 import type { HomePage, HeroBlock, Circuit, HomeIntro } from '@/lib/types'
 import { titleCase, titleSizeClass } from '@/lib/typography'
 import { SITE_NAME, SITE_URL, SITE_DESCRIPTION } from '@/lib/site'
-import { LEGAL_IDENTITY } from '@/lib/contact'
+import { getLegalIdentity } from '@/lib/legal-identity'
 import { pageAlternates } from '@/lib/seo'
 import { AccentTitle } from '@/components/ui/AccentTitle'
 
@@ -100,7 +100,8 @@ export default async function HomePage({ params }: Props) {
 
   const siteUrl = SITE_URL
 
-  // Données structurées : l'agence de location de voiture avec chauffeur-guide.
+  // Données structurées : l'agence de location de voiture avec chauffeur-guide (identité : Paramètres du site > Identité légale).
+  const LEGAL_IDENTITY = await getLegalIdentity()
   const structuredData = {
     '@context': 'https://schema.org',
     '@type': 'TravelAgency',
@@ -143,11 +144,13 @@ export default async function HomePage({ params }: Props) {
           __html: JSON.stringify(structuredData).replace(/</g, '\\u003c'),
         }}
       />
-      <HomeHero hero={hero} settings={hero.settings} locale={locale} badge={homeIntro?.[locale]?.heroBadge} />
-      <VonjyIntroduction locale={locale} intro={homeIntro} />
-      {/* Circuit de l’année puis offres du moment (n’affichent rien s’ils ne sont pas configurés) */}
-      <CircuitOfYearSection locale={locale} />
-      <div className="pb-6"><PromotionsSection locale={locale} limit={3} /></div>
+      <HomeHero hero={hero} settings={hero.settings} locale={locale} badge={hero.badge || homeIntro?.[locale]?.heroBadge} />
+      {/* Présentation de Vonjy : bloc de la page Accueil s'il existe (placé où l'on veut), sinon l'ancien réglage des Paramètres du site. */}
+      {!otherModules.some((module) => module._type === 'vonjyIntroBlock') && <VonjyIntroduction locale={locale} intro={homeIntro} />}
+      {/* Circuit de l’année puis offres du moment (n’affichent rien s’ils ne sont pas configurés) :
+          à leur place fixe, sauf si la page Accueil a leur bloc (déplaçable dans Studio). */}
+      {!otherModules.some((module) => module._type === 'circuitOfYearBlock') && <CircuitOfYearSection locale={locale} />}
+      {!otherModules.some((module) => module._type === 'promotionsBlock') && <div className="pb-6"><PromotionsSection locale={locale} limit={3} /></div>}
 
       <PageRenderer
         modules={otherModules}
@@ -155,7 +158,8 @@ export default async function HomePage({ params }: Props) {
         locale={locale}
       />
 
-      <HomeFaqSection locale={locale} />
+      {/* Mini-FAQ et avis Tripadvisor : à leur place fixe, sauf si la page Accueil a leur bloc (déplaçable dans Studio). */}
+      {!otherModules.some((module) => module._type === 'homeFaqBlock') && <HomeFaqSection locale={locale} />}
 
       {!hasTripadvisorBlock && <JotformWidget />}
     </>

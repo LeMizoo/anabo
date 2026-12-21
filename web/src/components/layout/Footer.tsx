@@ -10,17 +10,8 @@ import { LinkIcon } from '@/components/ui/LinkIcon'
 import { TripadvisorLink } from '@/components/ui/TripadvisorLink'
 import { vonjyWord } from '@/lib/tripadvisor'
 import { offersEnabled } from '@/lib/marketing'
+import { resolveMenu } from '@/lib/menus'
 
-const navigation = [
-  { key: 'home', href: '' },
-  { key: 'madagascar', href: '/madagascar' },
-  { key: 'tourIdeas', href: '/tour-ideas' },
-  { key: 'promotions', href: '/promotions' },
-  { key: 'tripGuidelines', href: '/trip-guidelines' },
-  { key: 'aboutUs', href: '/about-us' },
-  { key: 'driverGuide', href: '/chauffeur-guide' },
-  { key: 'contact', href: '/contact' },
-]
 
 const socialIcons = {
   facebook: Facebook,
@@ -38,22 +29,16 @@ const facebookSocialLink = {
   url: 'https://www.facebook.com/share/1A4NiwiYN3/',
 }
 
-const legalLinks = [
-  { key: 'cancellation', href: '/annulation' },
-  { key: 'privacyPolicy', href: '/privacy-policy' },
-  { key: 'terms', href: '/terms' },
-  { key: 'disclaimer', href: '/disclaimer' },
-  { key: 'paymentTerms', href: '/payment-terms' },
-  { key: 'cookiePreferences', href: '/cookie-preferences' },
-] as const
 
 export async function Footer({ settings }: { settings?: SiteSettings | null }) {
-  const [t, nav, locale, showOffers] = await Promise.all([
+  const [t, locale, showOffers] = await Promise.all([
     getTranslations('footer'),
-    getTranslations('nav'),
     getLocale(),
     offersEnabled(),
   ])
+  // Menus de Sanity (Paramètres du site > Menus), sinon les menus d'origine.
+  const navigation = resolveMenu('footer', settings?.menus, locale, { showOffers })
+  const legalLinks = resolveMenu('legal', settings?.menus, locale, { showOffers })
   const companyEmail = settings?.contactEmail || OFFICIAL_CONTACT.companyEmail
   const phone = settings?.contactPhone || OFFICIAL_CONTACT.driverGuidePhone
   const whatsapp = settings?.whatsappNumber || OFFICIAL_CONTACT.whatsapp
@@ -114,17 +99,16 @@ export async function Footer({ settings }: { settings?: SiteSettings | null }) {
             </h2>
 
             <nav className="mt-4 flex flex-col gap-3">
-              {navigation.filter((item) => item.key !== 'promotions' || showOffers).map((item) => (
+              {navigation.map((item) => (
                 <Link
-                  key={item.key}
+                  key={item.href || 'home'}
                   href={`/${locale}${item.href}`}
                   className="inline-flex items-center gap-2 text-sm text-white/75 transition-colors hover:text-accent-light dark:text-gray-400 dark:hover:text-white"
                 >
                   <LinkIcon href={item.href || '/'} className="h-3.5 w-3.5 opacity-70" />
-                  {item.key === 'promotions' ? { fr: 'Promotions', en: 'Special offers', it: 'Promozioni' }[locale as 'fr' | 'en' | 'it'] || 'Promotions' : item.key === 'driverGuide' ? { fr: 'Votre chauffeur-guide', en: 'Your driver-guide', it: 'Il vostro autista-guida' }[locale as 'fr' | 'en' | 'it'] || 'Votre chauffeur-guide' : nav(item.key)}
+                  {item.label}
                 </Link>
               ))}
-              <Link href={`/${locale}/faq`} className="inline-flex items-center gap-2 text-sm text-white/75 transition-colors hover:text-accent-light dark:text-gray-400 dark:hover:text-white"><LinkIcon href="/faq" className="h-3.5 w-3.5 opacity-70" />{t('faq')}</Link>
             </nav>
           </div>}
 
@@ -193,14 +177,14 @@ export async function Footer({ settings }: { settings?: SiteSettings | null }) {
             className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-center text-xs leading-5 text-white/75 xl:flex-nowrap xl:whitespace-nowrap dark:text-gray-400"
           >
             {legalLinks.map((link, index) => (
-              <span key={link.key} className="inline-flex items-center gap-3">
+              <span key={link.href} className="inline-flex items-center gap-3">
                 {index > 0 && <span aria-hidden="true" className="text-white/35">·</span>}
                 <Link
                   href={`/${locale}${link.href}`}
                   className="inline-flex items-center gap-1.5 transition-colors hover:text-accent-light hover:underline"
                 >
                   <LinkIcon href={link.href} className="h-3 w-3 opacity-70" />
-                  {t(link.key)}
+                  {link.label}
                 </Link>
               </span>
             ))}

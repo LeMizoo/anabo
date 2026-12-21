@@ -35,13 +35,16 @@
   - bouton WhatsApp flottant.
 - Réseaux sociaux.
 - Vidéos « À découvrir » des pages circuits.
-- **Nouveau, onglet « Accueil – Vonjy »** :
-  - badge du hero (« Local & experienced. »),
-  - surtitre, titre, texte et bouton de la présentation de Vonjy,
-  - les deux petites cartes « Point fort – carte 1 / carte 2 » et le lien « Voir mon profil de chauffeur-guide » (21/12/2026),
-  - photo de Vonjy avec son cadrage (point focal) et son texte alternatif.
+- **Onglet « Menus »** (21/12/2026) : menu de l'en-tête, liens du pied de page et liens juridiques. Pages choisies dans une liste (aucun lien cassé possible), ordre par glisser-déposer, libellé facultatif par langue, « Masquer ce lien ». Une liste vide garde le menu d'origine ; « Promotions » reste caché tant que les offres sont désactivées.
+- **Onglet « Identité légale »** (21/12/2026) : nom commercial, raison sociale, activité, adresse, téléphone, e-mail, NIF, STAT, domaines, hébergeur. Repris dans les pages juridiques, le pied des devis, reçus et fiches PDF, et les données Google. Un champ vide garde la valeur d'origine ; ne changer qu'avec un document officiel.
+- L'ancien onglet « Accueil – Vonjy » est masqué depuis le 21/12/2026 : tout se modifie dans la page **Accueil** (voir ci-dessous).
 
-  Un champ laissé vide garde le texte actuel. Il faut redéployer Studio une fois pour voir cet onglet.
+### Page Accueil : présentation de Vonjy (21/12/2026)
+- Bloc **« Présentation de Vonjy »** dans les blocs de la page Accueil de chaque langue : photo (point focal) et texte alternatif, surtitre, titre, texte, « Point fort – carte 1 / carte 2 », lien vers le profil, bouton « À propos ». Il peut être déplacé ou masqué comme les autres blocs.
+- Badge « Local & experienced. » : champ **Badge (accueil)** du bloc Hero.
+- Blocs **« Circuit de l'année »** et **« Offres du moment »** : placés sous la présentation, ils se déplacent comme les autres blocs. Le circuit lui-même se choisit toujours dans Paramètres du site > Marketing ; les offres restent cachées tant que « Afficher les offres » est décoché.
+- **Nombre de colonnes** (1 à 4) dans « Réglages de la section » de chaque bloc : utilisé par les blocs en grille (points forts, engagements, cartes, galerie, avis en grille, offres). Sur téléphone : une colonne. Vide = disposition d'origine.
+- Un champ vide garde le texte d'origine du site.
 
 - **Onglet « Marketing » : « Afficher les offres et promotions »**, décoché depuis le 21/12/2026. Décoché, le site ne montre aucune offre (cartes, pastilles « Tarif spécial », page Promotions, lien du pied de page, sitemap) : il met en avant la qualité du service de Vonjy plutôt que la vente de circuits. Les promotions restent enregistrées.
 
@@ -92,8 +95,7 @@ C'est voulu : ce sont des données de gestion, pas du contenu.
 
 | Élément | Où c'est aujourd'hui | Peut passer dans Sanity ? |
 |---|---|---|
-| Menu de l'en-tête et du pied de page (liens, ordre, libellés), bouton « Demander un devis » | code + fichiers de traduction | Oui, facilement (priorité 1) |
-| Identité légale : raison sociale, NIF, STAT, adresse du siège | `lib/contact.ts` | Oui, facilement (priorité 1) |
+| Bouton « Demander un devis » de l'en-tête | code + fichiers de traduction | Possible, peu utile |
 | Nouveautés du site (carte « Nouveau » des visiteurs) | `lib/public-news.ts` | Non : journal des évolutions du site, tenu avec le code |
 | Boutons « Contactez-moi / Écrivez-moi », message WhatsApp pré-rempli, objet de l'e-mail | composant `ContactMeButtons` | Oui (priorité 2) |
 | Libellés des pages circuit : « Durée », « Étapes », « Formule : voyage privé avec chauffeur-guide », « Sur cette page »… | fichiers de traduction | Possible, mais peu utile |
@@ -113,8 +115,8 @@ Le principe est le même partout : chaque nouveau champ Sanity est **optionnel**
 
 1. **Fait** : présentation de Vonjy et badge de l'accueil.
 1. **Fait (21/12/2026)** : saisons, groupes, « Bientôt », parcs MNP, escapades et lieux des circuits.
-2. Menu de l'en-tête et du pied de page, avec les liens juridiques.
-3. Identité légale : un seul endroit, repris dans les pages juridiques, le pied de page et les données de référencement.
+2. **Fait (21/12/2026)** : menu de l'en-tête et du pied de page, avec les liens juridiques.
+3. **Fait (21/12/2026)** : identité légale à un seul endroit, reprise dans les pages juridiques, les PDF et les données de référencement.
 4. **Fait (21/12/2026)** : pages juridiques en texte enrichi, dans les 3 langues, et profil du chauffeur-guide.
 5. Boutons « Contactez-moi / Écrivez-moi » et message WhatsApp.
 6. Masquer les champs de police inutiles, ou les brancher.

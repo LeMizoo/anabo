@@ -46,6 +46,12 @@ export const siteSettingsQuery = `
     driverGuideEmail,
     showFloatingWhatsapp,
     address,
+    showOffers,
+    menus{
+      header[]{href, label, hidden},
+      footer[]{href, label, hidden},
+      legal[]{href, label, hidden}
+    },
     socialLinks[]{
       platform,
       url
@@ -79,6 +85,7 @@ const pageModulesProjection = `
     eyebrow,
     title,
     subtitle,
+    badge,
     titleFont,
     titleWeight,
     titleColor,
@@ -98,6 +105,17 @@ const pageModulesProjection = `
     alignment,
     ctaPrimary{ label, link },
     ctaSecondary{ label, link }
+  },
+  _type == "vonjyIntroBlock" => {
+    photo{ asset->{url, metadata{dimensions}}, hotspot },
+    photoAlt,
+    eyebrow,
+    title,
+    text,
+    highlight1,
+    highlight2,
+    profileLinkLabel,
+    linkLabel
   },
   _type == "textMediaBlock" => {
     title,

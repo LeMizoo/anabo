@@ -2,9 +2,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { useLocale, useTranslations } from 'next-intl'
-import { MessageSquareQuote } from 'lucide-react'
-import { allowCategory, useConsent } from '@/lib/consent'
+import { useLocale } from 'next-intl'
 import { brandTextColor, titleCase, titleSizeClass } from '@/lib/typography'
 import type { BrandTextColor } from '@/lib/types'
 import { AccentTitle } from '@/components/ui/AccentTitle'
@@ -65,14 +63,12 @@ export function JotformWidget({
 
   const containerRef = useRef<HTMLDivElement>(null)
 
-  const c = useTranslations('consent')
-  const { ready, consent } = useConsent()
-  const hasConsent = Boolean(consent?.reviews)
+  // Choix de Vonjy (21/12/2026) : le widget se charge pour tous les visiteurs, sans attendre l'accord cookies.
   const [loaded, setLoaded] = useState(false)
   const [failed, setFailed] = useState(false)
 
   useEffect(() => {
-    if (!hasConsent || !containerRef.current) return
+    if (!containerRef.current) return
 
     const container = containerRef.current
     const widgetContainer = container.querySelector(
@@ -116,11 +112,7 @@ export function JotformWidget({
       script.remove()
       widgetContainer.innerHTML = ''
     }
-  }, [hasConsent])
-
-  // Avant la lecture du choix (premier affichage) : rien, pour éviter un clignotement.
-  // Sans choix encore fait, la section reste visible avec le bouton « Afficher les avis ».
-  if (!ready) return null
+  }, [])
 
   const heading = (
         <h2
@@ -132,27 +124,6 @@ export function JotformWidget({
           <AccentTitle text={titleCase(title || t.title, locale)} />
         </h2>
   )
-
-  if (!hasConsent) {
-    return (
-      <section className="bg-white">
-        <div className="container-custom mx-auto max-w-6xl px-4">
-          {heading}
-          <div className="mx-auto flex max-w-xl flex-col items-center gap-3 rounded-3xl border border-ink/10 bg-cream-light px-6 py-8 text-center">
-            <MessageSquareQuote className="h-7 w-7 text-accent" aria-hidden="true" />
-            <p className="text-sm text-ink/70">{c('reviewsBlocked')}</p>
-            <button
-              type="button"
-              onClick={() => allowCategory('reviews')}
-              className="btn-accent"
-            >
-              {c('showReviews')}
-            </button>
-          </div>
-        </div>
-      </section>
-    )
-  }
 
   return (
     <section className="bg-white">

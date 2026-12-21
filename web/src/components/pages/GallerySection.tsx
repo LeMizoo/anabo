@@ -5,6 +5,7 @@ import type { Locale } from '@/lib/i18n'
 import type { GalleryBlock } from '@/lib/types'
 import { ImagePlaceholder } from './ImagePlaceholder'
 import { AccentTitle } from '@/components/ui/AccentTitle'
+import { masonryColumns } from '@/lib/columns'
 
 type Props = {
   block: GalleryBlock
@@ -30,7 +31,7 @@ export function GallerySection({ block, locale }: Props) {
           </h2>
         )}
         {images.length > 0 ? (
-          <div className="columns-1 gap-4 sm:columns-2 lg:columns-3">
+          <div className={`gap-4 ${masonryColumns(block.settings?.columns, 'columns-1 sm:columns-2 lg:columns-3')}`}>
             {images.map((image, index) => {
               const dims = image.asset?.metadata?.dimensions
               const width = dims?.width || 1200

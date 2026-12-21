@@ -4,9 +4,11 @@ import { motion } from 'framer-motion'
 import type { Locale } from '@/lib/i18n'
 import { brandTextColor, subtitleSizeClass, titleCase, titleSizeClass, headingFont } from '@/lib/typography'
 import { AccentTitle } from '@/components/ui/AccentTitle'
+import { gridColumns } from '@/lib/columns'
 
 type Props = {
   block: {
+    settings?: { columns?: string }
     title?: string
     titleFont?: string
     titleColor?: 'navy' | 'gold' | 'charcoal' | 'white'
@@ -60,7 +62,7 @@ export function CommitmentsSection({ block, locale, globalHeadingFont, globalHea
         </div>
 
         {/* Une carte par engagement, numérotée, à la manière des cartes de la charte */}
-        <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+        <div className={`grid gap-6 ${gridColumns(block.settings?.columns, 'md:grid-cols-2 xl:grid-cols-3')}`}>
           {block.sections?.map((section, index) => (
             <motion.article
               key={section._key}

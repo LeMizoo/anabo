@@ -19,6 +19,12 @@ export default {
       type: 'string',
       title: 'Sous-titre',
     },
+    {
+      name: 'badge',
+      type: 'string',
+      title: 'Badge (accueil)',
+      description: 'Petite étiquette du hero de l’accueil, ex. « Local & experienced. ». Vide = texte d’origine.',
+    },
     ...headingTypographyFields({ subtitle: true, textColors: ['gold', 'white'] }),
     {
       name: 'backgroundImage',

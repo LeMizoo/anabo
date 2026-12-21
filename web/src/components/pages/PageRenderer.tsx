@@ -24,6 +24,10 @@ import { CardsSection } from './CardsSection'
 import { VideoBlockSection } from './VideoBlockSection'
 import { getCatalog } from '@/lib/content'
 import { classicSlugs } from '@/lib/tour-groups'
+import { getActivePromotions } from '@/lib/marketing'
+import { VonjyIntroduction } from '@/components/home/VonjyIntroduction'
+import { CircuitOfYearSection } from '@/components/marketing/CircuitOfYearSection'
+import { HomeFaqSection } from '@/components/home/HomeFaqSection'
 
 type Props = {
   modules?: PageModule[] | null
@@ -64,6 +68,8 @@ function isNavigableModule(module: PageModule): module is PageModule & { title: 
 export async function PageRenderer({ modules, circuits = [], globalHeadingFont, globalHeadingWeight, locale, sectionLinks = false, heroContactButtons = false, heroQuoteButtons = false, sectionCta }: Props) {
   const catalog = await getCatalog()
   const sourceModules = Array.isArray(modules) ? modules : []
+  // Offres masquées ou aucune offre active : le bloc « Offres du moment » ne laisse pas de section vide.
+  const hasOffers = sourceModules.some((module) => module._type === 'promotionsBlock') && (await getActivePromotions(locale)).length > 0
   const safeModules = sourceModules.map((module, index) => {
     if (!sectionLinks || !('title' in module) || !module.title || module._type === 'heroBlock') return module
     const settings = module.settings || {}
@@ -101,6 +107,14 @@ export async function PageRenderer({ modules, circuits = [], globalHeadingFont, 
           switch (module._type) {
             case 'heroBlock':
               return <HeroSection block={module} locale={locale} contactButtons={heroContactButtons} quoteButtons={heroQuoteButtons} />
+            case 'vonjyIntroBlock': {
+              const { photo, ...texts } = module
+              return <VonjyIntroduction locale={locale} intro={{ photo, [locale]: texts }} />
+            }
+            case 'homeFaqBlock':
+              return <HomeFaqSection locale={locale} />
+            case 'circuitOfYearBlock':
+              return <CircuitOfYearSection locale={locale} />
             case 'textMediaBlock':
               return (
                 <TextMediaSection
@@ -135,7 +149,8 @@ export async function PageRenderer({ modules, circuits = [], globalHeadingFont, 
             case 'imageBlock':
               return <ImageBlockSection block={module} locale={locale} />
             case 'promotionsBlock':
-              return <PromotionsSection locale={locale} title={module.title} description={module.description} limit={module.limit} circuitSlug={module.circuitSlug} />
+              if (!hasOffers) return null
+              return <PromotionsSection locale={locale} title={module.title} description={module.description} limit={module.limit} circuitSlug={module.circuitSlug} columns={settings?.columns} />
             case 'videoBlock':
               return <VideoBlockSection block={module} locale={locale} />
             case 'imageMarqueeBlock':
@@ -161,8 +176,8 @@ export async function PageRenderer({ modules, circuits = [], globalHeadingFont, 
 
         if (!content) return null
 
-        // Le Hero gère son propre plein écran, on ne l'enveloppe pas
-        if (module._type === 'heroBlock') {
+        // Le Hero gère son propre plein écran et la présentation de Vonjy sa propre section : on ne les enveloppe pas
+        if (module._type === 'heroBlock' || module._type === 'vonjyIntroBlock' || module._type === 'circuitOfYearBlock' || module._type === 'homeFaqBlock') {
           return (
             <div
               key={index}

@@ -1,13 +1,13 @@
 import 'server-only'
 import type { Locale } from '@/lib/i18n'
-import { LEGAL_IDENTITY as ID } from '@/lib/contact'
+import { getLegalIdentity, type LegalIdentity } from '@/lib/legal-identity'
 import { sanityClient } from '@/lib/sanity'
 import { SANITY_TAG } from '@/lib/content'
 
 /**
  * Pages juridiques (confidentialité, CGU, avertissement, paiement, cookies, annulation) : textes dans Sanity
  * (menu « Pages juridiques », un document par page et par langue) depuis le 21/12/2026.
- * Restent dans le code : l'identité de l'entreprise (lib/contact.ts) et les réglages de paiement (Admin).
+ * Identité de l'entreprise : Paramètres du site > Identité légale (lib/legal-identity.ts) ; paiement : Admin.
  */
 
 /** Numéros affichés sans retour à la ligne au milieu. */
@@ -34,13 +34,15 @@ export type LegalPageContent = {
   sections: LegalSection[]
   updated?: string
   emailSubject?: string
+  /** Lignes « identité de l'entreprise », ajoutées aux sections qui la demandent. */
+  identity?: string[]
 }
 
 /** Valeurs lues dans Admin > Paiement et acompte, insérées dans les textes ({deposit}, {method}, {phone}, {holder}). */
 export type PaymentValues = { deposit: number; method: string; phone: string; holder: string | null }
 
 // Identité de l'entreprise, reprise sur les pages qui en ont besoin.
-const IDENTITY: Record<Locale, string[]> = {
+const identityLines = (ID: LegalIdentity): Record<Locale, string[]> => ({
   fr: [
     `Nom commercial : ${ID.name}`,
     `Raison sociale : ${ID.legalName}`,
@@ -80,7 +82,7 @@ const IDENTITY: Record<Locale, string[]> = {
     `Alias: ${ID.domainAlias}`,
     `Codice fiscale (NIF): ${ID.nif} · Numero statistico (STAT): ${ID.stat}`,
   ],
-}
+})
 
 
 const HOLDER = {
@@ -88,8 +90,6 @@ const HOLDER = {
   en: (h: string) => ` (account holder: ${h})`,
   it: (h: string) => ` (intestatario: ${h})`,
 }
-
-export const companyIdentity = (locale: Locale) => IDENTITY[locale]
 
 const legalPageQuery = `*[_type == "legalPage" && key == $key && language == $locale && !(_id in path("drafts.**"))][0]{
   title, description, intro, updated, emailSubject,
@@ -102,7 +102,10 @@ const legalPageQuery = `*[_type == "legalPage" && key == $key && language == $lo
  */
 export async function getLegalPage(key: LegalPageKey, locale: string, payment?: PaymentValues): Promise<LegalPageContent | null> {
   if (!['en', 'fr', 'it'].includes(locale)) return null
-  const page = await sanityClient.fetch<LegalPageContent | null>(legalPageQuery, { key, locale }, { next: { revalidate: 300, tags: [SANITY_TAG] } })
+  const [page, ID] = await Promise.all([
+    sanityClient.fetch<LegalPageContent | null>(legalPageQuery, { key, locale }, { next: { revalidate: 300, tags: [SANITY_TAG] } }),
+    getLegalIdentity(),
+  ])
   if (!page) return null
   const values: Record<string, string> = {
     '{companyPhone}': nbsp(ID.phone),
@@ -134,6 +137,7 @@ export async function getLegalPage(key: LegalPageKey, locale: string, payment?: 
 
   return {
     ...page,
+    identity: identityLines(ID)[locale as Locale],
     intro: page.intro && fill(page.intro).split('{email}').join(ID.email),
     sections: (page.sections || [])
       .filter((s) => s.showWhen !== 'deposit' || (payment?.deposit ?? 0) > 0)

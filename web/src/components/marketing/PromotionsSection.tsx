@@ -8,6 +8,7 @@ import { AccentTitle } from '@/components/ui/AccentTitle'
 import { fromSpecialPrice } from '@/lib/promo-pricing'
 import { formatAmount } from '@/lib/payment-settings'
 import { QuoteRow } from '@/components/ui/QuoteRow'
+import { gridColumns } from '@/lib/columns'
 
 const COPY = {
   fr: { title: 'Nos offres du moment', from: 'Tarif spécial dès', fromNote: (d: number) => `par véhicule, chauffeur-guide compris, pour ${d} jours (carburant en sus)`, cta: 'Demander un devis', until: 'Jusqu’au', all: 'Tous les circuits', empty: 'Aucune offre en cours pour le moment : écrivez-moi, je vous propose le meilleur tarif pour vos dates.', kinds: { special: 'Offre spéciale', discount: 'Réduction', package: 'Forfait', seasonal: 'Promotion saisonnière' }, note: 'Réduction appliquée par Vonjy dans votre devis personnalisé.', noteSpecial: 'Tarif spécial communiqué dans votre devis personnalisé.' },
@@ -83,8 +84,11 @@ export async function PromotionsSection({
   circuitSlug,
   showEmpty = false,
   full = false,
+  columns,
 }: {
   locale: Locale
+  /** Réglages de la section > Nombre de colonnes (bloc Offres du moment). */
+  columns?: string
   title?: string
   description?: string
   limit?: number
@@ -111,7 +115,7 @@ export async function PromotionsSection({
       {promotions.length === 0 ? (
         <p className="mx-auto max-w-xl rounded-2xl border border-dashed border-ink/15 bg-white p-6 text-center text-ink/70">{t.empty}</p>
       ) : (
-        <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+        <div className={`grid gap-8 ${gridColumns(columns, 'md:grid-cols-2 lg:grid-cols-3')}`}>
           {promotions.map((promotion) => <PromotionCard key={promotion.id} promotion={promotion} locale={locale} full={full} fromPrice={fromPrices.get(promotion.id)} />)}
         </div>
       )}

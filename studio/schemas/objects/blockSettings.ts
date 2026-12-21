@@ -56,6 +56,22 @@ export default {
       },
       initialValue: 'standard',
     },
+    {
+      name: 'columns',
+      type: 'string',
+      title: 'Nombre de colonnes (blocs en grille)',
+      description: 'Points forts, engagements, cartes, galerie, avis en grille, offres. Sur téléphone : toujours une colonne. Vide = disposition d’origine.',
+      options: {
+        list: [
+          { title: '1', value: '1' },
+          { title: '2', value: '2' },
+          { title: '3', value: '3' },
+          { title: '4', value: '4' },
+        ],
+        layout: 'radio',
+        direction: 'horizontal',
+      },
+    },
     { name: 'hidden', type: 'boolean', title: 'Masquer ce bloc (sans le supprimer)', initialValue: false },
   ],
 }

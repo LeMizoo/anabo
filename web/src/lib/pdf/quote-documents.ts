@@ -1,5 +1,6 @@
 import { prisma } from '@/lib/prisma'
-import { LEGAL_IDENTITY, OFFICIAL_CONTACT } from '@/lib/contact'
+import { OFFICIAL_CONTACT } from '@/lib/contact'
+import { getPdfFooter } from '@/lib/legal-identity'
 import { depositAmount, formatAmount, getPaymentSettings } from '@/lib/payment-settings'
 import { formatMgDate, formatTripDate } from '@/lib/datetime'
 import { SERVICE_TYPE_LABELS, effectiveServiceType } from '@/lib/commercial'
@@ -59,10 +60,6 @@ const COPY = {
   },
 }
 
-const FOOTER = [
-  `${LEGAL_IDENTITY.name} · ${LEGAL_IDENTITY.legalName} · NIF ${LEGAL_IDENTITY.nif} · STAT ${LEGAL_IDENTITY.stat}`,
-  `${LEGAL_IDENTITY.address} · WhatsApp ${OFFICIAL_CONTACT.whatsapp} · ${OFFICIAL_CONTACT.companyEmail} · roadtrip.anabo.mg`,
-]
 
 /** Tout ce qu'il faut pour fabriquer les documents d'une demande. */
 export async function loadQuoteDocumentContext(quoteId: string) {
@@ -119,7 +116,7 @@ export async function buildQuotePdf(ctx: QuoteDocumentContext) {
   const t = COPY[lang]
   const q = ctx.quote
   const money = (n: number) => formatAmount(n, q.quoteCurrency, intl(lang))
-  const w = await PdfWriter.create({ title: `${t.quote} ${q.reference}`, header: q.reference, footer: FOOTER })
+  const w = await PdfWriter.create({ title: `${t.quote} ${q.reference}`, header: q.reference, footer: await getPdfFooter() })
   w.title(t.quote, `${t.ref} ${q.reference} · ${t.issued} ${formatMgDate(q.quoteSentAt || new Date(), lang)}`)
   w.section(t.client)
   clientRows(w, ctx, lang)
@@ -190,7 +187,7 @@ export async function buildReceiptPdf(ctx: QuoteDocumentContext, paymentId: stri
   // Total payé jusqu'à ce paiement inclus (ordre chronologique)
   const index = ctx.active.findIndex((p) => p.id === payment.id)
   const paidToDate = index >= 0 ? ctx.active.slice(0, index + 1).filter((p) => p.currency === payment.currency).reduce((s, p) => s + p.amount, 0) + ctx.legacy : ctx.paid
-  const w = await PdfWriter.create({ title: `${t.receipt} ${payment.receiptNumber}`, header: payment.receiptNumber, footer: FOOTER })
+  const w = await PdfWriter.create({ title: `${t.receipt} ${payment.receiptNumber}`, header: payment.receiptNumber, footer: await getPdfFooter() })
   w.title(t.receipt, `${t.receiptNo} ${payment.receiptNumber} · ${t.issued} ${formatMgDate(payment.createdAt, lang)}`)
   w.amounts([[`${t.kinds[payment.kind] || t.kinds.AUTRE} · ${formatMgDate(payment.paidAt, lang)}`, money(payment.amount), 'accent']])
   w.section(t.receivedFrom)
@@ -227,7 +224,7 @@ export async function buildReservationPdf(ctx: QuoteDocumentContext) {
   const t = COPY[lang]
   const q = ctx.quote
   const money = (n: number) => formatAmount(n, q.quoteCurrency, intl(lang))
-  const w = await PdfWriter.create({ title: `${t.reservation} ${q.reference}`, header: q.reference, footer: FOOTER })
+  const w = await PdfWriter.create({ title: `${t.reservation} ${q.reference}`, header: q.reference, footer: await getPdfFooter() })
   w.title(t.reservation, `${t.ref} ${q.reference} · ${t.issued} ${formatMgDate(new Date(), lang)}`)
   w.note(`${t.confirmed} ${t.confirmedText}`, { size: 10 })
   w.section(t.client)

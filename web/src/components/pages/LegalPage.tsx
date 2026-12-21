@@ -1,6 +1,6 @@
 import { PortableText, type PortableTextComponents } from '@portabletext/react'
 import type { Locale } from '@/lib/i18n'
-import { companyIdentity, type LegalPageContent } from '@/lib/legal-pages'
+import type { LegalPageContent } from '@/lib/legal-pages'
 import { AccentTitle } from '@/components/ui/AccentTitle'
 
 /** Texte des sections (Sanity, Portable Text) : paragraphes, petites notes, listes, gras et liens. */
@@ -49,9 +49,9 @@ export function LegalPage({ content, locale }: { content: LegalPageContent; loca
             <section key={section._key} id={section.anchor || undefined} className="scroll-mt-28 rounded-2xl border border-ink/10 bg-white p-6 text-ink/70 dark:bg-gray-950">
               <h2 className="text-xl font-semibold text-ink">{section.title}</h2>
               <PortableText value={section.body as never} components={components} />
-              {section.companyIdentity ? (
+              {section.companyIdentity && content.identity?.length ? (
                 <ul className="mt-3 list-disc space-y-1 pl-5">
-                  {companyIdentity(locale).map((item) => <li key={item}>{item}</li>)}
+                  {content.identity.map((item) => <li key={item}>{item}</li>)}
                 </ul>
               ) : null}
             </section>

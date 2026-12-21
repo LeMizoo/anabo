@@ -51,7 +51,8 @@ export async function CardsSection({
   globalHeadingWeight,
 }: Props) {
   const catalog = await getCatalog()
-  const columns = columnClasses[block.columns || '3']
+  // Réglages de la section > Nombre de colonnes l'emporte sur l'ancien champ du bloc.
+  const columns = columnClasses[block.settings?.columns && block.settings.columns !== '1' ? block.settings.columns : block.columns || '3']
   const cardStyle = cardStyleClasses[block.cardStyle || 'shadow']
   const background = backgroundClasses[block.backgroundColor || 'white']
   const alignment = alignmentClasses[block.textAlignment || 'left']

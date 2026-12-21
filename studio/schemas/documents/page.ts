@@ -231,6 +231,9 @@ export default {
       title: 'Blocs de contenu',
       of: [
         { type: 'heroBlock' },
+        { type: 'vonjyIntroBlock' },
+        { type: 'circuitOfYearBlock' },
+        { type: 'homeFaqBlock' },
         { type: 'textMediaBlock' },
         { type: 'galleryBlock' },
         { type: 'testimonialBlock' },

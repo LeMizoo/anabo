@@ -39,7 +39,7 @@
     "vonjyPresentationText": "Chauffeur-guide certifié depuis 2007, je vous accompagne pour découvrir Madagascar et préparer un itinéraire adapté à votre façon de voyager.",
     "vonjyAboutLink": "Découvrir mon parcours",
     "localGuideHighlight": "Un chauffeur-guide local qui connaît parfaitement son pays.",
-    "allInOneHighlight": "Mon offre tout-en-un, à un prix très compétitif.",
+    "allInOneHighlight": "Un seul interlocuteur, du premier message au dernier kilomètre.",
     "faqTitle": "Questions fréquentes",
     "faqLink": "Voir toute la FAQ",
     "faqDriverGuideQuestion": "Pourquoi choisir une voiture privée avec chauffeur-guide pour découvrir Madagascar ?",
@@ -64,7 +64,7 @@
     "legal": "Informations légales"
   },
   "cookieBanner": {
-    "description": "Je n’utilise ni mesure d’audience ni publicité. Avec votre accord, le site peut afficher les avis Tripadvisor et les cartes d’itinéraire (Google Maps), et vous proposer l’installation et des pages hors ligne. Vous choisissez.",
+    "description": "Je n’utilise ni mesure d’audience ni publicité. Les avis Tripadvisor s’affichent pour tous (widget Jotform). Avec votre accord, le site peut aussi afficher les cartes d’itinéraire (Google Maps) et vous proposer l’installation et des pages hors ligne. Vous choisissez.",
     "learnMore": "En savoir plus",
     "reject": "Tout refuser",
     "accept": "Tout accepter"
@@ -118,9 +118,9 @@
     "necessaryLabel": "Cookies strictement nécessaires :",
     "necessaryDescription": "Ils sont indispensables au fonctionnement du site (par exemple, pour mémoriser votre choix de langue ou maintenir une session sécurisée My Way ou administrateur). Ils ne nécessitent pas votre consentement.",
     "thirdPartyLabel": "Contenus tiers (avis Tripadvisor, cartes Google Maps) :",
-    "thirdPartyDescription": "Si vous les acceptez, nous chargeons le widget Jotform qui affiche les avis de notre page Tripadvisor, et les cartes Google Maps des itinéraires. Ces services peuvent alors déposer leurs propres cookies. Sans votre accord, ils ne sont pas chargés. Nous n’utilisons aucun cookie de mesure d’audience ni de publicité, et le site ne demande jamais votre position.",
+    "thirdPartyDescription": "Les avis de notre page Tripadvisor s’affichent pour tous les visiteurs grâce au widget Jotform ; Jotform et Tripadvisor peuvent déposer leurs propres cookies. Les cartes Google Maps des itinéraires ne sont chargées qu’avec votre accord. Nous n’utilisons aucun cookie de mesure d’audience ni de publicité, et le site ne demande jamais votre position.",
     "manageChoices": "Comment gérer vos choix ?",
-    "manageChoicesDescription": "Lors de votre première visite, un bandeau vous permet de tout accepter, tout refuser ou personnaliser case par case (avis Tripadvisor, cartes d’itinéraire, proposition d’installation, pages hors ligne). Vous pouvez modifier votre choix à tout moment sur la page « Préférences de cookies » (lien en bas de chaque page).",
+    "manageChoicesDescription": "Lors de votre première visite, un bandeau vous permet de tout accepter, tout refuser ou personnaliser case par case (cartes d’itinéraire, proposition d’installation, pages hors ligne). Vous pouvez modifier votre choix à tout moment sur la page « Préférences de cookies » (lien en bas de chaque page).",
     "contact": "Contact",
     "contactDescription": "Pour toute question concernant notre utilisation des cookies, vous pouvez nous contacter à l'adresse : "
   },

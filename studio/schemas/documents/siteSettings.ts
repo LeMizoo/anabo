@@ -8,10 +8,11 @@ export default {
     { name: 'general', title: 'Général', default: true },
     { name: 'typography', title: 'Typographie' }, // 👈 Nouveau groupe
     { name: 'headerFooter', title: 'En-tête et pied de page' },
+    { name: 'menus', title: 'Menus' },
+    { name: 'legal', title: 'Identité légale' },
     { name: 'contact', title: 'Contact' },
     { name: 'social', title: 'Réseaux sociaux' },
     { name: 'discover', title: 'Vidéos « À découvrir »' },
-    { name: 'home', title: 'Accueil – Vonjy' },
     { name: 'marketing', title: 'Marketing' },
   ],
   fields: [
@@ -184,6 +185,40 @@ export default {
       ],
     },
     {
+      name: 'menus',
+      title: 'Menus du site',
+      type: 'object',
+      group: 'menus',
+      description: 'Ordre des liens : glisser-déposer. Une liste vide garde le menu d’origine. « Masquer » retire un lien sans le supprimer.',
+      fields: [
+        { name: 'header', type: 'array', title: 'Menu de l’en-tête', of: [{ type: 'menuLink' }] },
+        { name: 'footer', type: 'array', title: 'Liens du pied de page (colonne Navigation)', of: [{ type: 'menuLink' }] },
+        { name: 'legal', type: 'array', title: 'Liens juridiques (bas du pied de page)', of: [{ type: 'menuLink' }] },
+      ],
+    },
+    {
+      name: 'legalIdentity',
+      title: 'Identité légale de l’entreprise',
+      type: 'object',
+      group: 'legal',
+      description: 'Reprise dans les pages juridiques, les devis, reçus et fiches PDF, et les données Google. Un champ vide garde la valeur d’origine. Ne changer qu’avec un document officiel.',
+      fields: [
+        { name: 'name', type: 'string', title: 'Nom commercial' },
+        { name: 'legalName', type: 'string', title: 'Raison sociale / forme juridique' },
+        { name: 'activity', type: 'text', rows: 2, title: 'Activité' },
+        { name: 'commercialDescription', type: 'string', title: 'Descriptif commercial' },
+        { name: 'address', type: 'string', title: 'Adresse du siège' },
+        { name: 'phone', type: 'string', title: 'Téléphone / WhatsApp de l’entreprise' },
+        { name: 'email', type: 'string', title: 'E-mail de l’entreprise', validation: (Rule: any) => Rule.email() },
+        { name: 'nif', type: 'string', title: 'NIF' },
+        { name: 'stat', type: 'string', title: 'STAT' },
+        { name: 'mainDomain', type: 'url', title: 'Domaine principal' },
+        { name: 'website', type: 'url', title: 'Sous-domaine du site' },
+        { name: 'domainAlias', type: 'url', title: 'Alias' },
+        { name: 'host', type: 'string', title: 'Hébergeur du site' },
+      ],
+    },
+    {
       name: 'contactEmail',
       type: 'string',
       title: 'Email',
@@ -265,8 +300,9 @@ export default {
       name: 'homeIntro',
       type: 'object',
       title: 'Présentation de Vonjy (page d’accueil)',
-      description: 'Laisser un champ vide garde le texte actuel du site. La photo est aussi reprise partout où Vonjy est présenté.',
-      group: 'home',
+      // Masqué depuis le 21/12/2026 : se modifie dans la page Accueil (bloc « Présentation de Vonjy », badge dans le bloc Hero).
+      // Gardé comme texte de secours si le bloc est absent.
+      hidden: true,
       fields: [
         {
           name: 'photo',

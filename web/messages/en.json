@@ -39,7 +39,7 @@
     "vonjyPresentationText": "A certified driver-guide since 2007, I’ll help you discover Madagascar and plan an itinerary around the way you want to travel.",
     "vonjyAboutLink": "Meet me",
     "localGuideHighlight": "A local driver-guide who knows the country inside out.",
-    "allInOneHighlight": "My all-in-one offer, at a very competitive price.",
+    "allInOneHighlight": "One single contact, from your first message to the last kilometre.",
     "faqTitle": "Frequently asked questions",
     "faqLink": "View the full FAQ",
     "faqDriverGuideQuestion": "Why is a private car with a driver-guide a good choice for discovering Madagascar?",
@@ -64,7 +64,7 @@
     "legal": "Legal information"
   },
   "cookieBanner": {
-    "description": "I use no analytics and no advertising. With your consent, the site can show Tripadvisor reviews and route maps (Google Maps), and offer installation and offline pages. You choose.",
+    "description": "I use no analytics and no advertising. Tripadvisor reviews are shown to everyone (Jotform widget). With your consent, the site can also show route maps (Google Maps) and offer installation and offline pages. You choose.",
     "learnMore": "Learn more",
     "reject": "Reject all",
     "accept": "Accept all"
@@ -118,9 +118,9 @@
     "necessaryLabel": "Strictly necessary cookies:",
     "necessaryDescription": "These are essential for the website to work (for example, to remember your language choice or maintain a secure My Way or administrator session). They do not require your consent.",
     "thirdPartyLabel": "Third-party content (Tripadvisor reviews, Google Maps):",
-    "thirdPartyDescription": "If you accept them, we load the Jotform widget that shows the reviews from our Tripadvisor page, and the Google Maps route maps. These services may then set their own cookies. Without your consent, they are not loaded. We use no analytics or advertising cookies, and the site never asks for your location.",
+    "thirdPartyDescription": "The reviews from our Tripadvisor page are shown to all visitors through the Jotform widget; Jotform and Tripadvisor may set their own cookies. The Google Maps route maps are only loaded with your consent. We use no analytics or advertising cookies, and the site never asks for your location.",
     "manageChoices": "How can I manage my choices?",
-    "manageChoicesDescription": "On your first visit, a banner lets you accept all, reject all or customise box by box (Tripadvisor reviews, route maps, installation offer, offline pages). You can change your choice at any time on the “Cookie Preferences” page (link at the bottom of every page).",
+    "manageChoicesDescription": "On your first visit, a banner lets you accept all, reject all or customise box by box (route maps, installation offer, offline pages). You can change your choice at any time on the “Cookie Preferences” page (link at the bottom of every page).",
     "contact": "Contact",
     "contactDescription": "If you have questions about our use of cookies, contact us at: "
   },

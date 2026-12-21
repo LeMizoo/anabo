@@ -13,14 +13,8 @@ import { BRAND_SLOGAN, SITE_NAME } from '@/lib/site'
 import { LinkIcon } from '@/components/ui/LinkIcon'
 import { SeasonSwitcher } from '@/components/layout/SeasonSwitcher'
 import { QuoteRow } from '@/components/ui/QuoteRow'
+import { resolveMenu } from '@/lib/menus'
 
-const navigation = [
-  { key: 'madagascar', href: '/madagascar' },
-  { key: 'tourIdeas', href: '/tour-ideas' },
-  { key: 'tripGuidelines', href: '/trip-guidelines' },
-  { key: 'aboutUs', href: '/about-us' },
-  { key: 'contact', href: '/contact' },
-]
 
 const locales = [
   { code: 'en', name: 'English', flagClass: 'fi fi-gb' },
@@ -59,6 +53,9 @@ export function Header({ settings }: { settings?: SiteSettings | null }) {
 
   const currentLocale = pathname.split('/')[1] || 'en'
   const getHref = (path: string) => `/${currentLocale}${path}`
+  // Menu de Sanity (Paramètres du site > Menus), sinon le menu d'origine.
+  const navigation = resolveMenu('header', settings?.menus, currentLocale, { showOffers: settings?.showOffers === true })
+  const isActive = (path: string) => (path ? pathname.startsWith(getHref(path)) : pathname === getHref(''))
 
   const changeLocale = (locale: string) => {
     const segments = pathname.split('/')
@@ -172,10 +169,10 @@ export function Header({ settings }: { settings?: SiteSettings | null }) {
             <nav className="hidden min-w-0 flex-1 items-center justify-center gap-0.5 px-2 lg:flex">
               {navigation.map((item) => {
                 const href = getHref(item.href)
-                const active = pathname.startsWith(href)
+                const active = isActive(item.href)
                 return (
                   <Link
-                    key={item.key}
+                    key={item.href || 'home'}
                     href={href}
                     aria-current={active ? 'page' : undefined}
                     className={cn(
@@ -189,8 +186,8 @@ export function Header({ settings }: { settings?: SiteSettings | null }) {
                           : 'text-ink/80 hover:text-accent dark:text-gray-300 dark:hover:text-primary-400',
                     )}
                   >
-                    <LinkIcon href={item.href} className="h-3.5 w-3.5 opacity-70" />
-                    {t(item.key)}
+                    <LinkIcon href={item.href || '/'} className="h-3.5 w-3.5 opacity-70" />
+                    {item.label}
                     <span
                       aria-hidden="true"
                       className={cn(
@@ -254,10 +251,10 @@ export function Header({ settings }: { settings?: SiteSettings | null }) {
               <nav className="flex flex-col gap-1">
                 {navigation.map((item) => {
                   const href = getHref(item.href)
-                  const active = pathname.startsWith(href)
+                  const active = isActive(item.href)
                   return (
                     <Link
-                      key={item.key}
+                      key={item.href || 'home'}
                       href={href}
                       aria-current={active ? 'page' : undefined}
                       onClick={() => setMobileOpen(false)}
@@ -268,8 +265,8 @@ export function Header({ settings }: { settings?: SiteSettings | null }) {
                           : 'text-ink hover:bg-ink/5 active:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800',
                       )}
                     >
-                      <LinkIcon href={item.href} className="opacity-70" />
-                      {t(item.key)}
+                      <LinkIcon href={item.href || '/'} className="opacity-70" />
+                      {item.label}
                     </Link>
                   )
                 })}

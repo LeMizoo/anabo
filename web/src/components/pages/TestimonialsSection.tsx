@@ -11,6 +11,7 @@ import type { Locale } from '@/lib/i18n'
 import type { SanityImage } from '@/lib/types'
 import { ImagePlaceholder } from './ImagePlaceholder'
 import { AccentTitle } from '@/components/ui/AccentTitle'
+import { gridColumns } from '@/lib/columns'
 
 type Testimonial = {
   _id: string
@@ -24,6 +25,7 @@ type Testimonial = {
 
 type Props = {
   block: {
+    settings?: { columns?: string }
     title?: string
     titleFont?: string
     titleWeight?: string
@@ -119,7 +121,7 @@ export function TestimonialsSection({ block, locale }: Props) {
           >
             <AccentTitle text={titleCase(block.title || translate('title'), locale)} />
           </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className={`grid gap-4 ${gridColumns(block.settings?.columns, 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3')}`}>
             {testimonials.map((t) => (
               <div key={t._id} className="flex h-full flex-col rounded-[2rem] border border-ink/10 bg-white p-6 shadow-[0_24px_50px_-36px_rgba(19,48,42,0.5)] transition-all duration-300 hover:-translate-y-1 sm:p-8">
                 {renderTestimonialImage(t)}

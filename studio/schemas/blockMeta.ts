@@ -18,6 +18,7 @@ import {
   ThLargeIcon,
   ThListIcon,
   UlistIcon,
+  UserIcon,
 } from '@sanity/icons'
 
 /**
@@ -48,6 +49,8 @@ type Meta = {
 
 export const BLOCK_META: Record<string, Meta> = {
   heroBlock: { title: 'Bannière (Hero)', icon: InlineElementIcon, group: 'top', media: 'backgroundImage', textField: 'subtitle' },
+  circuitOfYearBlock: { title: 'Circuit de l’année', icon: StarIcon, group: 'text' },
+  vonjyIntroBlock: { title: 'Présentation de Vonjy', icon: UserIcon, group: 'text', media: 'photo', textField: 'text' },
   headingBlock: { title: 'Titre et sous-titre', icon: TextIcon, group: 'top', textField: 'subtitle' },
   textMediaBlock: { title: 'Texte + photo', icon: DocumentTextIcon, group: 'text', media: 'image', textField: 'content' },
   alternatingBlock: { title: 'Texte + photos (alterné)', icon: MasterDetailIcon, group: 'text', media: 'image', textField: 'content' },
@@ -62,6 +65,7 @@ export const BLOCK_META: Record<string, Meta> = {
   videoBlock: { title: 'Vidéo', icon: PlayIcon, group: 'media', media: 'poster', textField: 'description' },
   testimonialBlock: { title: 'Avis clients', icon: CommentIcon, group: 'reviews' },
   tripadvisorBlock: { title: 'Avis Tripadvisor', icon: StarIcon, group: 'reviews' },
+  homeFaqBlock: { title: 'Mini-FAQ (3 questions)', icon: HelpCircleIcon, group: 'reviews' },
   faqBlock: { title: 'Questions fréquentes (FAQ)', icon: HelpCircleIcon, group: 'reviews', textField: 'items.0.question' },
   ctaBlock: { title: 'Appel à l’action (bouton)', icon: BlockContentIcon, group: 'contact', textField: 'description' },
   contactFormBlock: { title: 'Formulaire de contact', icon: EnvelopeIcon, group: 'contact', textField: 'description' },

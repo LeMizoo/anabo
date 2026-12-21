@@ -28,6 +28,9 @@ export type HomeIntro = {
 
 export interface SiteSettings {
   _id: string
+  /** Menus de l'en-tête et du pied de page (Paramètres du site > Menus). */
+  menus?: import('./menus').MenusSettings
+  showOffers?: boolean
   homeIntro?: HomeIntro
   logo?: SanityImage
   siteName?: string
@@ -119,6 +122,8 @@ export interface BlockSettings {
   background?: 'white' | 'cream' | 'navy'
   spacing?: 'sm' | 'md' | 'lg'
   contentWidth?: 'standard' | 'wide' | 'full'
+  /** Nombre de colonnes des blocs en grille (vide = disposition d'origine). */
+  columns?: '1' | '2' | '3' | '4'
   hidden?: boolean
 }
 
@@ -250,6 +255,8 @@ export interface CommitmentsBlock {
 export interface HeroBlock {
   _type: 'heroBlock'
   title: string
+  /** Badge du hero de l'accueil (« Local & experienced. »). */
+  badge?: string
   eyebrow?: string
   subtitle?: string
   titleFont?: string
@@ -479,8 +486,25 @@ export interface TripadvisorBlock {
 }
 
 // PageModule complet
+/** Bloc « Présentation de Vonjy » de la page Accueil. */
+export type VonjyIntroBlock = HomeIntroTexts & {
+  _type: 'vonjyIntroBlock'
+  _key?: string
+  photo?: HomeIntro['photo']
+  settings?: BlockSettings
+}
+
+/** Bloc « Circuit de l'année » : sa place dans la page (le circuit se règle dans Paramètres du site > Marketing). */
+export type CircuitOfYearBlock = { _type: 'circuitOfYearBlock'; _key?: string; settings?: BlockSettings }
+
+/** Bloc « Mini-FAQ de l'accueil » : sa place dans la page. */
+export type HomeFaqBlock = { _type: 'homeFaqBlock'; _key?: string; settings?: BlockSettings }
+
 export type PageModule =
   | HeroBlock
+  | HomeFaqBlock
+  | VonjyIntroBlock
+  | CircuitOfYearBlock
   | TextMediaBlock
   | CtaBlock
   | ContactFormBlock
