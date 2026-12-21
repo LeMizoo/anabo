@@ -19,6 +19,7 @@ import { OFFICIAL_CONTACT } from '@/lib/contact'
 import { locales, type Locale } from '@/lib/i18n'
 import { sanityClient } from '@/lib/sanity'
 import { siteSettingsQuery } from '@/lib/queries'
+import { getCatalog } from '@/lib/content'
 import type { SiteSettings } from '@/lib/types'
 import { SITE_NAME, SITE_URL } from '@/lib/site'
 import { fontVariables } from '@/lib/fonts'
@@ -89,9 +90,10 @@ export default async function LocaleLayout({ children, params }: Props) {
   const locale = localeParam as Locale
   setRequestLocale(locale)
 
-  const [messages, settings] = await Promise.all([
+  const [messages, settings, catalog] = await Promise.all([
     getMessages(),
     sanityClient.fetch<SiteSettings | null>(siteSettingsQuery),
+    getCatalog(),
   ])
 
   const nav = (messages as { nav: Record<string, string> }).nav
@@ -125,7 +127,7 @@ export default async function LocaleLayout({ children, params }: Props) {
               {/* 👇 Bandeau de cookies ajouté ici 👇 */}
               <CookieBanner />
               <FestiveGreeting locale={locale} />
-              <PublicNews locale={locale} />
+              <PublicNews locale={locale} circuitSlugs={Object.keys(catalog.circuits)} />
               {/* Bandeau « hors ligne » + page hors ligne (service worker) */}
               <OfflineNotice
                 offlineText={nav.offline}

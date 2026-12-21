@@ -4,6 +4,7 @@ import type { CardsBlock } from '@/lib/types'
 import type { Locale } from '@/lib/i18n'
 import { getImageUrl } from '@/lib/sanity'
 import { circuitSeasonBadge, isKnownCircuitSlug } from '@/lib/circuit-seasons'
+import { getCatalog, type Catalog } from '@/lib/content'
 import { brandTextColor, titleCase, titleSizeClass, headingFont } from '@/lib/typography'
 import { localizeInternalPath } from '@/lib/localized-path'
 import { ImageFrame, imageContentStyle } from './ImageFrame'
@@ -43,12 +44,13 @@ const alignmentClasses = {
   right: 'items-end text-right',
 }
 
-export function CardsSection({
+export async function CardsSection({
   block,
   locale,
   globalHeadingFont,
   globalHeadingWeight,
 }: Props) {
+  const catalog = await getCatalog()
   const columns = columnClasses[block.columns || '3']
   const cardStyle = cardStyleClasses[block.cardStyle || 'shadow']
   const background = backgroundClasses[block.backgroundColor || 'white']
@@ -98,7 +100,7 @@ export function CardsSection({
               summary={card.description}
               actionLabel={card.cta?.label || card.title!}
               index={block.cards!.length > 1 ? index : undefined}
-              seasonBadge={circuitSlugFromLink(card.cta!.link!) ? circuitSeasonBadge(circuitSlugFromLink(card.cta!.link!)!, locale) : null}
+              seasonBadge={circuitSlugFromLink(catalog, card.cta!.link!) ? circuitSeasonBadge(catalog, circuitSlugFromLink(catalog, card.cta!.link!)!, locale) : null}
             />
           ))}
         </div>
@@ -180,8 +182,8 @@ export function CardsSection({
 }
 
 /** Slug du circuit visé par le lien d'une carte (« /baobab-et-tsingy », « /fr/baobab-et-tsingy »), sinon null. */
-function circuitSlugFromLink(link: string): string | null {
+function circuitSlugFromLink(catalog: Catalog, link: string): string | null {
   if (/^https?:\/\//.test(link)) return null
   const slug = link.split(/[?#]/)[0].split('/').filter(Boolean).pop() || ''
-  return isKnownCircuitSlug(slug) ? slug : null
+  return isKnownCircuitSlug(catalog, slug) ? slug : null
 }

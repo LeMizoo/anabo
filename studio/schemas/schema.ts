@@ -3,6 +3,12 @@ import page from './documents/page'
 import siteSettings from './documents/siteSettings'
 import testimonial from './documents/testimonial'
 import promotion from './documents/promotion'
+import circuitInfo from './documents/circuitInfo'
+import circuitTexts from './documents/circuitTexts'
+import mnpPark from './documents/mnpPark'
+import shortEscape from './documents/shortEscape'
+import place from './documents/place'
+import { localizedString, localizedText } from './objects/localized'
 
 import seoFields from './objects/seoFields'
 import blockSettings from './objects/blockSettings'
@@ -29,6 +35,7 @@ import videoBlock from './objects/blocks/videoBlock'
 import promotionsBlock from './objects/blocks/promotionsBlock'
 import discoverVideo from './objects/discoverVideo'
 import { PageBlockInput } from '../components/PageBlockInput'
+import { withBlockMeta } from './blockMeta'
 
 const pageBlockTypes = [
   heroBlock,
@@ -63,8 +70,15 @@ export const schemaTypes = [
   siteSettings,
   testimonial,
   promotion,
+  circuitInfo,
+  circuitTexts,
+  mnpPark,
+  shortEscape,
+  place,
+  localizedString,
+  localizedText,
   discoverVideo,
   seoFields,
   blockSettings,
-  ...pageBlockTypes.map(withPageBlockInput),
+  ...pageBlockTypes.map((type) => withPageBlockInput(withBlockMeta(type))),
 ]

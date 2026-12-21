@@ -1,0 +1,93 @@
+import { defineField, defineType } from 'sanity'
+
+/**
+ * Fiche d'un circuit : ce qui ne change pas selon la langue de la page (repère de saison, groupe, « Bientôt », parcs MNP).
+ * Une seule fiche par circuit, reliée aux pages FR / EN / IT par leur adresse (slug).
+ */
+export default defineType({
+  name: 'circuitInfo',
+  title: 'Fiche circuit (saison, groupe, parcs)',
+  type: 'document',
+  fields: [
+    defineField({
+      name: 'name',
+      type: 'string',
+      title: 'Nom du circuit',
+      description: 'Pour s’y retrouver dans Studio (le titre affiché vient de la page du circuit).',
+      validation: (Rule) => Rule.required(),
+    }),
+    defineField({
+      name: 'slug',
+      type: 'string',
+      title: 'Adresse du circuit',
+      description: 'La même que l’adresse (slug) des pages FR / EN / IT du circuit, ex. « sud-et-rn7 ».',
+      validation: (Rule) => Rule.required().regex(/^[a-z0-9-]+$/, { name: 'adresse' }),
+    }),
+    defineField({
+      name: 'group',
+      type: 'string',
+      title: 'Groupe sur Idées de circuits et sur l’accueil',
+      options: {
+        list: [
+          { title: 'Classic tours', value: 'classic' },
+          { title: 'Beyond the classic', value: 'beyond' },
+        ],
+        layout: 'radio',
+      },
+      initialValue: 'beyond',
+    }),
+    defineField({
+      name: 'order',
+      type: 'number',
+      title: 'Ordre dans le groupe',
+      description: '1 = en premier. Pour Classic tours, c’est aussi l’ordre du slider de l’accueil.',
+    }),
+    defineField({
+      name: 'comingSoon',
+      type: 'boolean',
+      title: 'Bientôt',
+      description: 'Programme en préparation : pastille « Bientôt », pas de distance dans les devis. Décocher quand le circuit est prêt.',
+      initialValue: false,
+    }),
+    defineField({
+      name: 'season',
+      type: 'object',
+      title: 'Quand partir',
+      description: 'Tous les circuits se font toute l’année : donner la période idéale et un atout de la saison verte.',
+      fields: [
+        {
+          name: 'marks',
+          type: 'string',
+          title: 'Repère de couleur',
+          options: {
+            list: [
+              { title: 'Toute l’année (les deux saisons)', value: 'YEAR' },
+              { title: 'Toute l’année, idéal en saison sèche', value: 'YEAR_DRY' },
+              { title: 'Saison sèche', value: 'DRY' },
+              { title: 'Saison verte', value: 'RAINY' },
+            ],
+            layout: 'radio',
+          },
+          initialValue: 'YEAR',
+        },
+        { name: 'label', type: 'localizedString', title: 'Période idéale (pastille)' },
+        { name: 'why', type: 'localizedText', title: 'Note climat (pourquoi)' },
+      ],
+    }),
+    defineField({
+      name: 'parks',
+      type: 'array',
+      title: 'Parcs MNP visités',
+      description: 'Seulement les parcs cités dans les textes du circuit comme étape ou visite.',
+      of: [{ type: 'reference', to: [{ type: 'mnpPark' }] }],
+    }),
+  ],
+  orderings: [{ title: 'Groupe puis ordre', name: 'groupOrder', by: [{ field: 'group', direction: 'asc' }, { field: 'order', direction: 'asc' }] }],
+  preview: {
+    select: { title: 'name', slug: 'slug', group: 'group', soon: 'comingSoon' },
+    prepare: ({ title, slug, group, soon }) => ({
+      title,
+      subtitle: [group === 'classic' ? 'Classic tours' : 'Beyond the classic', soon ? 'Bientôt' : null, slug].filter(Boolean).join(' · '),
+    }),
+  },
+})

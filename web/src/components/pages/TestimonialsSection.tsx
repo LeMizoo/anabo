@@ -11,7 +11,6 @@ import type { Locale } from '@/lib/i18n'
 import type { SanityImage } from '@/lib/types'
 import { ImagePlaceholder } from './ImagePlaceholder'
 import { AccentTitle } from '@/components/ui/AccentTitle'
-import { testimonialTranslation, type TestimonialTranslations } from '@/lib/testimonial-translation'
 
 type Testimonial = {
   _id: string
@@ -20,7 +19,6 @@ type Testimonial = {
   authorPhoto?: SanityImage
   testimonialImage?: SanityImage
   content: string
-  translations?: TestimonialTranslations
   rating?: number
 }
 
@@ -128,7 +126,6 @@ export function TestimonialsSection({ block, locale }: Props) {
                 {renderStars(t.rating)}
                 <div className="flex-1">
                   <p className="font-accent text-lg italic leading-relaxed text-ink/80">&ldquo;{t.content}&rdquo;</p>
-                  {(() => { const tr = testimonialTranslation(t.translations, locale, t.content); return tr ? <p lang={locale} className="mt-2 text-sm leading-relaxed text-ink/65">{tr}</p> : null })()}
                 </div>
                 {renderAuthor(t)}
               </div>
@@ -166,7 +163,6 @@ export function TestimonialsSection({ block, locale }: Props) {
                 <p className="mb-8 font-accent text-xl italic leading-relaxed text-white/90 md:text-2xl">
                   &ldquo;{testimonials[currentIndex].content}&rdquo;
                 </p>
-                {(() => { const tr = testimonialTranslation(testimonials[currentIndex].translations, locale, testimonials[currentIndex].content); return tr ? <p lang={locale} className="-mt-5 mb-8 text-base leading-relaxed text-white/75">{tr}</p> : null })()}
                 <div className="flex justify-center">
                   {renderAuthor(testimonials[currentIndex])}
                 </div>

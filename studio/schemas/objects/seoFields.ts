@@ -9,15 +9,20 @@ export default {
       type: 'string',
       title: 'Meta Title',
       description: 'Titre affiché dans Google (max 60 caractères)',
-      validation: (Rule: any) => Rule.max(60),
+      validation: (Rule: any) =>
+        Rule.custom((value?: string) => (!value || value.length <= 60 ? true : `${value.length} caractères : Google coupe vers 60.`)).warning(),
     },
     {
       name: 'metaDescription',
       type: 'text',
       title: 'Meta Description',
-      description: 'Description dans Google (max 160 caractères)',
+      description: 'Description dans Google : 120 à 160 caractères (au-delà, Google la coupe).',
       rows: 3,
-      validation: (Rule: any) => Rule.max(160),
+      // Avertissement seulement : un texte trop long ne bloque plus la publication (21/12/2026).
+      validation: (Rule: any) =>
+        Rule.custom((value?: string) =>
+          !value || value.length <= 160 ? true : `${value.length} caractères : Google n’affichera que les 160 premiers. Raccourcissez si possible.`,
+        ).warning(),
     },
     {
       name: 'keywords',

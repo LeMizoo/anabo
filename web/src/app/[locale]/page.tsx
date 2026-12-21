@@ -40,9 +40,9 @@ export async function generateMetadata({
   const hero = homePage?.modules?.find(
     (module): module is HeroBlock => module._type === 'heroBlock',
   )
-  const shareImage = hero?.backgroundImage?.asset?.url
-    ? getImageUrl(hero.backgroundImage.asset.url, 1200, 80)
-    : null
+  // Image de partage : « Image principale » de la page d'accueil dans Sanity, sinon la photo du hero.
+  const shareImage = getImageUrl(homePage?.featuredImage, 1200, 80)
+    || (hero?.backgroundImage?.asset?.url ? getImageUrl(hero.backgroundImage.asset.url, 1200, 80) : null)
 
   return {
     title: { absolute: SITE_NAME },
@@ -56,7 +56,7 @@ export async function generateMetadata({
       title: SITE_NAME,
       description: t('description'),
       ...(shareImage
-        ? { images: [{ url: shareImage, width: 1200, alt: hero?.backgroundImage?.alt || SITE_NAME }] }
+        ? { images: [{ url: shareImage, width: 1200, alt: homePage?.featuredImage?.alt || hero?.backgroundImage?.alt || SITE_NAME }] }
         : {}),
     },
   }

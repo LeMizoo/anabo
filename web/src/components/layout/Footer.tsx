@@ -9,6 +9,7 @@ import { ThemeToggle } from '@/components/ui/ThemeToggle'
 import { LinkIcon } from '@/components/ui/LinkIcon'
 import { TripadvisorLink } from '@/components/ui/TripadvisorLink'
 import { vonjyWord } from '@/lib/tripadvisor'
+import { offersEnabled } from '@/lib/marketing'
 
 const navigation = [
   { key: 'home', href: '' },
@@ -47,10 +48,11 @@ const legalLinks = [
 ] as const
 
 export async function Footer({ settings }: { settings?: SiteSettings | null }) {
-  const [t, nav, locale] = await Promise.all([
+  const [t, nav, locale, showOffers] = await Promise.all([
     getTranslations('footer'),
     getTranslations('nav'),
     getLocale(),
+    offersEnabled(),
   ])
   const companyEmail = settings?.contactEmail || OFFICIAL_CONTACT.companyEmail
   const phone = settings?.contactPhone || OFFICIAL_CONTACT.driverGuidePhone
@@ -112,7 +114,7 @@ export async function Footer({ settings }: { settings?: SiteSettings | null }) {
             </h2>
 
             <nav className="mt-4 flex flex-col gap-3">
-              {navigation.map((item) => (
+              {navigation.filter((item) => item.key !== 'promotions' || showOffers).map((item) => (
                 <Link
                   key={item.key}
                   href={`/${locale}${item.href}`}

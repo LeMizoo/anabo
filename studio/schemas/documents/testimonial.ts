@@ -36,10 +36,9 @@ export default {
     {
       name: 'translations',
       type: 'object',
-      title: 'Traductions (optionnel)',
-      description:
-        'Pour un avis écrit dans une autre langue (par exemple en malgache) : la traduction dans la langue du visiteur s’affiche sous le texte original. Écrire sans guillemets.',
-      options: { collapsible: true, collapsed: false },
+      title: 'Traductions (plus utilisées)',
+      // 21/12/2026 : on ne traduit plus les avis, ils s'affichent tels que le client les a écrits. Champ masqué, anciennes données gardées.
+      hidden: true,
       fields: [
         { name: 'fr', type: 'text', rows: 2, title: 'Français' },
         { name: 'en', type: 'text', rows: 2, title: 'English' },

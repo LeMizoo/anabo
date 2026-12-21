@@ -14,7 +14,6 @@ import { ImagePlaceholder } from '@/components/pages/ImagePlaceholder'
 import { titleCase, titleSizeClass } from '@/lib/typography'
 import { pageAlternates } from '@/lib/seo'
 import { AccentTitle } from '@/components/ui/AccentTitle'
-import { ANABO_TOUR_IDEAS_I18N, CURATED_TO_SANITY_SLUG } from '@/lib/anabo-curated-content'
 import { LinkIcon } from '@/components/ui/LinkIcon'
 import { TripCard } from '@/components/ui/TripCard'
 import { circuitSeasonBadge, circuitSeasonTexts } from '@/lib/circuit-seasons'
@@ -25,29 +24,27 @@ import { bestPromotionFor, getActivePromotions, getMarketingSettings, promotionB
 import { PromotionCard } from '@/components/marketing/PromotionsSection'
 import { EscapeCard } from '@/components/marketing/EscapeCard'
 import { fromSpecialPrice } from '@/lib/promo-pricing'
-import { SHORT_ESCAPES, SHORT_ESCAPES_NOTE, type ShortEscape } from '@/lib/short-escapes'
-import { COMING_SOON_LABEL, comingSoonRank, isComingSoon } from '@/lib/coming-soon'
-import { CLASSIC_SLUGS, GROUP_TITLES } from '@/lib/tour-groups'
+import type { ShortEscape } from '@/lib/short-escapes'
+import { comingSoonLabel, comingSoonRank, isComingSoon } from '@/lib/coming-soon'
+import { classicSlugs } from '@/lib/tour-groups'
+import { getCatalog, type Catalog } from '@/lib/content'
 
 /*
  * Deux groupes de circuits (demande de Vonjy du 16/12/2026) :
  * « Classic tours » dans cet ordre, puis « Beyond the classic » : Birding, puis un circuit photo s'il existe
  * (adresse contenant « photo »), puis tous les autres, nouveaux circuits compris, dans l'ordre de Sanity ;
- * les circuits « Bientôt » (src/lib/coming-soon.ts, par priorité) viennent ensuite ; le voyage sur mesure et les idées sans page ferment la liste.
+ * les circuits « Bientôt » (case « Bientôt » de la fiche circuit dans Sanity, par priorité) viennent ensuite ; le voyage sur mesure ferme la liste.
  */
 // Groupes partagés avec le slider 3D de l'accueil : src/lib/tour-groups.ts
-const beyondRank = (tour: { slug: string; pageType: string; isCurated?: boolean }) =>
-  tour.slug === 'birding-tour' ? 0 : /photo/i.test(tour.slug) ? 1 : tour.pageType === 'custom-trip' || tour.isCurated ? 3 : comingSoonRank(tour.slug) >= 0 ? 2.5 + comingSoonRank(tour.slug) / 100 : 2
+const beyondRank = (catalog: Catalog, tour: { slug: string; pageType: string }) => {
+  const soon = comingSoonRank(catalog, tour.slug)
+  return tour.slug === 'birding-tour' ? 0 : /photo/i.test(tour.slug) ? 1 : tour.pageType === 'custom-trip' ? 3 : soon >= 0 ? 2.5 + soon / 100 : 2
+}
 /*
  * Offres du moment réparties dans les groupes (16/12/2026) : chaque offre suit la carte de son premier circuit
- * (sinon fin de « Classic tours »). Les escapades ont leur propre groupe « Short escapes » (17/12/2026, d’abord « Escapades »), avec le texte
- * de Vonjy. La dernière ligne de chaque groupe est centrée.
+ * (sinon fin de « Classic tours »). Les escapades ont leur propre groupe « Short escapes » (17/12/2026, d’abord « Escapades ») ;
+ * leur introduction est dans Sanity (« Textes des circuits »). La dernière ligne de chaque groupe est centrée.
  */
-const ESCAPES_INTRO: Record<Locale, string> = {
-  fr: 'Pour les « Malaimisaraka », ou pour ceux qui viennent de terminer leur circuit avec moi ou avec une autre agence et qui ont encore quelques jours devant eux, j’ai spécialement créé ces « Short escapes ».',
-  en: 'For the “Malaimisaraka”, or for those who have just finished their tour with me or with another agency and still have a few days available, I have specially created these “Short escapes” for you.',
-  it: 'Per i «Malaimisaraka», o per chi ha appena finito il suo circuito con me o con un’altra agenzia e ha ancora qualche giorno a disposizione, ho creato apposta queste «Short escapes».',
-}
 // Encadré « Voyage sur mesure » (18/12/2026) : composer son voyage à partir des circuits de la page. Texte seul, sans image ni script.
 const CUSTOM_TRIP_CALLOUT: Record<Locale, { title: string; text: (name: string) => string }> = {
   fr: { title: 'Votre voyage, à votre façon', text: (name) => `Aucun circuit ne vous correspond tout à fait ? Dans « ${name} », choisissez vos régions et vos envies, combinez plusieurs circuits de cette page, et indiquez-moi dans votre message les étapes à garder ou à ajouter. Moi et mon équipe construisons ensuite l’itinéraire avec vous.` },
@@ -74,7 +71,6 @@ type TourIdea = {
   cardSummary?: string
   featuredImage?: SanityImage
   routeStops?: string[]
-  isCurated?: boolean
   gallery?: (SanityImage & { alt?: string })[]
 }
 
@@ -135,27 +131,14 @@ export default async function TourIdeasPage({ params }: Props) {
       { cache: 'no-store' },
     ),
   ])
-  const existingTourSlugs = new Set(sanityTours.map((tour) => tour.slug))
-  // Idées historiques du code déjà publiées comme pages Sanity (sous une autre adresse) : pas de doublon.
-  const normalize = (text: string) => text.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim()
-  const existingTitles = new Set(sanityTours.map((tour) => normalize(tour.title || '')))
-  const curatedTours: TourIdea[] = ANABO_TOUR_IDEAS_I18N
-    .filter((tour) => !existingTourSlugs.has(tour.slug) && !existingTourSlugs.has(CURATED_TO_SANITY_SLUG[tour.slug] || '') && !existingTitles.has(normalize(tour.title[locale])))
-    .map((tour) => ({
-      _id: `curated-${tour.slug}`,
-      title: tour.title[locale],
-      slug: tour.slug,
-      pageType: 'curated-idea',
-      excerpt: tour.summary[locale],
-      cardSummary: tour.summary[locale],
-      isCurated: true,
-    }))
-  const tours = [...sanityTours, ...curatedTours]
-  const classicTours = CLASSIC_SLUGS.map((slug) => tours.find((tour) => tour.slug === slug)).filter((tour): tour is TourIdea => !!tour)
+  const catalog = await getCatalog()
+  const tours = sanityTours
+  const classic = classicSlugs(catalog)
+  const classicTours = classic.map((slug) => tours.find((tour) => tour.slug === slug)).filter((tour): tour is TourIdea => !!tour)
   const beyondTours = tours
-    .filter((tour) => !CLASSIC_SLUGS.includes(tour.slug))
+    .filter((tour) => !classic.includes(tour.slug))
     .map((tour, i) => ({ tour, i }))
-    .sort((a, b) => beyondRank(a.tour) - beyondRank(b.tour) || a.i - b.i)
+    .sort((a, b) => beyondRank(catalog, a.tour) - beyondRank(catalog, b.tour) || a.i - b.i)
     .map(({ tour }) => tour)
   const tc = await getTranslations('circuitPage')
   const [promotions, marketing] = await Promise.all([getActivePromotions(locale), getMarketingSettings()])
@@ -175,9 +158,9 @@ export default async function TourIdeasPage({ params }: Props) {
     return entries
   }
   const groups = [
-    { id: 'classic-tours', title: GROUP_TITLES.classic, entries: buildEntries(classicTours, 'classic') },
-    { id: 'beyond-the-classic', title: GROUP_TITLES.beyond, entries: buildEntries(beyondTours, 'beyond') },
-    { id: 'escapades', title: GROUP_TITLES.escapes, intro: ESCAPES_INTRO[locale], entries: SHORT_ESCAPES.map((escape): Entry => ({ type: 'escape', escape })) },
+    { id: 'classic-tours', title: catalog.texts.groupTitles.classic, entries: buildEntries(classicTours, 'classic') },
+    { id: 'beyond-the-classic', title: catalog.texts.groupTitles.beyond, entries: buildEntries(beyondTours, 'beyond') },
+    { id: 'escapades', title: catalog.texts.groupTitles.escapes, intro: catalog.texts.escapesIntro[locale], entries: catalog.escapes.map((escape): Entry => ({ type: 'escape', escape })) },
   ].filter((group) => group.entries.length > 0)
   const slideshow = marketing.cardSlideshow || {}
   const slideshowOn = slideshow.enabled !== false
@@ -223,7 +206,7 @@ export default async function TourIdeasPage({ params }: Props) {
       {/* Tous les circuits se font toute l'année ; le climat de chaque saison est décrit sur la page du circuit */}
       <p className="container-custom mx-auto mt-10 flex max-w-3xl items-start justify-center gap-2 text-center text-sm leading-6 text-ink/70 lg:mt-14">
         <CircuitSeasonMarks season="YEAR" className="mt-1.5 shrink-0" />
-        <span>{circuitSeasonTexts(locale).note}</span>
+        <span>{circuitSeasonTexts(catalog, locale).note}</span>
       </p>
       {customTrip && (
         <aside className="container-custom mx-auto mt-8 max-w-3xl" aria-labelledby="custom-trip-callout">
@@ -264,8 +247,8 @@ export default async function TourIdeasPage({ params }: Props) {
           const { tour, index } = entry
           const stops = getTourRouteStops(tour)
           const routeUrls = stops ? getRouteMapUrls(stops) : null
-          const cardHref = tour.isCurated ? `/${locale}/contact` : `/${locale}/${tour.slug}`
-          const cardAction = tour.isCurated ? t('routeRequest') : tour.pageType === 'custom-trip' ? t('createTrip') : t('details')
+          const cardHref = `/${locale}/${tour.slug}`
+          const cardAction = tour.pageType === 'custom-trip' ? t('createTrip') : t('details')
           const featuredImageUrl = tour.featuredImage
             ? getImageUrl(tour.featuredImage, 900, 85)
             : null
@@ -295,8 +278,8 @@ export default async function TourIdeasPage({ params }: Props) {
               slideshow={{ interval: slideshow.interval || 4, showArrows: !!slideshow.showArrows, showDots: slideshow.showDots !== false, labels: slideLabels }}
               promoBadge={promo ? promotionBadge(promo, locale) : null}
               highlightBadge={ofYear?.circuitSlug === tour.slug ? yearLabel : null}
-              soonBadge={isComingSoon(tour.slug) ? COMING_SOON_LABEL[locale] : null}
-              seasonBadge={tour.pageType === 'circuit' ? circuitSeasonBadge(tour.slug, locale) : null}
+              soonBadge={isComingSoon(catalog, tour.slug) ? comingSoonLabel(catalog, locale) : null}
+              seasonBadge={tour.pageType === 'circuit' ? circuitSeasonBadge(catalog, tour.slug, locale) : null}
               tagline={tour.cardTagline}
               index={index}
               summary={tour.cardSummary || tour.excerpt}
@@ -338,7 +321,7 @@ export default async function TourIdeasPage({ params }: Props) {
         })}
       </div>
       {group.entries.some((entry) => entry.type === 'escape') && (
-        <p className="container-custom mx-auto mt-8 text-center text-xs text-ink/55">{SHORT_ESCAPES_NOTE[locale]}</p>
+        <p className="container-custom mx-auto mt-8 text-center text-xs text-ink/55">{catalog.texts.escapesNote[locale]}</p>
       )}
         </section>
       ))}

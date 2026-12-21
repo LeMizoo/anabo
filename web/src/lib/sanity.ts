@@ -6,7 +6,9 @@ export const sanityConfig = {
   projectId: process.env.NEXT_PUBLIC_SANITY_PROJECT_ID!,
   dataset: process.env.NEXT_PUBLIC_SANITY_DATASET!,
   apiVersion: process.env.NEXT_PUBLIC_SANITY_API_VERSION || '2024-10-06',
-  useCdn: process.env.NODE_ENV === 'production',
+  // Pas de CDN : après le webhook de publication, la page régénérée doit lire la version qui vient d'être publiée
+  // (le CDN peut servir l'ancienne pendant quelques secondes). Le cache de Next évite de solliciter l'API à chaque visite.
+  useCdn: false,
 }
 
 export const sanityClient = createClient(sanityConfig)

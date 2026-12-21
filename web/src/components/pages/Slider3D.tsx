@@ -13,8 +13,8 @@ import { imageContentStyle, imageFrameStyle } from './ImageFrame'
 import { ImagePlaceholder } from './ImagePlaceholder'
 import { AccentTitle } from '@/components/ui/AccentTitle'
 import { LinkIcon } from '@/components/ui/LinkIcon'
-import { CLASSIC_SLUGS, GROUP_ANCHORS, GROUP_TITLES, slugFromPath, type TourGroup } from '@/lib/tour-groups'
-import { SHORT_ESCAPES } from '@/lib/short-escapes'
+import { GROUP_ANCHORS, slugFromPath, type TourGroup } from '@/lib/tour-groups'
+import type { ShortEscape } from '@/lib/short-escapes'
 
 type Slide = {
   title?: string
@@ -51,6 +51,10 @@ type Props = {
     slides?: Slide[]
   }
   locale: Locale
+  /** Groupes et escapades lus dans Sanity par PageRenderer (fiches circuit, escapades, textes des circuits). */
+  classicSlugs?: string[]
+  escapes?: ShortEscape[]
+  groupTitles?: Record<TourGroup, string>
 }
 
 /*
@@ -65,17 +69,17 @@ const GROUP_COPY = {
   it: { previous: 'Slide precedente', next: 'Slide successiva', escapeLink: 'Vedere le Short escapes' },
 }
 
-export function Slider3D({ block, locale }: Props) {
+export function Slider3D({ block, locale, classicSlugs = [], escapes: escapeItems = [], groupTitles }: Props) {
   const t = useTranslations('slider')
   const copy = GROUP_COPY[locale] || GROUP_COPY.fr
   const baseSlides: Slide[] = useMemo(() => block.slides?.length
     ? block.slides
     : Array.from({ length: 3 }, () => ({})), [block.slides])
   const slides: Slide[] = useMemo(() => {
-    const classic = baseSlides.filter((s) => CLASSIC_SLUGS.includes(slugFromPath(s.linkUrl)))
+    const classic = baseSlides.filter((s) => classicSlugs.includes(slugFromPath(s.linkUrl)))
     if (classic.length < 2) return baseSlides
     const beyond = baseSlides.filter((s) => !classic.includes(s))
-    const escapes: Slide[] = SHORT_ESCAPES.map((e) => ({
+    const escapes: Slide[] = escapeItems.map((e) => ({
       title: e.title[locale],
       subtitle: e.summary[locale],
       linkUrl: `/tour-ideas#${GROUP_ANCHORS.escapes}`,
@@ -88,7 +92,7 @@ export function Slider3D({ block, locale }: Props) {
       ...beyond.map((x) => ({ ...x, group: 'beyond' as const })),
       ...escapes,
     ]
-  }, [baseSlides, locale, copy.escapeLink])
+  }, [baseSlides, locale, copy.escapeLink, classicSlugs, escapeItems])
   const n = slides.length
   const autoplay = block.autoplay ?? true
   const interval = block.interval ?? 5
@@ -162,9 +166,9 @@ export function Slider3D({ block, locale }: Props) {
                   pointerEvents: abs > 2 ? 'none' : 'auto',
                 }}
               >
-                {s.group && (
+                {s.group && groupTitles && (
                   <span className={`absolute right-3 top-3 z-[5] rounded-full px-3 py-1 text-[0.7rem] font-semibold uppercase tracking-wider shadow ${s.group === 'classic' ? 'bg-white/90 text-ink' : s.group === 'beyond' ? 'bg-accent text-white' : 'bg-accent-light text-ink'}`}>
-                    {GROUP_TITLES[s.group]}
+                    {groupTitles[s.group]}
                   </span>
                 )}
                 {s.escape ? (

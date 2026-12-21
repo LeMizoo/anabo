@@ -7,7 +7,6 @@ import { AccentTitle } from '@/components/ui/AccentTitle'
 import { fromSpecialPrice } from '@/lib/promo-pricing'
 import { formatAmount } from '@/lib/payment-settings'
 import { getApprovedCustomerTestimonials } from '@/lib/customer-testimonials'
-import { testimonialTranslation, type TestimonialTranslations } from '@/lib/testimonial-translation'
 import { TripadvisorLink } from '@/components/ui/TripadvisorLink'
 
 const COPY = {
@@ -47,14 +46,14 @@ export async function CircuitMarketingStrip({ slug, locale }: { slug: string; lo
   )
 }
 
-type Review = { _id: string; authorName: string; authorCountry?: string; content: string; translations?: TestimonialTranslations; rating?: number; date?: string }
+type Review = { _id: string; authorName: string; authorCountry?: string; content: string; rating?: number; date?: string }
 
 /** Avis réels liés au circuit (Studio > Témoignage > Circuit(s) concerné(s), et témoignages des clients publiés dans l’Admin). N’affiche rien sans avis. */
 export async function CircuitReviews({ slug, locale }: { slug: string; locale: Locale }) {
   const [studio, clients] = await Promise.all([
     sanityClient
       .fetch<Review[]>(
-        `*[_type == "testimonial" && !(_id in path("drafts.**")) && published != false && $slug in circuits] | order(date desc)[0...6]{ _id, authorName, authorCountry, content, translations, rating, date }`,
+        `*[_type == "testimonial" && !(_id in path("drafts.**")) && published != false && $slug in circuits] | order(date desc)[0...6]{ _id, authorName, authorCountry, content, rating, date }`,
         { slug },
         { next: { revalidate: 300 } },
       )
@@ -83,7 +82,6 @@ export async function CircuitReviews({ slug, locale }: { slug: string; locale: L
             )}
             <div className="mt-3 flex-1">
               <blockquote className="font-accent text-lg italic leading-relaxed text-ink/80">« {review.content} »</blockquote>
-              {(() => { const tr = testimonialTranslation(review.translations, locale, review.content); return tr ? <p lang={locale} className="mt-2 text-sm leading-relaxed text-ink/65">{tr}</p> : null })()}
             </div>
             <figcaption className="mt-5 text-sm font-semibold text-ink">{review.authorName}{review.authorCountry ? <span className="font-normal text-ink/70"> · {review.authorCountry}</span> : null}</figcaption>
           </figure>

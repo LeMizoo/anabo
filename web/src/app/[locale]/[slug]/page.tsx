@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
-import { sanityClient } from '@/lib/sanity'
+import { getImageUrl, sanityClient } from '@/lib/sanity'
 import { pageBySlugQuery, circuitsQuery, discoverVideosQuery } from '@/lib/queries'
 import { locales, type Locale } from '@/lib/i18n'
 import type { Page, Circuit, DiscoverVideo } from '@/lib/types'
@@ -19,6 +19,7 @@ import { DayTimeline } from '@/components/circuit/DayTimeline'
 import { CircuitQuoteBar } from '@/components/circuit/CircuitQuoteBar'
 import { MyWayAddButton } from '@/components/customer/MyWayAddButton'
 import { CircuitPlacesCarousel } from '@/components/circuit/CircuitPlacesCarousel'
+import { getCatalog } from '@/lib/content'
 import { CircuitMarketingStrip, CircuitReviews } from '@/components/marketing/CircuitMarketing'
 import { SITE_URL } from '@/lib/site'
 import { FeaturedVideoSection, featuredVideoNavLabel } from '@/components/pages/FeaturedVideoSection'
@@ -89,16 +90,20 @@ export async function generateMetadata({
       title: seo?.metaTitle || page.title,
       description: seo?.metaDescription || page.excerpt,
       url: seo?.canonicalUrl,
-      images: seo?.ogImage
-        ? [
-            {
-              url: seo.ogImage.asset?.url || '',
-              alt: seo.ogImage.alt || page.title,
-            },
-          ]
-        : undefined,
+      // Image de partage : « Image Open Graph » (SEO), sinon « Image principale » de la page, sinon photo du hero.
+      images: shareImageOf(page),
     },
   }
+}
+
+function shareImageOf(page: Page) {
+  const hero = page.modules?.find((module) => module._type === 'heroBlock') as { backgroundImage?: Parameters<typeof getImageUrl>[0] & { alt?: string } } | undefined
+  const candidates = [page.seo?.ogImage, page.featuredImage, hero?.backgroundImage]
+  for (const image of candidates) {
+    const url = getImageUrl(image as Parameters<typeof getImageUrl>[0], 1200, 80)
+    if (url) return [{ url, width: 1200, alt: (image as { alt?: string } | undefined)?.alt || page.title }]
+  }
+  return undefined
 }
 
 export default async function PageBySlug({ params }: Props) {
@@ -135,6 +140,9 @@ export default async function PageBySlug({ params }: Props) {
     )
   }
 
+  const circuitPlaces = page.pageType === 'circuit' || page.pageType === 'custom-trip'
+    ? (await getCatalog()).places.filter((place) => place.circuits.includes(slug))
+    : []
   const discoverVideos = page.pageType === 'circuit' || page.pageType === 'custom-trip'
     ? (await sanityClient.fetch<DiscoverVideo[] | null>(
         discoverVideosQuery,
@@ -302,7 +310,7 @@ export default async function PageBySlug({ params }: Props) {
             labels={{ day: tc('dayLabel'), eyebrow: tc('dayEyebrow'), title: tc('dayTitle') }}
           />
         )}
-        <CircuitPlacesCarousel circuitSlug={slug} locale={locale} videos={discoverVideos} />
+        <CircuitPlacesCarousel circuitSlug={slug} places={circuitPlaces} locale={locale} videos={discoverVideos} />
         <PageRenderer modules={after} circuits={circuits} locale={locale} />
         <CircuitReviews slug={slug} locale={locale} />
         <CircuitQuoteBar
@@ -379,7 +387,7 @@ export default async function PageBySlug({ params }: Props) {
         <FeaturedVideoSection id="video-valahara" locale={locale} variant="valahara" />
       )}
       {(page.pageType === 'circuit' || page.pageType === 'custom-trip') && (
-        <CircuitPlacesCarousel circuitSlug={slug} locale={locale} videos={discoverVideos} />
+        <CircuitPlacesCarousel circuitSlug={slug} places={circuitPlaces} locale={locale} videos={discoverVideos} />
       )}
       {faqScript}
     </>

@@ -3,6 +3,9 @@ import { structureTool } from 'sanity/structure'
 import { visionTool } from '@sanity/vision'
 import { assist } from '@sanity/assist'
 import { schemaTypes } from './schemas/schema'
+import { SINGLETONS, structure } from './structure'
+
+const singletonTypes = new Set<string>(Object.keys(SINGLETONS))
 
 export default defineConfig({
   name: 'anabo-cms',
@@ -10,7 +13,7 @@ export default defineConfig({
   projectId: process.env.SANITY_STUDIO_PROJECT_ID!,
   dataset: process.env.SANITY_STUDIO_DATASET!,
   plugins: [
-    structureTool(),
+    structureTool({ structure }),
     visionTool({ defaultApiVersion: '2024-10-06' }),
     assist({
       translate: {
@@ -23,5 +26,15 @@ export default defineConfig({
   ],
   schema: {
     types: schemaTypes,
+    // Paramètres du site et Textes des circuits : un seul document, pas de « Créer » en double
+    templates: (templates) => templates.filter(({ schemaType }) => !singletonTypes.has(schemaType)),
+  },
+  // Recherche du haut : plein texte dans tout le contenu (blocs, FAQ, jours des circuits…), pas seulement les titres
+  search: { strategy: 'groq2024' },
+  document: {
+    newDocumentOptions: (prev, { creationContext }) =>
+      creationContext.type === 'global' ? prev.filter((item) => !singletonTypes.has(item.templateId)) : prev,
+    actions: (prev, { schemaType }) =>
+      singletonTypes.has(schemaType) ? prev.filter(({ action }) => action !== 'delete' && action !== 'duplicate' && action !== 'unpublish') : prev,
   },
 })

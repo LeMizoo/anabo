@@ -1,5 +1,7 @@
 import { defineField } from 'sanity'
 import { isUniqueOtherThanLanguage } from '../../lib/isUniqueOtherThanLanguage'
+import { ModulesArrayInput } from '../../components/ModulesArrayInput'
+import { blockInsertMenu } from '../blockMeta'
 
 export default {
   name: 'page',
@@ -25,8 +27,18 @@ export default {
         source: 'title',
         maxLength: 96,
         isUnique: isUniqueOtherThanLanguage,
+        // Bouton « Generate » : minuscules, sans accents, sans espaces
+        slugify: (input: string) =>
+          input.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 96),
       },
-      validation: (Rule: any) => Rule.required(),
+      description: 'Adresse de la page (ex. « sud-et-rn7 »). Ne jamais la changer pour une page déjà en ligne.',
+      // Une adresse avec un espace (souvent ajouté par erreur à la fin) casserait le lien de la page.
+      validation: (Rule: any) =>
+        Rule.required().custom((value?: { current?: string }) =>
+          !value?.current || /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value.current)
+            ? true
+            : 'Adresse invalide : seulement des minuscules, des chiffres et des tirets, sans espace (vérifiez la fin de l’adresse).',
+        ),
       group: 'content',
     },
     {
@@ -79,6 +91,7 @@ export default {
       name: 'featuredImage',
       type: 'image',
       title: 'Image principale',
+      description: 'Photo des cartes (Idées de circuits, Circuit de l’année) et image de partage (Facebook, WhatsApp) si aucune « Image Open Graph » n’est donnée. La grande photo en haut de la page se règle dans le bloc Hero.',
       options: { hotspot: true },
       fields: [{ name: 'alt', type: 'string', title: 'Texte alternatif' }],
       group: 'content',
@@ -238,6 +251,9 @@ export default {
         { type: 'cardsBlock' },
         { type: 'promotionsBlock' },
       ],
+      description: 'Ajouter : bouton « Add item » en bas, blocs rangés par famille. Chercher un mot : champ de recherche au-dessus de la liste.',
+      options: { insertMenu: blockInsertMenu },
+      components: { input: ModulesArrayInput },
       group: 'content',
     },
     {

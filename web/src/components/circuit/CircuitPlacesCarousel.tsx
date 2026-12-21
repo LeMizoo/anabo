@@ -5,12 +5,14 @@ import type { CSSProperties } from 'react'
 import { useEffect, useRef, useState } from 'react'
 import type { Locale } from '@/lib/i18n'
 import type { DiscoverVideo } from '@/lib/types'
-import { getCarouselItemsForCircuit, type CarouselCategory } from '@/lib/anabo-curated-content'
+import type { Place, PlaceCategory } from '@/lib/content'
 import { ImagePlaceholder } from '@/components/pages/ImagePlaceholder'
 import { AccentTitle } from '@/components/ui/AccentTitle'
 
 type Props = {
   circuitSlug: string
+  /** Lieux du circuit, lus dans Sanity (« Lieu à découvrir ») par la page. */
+  places: Place[]
   locale: Locale
   videos?: DiscoverVideo[]
 }
@@ -59,7 +61,7 @@ const sectionLabels: Record<Locale, { eyebrow: string; title: string; subtitle: 
   },
 }
 
-const categoryLabels: Record<Locale, Record<CarouselCategory, string>> = {
+const categoryLabels: Record<Locale, Record<PlaceCategory, string>> = {
   fr: {
     national_park: 'Parc national',
     reserve: 'Réserve',
@@ -80,8 +82,7 @@ const categoryLabels: Record<Locale, Record<CarouselCategory, string>> = {
   },
 }
 
-export function CircuitPlacesCarousel({ circuitSlug, locale, videos = [] }: Props) {
-  const items = getCarouselItemsForCircuit(circuitSlug)
+export function CircuitPlacesCarousel({ circuitSlug, places: items, locale, videos = [] }: Props) {
   const videoCards: VideoCard[] = [
     ...localVideos[locale],
     ...videos.flatMap((video) => {
@@ -160,7 +161,7 @@ export function CircuitPlacesCarousel({ circuitSlug, locale, videos = [] }: Prop
 
   const renderItems = (copyIndex: number) =>
     items.map((item) => {
-      const imageUrl = item.media.imageUrl.trim()
+      const imageUrl = (item.imageUrl || '').trim()
 
       return (
         <li key={`${copyIndex}-${item.id}`} className="w-[min(84vw,21rem)] shrink-0">
@@ -169,7 +170,7 @@ export function CircuitPlacesCarousel({ circuitSlug, locale, videos = [] }: Prop
               {imageUrl ? (
                 <Image
                   src={imageUrl}
-                  alt={item.media.alt[locale]}
+                  alt={item.alt[locale]}
                   fill
                   sizes="(max-width: 768px) 84vw, 21rem"
                   unoptimized={!imageUrl.startsWith('/')}
@@ -179,7 +180,7 @@ export function CircuitPlacesCarousel({ circuitSlug, locale, videos = [] }: Prop
                 <ImagePlaceholder locale={locale} variant="cover" className="absolute inset-0" />
               )}
               <div className="absolute left-3 top-3 flex flex-wrap gap-1">
-                {[item.category, ...(item.alsoCategories ?? [])].map((category) => (
+                {item.categories.map((category) => (
                   <span
                     key={category}
                     className="rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-ink shadow-sm"
@@ -192,10 +193,10 @@ export function CircuitPlacesCarousel({ circuitSlug, locale, videos = [] }: Prop
             <div className="flex flex-1 flex-col p-5">
               <h3 className="text-lg font-medium text-ink">{item.name[locale]}</h3>
               <p className="mt-2 text-sm leading-6 text-ink/70">{item.specialty[locale]}</p>
-              <p className="mt-4 text-sm font-semibold text-accent">{item.location.townOrArea}</p>
-              <p className="mt-1 text-xs text-ink/70">{item.location.region}</p>
-              {item.location.address?.[locale] && (
-                <p className="mt-2 text-xs leading-5 text-ink/70">{item.location.address[locale]}</p>
+              <p className="mt-4 text-sm font-semibold text-accent">{item.townOrArea}</p>
+              <p className="mt-1 text-xs text-ink/70">{item.region}</p>
+              {item.address?.[locale] && (
+                <p className="mt-2 text-xs leading-5 text-ink/70">{item.address[locale]}</p>
               )}
             </div>
           </article>

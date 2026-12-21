@@ -5,7 +5,6 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { Lightbulb, Sparkles, X } from 'lucide-react'
 import { useConsent } from '@/lib/consent'
-import { isKnownCircuitSlug } from '@/lib/circuit-seasons'
 import {
   NEWS_DAYS,
   PUBLIC_NEWS,
@@ -46,9 +45,9 @@ function pendingNews(force: boolean): PublicNewsItem[] {
 }
 
 /** Conseil adapté à la page ; sinon un conseil général, à tour de rôle. */
-function pickTip(pathname: string): { tip: PublicTip; href: string } | null {
+function pickTip(pathname: string, circuitSlugs: string[]): { tip: PublicTip; href: string } | null {
   const [, , slug = ''] = pathname.split('/')
-  const context = isKnownCircuitSlug(slug) ? 'circuit' : slug === 'tour-ideas' ? 'tour-ideas' : slug === 'chauffeur-guide' ? 'profile' : 'any'
+  const context = circuitSlugs.includes(slug) ? 'circuit' : slug === 'tour-ideas' ? 'tour-ideas' : slug === 'chauffeur-guide' ? 'profile' : 'any'
   let tip = context === 'any' ? undefined : PUBLIC_TIPS.find((t) => t.context === context)
   if (!tip) {
     const general = PUBLIC_TIPS.filter((t) => t.context === 'any')
@@ -84,7 +83,8 @@ const QUIET_PAGES = /^\/[a-z]{2}\/(devis|contact|compte|my-way)(\/|$)/
  * Attend le choix des cookies, la fermeture des vœux de fêtes et de la carte d'installation. Rien n'est demandé au navigateur.
  * Aperçus : ?nouveautes=1 et ?astuce=1.
  */
-export function PublicNews({ locale }: { locale: string }) {
+/** circuitSlugs : circuits ayant une fiche dans Sanity (astuce « circuit »), transmis par le layout. */
+export function PublicNews({ locale, circuitSlugs = [] }: { locale: string; circuitSlugs?: string[] }) {
   const lang: PublicNewsLang = locale === 'en' || locale === 'it' ? locale : 'fr'
   const pathname = usePathname() || ''
   const { ready, consent } = useConsent()
@@ -106,7 +106,7 @@ export function PublicNews({ locale }: { locale: string }) {
     }
     if (cardShownThisVisit && !forceNews && !forceTip) return
     const news = forceTip ? [] : pendingNews(forceNews)
-    const chosenTip = !news.length && (forceTip || tipAllowed()) ? pickTip(pathname) : null
+    const chosenTip = !news.length && (forceTip || tipAllowed()) ? pickTip(pathname, circuitSlugs) : null
     if (!news.length && !chosenTip) return
     // Nouveautés : ~6 s de visite ; conseil : ~20 s sur la page, pour ne pas interrompre une première lecture
     const wait = forceNews || forceTip ? 1000 : news.length ? 6000 : 20000
@@ -137,7 +137,7 @@ export function PublicNews({ locale }: { locale: string }) {
     return () => window.clearInterval(timer)
     // Relancé à chaque page : un conseil s'adapte à la page où il apparaît
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ready, consent, pathname, quiet])
+  }, [ready, consent, pathname, quiet, circuitSlugs])
 
   const shown = open && !quiet && (items.length > 0 || tip !== null)
 

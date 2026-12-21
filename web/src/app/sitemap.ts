@@ -2,6 +2,7 @@ import type { MetadataRoute } from 'next'
 import { sanityClient } from '@/lib/sanity'
 import { locales, type Locale } from '@/lib/i18n'
 import { SITE_URL } from '@/lib/site'
+import { offersEnabled } from '@/lib/marketing'
 
 type SitemapPage = {
   _id: string
@@ -70,8 +71,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
   }
 
-  // Page Promotions (route du site, hors Sanity)
-  for (const locale of locales) {
+  // Page Promotions (route du site, hors Sanity), seulement si les offres sont affichées
+  if (await offersEnabled()) for (const locale of locales) {
     entries.push({
       url: `${baseUrl}/${locale}/promotions`,
       changeFrequency: 'weekly',

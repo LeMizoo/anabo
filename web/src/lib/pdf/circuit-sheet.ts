@@ -9,6 +9,7 @@ import { breakdownRows, BREAKDOWN_COPY } from '@/lib/price-breakdown'
 import { circuitSeasonInfo } from '@/lib/circuit-seasons'
 import { circuitParks } from '@/lib/mnp-parks'
 import { isComingSoon } from '@/lib/coming-soon'
+import { getCatalog } from '@/lib/content'
 import { titleCase } from '@/lib/typography'
 import { SITE_URL } from '@/lib/site'
 import type { Locale } from '@/lib/i18n'
@@ -101,13 +102,14 @@ export async function buildCircuitSheetPdf(slug: string, locale: string): Promis
   const title = titleCase(page.title, lang)
   const blocks = (page.blocks || []).filter((b) => !b.hidden)
   const days = blocks.filter((b) => DAY_TITLE.test(b.title || ''))
-  const [durations, price] = await Promise.all([
+  const [durations, price, catalog] = await Promise.all([
     getPublicCircuitDurations([slug]).catch(() => []),
     circuitFromPrice(slug).catch(() => null),
+    getCatalog(),
   ])
   const range = circuitDurationRange(durations, [slug], null)
-  const season = circuitSeasonInfo(slug, lang as Locale)
-  const parks = circuitParks(slug)
+  const season = circuitSeasonInfo(catalog, slug, lang as Locale)
+  const parks = circuitParks(catalog, slug)
   const route = routeFromDays(days.map((d) => d.title || ''))
   const km = data.km ? `${new Intl.NumberFormat(INTL[lang], { useGrouping: 'always' }).format(data.km)} km` : null
   const pageUrl = `${SITE_URL}/${lang}/${slug}`
@@ -115,7 +117,7 @@ export async function buildCircuitSheetPdf(slug: string, locale: string): Promis
   const w = await PdfWriter.create({ title: `${t.sheet} – ${title}`, header: t.sheet, footer: FOOTER })
   w.title(title, `${t.private} · ${pageUrl.replace(/^https?:\/\//, '')}`)
   if (page.excerpt) w.text(page.excerpt, { size: 10, color: MUTED })
-  if (isComingSoon(slug)) { w.gap(4); w.note(t.soon) }
+  if (isComingSoon(catalog, slug)) { w.gap(4); w.note(t.soon) }
 
   w.section(t.essentials)
   w.rows([

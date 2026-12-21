@@ -8,6 +8,7 @@ import { formatAmount } from '@/lib/payment-settings'
 import { getReviewStats } from '@/lib/review-stats'
 import { QuoteRow } from '@/components/ui/QuoteRow'
 import { circuitParks } from '@/lib/mnp-parks'
+import { getCatalog } from '@/lib/content'
 
 /*
  * Fiche claire d'un circuit : prix « à partir de », ce qui est inclus et ce qui ne l'est pas,
@@ -99,8 +100,8 @@ const intlLocale = (locale: Locale) => (locale === 'en' ? 'en-GB' : locale === '
 
 export async function CircuitEssentials({ slug, locale, reviewsAnchor }: { slug: string; locale: Locale; reviewsAnchor?: string }) {
   const t = COPY[locale]
-  const [price, stats] = await Promise.all([circuitFromPrice(slug), getReviewStats({ circuitSlug: slug })])
-  const parks = circuitParks(slug)
+  const [price, stats, catalog] = await Promise.all([circuitFromPrice(slug), getReviewStats({ circuitSlug: slug }), getCatalog()])
+  const parks = circuitParks(catalog, slug)
   const quoteHref = `/${locale}/contact?circuit=${encodeURIComponent(slug)}`
 
   return (

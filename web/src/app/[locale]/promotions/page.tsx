@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation'
 import { setRequestLocale } from 'next-intl/server'
 import { locales, type Locale } from '@/lib/i18n'
 import { pageAlternates } from '@/lib/seo'
-import { getActivePromotions } from '@/lib/marketing'
+import { getActivePromotions, offersEnabled } from '@/lib/marketing'
 import { PromotionsSection } from '@/components/marketing/PromotionsSection'
 import { ContactMeButtons } from '@/components/ui/ContactMeButtons'
 import { AccentTitle } from '@/components/ui/AccentTitle'
@@ -29,6 +29,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function PromotionsPage({ params }: Props) {
   const { locale: raw } = await params
   if (!locales.includes(raw as Locale)) notFound()
+  // Offres masquées (Sanity > Paramètres du site > Marketing) : la page n'existe pas.
+  if (!(await offersEnabled())) notFound()
   const locale = raw as Locale
   setRequestLocale(locale)
   const t = COPY[locale]

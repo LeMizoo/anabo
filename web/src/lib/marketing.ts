@@ -112,8 +112,20 @@ export async function getPromotionRates(): Promise<Map<string, PromotionRateSett
   }
 }
 
-/** Promotions affichées sur le site : publiées dans Sanity, actives dans l’Admin (1 à 12 %), dans leurs dates. */
+/**
+ * Interrupteur général « Afficher les offres et promotions » (Sanity > Paramètres du site > Marketing).
+ * Masqué par défaut depuis le 21/12/2026 : le site met en avant la qualité du service, pas la vente de circuits.
+ */
+export async function offersEnabled(): Promise<boolean> {
+  return sanityClient
+    .fetch<boolean | null>(`*[_type == "siteSettings"][0].showOffers`, {}, { next: { revalidate: 300, tags: ['sanity'] } })
+    .then((value) => value === true)
+    .catch(() => false)
+}
+
+/** Promotions affichées sur le site : offres activées dans Sanity, publiées, actives dans l’Admin (1 à 12 %), dans leurs dates. */
 export async function getActivePromotions(locale: Locale, options: { circuitSlug?: string } = {}): Promise<ActivePromotion[]> {
+  if (!(await offersEnabled())) return []
   const [promotions, rates] = await Promise.all([
     sanityClient.fetch<SanityPromotion[]>(promotionsQuery, {}, { next: { revalidate: 300 } }).catch(() => []),
     getPromotionRates(),

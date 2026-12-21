@@ -3,7 +3,7 @@
  * - Plateforme : contact@anabo.mg (adresse générale, expéditeur des e-mails Resend) et WhatsApp +261 34 14 914 54.
  * - Vonjy, chauffeur-guide : mytrip.mada@gmail.com et téléphone +261 32 99 298 60.
  * - Adresse : « Itaosy Antananarivo 102 - Madagascar » (partout, Réglages Sanity compris).
- * Les valeurs des Réglages du site (Sanity) sont prioritaires ; celles-ci servent de repli
+ * Les valeurs des Paramètres du site (Sanity) sont prioritaires ; celles-ci servent de repli
  * et d'unique source pour les e-mails automatiques.
  */
 export const OFFICIAL_CONTACT = {

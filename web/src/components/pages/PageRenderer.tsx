@@ -22,6 +22,8 @@ import { FaqSection } from './FaqSection'
 import { JotformWidget } from './JotformWidget'
 import { CardsSection } from './CardsSection'
 import { VideoBlockSection } from './VideoBlockSection'
+import { getCatalog } from '@/lib/content'
+import { classicSlugs } from '@/lib/tour-groups'
 
 type Props = {
   modules?: PageModule[] | null
@@ -59,7 +61,8 @@ function isNavigableModule(module: PageModule): module is PageModule & { title: 
   )
 }
 
-export function PageRenderer({ modules, circuits = [], globalHeadingFont, globalHeadingWeight, locale, sectionLinks = false, heroContactButtons = false, heroQuoteButtons = false, sectionCta }: Props) {
+export async function PageRenderer({ modules, circuits = [], globalHeadingFont, globalHeadingWeight, locale, sectionLinks = false, heroContactButtons = false, heroQuoteButtons = false, sectionCta }: Props) {
+  const catalog = await getCatalog()
   const sourceModules = Array.isArray(modules) ? modules : []
   const safeModules = sourceModules.map((module, index) => {
     if (!sectionLinks || !('title' in module) || !module.title || module._type === 'heroBlock') return module
@@ -114,7 +117,7 @@ export function PageRenderer({ modules, circuits = [], globalHeadingFont, global
             case 'customQuoteBlock':
               return <CustomQuoteForm block={module} locale={locale} circuits={circuits} />
             case 'slider3dBlock':
-              return <Slider3D block={module} locale={locale} />
+              return <Slider3D block={module} locale={locale} classicSlugs={classicSlugs(catalog)} escapes={catalog.escapes} groupTitles={catalog.texts.groupTitles} />
             case 'puzzleGalleryBlock':
               return <PuzzleGallery block={module} locale={locale} />
             case 'alternatingBlock':

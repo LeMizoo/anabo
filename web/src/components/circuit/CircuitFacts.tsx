@@ -2,6 +2,7 @@ import { CalendarDays, CloudSun, MapPinned, Route, UserRound } from 'lucide-reac
 import { getTranslations } from 'next-intl/server'
 import type { Locale } from '@/lib/i18n'
 import { circuitSeasonInfo, circuitSeasonTexts } from '@/lib/circuit-seasons'
+import { getCatalog } from '@/lib/content'
 
 type Props = {
   duration: { minDays: number; maxDays: number } | null
@@ -13,9 +14,9 @@ type Props = {
 
 /** Bandeau des repères du circuit, posé à cheval sur le bas du hero. */
 export async function CircuitFacts({ duration, dayCount, stops, slug, locale }: Props) {
-  const t = await getTranslations('circuitPage')
-  const seasonTitle = circuitSeasonTexts(locale).title
-  const season = circuitSeasonInfo(slug, locale)
+  const [t, catalog] = await Promise.all([getTranslations('circuitPage'), getCatalog()])
+  const seasonTitle = circuitSeasonTexts(catalog, locale).title
+  const season = circuitSeasonInfo(catalog, slug, locale)
   const facts = [
     duration
       ? {

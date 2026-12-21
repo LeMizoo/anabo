@@ -21,7 +21,8 @@ import { DEFAULT_EMPTY_RETURN_RULES, splitList } from '@/lib/trip-pricing'
 export const dynamic = 'force-dynamic'
 
 import { SeasonMark } from '@/components/ui/SeasonMark'
-import { isComingSoon } from '@/lib/coming-soon'
+import { isComingSoon as isComingSoonIn } from '@/lib/coming-soon'
+import { getCatalog } from '@/lib/content'
 const input =
   'mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-accent focus:outline-none focus:ring-2 focus:ring-blue-100'
 
@@ -282,6 +283,8 @@ export default async function ParcPage({ searchParams }: Props) {
   const driverNameOf = new Map(fleetDrivers.map((d) => [d.id, d.name]))
   const fleetTotal = vehicles.filter((v) => v.active).reduce((sum, v) => sum + v.fleetCount, 0)
 
+  const contentCatalog = await getCatalog()
+  const isComingSoon = (slug: string) => isComingSoonIn(contentCatalog, slug)
   let catalogueAvailable = true
   let catalogue: { slug: string; title: string; language?: string }[] = []
 

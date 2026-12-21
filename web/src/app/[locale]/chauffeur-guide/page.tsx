@@ -16,10 +16,9 @@ import { circuitSeasonInfo, circuitSeasonTexts } from '@/lib/circuit-seasons'
 import { CircuitSeasonMarks } from '@/components/ui/SeasonMark'
 import { JotformWidget } from '@/components/pages/JotformWidget'
 import { SITE_URL } from '@/lib/site'
-import { SHORT_ESCAPES, SHORT_ESCAPES_NOTE } from '@/lib/short-escapes'
+import { getCatalog } from '@/lib/content'
 import { EscapeCard } from '@/components/marketing/EscapeCard'
-import { COMING_SOON_LABEL, isComingSoon } from '@/lib/coming-soon'
-import { testimonialTranslation, type TestimonialTranslations } from '@/lib/testimonial-translation'
+import { comingSoonLabel, isComingSoon } from '@/lib/coming-soon'
 import { QuoteRow } from '@/components/ui/QuoteRow'
 import { TripadvisorLink } from '@/components/ui/TripadvisorLink'
 
@@ -137,7 +136,7 @@ const COPY = {
 const ICONS = { award: Award, route: Route, languages: Languages, badge: BadgeCheck, map: MapPinned, heart: HeartHandshake, users: Users, car: Car, shield: ShieldCheck, key: KeyRound } as const
 const intlLocale = (locale: Locale) => (locale === 'en' ? 'en-GB' : locale === 'it' ? 'it-IT' : 'fr-FR')
 
-type StudioReview = { _id: string; authorName: string; authorCountry?: string; content: string; translations?: TestimonialTranslations; rating?: number; date?: string }
+type StudioReview = { _id: string; authorName: string; authorCountry?: string; content: string; rating?: number; date?: string }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params
@@ -154,17 +153,18 @@ export default async function DriverGuidePage({ params }: Props) {
   setRequestLocale(locale)
   const t = COPY[locale]
 
-  const [circuitsRaw, stats, clientReviews, studioReviews] = await Promise.all([
+  const [circuitsRaw, stats, clientReviews, studioReviews, catalog] = await Promise.all([
     sanityClient.fetch<Circuit[]>(circuitsQuery, { locale }, { next: { revalidate: 300 } }).catch(() => [] as Circuit[]),
     getReviewStats(),
     getApprovedCustomerTestimonials({ limit: 6 }),
     sanityClient
-      .fetch<StudioReview[]>(`*[_type == "testimonial" && !(_id in path("drafts.**")) && published != false] | order(date desc)[0...6]{ _id, authorName, authorCountry, content, translations, rating, date }`, {}, { next: { revalidate: 300 } })
+      .fetch<StudioReview[]>(`*[_type == "testimonial" && !(_id in path("drafts.**")) && published != false] | order(date desc)[0...6]{ _id, authorName, authorCountry, content, rating, date }`, {}, { next: { revalidate: 300 } })
       .catch(() => [] as StudioReview[]),
+    getCatalog(),
   ])
   const circuits = circuitsRaw.filter((c) => c.slug)
   const reviews = [...studioReviews, ...clientReviews].sort((a, b) => (b.date || '').localeCompare(a.date || '')).slice(0, 6)
-  const seasonNote = circuitSeasonTexts(locale).note
+  const seasonNote = circuitSeasonTexts(catalog, locale).note
 
   const structuredData = {
     '@context': 'https://schema.org',
@@ -267,14 +267,14 @@ export default async function DriverGuidePage({ params }: Props) {
             <p className="mx-auto mt-3 max-w-2xl text-center text-ink/70">{t.circuitsIntro} {seasonNote}</p>
             <ul className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {circuits.map((circuit) => {
-                const season = circuitSeasonInfo(circuit.slug, locale)
+                const season = circuitSeasonInfo(catalog, circuit.slug, locale)
                 return (
                   <li key={circuit.slug}>
                     <Link href={`/${locale}/${circuit.slug}`} className="flex h-full items-center justify-between gap-3 rounded-2xl border border-ink/10 bg-white px-5 py-4 transition hover:-translate-y-0.5 hover:border-accent/40">
                       <span>
                         <span className="block font-medium text-ink">
                           {titleCase(circuit.title, locale)}
-                          {isComingSoon(circuit.slug) && <span className="ml-2 rounded-full bg-cream px-2 py-0.5 align-middle text-[0.65rem] font-semibold uppercase tracking-wider text-ink/70">{COMING_SOON_LABEL[locale]}</span>}
+                          {isComingSoon(catalog, circuit.slug) && <span className="ml-2 rounded-full bg-cream px-2 py-0.5 align-middle text-[0.65rem] font-semibold uppercase tracking-wider text-ink/70">{comingSoonLabel(catalog, locale)}</span>}
                         </span>
                         <span className="mt-1 flex items-center gap-2 text-xs text-ink/60">
                           <CircuitSeasonMarks season={season.marks} />
@@ -301,11 +301,11 @@ export default async function DriverGuidePage({ params }: Props) {
           <h2 id="escapes-title" className="text-center text-[clamp(1.8rem,3.6vw,2.6rem)] font-light text-ink">{t.escapesTitle}</h2>
           <p className="mx-auto mt-3 max-w-2xl text-center text-ink/70">{t.escapesIntro}</p>
           <div className="mt-10 grid gap-6 lg:grid-cols-3">
-            {SHORT_ESCAPES.map((escape) => (
+            {catalog.escapes.map((escape) => (
               <EscapeCard key={escape.id} escape={escape} locale={locale} />
             ))}
           </div>
-          <p className="mt-6 text-center text-xs text-ink/55">{SHORT_ESCAPES_NOTE[locale]}</p>
+          <p className="mt-6 text-center text-xs text-ink/55">{catalog.texts.escapesNote[locale]}</p>
         </div>
       </section>
 
@@ -327,7 +327,6 @@ export default async function DriverGuidePage({ params }: Props) {
                   )}
                   <div className="mt-3 flex-1">
                     <blockquote className="font-accent text-lg italic leading-relaxed text-ink/80">« {review.content} »</blockquote>
-                    {(() => { const tr = testimonialTranslation('translations' in review ? review.translations : null, locale, review.content); return tr ? <p lang={locale} className="mt-2 text-sm leading-relaxed text-ink/65">{tr}</p> : null })()}
                   </div>
                   <figcaption className="mt-5 text-sm font-semibold text-ink">{review.authorName}{review.authorCountry ? <span className="font-normal text-ink/70"> · {review.authorCountry}</span> : null}</figcaption>
                 </figure>

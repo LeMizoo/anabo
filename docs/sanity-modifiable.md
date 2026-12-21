@@ -1,13 +1,13 @@
 # Ce qui se modifie dans Sanity Studio, et ce qui ne s'y modifie pas
 
-État au 3 décembre 2026. Une modification faite dans Studio apparaît sur le site en quelques minutes, sans déploiement.
+État au 21 décembre 2026. Une modification publiée dans Studio apparaît sur le site en quelques secondes, sans déploiement : Sanity prévient le site (webhook « Revalidation Next.js » vers `/api/revalidate`), qui vide son cache. Sans ce signal, le cache se renouvelle de lui-même toutes les 5 minutes.
 
 ## 1. Modifiable dans Sanity Studio
 
 ### Pages (FR, EN, IT) : accueil, circuits, Madagascar, galerie, conseils, à propos, FAQ, sur mesure…
 - Titre, adresse (slug), langue, type de page.
-- SEO : titre, description, image de partage.
-- Image principale et son texte alternatif.
+- SEO : titre, description, image de partage. Une description de plus de 160 caractères (ou un titre de plus de 60) affiche un avertissement avec le nombre de caractères, mais **ne bloque plus la publication** (21/12/2026).
+- Image principale et son texte alternatif : photo des cartes (Idées de circuits, Circuit de l'année) et image de partage (Facebook, WhatsApp) quand l'image Open Graph est vide. **La grande photo en haut de la page vient du bloc Hero**, pas de l'image principale.
 - Accroche et résumé des cartes « Idées de circuits ».
 - Circuits :
   - étapes du parcours (frise),
@@ -42,8 +42,30 @@
 
   Un champ laissé vide garde le texte actuel. Il faut redéployer Studio une fois pour voir cet onglet.
 
+- **Onglet « Marketing » : « Afficher les offres et promotions »**, décoché depuis le 21/12/2026. Décoché, le site ne montre aucune offre (cartes, pastilles « Tarif spécial », page Promotions, lien du pied de page, sitemap) : il met en avant la qualité du service de Vonjy plutôt que la vente de circuits. Les promotions restent enregistrées.
+
+### Circuits : fiches, escapades, lieux et textes (nouveau, 21/12/2026)
+Avant, ces contenus étaient écrits dans le code. Ils ont été importés tels quels dans Sanity par un script.
+- **Fiche circuit (saison, groupe, parcs)**, une par circuit, reliée aux pages FR/EN/IT par l'adresse (slug) :
+  - groupe « Classic tours » ou « Beyond the classic » et ordre (ordre du slider de l'accueil pour les classiques),
+  - case « Bientôt » (pastille et rang de priorité),
+  - « Quand partir » : repère de couleur, période idéale et note climat, en 3 langues,
+  - parcs MNP visités (liste de « Parc MNP »).
+- **Parc MNP** : nom, page officielle sur parcs-madagascar.com, superficie, espèces de lémuriens et d'oiseaux, UNESCO. Chiffres repris de la page officielle uniquement.
+- **Escapade (Short escapes)** : titre, période, durée, résumé, jour par jour, ordre, affichée ou masquée.
+- **Lieu à découvrir** (carrousel « Parcs, réserves et bonnes adresses » sous chaque circuit) : nom, spécialité, catégories, ville, région, adresse, photo et sa description, circuits où il apparaît, ordre, affiché ou masqué.
+- **Textes des circuits** (un seul document) : « Quand partir » et sa phrase, période par défaut, pastille « Bientôt », titres des groupes, introduction et note des escapades.
+
+Il faut redéployer Studio une fois pour voir ces nouveaux types.
+
 ### Avis clients
-Nom, texte, photo, note.
+Nom, texte, photo, note. Les avis s'affichent tels que le client les a écrits : ils ne sont plus traduits (21/12/2026).
+
+### Se repérer et chercher dans Studio (21/12/2026)
+- Menu de gauche rangé : Paramètres du site, Accueil, Pages des circuits, Autres pages (chacune par langue), Toutes les pages, Circuits (fiches, parcs, escapades, lieux, textes), Avis clients, Promotions.
+- Dans une page, au-dessus des blocs : **champ de recherche** (ex. « baobab », « Jour 3 ») ; un clic sur un résultat ouvre le bloc.
+- Barre de recherche du haut : cherche maintenant dans tout le contenu, pas seulement les titres.
+- Chaque bloc montre son nom, sa photo et la mention « masqué » s'il est caché ; « Add item » range les blocs par famille, avec une recherche.
 
 ## 2. Modifiable ailleurs que dans Sanity : Admin du site (/admin)
 
@@ -61,7 +83,9 @@ C'est voulu : ce sont des données de gestion, pas du contenu.
 |---|---|---|
 | Menu de l'en-tête et du pied de page (liens, ordre, libellés), bouton « Demander un devis » | code + fichiers de traduction | Oui, facilement (priorité 1) |
 | Identité légale : raison sociale, NIF, STAT, adresse du siège | `lib/contact.ts` | Oui, facilement (priorité 1) |
-| Textes des pages juridiques : annulation, confidentialité, CGU, avertissement, paiement, cookies | `lib/legal-pages.ts` | Oui, avec le texte actuel en secours (priorité 2) |
+| Textes des pages juridiques : annulation, confidentialité, CGU, avertissement, paiement, cookies | `lib/legal-pages.ts`, `annulation/page.tsx` | Oui (prochaine étape : un type « Page juridique » avec les valeurs de l'Admin insérées) |
+| Textes du profil du chauffeur-guide (`/chauffeur-guide`) hors circuits et escapades | `chauffeur-guide/page.tsx` | Oui (prochaine étape) |
+| Nouveautés du site (carte « Nouveau » des visiteurs) | `lib/public-news.ts` | Non : journal des évolutions du site, tenu avec le code |
 | Boutons « Contactez-moi / Écrivez-moi », message WhatsApp pré-rempli, objet de l'e-mail | composant `ContactMeButtons` | Oui (priorité 2) |
 | Libellés des pages circuit : « Durée », « Étapes », « Formule : voyage privé avec chauffeur-guide », « Sur cette page »… | fichiers de traduction | Possible, mais peu utile |
 | My Way, Mon compte, suivi de demande, formulaires de devis, estimation, messages d'erreur | code + fichiers de traduction | Déconseillé : ces textes sont liés au fonctionnement |
@@ -79,6 +103,7 @@ C'est voulu : ce sont des données de gestion, pas du contenu.
 Le principe est le même partout : chaque nouveau champ Sanity est **optionnel**. Tant qu'il est vide, le site affiche le texte actuel. Une erreur de saisie ne peut donc pas casser une page.
 
 1. **Fait** : présentation de Vonjy et badge de l'accueil.
+1. **Fait (21/12/2026)** : saisons, groupes, « Bientôt », parcs MNP, escapades et lieux des circuits.
 2. Menu de l'en-tête et du pied de page, avec les liens juridiques.
 3. Identité légale : un seul endroit, repris dans les pages juridiques, le pied de page et les données de référencement.
 4. Pages juridiques en texte enrichi, dans les 3 langues.

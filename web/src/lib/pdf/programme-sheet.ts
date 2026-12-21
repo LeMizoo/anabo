@@ -3,6 +3,7 @@ import { PdfWriter, MUTED } from '@/lib/pdf/pdf-writer'
 import { formatAmount } from '@/lib/payment-settings'
 import { calculateQuoteAmount } from '@/lib/quote-amount'
 import { circuitParks } from '@/lib/mnp-parks'
+import { getCatalog } from '@/lib/content'
 import { BREAKDOWN_COPY } from '@/lib/price-breakdown'
 import { SITE_URL } from '@/lib/site'
 import type { QuoteDocumentContext } from '@/lib/pdf/quote-documents'
@@ -104,10 +105,11 @@ export async function buildProgrammePdf(ctx: QuoteDocumentContext, programme: Qu
   // L'essentiel
   const end = dateOf(days.length - 1)
   const parks = new Map<string, string>()
+  const catalog = await getCatalog()
   // Parcs des circuits d'origine, seulement s'ils sont encore cités dans les jours gardés
   const haystack = days.map((d) => `${d.place} ${d.text}`).join(' ').toLocaleLowerCase()
   for (const slug of new Set(days.map((d) => d.circuit).filter((s): s is string => !!s))) {
-    for (const p of circuitParks(slug)) if (parkMentioned(p.name, haystack)) parks.set(p.name, p.name)
+    for (const p of circuitParks(catalog, slug)) if (parkMentioned(p.name, haystack)) parks.set(p.name, p.name)
   }
   const route = routeOf(days.map((d) => d.place))
   w.section(t.essentials)

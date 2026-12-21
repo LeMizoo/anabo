@@ -1,0 +1,98 @@
+import type { StructureResolver } from 'sanity/structure'
+import {
+  CogIcon,
+  CommentIcon,
+  DocumentsIcon,
+  EarthGlobeIcon,
+  HomeIcon,
+  ImagesIcon,
+  PinIcon,
+  RocketIcon,
+  SunIcon,
+  TagIcon,
+  TextIcon,
+} from '@sanity/icons'
+
+/**
+ * Menu de Studio rangé par usage (21/12/2026). Les listes sont de simples filtres : aucun effet sur le site.
+ * Paramètres du site et Textes des circuits s'ouvrent directement (un seul document chacun).
+ */
+export const SINGLETONS = { siteSettings: '1cf9094f-5e48-42d8-83c7-e94336d75355', circuitTexts: 'circuitTexts' } as const
+
+const LANGS = [
+  { id: 'fr', title: 'Français' },
+  { id: 'en', title: 'English' },
+  { id: 'it', title: 'Italiano' },
+]
+
+export const structure: StructureResolver = (S) => {
+  const pagesByLanguage = (id: string, title: string, filter: string, icon: typeof HomeIcon) =>
+    S.listItem()
+      .id(id)
+      .title(title)
+      .icon(icon)
+      .child(
+        S.list()
+          .id(`${id}-langs`)
+          .title(title)
+          .items(
+            LANGS.map((lang) =>
+              S.listItem()
+                .id(`${id}-${lang.id}`)
+                .title(lang.title)
+                .icon(icon)
+                .child(
+                  S.documentList()
+                    .id(`${id}-${lang.id}-list`)
+                    .title(`${title} · ${lang.title}`)
+                    .schemaType('page')
+                    .filter(`_type == "page" && language == $lang && ${filter}`)
+                    .params({ lang: lang.id })
+                    .defaultOrdering([{ field: 'title', direction: 'asc' }]),
+                ),
+            ),
+          ),
+      )
+
+  return S.list()
+    .title('Contenu')
+    .items([
+      S.listItem()
+        .id('site-settings')
+        .title('Paramètres du site')
+        .icon(CogIcon)
+        .child(S.document().schemaType('siteSettings').documentId(SINGLETONS.siteSettings).title('Paramètres du site')),
+      S.divider(),
+      pagesByLanguage('home', 'Accueil', 'pageType == "home"', HomeIcon),
+      pagesByLanguage('circuit-pages', 'Pages des circuits', 'pageType in ["circuit", "custom-trip"]', EarthGlobeIcon),
+      pagesByLanguage('other-pages', 'Autres pages (Madagascar, À propos, Contact…)', '!(pageType in ["home", "circuit", "custom-trip"])', DocumentsIcon),
+      S.listItem()
+        .id('all-pages')
+        .title('Toutes les pages')
+        .icon(DocumentsIcon)
+        .child(S.documentTypeList('page').title('Toutes les pages')),
+      S.divider(),
+      S.listItem()
+        .id('circuits-data')
+        .title('Circuits : saisons, parcs, escapades, lieux')
+        .icon(SunIcon)
+        .child(
+          S.list()
+            .id('circuits-data-list')
+            .title('Circuits')
+            .items([
+              S.documentTypeListItem('circuitInfo').title('Fiches circuit (saison, groupe, parcs)').icon(SunIcon),
+              S.documentTypeListItem('mnpPark').title('Parcs MNP').icon(PinIcon),
+              S.documentTypeListItem('shortEscape').title('Escapades (Short escapes)').icon(RocketIcon),
+              S.documentTypeListItem('place').title('Lieux à découvrir').icon(ImagesIcon),
+              S.listItem()
+                .id('circuit-texts')
+                .title('Textes des circuits')
+                .icon(TextIcon)
+                .child(S.document().schemaType('circuitTexts').documentId(SINGLETONS.circuitTexts).title('Textes des circuits')),
+            ]),
+        ),
+      S.documentTypeListItem('testimonial').title('Avis clients').icon(CommentIcon),
+      S.documentTypeListItem('promotion').title('Promotions (masquées si les offres sont désactivées)').icon(TagIcon),
+    ])
+}
