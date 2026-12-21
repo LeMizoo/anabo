@@ -174,17 +174,16 @@ export function Header({ settings }: { settings?: SiteSettings | null }) {
               {showHomeIcon && (
                 <Link
                   href={getHref('')}
-                  aria-label={t('homeLink')}
-                  title={t('homeLink')}
                   aria-current={onHome ? 'page' : undefined}
                   className={cn(
-                    'inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition-colors',
+                    'inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg px-1 py-2 text-[0.84rem] font-normal leading-tight tracking-wide transition-colors xl:px-1.5 xl:text-[0.9rem]',
                     onDark
                       ? onHome ? 'text-accent-light' : 'text-white/85 hover:text-accent-light'
                       : onHome ? 'text-accent dark:text-primary-400' : 'text-ink/80 hover:text-accent dark:text-gray-300 dark:hover:text-primary-400',
                   )}
                 >
                   <House className="h-4 w-4" aria-hidden="true" />
+                  {t('homeLink')}
                 </Link>
               )}
               {navigation.map((item) => {
@@ -196,7 +195,7 @@ export function Header({ settings }: { settings?: SiteSettings | null }) {
                     href={href}
                     aria-current={active ? 'page' : undefined}
                     className={cn(
-                      'group relative inline-flex items-center gap-1 rounded-lg px-1.5 py-2 text-[0.9rem] font-normal leading-tight tracking-wide transition-colors',
+                      'group relative inline-flex items-center gap-1 whitespace-nowrap rounded-lg px-1 py-2 text-[0.84rem] font-normal leading-tight tracking-wide transition-colors xl:px-1.5 xl:text-[0.9rem]',
                       onDark
                         ? active
                           ? 'text-accent-light'
@@ -235,8 +234,8 @@ export function Header({ settings }: { settings?: SiteSettings | null }) {
               )}
             >
               <ShoppingBag aria-hidden="true" className="h-4 w-4" />
-              {/* Grand écran : icône seule (titre et libellé accessibles), pour laisser la place au menu et aux icônes Appelez-moi / Écrivez-moi */}
-              <span className="hidden sm:inline xl:hidden">My Way</span>
+              {/* Icône + libellé dès 640 px (21/12/2026 : la place libérée par « Demander un devis » le permet) */}
+              <span className="hidden sm:inline">My Way</span>
             </Link>
             {/* Grand écran : Appelez-moi et Écrivez-moi seuls (21/12/2026, « Demander un devis » retiré du bandeau pour laisser
                 de la place au menu ; il reste dans le menu mobile, la barre du bas et les pages). */}

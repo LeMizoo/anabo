@@ -1,6 +1,6 @@
 import Image from 'next/image'
 import Link from 'next/link'
-import { ArrowUpRight } from 'lucide-react'
+import { ArrowUpRight, ShipWheel } from 'lucide-react'
 import { getImageUrl } from '@/lib/sanity'
 import { localizeInternalPath } from '@/lib/localized-path'
 import type { Locale } from '@/lib/i18n'
@@ -65,7 +65,14 @@ export function VehicleRateCards({ cards, locale }: { cards: Card[]; locale: Loc
 
               {/* Petite carte : le prix par jour */}
               <div className="absolute bottom-0 left-0 w-[46%] min-w-[9.5rem] max-w-[13rem] rounded-[1.5rem] border-4 border-white bg-ink p-4 text-white shadow-[0_24px_50px_-24px_rgba(19,48,42,0.7)] transition-transform duration-500 group-hover:-translate-y-1 sm:p-5">
-                <p className="text-[0.62rem] font-semibold uppercase tracking-[0.24em] text-accent-light">{rate.name}</p>
+                {/* Grand gouvernail en médaillon sur le coin de la carte (21/12/2026) : la location avec chauffeur ; il tourne doucement au survol */}
+                <span
+                  aria-hidden="true"
+                  className="absolute -right-5 -top-8 flex h-16 w-16 items-center justify-center rounded-full border-4 border-white bg-accent text-white shadow-[0_12px_24px_-12px_rgba(19,48,42,0.7)] sm:-right-6 sm:-top-9 sm:h-[4.5rem] sm:w-[4.5rem]"
+                >
+                  <ShipWheel strokeWidth={1.6} className="h-9 w-9 transition-transform duration-700 ease-out group-hover:rotate-90 motion-reduce:transition-none sm:h-10 sm:w-10" />
+                </span>
+                <p className="pr-9 text-[0.62rem] font-semibold uppercase tracking-[0.24em] text-accent-light sm:pr-10">{rate.name}</p>
                 <p className="mt-2 font-accent text-[clamp(2.2rem,5vw,3rem)] font-medium italic leading-none">{rate.price}</p>
                 {rate.unit && <p className="mt-1 text-sm text-white/70">{rate.unit}</p>}
               </div>
