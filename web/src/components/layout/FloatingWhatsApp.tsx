@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { ArrowUp, Mail, MessageCircle, Phone, Plus } from 'lucide-react'
+import { useCopy } from '@/lib/use-copy'
 
 type Props = {
   phone?: string
@@ -12,11 +13,6 @@ type Props = {
   locale: string
 }
 
-const LABELS: Record<string, { whatsapp: string; call: string; mail: string; top: string; group: string; more: string }> = {
-  fr: { whatsapp: 'WhatsApp', call: 'Appeler', mail: 'Écrivez-moi', top: 'Haut de page', group: 'Contact rapide', more: 'Autres moyens de contact' },
-  en: { whatsapp: 'WhatsApp', call: 'Call', mail: 'Mail me', top: 'Back to top', group: 'Quick contact', more: 'More ways to contact me' },
-  it: { whatsapp: 'WhatsApp', call: 'Chiamatemi', mail: 'Scrivetemi', top: 'Tornate su', group: 'Contatto rapido', more: 'Altri modi per contattarmi' },
-}
 
 const digitsOf = (value?: string) => (value || '').replace(/\D/g, '')
 
@@ -24,12 +20,12 @@ const digitsOf = (value?: string) => (value || '').replace(/\D/g, '')
  * Petits boutons flottants en bas à droite : WhatsApp (principal), appel, e-mail et retour en haut.
  * Le libellé apparaît au survol ; le retour en haut n'apparaît qu'après défilement.
  */
-export function FloatingWhatsApp({ phone, callPhone, email, enabled = true, locale }: Props) {
+export function FloatingWhatsApp({ phone, callPhone, email, enabled = true }: Props) {
   const [cookieChoiceMade, setCookieChoiceMade] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   // Smartphone : seul WhatsApp est affiché ; « + » déplie appel, e-mail et haut de page (évite de couvrir le contenu)
   const [open, setOpen] = useState(false)
-  const l = LABELS[locale] || LABELS.en
+  const l = useCopy('quickContact')
 
   useEffect(() => {
     setCookieChoiceMade(localStorage.getItem('cookie-consent') !== null)

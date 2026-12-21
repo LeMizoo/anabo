@@ -3,8 +3,10 @@
 import { useTheme } from 'next-themes'
 import { useEffect, useState } from 'react'
 import { Moon, Sun, Monitor } from 'lucide-react' // Assure-toi d'avoir lucide-react
+import { useCopy } from '@/lib/use-copy'
 
 export function ThemeToggle() {
+  const tt = useCopy('themeToggle')
   const [mounted, setMounted] = useState(false)
   const { theme, setTheme } = useTheme()
 
@@ -24,7 +26,7 @@ export function ThemeToggle() {
         className={`rounded-full p-1.5 transition-colors ${
           theme === 'light' ? 'bg-gray-100 text-[#13302A]' : 'text-gray-500 hover:text-gray-900 dark:text-gray-400'
         }`}
-        title="Mode clair"
+        title={tt.light} aria-label={tt.light}
       >
         <Sun size={16} />
       </button>
@@ -33,7 +35,7 @@ export function ThemeToggle() {
         className={`rounded-full p-1.5 transition-colors ${
           theme === 'dark' ? 'bg-gray-700 text-white' : 'text-gray-500 hover:text-gray-900 dark:text-gray-400'
         }`}
-        title="Mode sombre"
+        title={tt.dark} aria-label={tt.dark}
       >
         <Moon size={16} />
       </button>
@@ -42,7 +44,7 @@ export function ThemeToggle() {
         className={`rounded-full p-1.5 transition-colors ${
           theme === 'system' ? 'bg-gray-100 text-[#13302A] dark:bg-gray-700 dark:text-white' : 'text-gray-500 hover:text-gray-900 dark:text-gray-400'
         }`}
-        title="Système"
+        title={tt.system} aria-label={tt.system}
       >
         <Monitor size={16} />
       </button>

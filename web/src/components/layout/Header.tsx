@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import Image from 'next/image'
-import { Menu, ShoppingBag, X } from 'lucide-react'
+import { House, Menu, ShoppingBag, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { useTranslations } from 'next-intl'
@@ -12,6 +12,7 @@ import type { SiteSettings } from '@/lib/types'
 import { BRAND_SLOGAN, SITE_NAME } from '@/lib/site'
 import { LinkIcon } from '@/components/ui/LinkIcon'
 import { SeasonSwitcher } from '@/components/layout/SeasonSwitcher'
+import { ContactMeButtons } from '@/components/ui/ContactMeButtons'
 import { QuoteRow } from '@/components/ui/QuoteRow'
 import { resolveMenu } from '@/lib/menus'
 
@@ -56,6 +57,9 @@ export function Header({ settings }: { settings?: SiteSettings | null }) {
   // Menu de Sanity (Paramètres du site > Menus), sinon le menu d'origine.
   const navigation = resolveMenu('header', settings?.menus, currentLocale, { showOffers: settings?.showOffers === true })
   const isActive = (path: string) => (path ? pathname.startsWith(getHref(path)) : pathname === getHref(''))
+  // Petite maison « Accueil » avant le menu, sauf si l'Accueil figure déjà dans le menu (Paramètres du site > Menus).
+  const showHomeIcon = !navigation.some((item) => item.href === '')
+  const onHome = isActive('')
 
   const changeLocale = (locale: string) => {
     const segments = pathname.split('/')
@@ -167,6 +171,22 @@ export function Header({ settings }: { settings?: SiteSettings | null }) {
           {/* Navigation (grand écran) */}
           {showNavigation && (
             <nav className="hidden min-w-0 flex-1 items-center justify-center gap-0.5 px-2 lg:flex">
+              {showHomeIcon && (
+                <Link
+                  href={getHref('')}
+                  aria-label={t('homeLink')}
+                  title={t('homeLink')}
+                  aria-current={onHome ? 'page' : undefined}
+                  className={cn(
+                    'inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition-colors',
+                    onDark
+                      ? onHome ? 'text-accent-light' : 'text-white/85 hover:text-accent-light'
+                      : onHome ? 'text-accent dark:text-primary-400' : 'text-ink/80 hover:text-accent dark:text-gray-300 dark:hover:text-primary-400',
+                  )}
+                >
+                  <House className="h-4 w-4" aria-hidden="true" />
+                </Link>
+              )}
               {navigation.map((item) => {
                 const href = getHref(item.href)
                 const active = isActive(item.href)
@@ -218,18 +238,14 @@ export function Header({ settings }: { settings?: SiteSettings | null }) {
               {/* Grand écran : icône seule (titre et libellé accessibles), pour laisser la place au menu et aux icônes Appelez-moi / Écrivez-moi */}
               <span className="hidden sm:inline xl:hidden">My Way</span>
             </Link>
-            {/* Règle d'or : Appelez-moi et Écrivez-moi juste avant « Demander un devis » (40 px, comme le bouton) */}
-            <QuoteRow locale={currentLocale} tone={onDark ? 'light' : 'dark'} size="sm" className="!hidden xl:!flex xl:!w-auto">
-              <Link href={getHref('/contact')} className={cn(onDark ? 'btn-accent' : 'btn-ink', '!px-5 !py-2.5')}>
-                <LinkIcon href="/devis" />
-                {t('quote')}
-              </Link>
-            </QuoteRow>
+            {/* Grand écran : Appelez-moi et Écrivez-moi seuls (21/12/2026, « Demander un devis » retiré du bandeau pour laisser
+                de la place au menu ; il reste dans le menu mobile, la barre du bas et les pages). */}
+            <ContactMeButtons locale={currentLocale} tone={onDark ? 'light' : 'dark'} compact size="sm" channels={['call', 'mail']} className="!hidden shrink-0 flex-nowrap xl:!flex" />
             {/* Choix du thème : dans le pied de page sur grand écran (place pour le menu), dans le menu mobile sinon. */}
             {(showNavigation || showThemeToggle) && (
               <button
                 type="button"
-                aria-label={mobileOpen ? 'Fermer le menu' : 'Ouvrir le menu'}
+                aria-label={mobileOpen ? t('menuClose') : t('menuOpen')}
                 aria-expanded={mobileOpen}
                 aria-controls="mobile-menu"
                 onClick={() => setMobileOpen((open) => !open)}
@@ -249,6 +265,22 @@ export function Header({ settings }: { settings?: SiteSettings | null }) {
           <div id="mobile-menu" className="max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-gray-100 py-3 lg:hidden dark:border-gray-800">
             {showNavigation && (
               <nav className="flex flex-col gap-1">
+                {showHomeIcon && (
+                  <Link
+                    href={getHref('')}
+                    aria-current={onHome ? 'page' : undefined}
+                    onClick={() => setMobileOpen(false)}
+                    className={cn(
+                      'flex items-center gap-3 rounded-xl px-4 py-3 text-base font-medium transition-colors',
+                      onHome
+                        ? 'bg-accent/10 text-accent dark:bg-gray-800 dark:text-primary-400'
+                        : 'text-ink hover:bg-ink/5 active:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-800',
+                    )}
+                  >
+                    <House className="h-4 w-4 opacity-70" aria-hidden="true" />
+                    {t('homeLink')}
+                  </Link>
+                )}
                 {navigation.map((item) => {
                   const href = getHref(item.href)
                   const active = isActive(item.href)

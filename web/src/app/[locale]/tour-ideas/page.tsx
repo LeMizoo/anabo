@@ -28,6 +28,8 @@ import type { ShortEscape } from '@/lib/short-escapes'
 import { comingSoonLabel, comingSoonRank, isComingSoon } from '@/lib/coming-soon'
 import { classicSlugs } from '@/lib/tour-groups'
 import { getCatalog, type Catalog } from '@/lib/content'
+import { getCopy } from '@/lib/copy-server'
+import { copyFns, fill } from '@/lib/copy'
 
 /*
  * Deux groupes de circuits (demande de Vonjy du 16/12/2026) :
@@ -46,11 +48,6 @@ const beyondRank = (catalog: Catalog, tour: { slug: string; pageType: string }) 
  * leur introduction est dans Sanity (« Textes des circuits »). La dernière ligne de chaque groupe est centrée.
  */
 // Encadré « Voyage sur mesure » (18/12/2026) : composer son voyage à partir des circuits de la page. Texte seul, sans image ni script.
-const CUSTOM_TRIP_CALLOUT: Record<Locale, { title: string; text: (name: string) => string }> = {
-  fr: { title: 'Votre voyage, à votre façon', text: (name) => `Aucun circuit ne vous correspond tout à fait ? Dans « ${name} », choisissez vos régions et vos envies, combinez plusieurs circuits de cette page, et indiquez-moi dans votre message les étapes à garder ou à ajouter. Moi et mon équipe construisons ensuite l’itinéraire avec vous.` },
-  en: { title: 'Your trip, your way', text: (name) => `None of the tours quite fits? In “${name}”, choose your regions and interests, combine several tours from this page, and tell me in your message which stops to keep or add. My team and I then build the itinerary with you.` },
-  it: { title: 'Il vostro viaggio, a modo vostro', text: (name) => `Nessun circuito vi corrisponde del tutto? In «${name}», scegliete le regioni e i vostri interessi, combinate più circuiti di questa pagina e indicatemi nel messaggio le tappe da tenere o da aggiungere. Io e il mio team costruiamo poi l’itinerario con voi.` },
-}
 const CELL = 'w-full md:w-[calc((100%-2rem)/2)] lg:w-[calc((100%-4rem)/3)]'
 type Entry = { type: 'tour'; tour: TourIdea; index: number } | { type: 'promo'; promo: ActivePromotion } | { type: 'escape'; escape: ShortEscape }
 
@@ -165,8 +162,11 @@ export default async function TourIdeasPage({ params }: Props) {
   const slideshow = marketing.cardSlideshow || {}
   const slideshowOn = slideshow.enabled !== false
   const ofYear = marketing.circuitOfYear?.enabled !== false && marketing.circuitOfYear?.circuitSlug ? marketing.circuitOfYear : null
-  const yearLabel = ofYear ? { fr: `Circuit de l’année ${ofYear.year || ''}`, en: `Tour of the year ${ofYear.year || ''}`, it: `Circuito dell’anno ${ofYear.year || ''}` }[locale].trim() : null
-  const slideLabels = { fr: { previous: 'Photo précédente', next: 'Photo suivante', goTo: 'Photo' }, en: { previous: 'Previous photo', next: 'Next photo', goTo: 'Photo' }, it: { previous: 'Foto precedente', next: 'Foto successiva', goTo: 'Foto' } }[locale]
+  const cardsCopy = await getCopy('tourIdeasCards', locale)
+  const promoCopy = await getCopy('promotions', locale)
+  const customCopy = copyFns(await getCopy('tourIdeasCustom', locale), { text: ['name'] })
+  const yearLabel = ofYear ? fill(cardsCopy.year, { year: ofYear.year || '' }).trim() : null
+  const slideLabels = { previous: cardsCopy.previous, next: cardsCopy.next, goTo: cardsCopy.goTo }
   // Durées indicatives (Admin) pour les pastilles des cartes ; sans base disponible, pas de pastille.
   const durationRows = await getPublicCircuitDurations(sanityTours.filter((tour) => tour.pageType === 'circuit').map((tour) => tour.slug)).catch(() => [])
 
@@ -213,8 +213,8 @@ export default async function TourIdeasPage({ params }: Props) {
           <div className="flex flex-col gap-4 rounded-2xl border border-accent/25 bg-white/80 p-5 sm:flex-row sm:items-center">
             <Route className="h-7 w-7 shrink-0 text-accent" aria-hidden="true" />
             <div className="flex-1">
-              <h2 id="custom-trip-callout" className="font-semibold text-ink">{CUSTOM_TRIP_CALLOUT[locale].title}</h2>
-              <p className="mt-1 text-sm leading-6 text-ink/70">{CUSTOM_TRIP_CALLOUT[locale].text(titleCase(customTrip.title, locale))}</p>
+              <h2 id="custom-trip-callout" className="font-semibold text-ink">{customCopy.title}</h2>
+              <p className="mt-1 text-sm leading-6 text-ink/70">{customCopy.text(titleCase(customTrip.title, locale))}</p>
             </div>
             <Link href={`/${locale}/${customTrip.slug}`} className="btn-accent shrink-0 self-start sm:self-center">{t('createTrip')}</Link>
           </div>
@@ -276,7 +276,7 @@ export default async function TourIdeasPage({ params }: Props) {
               badges={[durationBadge]}
               slides={slides}
               slideshow={{ interval: slideshow.interval || 4, showArrows: !!slideshow.showArrows, showDots: slideshow.showDots !== false, labels: slideLabels }}
-              promoBadge={promo ? promotionBadge(promo, locale) : null}
+              promoBadge={promo ? promotionBadge(promo, promoCopy.specialRate) : null}
               highlightBadge={ofYear?.circuitSlug === tour.slug ? yearLabel : null}
               soonBadge={isComingSoon(catalog, tour.slug) ? comingSoonLabel(catalog, locale) : null}
               seasonBadge={tour.pageType === 'circuit' ? circuitSeasonBadge(catalog, tour.slug, locale) : null}

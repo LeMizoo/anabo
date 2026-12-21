@@ -4,18 +4,14 @@ import { useEffect } from 'react'
 import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import { RefreshCw, Home } from 'lucide-react'
+import { useCopy } from '@/lib/use-copy'
 
-const texts = {
-  fr: { title: 'Oups, la route est coupée un instant', text: 'Un problème inattendu empêche d’afficher cette page. Réessayez : en général, tout revient en quelques secondes.', retry: 'Réessayer', home: 'Retour à l’accueil' },
-  en: { title: 'Oops, the road is blocked for a moment', text: 'An unexpected problem is preventing this page from loading. Please try again: it usually comes back within seconds.', retry: 'Try again', home: 'Back to home' },
-  it: { title: 'Ops, la strada è interrotta per un attimo', text: 'Un problema imprevisto impedisce di mostrare questa pagina. Riprovate: di solito tutto torna in pochi secondi.', retry: 'Riprova', home: 'Tornate alla home' },
-} as const
 
 /** Page d'erreur du site public (trilingue), avec « Réessayer » et retour à l'accueil. */
 export default function SiteError({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   const params = useParams<{ locale?: string }>()
-  const locale = (params?.locale && params.locale in texts ? params.locale : 'fr') as keyof typeof texts
-  const t = texts[locale]
+  const locale = params?.locale && ['fr', 'en', 'it'].includes(params.locale) ? params.locale : 'fr'
+  const t = useCopy('errorPage')
 
   useEffect(() => {
     console.error(error)

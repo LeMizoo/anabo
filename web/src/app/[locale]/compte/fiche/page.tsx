@@ -4,6 +4,7 @@ import type { Metadata } from 'next'
 import { FileDown } from 'lucide-react'
 import { locales, type Locale } from '@/lib/i18n'
 import { LinkIcon } from '@/components/ui/LinkIcon'
+import { getCopy } from '@/lib/copy-server'
 
 type Props = {
   params: Promise<{ locale: string }>
@@ -14,41 +15,6 @@ export const dynamic = 'force-dynamic'
 
 const SLUG = /^[a-z0-9-]{1,120}$/
 
-const copy = {
-  fr: {
-    title: 'Fiche du circuit (PDF)',
-    intro: 'La fiche est réservée aux voyageurs qui nous ont déjà écrit. Deux façons de l’obtenir :',
-    refLabel: 'Référence de votre demande',
-    refHelp: 'Elle figure dans l’e-mail de confirmation de votre demande (elle commence par AR-).',
-    refButton: 'Télécharger la fiche',
-    error: 'Cette référence est introuvable. Vérifiez-la dans votre e-mail de confirmation, ou connectez-vous avec Google.',
-    or: 'ou',
-    google: 'Se connecter à My Way avec Google',
-    back: 'Retour au circuit',
-  },
-  en: {
-    title: 'Tour sheet (PDF)',
-    intro: 'The sheet is for travellers who have already written to us. Two ways to get it:',
-    refLabel: 'Your request reference',
-    refHelp: 'You will find it in the confirmation e-mail of your request (it starts with AR-).',
-    refButton: 'Download the sheet',
-    error: 'This reference was not found. Please check it in your confirmation e-mail, or sign in with Google.',
-    or: 'or',
-    google: 'Sign in to My Way with Google',
-    back: 'Back to the tour',
-  },
-  it: {
-    title: 'Scheda del circuito (PDF)',
-    intro: 'La scheda è riservata ai viaggiatori che ci hanno già scritto. Due modi per ottenerla:',
-    refLabel: 'Riferimento della vostra richiesta',
-    refHelp: 'Lo trovate nell’e-mail di conferma della vostra richiesta (inizia con AR-).',
-    refButton: 'Scaricate la scheda',
-    error: 'Questo riferimento non è stato trovato. Verificatelo nell’e-mail di conferma, oppure accedete con Google.',
-    or: 'oppure',
-    google: 'Accedete a My Way con Google',
-    back: 'Tornate al circuito',
-  },
-}
 
 export async function generateMetadata(): Promise<Metadata> {
   return { robots: { index: false, follow: false } }
@@ -61,7 +27,7 @@ export default async function CircuitSheetAccessPage({ params, searchParams }: P
   const locale = localeParam as Locale
   const slug = query.circuit || ''
   if (!SLUG.test(slug)) notFound()
-  const text = copy[locale]
+  const text = await getCopy('sheetAccessPage', locale)
   const back = `/${locale}/${slug}#fiche`
 
   return (

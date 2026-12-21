@@ -81,9 +81,10 @@ for (const home of homes) {
   if (!home.modules?.some((m) => m._type === 'homeFaqBlock')) tail.push({ _type: 'homeFaqBlock', _key: key(`faq-${home.language}`) })
   if (!home.modules?.some((m) => m._type === 'tripadvisorBlock')) tail.push({ _type: 'tripadvisorBlock', _key: key(`ta-${home.language}`) })
   console.log('   + blocs', [...extra, ...tail].map((b) => b._type).join(', ') || 'aucun')
+  // Une insertion par patch : Sanity ne garde qu'une opération « insert » par patch.
+  if (tail.length) tx.patch(home._id, (p) => p.setIfMissing({ modules: [] }).append('modules', tail))
   tx.patch(home._id, (p) => {
     let q = p
-    if (tail.length) q = q.setIfMissing({ modules: [] }).append('modules', tail)
     if (!has && hero) q = q.insert('after', `modules[_key=="${hero._key}"]`, [block, ...extra])
     else if (extra.length && hero) q = q.insert('after', `modules[_key=="${has ? home.modules.find((m) => m._type === 'vonjyIntroBlock')._key : hero._key}"]`, extra)
     if (hero && !hero.badge && texts.heroBadge) q = q.set({ [`modules[_key=="${hero._key}"].badge`]: texts.heroBadge })

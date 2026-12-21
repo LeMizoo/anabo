@@ -27,7 +27,7 @@ const components: PortableTextComponents = {
   },
 }
 
-export function LegalPage({ content, locale }: { content: LegalPageContent; locale: Locale }) {
+export function LegalPage({ content }: { content: LegalPageContent; locale?: Locale }) {
   return (
     <article className="container-custom mx-auto max-w-4xl px-4 py-16">
       <header className="mb-10">

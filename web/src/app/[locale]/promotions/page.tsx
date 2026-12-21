@@ -8,21 +8,17 @@ import { PromotionsSection } from '@/components/marketing/PromotionsSection'
 import { ContactMeButtons } from '@/components/ui/ContactMeButtons'
 import { AccentTitle } from '@/components/ui/AccentTitle'
 import { SITE_URL } from '@/lib/site'
+import { getCopy } from '@/lib/copy-server'
 
 export const revalidate = 300
 
 type Props = { params: Promise<{ locale: string }> }
 
-const COPY = {
-  fr: { title: 'Promotions et offres spéciales', eyebrow: 'Offres du moment', intro: 'Réductions, forfaits et promotions saisonnières sur mes circuits privés avec chauffeur-guide à Madagascar. Chaque offre est précisée dans votre devis personnalisé.', meta: 'Promotions sur les circuits privés avec chauffeur-guide à Madagascar : tarifs spéciaux, forfaits et offres saisonnières.' },
-  en: { title: 'Promotions and special offers', eyebrow: 'Current offers', intro: 'Discounts, packages and seasonal offers on my private tours with a driver-guide in Madagascar. Every offer is detailed in your personalised quote.', meta: 'Promotions on private driver-guide tours in Madagascar: special rates, packages and seasonal offers.' },
-  it: { title: 'Promozioni e offerte speciali', eyebrow: 'Offerte del momento', intro: 'Sconti, pacchetti e promozioni stagionali sui miei circuiti privati con autista-guida in Madagascar. Ogni offerta viene precisata nel vostro preventivo personalizzato.', meta: 'Promozioni sui circuiti privati con autista-guida in Madagascar: tariffe speciali, pacchetti e offerte stagionali.' },
-}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params
   if (!locales.includes(locale as Locale)) return {}
-  const t = COPY[locale as Locale]
+  const t = await getCopy('promotionsPage', locale as Locale)
   return { title: t.title, description: t.meta, alternates: pageAlternates(locale, '/promotions'), openGraph: { title: t.title, description: t.meta } }
 }
 
@@ -33,7 +29,7 @@ export default async function PromotionsPage({ params }: Props) {
   if (!(await offersEnabled())) notFound()
   const locale = raw as Locale
   setRequestLocale(locale)
-  const t = COPY[locale]
+  const t = await getCopy('promotionsPage', locale)
   const promotions = await getActivePromotions(locale)
   // Données structurées : une offre par promotion active (réduction, validité).
   const structuredData = promotions.length

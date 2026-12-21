@@ -82,11 +82,11 @@ const LABELS: Record<Lang, { mg: string; at: string }> = {
  * Horodatage complet avec fuseaux explicites :
  * « 25/11/2026 à 15:39 (heure de Madagascar, GMT+3) · 12:39 GMT »
  */
-export function formatTimestamp(value: Date | string | null | undefined, locale: string = 'fr'): string {
+export function formatTimestamp(value: Date | string | null | undefined, locale: string = 'fr', labels?: { mg?: string; at?: string }): string {
   if (!value) return '—'
   const d = toDate(value)
   if (Number.isNaN(d.getTime())) return '—'
   const lang: Lang = locale === 'en' || locale === 'it' ? locale : 'fr'
-  const l = LABELS[lang]
+  const l = { mg: labels?.mg || LABELS[lang].mg, at: labels?.at || LABELS[lang].at }
   return `${formatMgDate(d, lang)} ${l.at} ${formatMgTime(d, lang)} (${l.mg}, ${MADAGASCAR_UTC_OFFSET}) · ${formatGmtTime(d, lang)} GMT`
 }

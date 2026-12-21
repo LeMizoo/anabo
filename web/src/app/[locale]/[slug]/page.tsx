@@ -23,6 +23,7 @@ import { getCatalog } from '@/lib/content'
 import { CircuitMarketingStrip, CircuitReviews } from '@/components/marketing/CircuitMarketing'
 import { SITE_URL } from '@/lib/site'
 import { FeaturedVideoSection, featuredVideoNavLabel } from '@/components/pages/FeaturedVideoSection'
+import { getCopy } from '@/lib/copy-server'
 import { navigableTitle, splitCircuitModules, stopsFromDays } from '@/lib/circuit-layout'
 import { getPublicCircuitDurations } from '@/lib/circuit-duration-actions'
 import { circuitDurationRange } from '@/lib/duration-range'
@@ -116,6 +117,7 @@ export default async function PageBySlug({ params }: Props) {
   const locale = localeParam as Locale
 
   setRequestLocale(locale)
+  const extras = await getCopy('circuitPageExtras', locale)
 
   const page = await getPage(slug, locale)
 
@@ -211,7 +213,7 @@ export default async function PageBySlug({ params }: Props) {
       ...before.map(navigableTitle),
       stops.length > 1 ? { id: routeId, label: tc('routeEyebrow') } : null,
       slug === 'sud-et-rn7'
-        ? { id: 'video-rn7', label: featuredVideoNavLabel('rn7', locale) }
+        ? { id: 'video-rn7', label: featuredVideoNavLabel('rn7', await getCopy('featuredVideo', locale)) }
         : null,
       days.length > 0 ? { id: programmeId, label: tc('programmeChip') } : null,
       ...after.map(navigableTitle),
@@ -240,13 +242,13 @@ export default async function PageBySlug({ params }: Props) {
           {/* Fiche PDF du circuit (toujours à jour), réservée aux voyageurs qui nous ont écrit : référence de la demande ou compte My Way (Google) */}
           <a
             id="fiche"
-            title={{ fr: 'Avec la référence de votre demande ou votre compte My Way', en: 'With your request reference or your My Way account', it: 'Con il riferimento della vostra richiesta o il vostro account My Way' }[locale]}
+            title={extras.sheetTitle}
             href={`/api/fiche-circuit?circuit=${encodeURIComponent(slug)}&lang=${locale}&telecharger=1`}
             rel="nofollow"
             className="inline-flex items-center gap-2 rounded-full border border-[#13302A]/20 bg-white px-4 py-2.5 text-sm font-semibold text-[#13302A] shadow-sm transition hover:border-accent hover:text-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
             <FileDown aria-hidden="true" className="h-4 w-4" />
-            {{ fr: 'Fiche du circuit (PDF)', en: 'Tour sheet (PDF)', it: 'Scheda del circuito (PDF)' }[locale]}
+            {extras.sheet}
             <span className="rounded-full bg-[#13302A]/8 px-2 py-0.5 text-[0.7rem] font-semibold text-[#13302A]/70">My Way</span>
           </a>
           <MyWayAddButton circuitSlug={slug} circuitTitle={titleCase(page.title, locale)} locale={locale} />
@@ -381,7 +383,7 @@ export default async function PageBySlug({ params }: Props) {
         locale={locale}
         sectionLinks={slug !== 'home'}
         // Conseils de voyage : chaque section propose de découvrir les idées de circuits
-        sectionCta={slug === 'trip-guidelines' ? { label: { fr: 'Découvrir les idées de circuits', en: 'Explore tour ideas', it: 'Scoprite le idee di viaggio' }[locale], link: '/tour-ideas' } : undefined}
+        sectionCta={slug === 'trip-guidelines' ? { label: extras.tourIdeasCta, link: '/tour-ideas' } : undefined}
       />
       {slug === 'madagascar' && (
         <FeaturedVideoSection id="video-valahara" locale={locale} variant="valahara" />

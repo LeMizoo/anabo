@@ -5,10 +5,9 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { FileText } from 'lucide-react'
 import { QuoteRow } from '@/components/ui/QuoteRow'
+import { useCopy } from '@/lib/use-copy'
 
-const QUOTE_LABEL: Record<string, string> = { fr: 'Demander un devis', en: 'Get a quote', it: 'Chiedete un preventivo' }
 // Petits écrans (moins de 370 px) : libellé court, pour garder Appelez-moi et Écrivez-moi sur la même ligne
-const SHORT_QUOTE_LABEL: Record<string, string> = { fr: 'Devis', en: 'Quote', it: 'Preventivo' }
 // Pages où la barre « Demander un devis » ferait doublon (formulaire déjà là, espace client, suivi d'un devis)
 const NO_QUOTE_BAR = /^\/(fr|en|it)\/(contact|devis|compte|my-way)(\/|$)/
 
@@ -23,6 +22,7 @@ const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia('
  */
 export function PublicEnhancements({ locale }: { locale: string }) {
   const pathname = usePathname() || ''
+  const quoteCopy = useCopy('quoteBar')
   const [scrolled, setScrolled] = useState(false)
   const [progress, setProgress] = useState<number | null>(null)
   const [cookieChoiceMade, setCookieChoiceMade] = useState(false)
@@ -102,8 +102,8 @@ export function PublicEnhancements({ locale }: { locale: string }) {
             className="btn-accent h-12 min-w-0 flex-1 !gap-2 !px-3 shadow-[0_12px_28px_-12px_rgba(19,48,42,0.6)]"
           >
             <FileText className="h-4 w-4 shrink-0 [@media(max-width:399px)]:hidden" aria-hidden="true" />
-            <span className="truncate [@media(max-width:369px)]:hidden">{QUOTE_LABEL[locale] || QUOTE_LABEL.en}</span>
-            <span className="hidden [@media(max-width:369px)]:inline">{SHORT_QUOTE_LABEL[locale] || SHORT_QUOTE_LABEL.en}</span>
+            <span className="truncate [@media(max-width:369px)]:hidden">{quoteCopy.label}</span>
+            <span className="hidden [@media(max-width:369px)]:inline">{quoteCopy.short}</span>
           </Link>
         </QuoteRow>
       </div>

@@ -5,90 +5,11 @@ import { useFormState, useFormStatus } from 'react-dom'
 import { CheckCircle2, MessageSquareQuote, Star } from 'lucide-react'
 import { submitCustomerTestimonial, type TestimonialFormState } from '@/lib/customer-testimonial-actions'
 import { TESTIMONIAL_LIMITS } from '@/lib/testimonial-limits'
+import { useCopy } from '@/lib/use-copy'
+import { fill } from '@/lib/copy'
 
 type Lang = 'fr' | 'en' | 'it'
 
-const TEXT: Record<Lang, {
-  open: string
-  intro: string
-  name: string
-  nameHint: string
-  country: string
-  rating: string
-  stars: (n: number) => string
-  content: string
-  contentHint: string
-  consent: string
-  send: string
-  sending: string
-  update: string
-  thanks: string
-  pending: string
-  published: string
-  rejected: string
-  edit: string
-}> = {
-  fr: {
-    open: 'Partager mon témoignage',
-    intro: 'Racontez en quelques lignes votre voyage avec moi et mon équipe : il aidera d’autres voyageurs à choisir. Je le relis avant de le publier sur le site.',
-    name: 'Nom affiché',
-    nameHint: 'Par exemple votre prénom et l’initiale de votre nom.',
-    country: 'Pays (facultatif)',
-    rating: 'Votre note',
-    stars: (n) => `${n} étoile${n > 1 ? 's' : ''} sur 5`,
-    content: 'Votre témoignage',
-    contentHint: `${TESTIMONIAL_LIMITS.contentMin} caractères au moins`,
-    consent: 'J’accepte que ce témoignage soit publié sur le site ANABO Roadtrip, avec le nom et le pays indiqués ci-dessus.',
-    send: 'Envoyer mon témoignage',
-    sending: 'Envoi…',
-    update: 'Envoyer la nouvelle version',
-    thanks: 'Merci beaucoup ! Votre témoignage est bien reçu ; je le relis avant de le publier.',
-    pending: 'Merci ! Votre témoignage est en cours de relecture avant publication.',
-    published: 'Votre témoignage est publié sur le site. Misaotra betsaka (merci beaucoup) !',
-    rejected: 'Votre témoignage n’a pas été publié en l’état. Vous pouvez le modifier et l’envoyer à nouveau.',
-    edit: 'Modifier mon témoignage',
-  },
-  en: {
-    open: 'Share my testimonial',
-    intro: 'Tell other travellers in a few lines about your trip with me and my team: it will help them choose. I read it before publishing it on the website.',
-    name: 'Name to display',
-    nameHint: 'For example your first name and the initial of your last name.',
-    country: 'Country (optional)',
-    rating: 'Your rating',
-    stars: (n) => `${n} star${n > 1 ? 's' : ''} out of 5`,
-    content: 'Your testimonial',
-    contentHint: `At least ${TESTIMONIAL_LIMITS.contentMin} characters`,
-    consent: 'I agree to this testimonial being published on the ANABO Roadtrip website, with the name and country given above.',
-    send: 'Send my testimonial',
-    sending: 'Sending…',
-    update: 'Send the new version',
-    thanks: 'Thank you very much! Your testimonial has been received; I will read it before publishing it.',
-    pending: 'Thank you! Your testimonial is being read before publication.',
-    published: 'Your testimonial is published on the website. Misaotra betsaka (thank you very much)!',
-    rejected: 'Your testimonial was not published as it is. You can edit it and send it again.',
-    edit: 'Edit my testimonial',
-  },
-  it: {
-    open: 'Condividete la vostra testimonianza',
-    intro: 'Raccontate in poche righe il vostro viaggio con me e il mio team: aiuterà altri viaggiatori a scegliere. La leggo prima di pubblicarla sul sito.',
-    name: 'Nome da mostrare',
-    nameHint: 'Per esempio il vostro nome e l’iniziale del cognome.',
-    country: 'Paese (facoltativo)',
-    rating: 'Il vostro voto',
-    stars: (n) => `${n} stell${n > 1 ? 'e' : 'a'} su 5`,
-    content: 'La vostra testimonianza',
-    contentHint: `Almeno ${TESTIMONIAL_LIMITS.contentMin} caratteri`,
-    consent: 'Accetto che questa testimonianza sia pubblicata sul sito ANABO Roadtrip, con il nome e il paese indicati sopra.',
-    send: 'Inviate la vostra testimonianza',
-    sending: 'Invio…',
-    update: 'Inviate la nuova versione',
-    thanks: 'Grazie mille! La vostra testimonianza è arrivata; la leggo prima di pubblicarla.',
-    pending: 'Grazie! La vostra testimonianza è in lettura prima della pubblicazione.',
-    published: 'La vostra testimonianza è pubblicata sul sito. Misaotra betsaka (grazie mille)!',
-    rejected: 'La vostra testimonianza non è stata pubblicata così com’è. Potete modificarla e inviarla di nuovo.',
-    edit: 'Modificate la vostra testimonianza',
-  },
-}
 
 type Props = {
   locale: string
@@ -110,7 +31,7 @@ function SubmitButton({ label, pendingLabel }: { label: string; pendingLabel: st
 /** Témoignage d'un voyage confirmé ou terminé, depuis l'espace « Mes voyages ». */
 export function TestimonialForm({ locale, reference, status, defaults }: Props) {
   const lang: Lang = locale === 'en' || locale === 'it' ? locale : 'fr'
-  const t = TEXT[lang]
+  const t = useCopy('testimonialFormUi')
   const [state, action] = useFormState<TestimonialFormState, FormData>(submitCustomerTestimonial, { ok: false, error: null })
   const [open, setOpen] = useState(status === 'REJECTED')
   const [rating, setRating] = useState(defaults.rating || 5)
@@ -169,7 +90,7 @@ export function TestimonialForm({ locale, reference, status, defaults }: Props) 
                 <label key={n} className="cursor-pointer rounded-md p-0.5 focus-within:ring-2 focus-within:ring-accent">
                   <input type="radio" name="rating" value={n} checked={rating === n} onChange={() => setRating(n)} className="sr-only" />
                   <Star className={`h-7 w-7 transition ${n <= rating ? 'fill-amber-400 text-amber-400' : 'text-ink/25'}`} aria-hidden="true" />
-                  <span className="sr-only">{t.stars(n)}</span>
+                  <span className="sr-only">{fill(n > 1 ? t.stars : t.star, { n })}</span>
                 </label>
               ))}
             </div>
@@ -189,7 +110,7 @@ export function TestimonialForm({ locale, reference, status, defaults }: Props) 
               className="mt-1.5 w-full rounded-xl border border-ink/15 bg-white px-4 py-3 text-sm leading-6 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20"
             />
             <p className={`mt-1 text-xs ${length > 0 && length < TESTIMONIAL_LIMITS.contentMin ? 'text-amber-700' : 'text-ink/55'}`}>
-              {t.contentHint} · {length}/{TESTIMONIAL_LIMITS.contentMax}
+              {fill(t.contentHint, { min: TESTIMONIAL_LIMITS.contentMin })} · {length}/{TESTIMONIAL_LIMITS.contentMax}
             </p>
           </div>
 

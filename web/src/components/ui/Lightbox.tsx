@@ -3,6 +3,7 @@
 import Image from 'next/image'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight, Pause, Play, X } from 'lucide-react'
+import { useCopy } from '@/lib/use-copy'
 
 export type LightboxItem = { src: string; alt: string; caption?: string }
 
@@ -14,19 +15,14 @@ type Props = {
   locale: 'fr' | 'en' | 'it'
 }
 
-const LABELS = {
-  fr: { close: 'Fermer le diaporama', prev: 'Photo précédente', next: 'Photo suivante', play: 'Lancer le diaporama', pause: 'Mettre en pause', dialog: 'Diaporama' },
-  en: { close: 'Close slideshow', prev: 'Previous photo', next: 'Next photo', play: 'Play slideshow', pause: 'Pause', dialog: 'Slideshow' },
-  it: { close: 'Chiudi la presentazione', prev: 'Foto precedente', next: 'Foto successiva', play: 'Avvia la presentazione', pause: 'Pausa', dialog: 'Presentazione' },
-}
 const DELAY = 4500
 
 /**
  * Diaporama plein écran : flèches, clavier (← → Échap, espace), glissement du doigt,
  * lecture automatique avec barre de progression. La photo n'est jamais recadrée.
  */
-export function Lightbox({ items, index, onIndexAction, onCloseAction, locale }: Props) {
-  const t = LABELS[locale]
+export function Lightbox({ items, index, onIndexAction, onCloseAction }: Props) {
+  const t = useCopy('lightbox')
   const [playing, setPlaying] = useState(false)
   const closeRef = useRef<HTMLButtonElement | null>(null)
   const touchX = useRef<number | null>(null)

@@ -9,12 +9,10 @@ import { fromSpecialPrice } from '@/lib/promo-pricing'
 import { formatAmount } from '@/lib/payment-settings'
 import { QuoteRow } from '@/components/ui/QuoteRow'
 import { gridColumns } from '@/lib/columns'
+import { useCopy } from '@/lib/use-copy'
+import { getCopy } from '@/lib/copy-server'
+import { copyFns, copyGroup } from '@/lib/copy'
 
-const COPY = {
-  fr: { title: 'Nos offres du moment', from: 'Tarif spécial dès', fromNote: (d: number) => `par véhicule, chauffeur-guide compris, pour ${d} jours (carburant en sus)`, cta: 'Demander un devis', until: 'Jusqu’au', all: 'Tous les circuits', empty: 'Aucune offre en cours pour le moment : écrivez-moi, je vous propose le meilleur tarif pour vos dates.', kinds: { special: 'Offre spéciale', discount: 'Réduction', package: 'Forfait', seasonal: 'Promotion saisonnière' }, note: 'Réduction appliquée par Vonjy dans votre devis personnalisé.', noteSpecial: 'Tarif spécial communiqué dans votre devis personnalisé.' },
-  en: { title: 'Our current offers', from: 'Special rate from', fromNote: (d: number) => `per vehicle, driver-guide included, for ${d} days (fuel extra)`, cta: 'Request a quote', until: 'Until', all: 'All tours', empty: 'No offer running right now: write to me and I will suggest the best price for your dates.', kinds: { special: 'Special offer', discount: 'Discount', package: 'Package', seasonal: 'Seasonal offer' }, note: 'Discount applied by Vonjy in your personalised quote.', noteSpecial: 'Special rate given in your personalised quote.' },
-  it: { title: 'Le nostre offerte del momento', from: 'Tariffa speciale da', fromNote: (d: number) => `per veicolo, autista-guida incluso, per ${d} giorni (carburante escluso)`, cta: 'Richiedete un preventivo', until: 'Fino al', all: 'Tutti i circuiti', empty: 'Nessuna offerta in corso al momento: scrivetemi e vi propongo la tariffa migliore per le vostre date.', kinds: { special: 'Offerta speciale', discount: 'Sconto', package: 'Pacchetto', seasonal: 'Offerta stagionale' }, note: 'Sconto applicato da Vonjy nel vostro preventivo personalizzato.', noteSpecial: 'Tariffa speciale comunicata nel vostro preventivo personalizzato.' },
-}
 
 const formatDay = (iso: string, locale: Locale) =>
   new Date(`${iso}T00:00:00Z`).toLocaleDateString(locale === 'en' ? 'en-GB' : locale === 'it' ? 'it-IT' : 'fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
@@ -28,7 +26,8 @@ export function promotionQuoteHref(locale: Locale, promotion: ActivePromotion) {
 }
 
 export function PromotionCard({ promotion, locale, full = false, fromPrice }: { promotion: ActivePromotion; locale: Locale; full?: boolean; fromPrice?: { special: number; normal: number; days: number; currency: string } | null }) {
-  const t = COPY[locale]
+  const copy = useCopy('promotions')
+  const t = copyFns(copy, { fromNote: ['d'] }, { kinds: copyGroup(copy, 'kinds') })
   const image = promotion.imageUrl ? getImageUrl(promotion.imageUrl, 900, 80) : null
   return (
     <article className="group flex min-w-0 flex-col overflow-hidden rounded-[2rem] border border-ink/10 bg-white shadow-[0_24px_50px_-36px_rgba(19,48,42,0.5)]">
@@ -38,7 +37,7 @@ export function PromotionCard({ promotion, locale, full = false, fromPrice }: { 
         )}
         {/* Pastilles côte à côte, qui passent à la ligne sur petit écran au lieu de se chevaucher */}
         <div className="absolute inset-x-4 top-4 flex flex-wrap items-start justify-between gap-2">
-          <span className="rounded-full bg-accent px-3.5 py-1.5 text-sm font-bold text-white shadow-lg sm:px-4 sm:text-base">{promotionBadge(promotion, locale)}</span>
+          <span className="rounded-full bg-accent px-3.5 py-1.5 text-sm font-bold text-white shadow-lg sm:px-4 sm:text-base">{promotionBadge(promotion, copy.specialRate)}</span>
           <span className="rounded-full bg-cream-light/90 px-3 py-1 text-[0.65rem] font-semibold uppercase tracking-[0.1em] text-ink sm:text-[0.7rem] sm:tracking-[0.14em]">{t.kinds[promotion.kind || 'discount']}</span>
         </div>
       </div>
@@ -97,7 +96,8 @@ export async function PromotionsSection({
   /** Description complète (page Promotions) plutôt que résumée */
   full?: boolean
 }) {
-  const t = COPY[locale]
+  const copy = await getCopy('promotions', locale)
+  const t = copyFns(copy, { fromNote: ['d'] }, { kinds: copyGroup(copy, 'kinds') })
   const promotions = (await getActivePromotions(locale, { circuitSlug })).slice(0, limit || 12)
   // « Tarif spécial dès X € » : uniquement si Vonjy l’a activé dans l’Admin
   const fromPrices = new Map(

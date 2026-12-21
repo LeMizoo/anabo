@@ -8,12 +8,9 @@ import { fromSpecialPrice } from '@/lib/promo-pricing'
 import { formatAmount } from '@/lib/payment-settings'
 import { getApprovedCustomerTestimonials } from '@/lib/customer-testimonials'
 import { TripadvisorLink } from '@/components/ui/TripadvisorLink'
+import { getCopy } from '@/lib/copy-server'
+import { copyFns } from '@/lib/copy'
 
-const COPY = {
-  fr: { year: (y: number | string) => `Circuit de l’année ${y}`, promo: (badge: string, title: string) => `${badge} : ${title}`, promoCta: 'Découvrir l’offre', reviews: 'Ils ont fait ce circuit', reviewsTagline: 'Invités au départ, amis à la fin !' },
-  en: { year: (y: number | string) => `Tour of the year ${y}`, promo: (badge: string, title: string) => `${badge}: ${title}`, promoCta: 'Discover the offer', reviews: 'They did this tour', reviewsTagline: 'Guests at the start, friends at the end!' },
-  it: { year: (y: number | string) => `Circuito dell’anno ${y}`, promo: (badge: string, title: string) => `${badge}: ${title}`, promoCta: 'Scoprite l’offerta', reviews: 'Hanno fatto questo circuito', reviewsTagline: 'Ospiti alla partenza, amici all’arrivo!' },
-}
 
 /** Pastille « Circuit de l’année » et offre en cours, sous les repères du circuit. */
 export async function CircuitMarketingStrip({ slug, locale }: { slug: string; locale: Locale }) {
@@ -21,12 +18,13 @@ export async function CircuitMarketingStrip({ slug, locale }: { slug: string; lo
   const isYear = circuitOfYear?.enabled !== false && circuitOfYear?.circuitSlug === slug
   const promo = bestPromotionFor(promotions, slug)
   if (!isYear && !promo) return null
-  const t = COPY[locale]
+  const t = copyFns(await getCopy('circuitMarketing', locale), { year: ['y'], promo: ['badge', 'title'] })
+  const promoCopy = await getCopy('promotions', locale)
   const from = promo?.showSpecialPrice ? await fromSpecialPrice(promo, slug) : null
   const badge = promo
     ? from
-      ? `${promotionBadge(promo, locale)} ${{ fr: 'dès', en: 'from', it: 'da' }[locale]} ${formatAmount(from.special, from.currency, locale === 'en' ? 'en-GB' : locale === 'it' ? 'it-IT' : 'fr-FR')}`
-      : promotionBadge(promo, locale)
+      ? `${promotionBadge(promo, promoCopy.specialRate)} ${promoCopy.fromWord} ${formatAmount(from.special, from.currency, locale === 'en' ? 'en-GB' : locale === 'it' ? 'it-IT' : 'fr-FR')}`
+      : promotionBadge(promo, promoCopy.specialRate)
     : ''
   return (
     <div className="container-custom flex flex-wrap items-center gap-3 pt-4">
@@ -65,7 +63,7 @@ export async function CircuitReviews({ slug, locale }: { slug: string; locale: L
     .sort((a, b) => (b.date || '').localeCompare(a.date || ''))
     .slice(0, 6)
   if (reviews.length === 0) return null
-  const t = COPY[locale]
+  const t = copyFns(await getCopy('circuitMarketing', locale), { year: ['y'], promo: ['badge', 'title'] })
   return (
     <section id="avis" className="container-custom scroll-mt-40 py-14 md:py-20" aria-labelledby="circuit-reviews-title">
       <h2 id="circuit-reviews-title" className="text-center text-[clamp(1.8rem,3.6vw,2.8rem)] font-light text-ink"><AccentTitle text={t.reviews} /></h2>

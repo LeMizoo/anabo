@@ -39,9 +39,16 @@
 - **Onglet « Identité légale »** (21/12/2026) : nom commercial, raison sociale, activité, adresse, téléphone, e-mail, NIF, STAT, domaines, hébergeur. Repris dans les pages juridiques, le pied des devis, reçus et fiches PDF, et les données Google. Un champ vide garde la valeur d'origine ; ne changer qu'avec un document officiel.
 - L'ancien onglet « Accueil – Vonjy » est masqué depuis le 21/12/2026 : tout se modifie dans la page **Accueil** (voir ci-dessous).
 
+### Textes du site (nouveau, 21/12/2026)
+- Document unique **« Textes du site (boutons, formulaires, menus…) »** dans le menu de Studio : **tous les libellés du site public**, rangés en onglets (Général, Accueil et blocs, Circuits, Offres, Formulaires, Devis et prix, Compte et My Way, Cookies). Une rubrique repliable par élément, les trois langues côte à côte.
+- Chaque champ montre en gris le texte actuel. **Champ vide = texte d'origine.** Les repères entre accolades (`{days}`, `{name}`, `{year}`…) doivent rester exactement : Studio refuse la publication sinon, et le site ignore un texte mal formé.
+- Exemples : « Demander un devis », boutons Appelez-moi / Écrivez-moi, formulaires de devis et de contact, détail du prix, My Way et Mon compte, bandeau cookies, page 404, vœux de fin d'année, « Invités au départ, amis à la fin ! ».
+- Une nouvelle phrase ajoutée au site apparaît ici au prochain déploiement du Studio (les champs viennent de `web/messages/*.json`). Code : `web/src/lib/site-texts.ts` (fusion à chaque requête, cache `sanity`), `copy.ts`, `copy-server.ts`, `use-copy.ts`.
+- Restent dans le code : e-mails, PDF, Admin, et le journal des nouveautés (`lib/public-news.ts`).
+
 ### Page Accueil : présentation de Vonjy (21/12/2026)
 - Bloc **« Présentation de Vonjy »** dans les blocs de la page Accueil de chaque langue : photo (point focal) et texte alternatif, surtitre, titre, texte, « Point fort – carte 1 / carte 2 », lien vers le profil, bouton « À propos ». Il peut être déplacé ou masqué comme les autres blocs.
-- Badge « Local & experienced. » : champ **Badge (accueil)** du bloc Hero.
+- Badge « Local & experienced. » : champ **Badge (accueil)** du bloc Hero. Le **Hero de l'accueil** est un bloc comme les autres : il se déplace, se masque et se modifie dans la page Accueil.
 - Blocs **« Circuit de l'année »** et **« Offres du moment »** : placés sous la présentation, ils se déplacent comme les autres blocs. Le circuit lui-même se choisit toujours dans Paramètres du site > Marketing ; les offres restent cachées tant que « Afficher les offres » est décoché.
 - **Nombre de colonnes** (1 à 4) dans « Réglages de la section » de chaque bloc : utilisé par les blocs en grille (points forts, engagements, cartes, galerie, avis en grille, offres). Sur téléphone : une colonne. Vide = disposition d'origine.
 - Un champ vide garde le texte d'origine du site.
@@ -95,13 +102,9 @@ C'est voulu : ce sont des données de gestion, pas du contenu.
 
 | Élément | Où c'est aujourd'hui | Peut passer dans Sanity ? |
 |---|---|---|
-| Bouton « Demander un devis » de l'en-tête | code + fichiers de traduction | Possible, peu utile |
 | Nouveautés du site (carte « Nouveau » des visiteurs) | `lib/public-news.ts` | Non : journal des évolutions du site, tenu avec le code |
-| Boutons « Contactez-moi / Écrivez-moi », message WhatsApp pré-rempli, objet de l'e-mail | composant `ContactMeButtons` | Oui (priorité 2) |
-| Libellés des pages circuit : « Durée », « Étapes », « Formule : voyage privé avec chauffeur-guide », « Sur cette page »… | fichiers de traduction | Possible, mais peu utile |
-| My Way, Mon compte, suivi de demande, formulaires de devis, estimation, messages d'erreur | code + fichiers de traduction | Déconseillé : ces textes sont liés au fonctionnement |
-| E-mails envoyés aux clients et à l'équipe | `lib/email.ts` | Possible plus tard |
-| Bandeau cookies, page 404, textes de secours du référencement | fichiers de traduction | Possible, peu utile |
+| E-mails envoyés aux clients et à l'équipe, fiches et devis PDF | `lib/email.ts`, `lib/pdf/` | Possible plus tard |
+| Admin (/admin) | code | Non : outil interne |
 | Charte graphique : couleurs, polices, formes des boutons, animations (4x4 sur les ondes) | code (CSS) | Non recommandé : risque de casser l'harmonie |
 
 ### Champs présents dans Studio mais sans effet
@@ -118,7 +121,7 @@ Le principe est le même partout : chaque nouveau champ Sanity est **optionnel**
 2. **Fait (21/12/2026)** : menu de l'en-tête et du pied de page, avec les liens juridiques.
 3. **Fait (21/12/2026)** : identité légale à un seul endroit, reprise dans les pages juridiques, les PDF et les données de référencement.
 4. **Fait (21/12/2026)** : pages juridiques en texte enrichi, dans les 3 langues, et profil du chauffeur-guide.
-5. Boutons « Contactez-moi / Écrivez-moi » et message WhatsApp.
+5. **Fait (21/12/2026)** : tous les libellés du site public dans « Textes du site » (boutons, formulaires, My Way, cookies, 404…), Hero de l'accueil déplaçable.
 6. Masquer les champs de police inutiles, ou les brancher.
 
-Les textes liés au fonctionnement (formulaires, My Way, e-mails) restent de préférence dans le code. Une faute de frappe ne peut alors jamais bloquer une demande de devis.
+Les textes des formulaires et de My Way sont modifiables, mais un champ vide ou mal formé reprend toujours le texte d'origine : une faute de frappe ne peut pas bloquer une demande de devis. Les e-mails restent dans le code.

@@ -3,39 +3,8 @@
 import { useFormState, useFormStatus } from 'react-dom'
 import { ArrowRight, LoaderCircle, Search } from 'lucide-react'
 import { lookupQuoteAction, type QuoteLookupState } from '@/lib/quote-lookup-actions'
+import { useCopy } from '@/lib/use-copy'
 
-const COPY = {
-  fr: {
-    title: 'Suivre ma demande',
-    intro: 'Saisissez la référence de votre demande (dans l’e-mail de confirmation) et l’adresse e-mail utilisée.',
-    reference: 'Référence',
-    email: 'E-mail de la demande',
-    submit: 'Voir ma demande',
-    invalid: 'Vérifiez la référence (format AR-…) et l’adresse e-mail.',
-    notFound: 'Aucune demande ne correspond à cette référence et à cette adresse e-mail.',
-    tooMany: 'Trop d’essais. Réessayez dans quelques minutes ou contactez-moi.',
-  },
-  en: {
-    title: 'Track my request',
-    intro: 'Enter your request reference (in the confirmation email) and the email address you used.',
-    reference: 'Reference',
-    email: 'Email used for the request',
-    submit: 'View my request',
-    invalid: 'Check the reference (AR-… format) and the email address.',
-    notFound: 'No request matches this reference and email address.',
-    tooMany: 'Too many attempts. Try again in a few minutes or contact me.',
-  },
-  it: {
-    title: 'Seguite la vostra richiesta',
-    intro: 'Inserite il riferimento della richiesta (nell’e-mail di conferma) e l’indirizzo e-mail utilizzato.',
-    reference: 'Riferimento',
-    email: 'E-mail della richiesta',
-    submit: 'Vedete la vostra richiesta',
-    invalid: 'Controllate il riferimento (formato AR-…) e l’indirizzo e-mail.',
-    notFound: 'Nessuna richiesta corrisponde a questo riferimento e a questo indirizzo e-mail.',
-    tooMany: 'Troppi tentativi. Riprova tra qualche minuto o contattami.',
-  },
-}
 
 function SubmitButton({ label }: { label: string }) {
   const { pending } = useFormStatus()
@@ -49,7 +18,7 @@ function SubmitButton({ label }: { label: string }) {
 
 /** Accès à une demande sans compte : référence + e-mail → page de suivi (lien signé). */
 export function QuoteLookupForm({ locale, className = '' }: { locale: 'fr' | 'en' | 'it'; className?: string }) {
-  const text = COPY[locale]
+  const text = useCopy('quoteLookup')
   const [state, formAction] = useFormState<QuoteLookupState, FormData>(lookupQuoteAction, { error: null })
   const input = 'mt-1 w-full rounded-xl border border-ink/15 bg-white px-4 py-2.5 text-ink outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/20'
 

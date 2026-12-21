@@ -1,11 +1,14 @@
 'use client'
 
+import { useCopy } from '@/lib/use-copy'
+import { copyGroup } from '@/lib/copy'
+
 import Image from 'next/image'
 import type { CSSProperties } from 'react'
 import { useEffect, useRef, useState } from 'react'
 import type { Locale } from '@/lib/i18n'
 import type { DiscoverVideo } from '@/lib/types'
-import type { Place, PlaceCategory } from '@/lib/content'
+import type { Place } from '@/lib/content'
 import { ImagePlaceholder } from '@/components/pages/ImagePlaceholder'
 import { AccentTitle } from '@/components/ui/AccentTitle'
 
@@ -25,66 +28,20 @@ type VideoCard = {
   posterUrl?: string
 }
 
-const localVideos: Record<Locale, VideoCard[]> = {
-  fr: [
-    { id: 'valahara', title: 'Valahara en vidéo', description: 'Découvrez Valahara à travers cette vidéo.', url: '/videos/valahara.mp4' },
-    { id: 'rn7', title: 'Le Sud et la RN7', description: 'Un aperçu vidéo du voyage sur la RN7.', url: '/videos/rn7.mp4' },
-  ],
-  en: [
-    { id: 'valahara', title: 'Valahara on video', description: 'Discover Valahara in this video.', url: '/videos/valahara.mp4' },
-    { id: 'rn7', title: 'The South and the RN7', description: 'A video glimpse of the journey along the RN7.', url: '/videos/rn7.mp4' },
-  ],
-  it: [
-    { id: 'valahara', title: 'Valahara in video', description: 'Scoprite Valahara attraverso questo video.', url: '/videos/valahara.mp4' },
-    { id: 'rn7', title: 'Il Sud e la RN7', description: 'Uno scorcio video del viaggio lungo la RN7.', url: '/videos/rn7.mp4' },
-  ],
-}
 
-const sectionLabels: Record<Locale, { eyebrow: string; title: string; subtitle: string; videosTitle: string }> = {
-  fr: {
-    eyebrow: 'À découvrir',
-    title: 'Parcs, réserves et bonnes adresses',
-    subtitle: 'Quelques lieux, tables et hébergements à découvrir sur cet itinéraire.',
-    videosTitle: 'Vidéos à découvrir',
-  },
-  en: {
-    eyebrow: 'Discover',
-    title: 'Parks, reserves, places to stay and eat',
-    subtitle: 'A few places to visit, stay and eat along this itinerary.',
-    videosTitle: 'Videos to discover',
-  },
-  it: {
-    eyebrow: 'Da scoprire',
-    title: 'Parchi, riserve, alloggi e ristoranti',
-    subtitle: 'Alcuni luoghi, ristoranti e alloggi da scoprire lungo questo itinerario.',
-    videosTitle: 'Video da scoprire',
-  },
-}
 
-const categoryLabels: Record<Locale, Record<PlaceCategory, string>> = {
-  fr: {
-    national_park: 'Parc national',
-    reserve: 'Réserve',
-    hotel: 'Hébergement',
-    restaurant: 'Restaurant',
-  },
-  en: {
-    national_park: 'National park',
-    reserve: 'Reserve',
-    hotel: 'Accommodation',
-    restaurant: 'Restaurant',
-  },
-  it: {
-    national_park: 'Parco nazionale',
-    reserve: 'Riserva',
-    hotel: 'Alloggio',
-    restaurant: 'Ristorante',
-  },
-}
 
 export function CircuitPlacesCarousel({ circuitSlug, places: items, locale, videos = [] }: Props) {
+  // Textes : Sanity > Textes du site > placesCarousel (vidéos du site, titres, catégories).
+  const copy = useCopy('placesCarousel')
+  const localVideos: VideoCard[] = [
+    { id: 'valahara', title: copy.video_valahara_title, description: copy.video_valahara_description, url: '/videos/valahara.mp4' },
+    { id: 'rn7', title: copy.video_rn7_title, description: copy.video_rn7_description, url: '/videos/rn7.mp4' },
+  ]
+  const labels = copy
+  const categories = copyGroup(copy, 'category')
   const videoCards: VideoCard[] = [
-    ...localVideos[locale],
+    ...localVideos,
     ...videos.flatMap((video) => {
       const url = video.video?.asset?.url
       if (!url) return []
@@ -92,7 +49,7 @@ export function CircuitPlacesCarousel({ circuitSlug, places: items, locale, vide
       const title =
         video.title?.[locale] ||
         video.title?.fr ||
-        { fr: 'Vidéo à découvrir', en: 'Video to discover', it: 'Video da scoprire' }[locale]
+        copy.videoFallback
 
       return [{
         id: video._key || url,
@@ -144,7 +101,6 @@ export function CircuitPlacesCarousel({ circuitSlug, places: items, locale, vide
 
   if (items.length === 0 && videoCards.length === 0) return null
 
-  const labels = sectionLabels[locale]
   const sectionId = `circuit-places-${circuitSlug}`
   const pause = () => {
     setPaused(true)
@@ -185,7 +141,7 @@ export function CircuitPlacesCarousel({ circuitSlug, places: items, locale, vide
                     key={category}
                     className="rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-ink shadow-sm"
                   >
-                    {categoryLabels[locale][category]}
+                    {categories[category]}
                   </span>
                 ))}
               </div>

@@ -14,6 +14,8 @@ import type { PublicFuelEstimate } from '@/lib/trip-pricing'
 import type { PublicPriceBreakdown } from '@/lib/price-breakdown'
 import { PriceBreakdown } from '@/components/pages/PriceBreakdown'
 import { involvesNorth, NOSY_BE_DEFAULT_OPTION, type NosyBeOption, type VehicleShippingContext } from '@/lib/nosy-be-option'
+import { useCopy } from '@/lib/use-copy'
+import { fill } from '@/lib/copy'
 
 export type QuoteEstimate = {
   totalMin: number
@@ -71,11 +73,6 @@ type Props = {
 const fmtDay = (iso: string | undefined, lang: 'fr' | 'en' | 'it') =>
   iso ? new Date(`${iso}T00:00:00Z`).toLocaleDateString(lang === 'en' ? 'en-GB' : lang === 'it' ? 'it-IT' : 'fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : '…'
 
-const PROMO_COPY = {
-  fr: { label: 'Tarif spécial', applied: 'Tarif promotionnel indicatif, confirmé par Vonjy dans votre devis.', window: (a?: string, b?: string) => `Pour un départ entre le ${fmtDay(a, 'fr')} et le ${fmtDay(b, 'fr')} : indiquez vos dates pour le confirmer.`, notEligible: (a?: string, b?: string) => `Vos dates sont hors période de l’offre (départs du ${fmtDay(a, 'fr')} au ${fmtDay(b, 'fr')}).` },
-  en: { label: 'Special rate', applied: 'Indicative promotional rate, confirmed by Vonjy in your quote.', window: (a?: string, b?: string) => `For a departure between ${fmtDay(a, 'en')} and ${fmtDay(b, 'en')}: enter your dates to confirm it.`, notEligible: (a?: string, b?: string) => `Your dates are outside the offer period (departures from ${fmtDay(a, 'en')} to ${fmtDay(b, 'en')}).` },
-  it: { label: 'Tariffa speciale', applied: 'Tariffa promozionale indicativa, confermata da Vonjy nel vostro preventivo.', window: (a?: string, b?: string) => `Per una partenza tra il ${fmtDay(a, 'it')} e il ${fmtDay(b, 'it')}: indicate le vostre date per confermarla.`, notEligible: (a?: string, b?: string) => `Le vostre date sono fuori dal periodo dell’offerta (partenze dal ${fmtDay(a, 'it')} al ${fmtDay(b, 'it')}).` },
-}
 
 function formatMoney(amount: number, currency: string, locale: string): string {
   const intlLocale = locale === 'en' ? 'en-GB' : locale === 'it' ? 'it-IT' : 'fr-FR'
@@ -124,6 +121,7 @@ export function QuoteEstimatePanel({
   onEstimateChangeAction,
 }: Props) {
   const t = useTranslations('quoteEstimate')
+  const promoCopy = useCopy('quotePromo')
   const [vehicles, setVehicles] = useState<PublicVehicleOption[]>([])
   const [depositInfo, setDepositInfo] = useState<{ percent: number; method: string }>({
     percent: 30,
@@ -463,15 +461,15 @@ export function QuoteEstimatePanel({
           {estimate.promotion && (
             <div className="rounded-lg border border-accent/25 bg-accent/5 p-3" data-testid="estimate-promotion">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <span className="text-sm font-semibold text-accent">{PROMO_COPY[promoLang].label} · {estimate.promotion.title}</span>
+                <span className="text-sm font-semibold text-accent">{promoCopy.label} · {estimate.promotion.title}</span>
                 {estimate.promotion.eligible !== false && <strong className="text-lg font-bold text-accent">{formatMoney(estimate.promotion.specialTotal, estimate.currency, locale)}</strong>}
               </div>
               <p className="mt-1 text-xs text-slate-600">
                 {estimate.promotion.eligible === false
-                  ? PROMO_COPY[promoLang].notEligible(estimate.promotion.travelStart, estimate.promotion.travelEnd)
+                  ? fill(promoCopy.notEligible, { start: fmtDay(estimate.promotion.travelStart, promoLang), end: fmtDay(estimate.promotion.travelEnd, promoLang) })
                   : estimate.promotion.eligible === null && (estimate.promotion.travelStart || estimate.promotion.travelEnd)
-                    ? PROMO_COPY[promoLang].window(estimate.promotion.travelStart, estimate.promotion.travelEnd)
-                    : PROMO_COPY[promoLang].applied}
+                    ? fill(promoCopy.window, { start: fmtDay(estimate.promotion.travelStart, promoLang), end: fmtDay(estimate.promotion.travelEnd, promoLang) })
+                    : promoCopy.applied}
               </p>
             </div>
           )}

@@ -7,6 +7,7 @@ import { brandTextColor, titleCase, titleSizeClass } from '@/lib/typography'
 import type { BrandTextColor } from '@/lib/types'
 import { AccentTitle } from '@/components/ui/AccentTitle'
 import { TRIPADVISOR_URL } from '@/lib/tripadvisor'
+import { useCopy } from '@/lib/use-copy'
 
 const JOTFORM_WIDGET_ID =
   '01a1ca2cc4b070008c5f6a0c0746e3ba68b6'
@@ -17,29 +18,6 @@ const JOTFORM_CONTAINER_ID =
 const JOTFORM_SCRIPT_SRC =
   `https://www.jotform.com/website-widgets/embed/${JOTFORM_WIDGET_ID}`
 
-const TEXTS: Record<
-  string,
-  { title: string; loading: string; blocked: string; link: string }
-> = {
-  fr: {
-    title: 'Ils nous font confiance',
-    loading: 'Chargement des avis Tripadvisor…',
-    blocked: 'Les avis Tripadvisor n’ont pas pu s’afficher : le bloqueur de contenu de votre navigateur (Orion, Brave, Safari avec un bloqueur…) empêche peut-être leur chargement. Autorisez ce site dans votre bloqueur, puis rechargez la page.',
-    link: 'Voir nos avis sur Tripadvisor',
-  },
-  en: {
-    title: 'They trust us',
-    loading: 'Loading Tripadvisor reviews…',
-    blocked: 'The Tripadvisor reviews could not be displayed: your browser’s content blocker (Orion, Brave, Safari with a blocker…) may be preventing them from loading. Allow this site in your blocker, then reload the page.',
-    link: 'See our reviews on Tripadvisor',
-  },
-  it: {
-    title: 'Si fidano di noi',
-    loading: 'Caricamento delle recensioni Tripadvisor…',
-    blocked: 'Le recensioni Tripadvisor non hanno potuto essere visualizzate: il blocco contenuti del vostro browser (Orion, Brave, Safari con un blocco…) potrebbe impedirne il caricamento. Autorizzate questo sito nel blocco contenuti, poi ricaricate la pagina.',
-    link: 'Vedi le nostre recensioni su Tripadvisor',
-  },
-}
 
 // Page Tripadvisor (facultative) : lien de secours quand le widget ne peut pas s'afficher
 
@@ -59,7 +37,7 @@ export function JotformWidget({
   titleSize,
 }: Props = {}) {
   const locale = useLocale()
-  const t = TEXTS[locale] ?? TEXTS.fr
+  const t = useCopy('tripadvisorWidget')
 
   const containerRef = useRef<HTMLDivElement>(null)
 

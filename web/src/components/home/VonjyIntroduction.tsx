@@ -52,7 +52,7 @@ export async function VonjyIntroduction({ locale, intro }: Props) {
             ))}
           </ul>
           <Link href={`/${locale}/chauffeur-guide`} className="mt-4 w-fit text-sm font-semibold text-accent underline underline-offset-4">
-            {texts.profileLinkLabel || { fr: 'Voir mon profil de chauffeur-guide', en: 'See my driver-guide profile', it: 'Scoprite il mio profilo di autista-guida' }[locale]} →
+            {texts.profileLinkLabel || t('profileLink')} →
           </Link>
           <div className="mt-7 flex flex-col items-stretch gap-3 sm:flex-row sm:flex-wrap sm:items-center">
             <ContactMeButtons locale={locale} />

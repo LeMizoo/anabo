@@ -15,6 +15,7 @@ import {
   type PublicNewsLang,
   type PublicTip,
 } from '@/lib/public-news'
+import { useCopy } from '@/lib/use-copy'
 
 const SEEN_KEY = 'anabo-news-seen'
 const TIP_LAST_KEY = 'anabo-tip-last'
@@ -22,11 +23,6 @@ const TIP_INDEX_KEY = 'anabo-tip-index'
 /** Une seule carte (nouveauté ou conseil) par visite */
 const CARD_SESSION_KEY = 'anabo-card-session'
 
-const UI: Record<PublicNewsLang, { heading: string; tipHeading: string; close: string; ok: string; later: string }> = {
-  fr: { heading: 'Nouveau sur le site', tipHeading: 'Le conseil de Vonjy', close: 'Fermer', ok: 'Compris', later: 'Plus tard' },
-  en: { heading: 'New on the website', tipHeading: 'Vonjy’s tip', close: 'Close', ok: 'Got it', later: 'Later' },
-  it: { heading: 'Novità sul sito', tipHeading: 'Il consiglio di Vonjy', close: 'Chiudi', ok: 'Ho capito', later: 'Più tardi' },
-}
 
 function readSeen(): string[] {
   try {
@@ -85,6 +81,7 @@ const QUIET_PAGES = /^\/[a-z]{2}\/(devis|contact|compte|my-way)(\/|$)/
  */
 /** circuitSlugs : circuits ayant une fiche dans Sanity (astuce « circuit »), transmis par le layout. */
 export function PublicNews({ locale, circuitSlugs = [] }: { locale: string; circuitSlugs?: string[] }) {
+  const ui = useCopy('publicNewsUi')
   const lang: PublicNewsLang = locale === 'en' || locale === 'it' ? locale : 'fr'
   const pathname = usePathname() || ''
   const { ready, consent } = useConsent()
@@ -158,7 +155,6 @@ export function PublicNews({ locale, circuitSlugs = [] }: { locale: string; circ
   }
 
   if (!shown) return null
-  const ui = UI[lang]
   const isTip = items.length === 0 && tip !== null
   const tipText = tip?.tip.text[lang]
 

@@ -2,19 +2,15 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { ChevronDown } from 'lucide-react'
+import { useCopy } from '@/lib/use-copy'
 
-const LABELS = {
-  fr: { more: '… Lire la suite', less: 'Réduire' },
-  en: { more: '… Read more', less: 'Show less' },
-  it: { more: '… Continua a leggere', less: 'Riduci' },
-}
 
 /**
  * Texte long replié : on affiche le début avec un fondu, puis « … Lire la suite » déplie tout.
  * Rien ne change pour un texte court. À l'impression, tout le texte est affiché.
  */
-export function ReadMore({ children, locale, collapsedHeight = 300 }: { children: React.ReactNode; locale: string; collapsedHeight?: number }) {
-  const l = LABELS[(locale === 'en' || locale === 'it' ? locale : 'fr') as keyof typeof LABELS]
+export function ReadMore({ children, collapsedHeight = 300 }: { children: React.ReactNode; locale?: string; collapsedHeight?: number }) {
+  const l = useCopy('readMore')
   const ref = useRef<HTMLDivElement>(null)
   const [overflowing, setOverflowing] = useState(false)
   const [expanded, setExpanded] = useState(false)

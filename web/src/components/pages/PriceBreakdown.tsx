@@ -1,13 +1,15 @@
 /**
  * « Détail du prix » : transparence totale sur le montant (fiche circuit et estimation du devis).
  * Chaque poste est affiché avec son calcul ; la somme est égale au total. C'est Vonjy qui parle, vouvoiement.
- * Sans hook : utilisable côté serveur et côté client.
+ * Textes : « Textes du site » (priceBreakdown), sinon ceux du code ; utilisable côté serveur et côté client.
  */
-import { BREAKDOWN_COPY, breakdownRows, type PublicPriceBreakdown } from '@/lib/price-breakdown'
+import { breakdownRows, breakdownTexts, type PublicPriceBreakdown } from '@/lib/price-breakdown'
+import { useCopy } from '@/lib/use-copy'
 
 export function PriceBreakdown({ breakdown: b, locale, open = false, className = '' }: { breakdown: PublicPriceBreakdown; locale: string; open?: boolean; className?: string }) {
-  const { lang, rows, total } = breakdownRows(b, locale)
-  const t = BREAKDOWN_COPY[lang]
+  const copy = useCopy('priceBreakdown')
+  const { lang, rows, total } = breakdownRows(b, locale, copy)
+  const t = breakdownTexts(lang, copy)
 
   return (
     <details open={open} className={`group rounded-xl border border-ink/10 bg-cream/40 text-left ${className}`} data-testid="price-breakdown">

@@ -1,5 +1,6 @@
 import { Image as ImageIcon } from 'lucide-react'
 import type { Locale } from '@/lib/i18n'
+import { useCopy } from '@/lib/use-copy'
 
 type Props = {
   locale: Locale
@@ -7,23 +8,18 @@ type Props = {
   variant?: 'tile' | 'cover'
 }
 
-const labels: Record<Locale, string> = {
-  fr: 'Anabo Roadtrip Madagascar',
-  en: 'Anabo Roadtrip Madagascar',
-  it: 'Anabo Roadtrip Madagascar',
-}
 
 export function ImagePlaceholder({
-  locale,
   className = '',
   variant = 'tile',
 }: Props) {
   const isCover = variant === 'cover'
+  const copy = useCopy('imagePlaceholder')
 
   return (
     <div
       role="img"
-      aria-label={labels[locale]}
+      aria-label={copy.label}
       className={`relative flex h-full w-full flex-col items-center justify-center gap-3 overflow-hidden ${
         isCover
           ? 'bg-gradient-to-br from-slate-700 via-[#13302A] to-slate-900 text-white/75'
@@ -42,7 +38,7 @@ export function ImagePlaceholder({
         aria-hidden="true"
         className="relative"
       />
-      <span className="relative text-sm font-medium">{labels[locale]}</span>
+      <span className="relative text-sm font-medium">{copy.label}</span>
     </div>
   )
 }

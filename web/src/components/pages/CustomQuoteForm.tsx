@@ -18,6 +18,7 @@ import { ExtraDaysSuggestion } from './ExtraDaysSuggestion'
 import { NOSY_BE_DEFAULT_OPTION, type NosyBeOption } from '@/lib/nosy-be-option'
 import { AccentTitle } from '@/components/ui/AccentTitle'
 import { LinkIcon } from '@/components/ui/LinkIcon'
+import { useCopy } from '@/lib/use-copy'
 
 type Props = { block: CustomQuoteBlock; locale: Locale; circuits?: Circuit[] }
 
@@ -32,6 +33,7 @@ function getOptionImageUrl(image?: SanityImage): string {
 }
 
 export function CustomQuoteForm({ block, locale, circuits = [] }: Props) {
+  const tx = useCopy('customQuoteForm')
   const t = useTranslations('contactForm')
   const te = useTranslations('quoteEstimate')
   // Circuits à combiner : la durée et le montant du voyage sur mesure en sont le cumul.
@@ -86,46 +88,30 @@ export function CustomQuoteForm({ block, locale, circuits = [] }: Props) {
     setList(list.includes(val) ? list.filter((x: string) => x !== val) : [...list, val])
 
   const labels = {
-    trip: locale === 'en' ? 'Tailor-made trip' : locale === 'it' ? 'Viaggio su misura' : 'Voyage sur mesure',
-    region: locale === 'en' ? 'Regions' : locale === 'it' ? 'Regioni' : 'Régions',
-    experience: locale === 'en' ? 'Experiences' : locale === 'it' ? 'Esperienze' : 'Expériences',
-    vehicleLabel: locale === 'en' ? 'Vehicle' : locale === 'it' ? 'Veicolo' : 'Véhicule',
-    dateStart: locale === 'en' ? 'Departure date' : locale === 'it' ? 'Data di partenza' : 'Date de départ',
-    dateEnd: locale === 'en' ? 'Return date' : locale === 'it' ? 'Data di ritorno' : 'Date de retour',
-    adults: locale === 'en' ? 'Adults' : locale === 'it' ? 'Adulti' : 'Adultes',
-    children: locale === 'en' ? 'Children' : locale === 'it' ? 'Bambini' : 'Enfants',
-    firstName: locale === 'en' ? 'First name' : locale === 'it' ? 'Nome' : 'Prénom',
-    lastName: locale === 'en' ? 'Last name' : locale === 'it' ? 'Cognome' : 'Nom',
+    trip: tx.trip,
+    region: tx.region,
+    experience: tx.experience,
+    vehicleLabel: tx.vehicleLabel,
+    dateStart: tx.dateStart,
+    dateEnd: tx.dateEnd,
+    adults: tx.adults,
+    children: tx.children,
+    firstName: tx.firstName,
+    lastName: tx.lastName,
     email: 'E-mail',
-    phone: locale === 'en' ? 'Phone / WhatsApp' : locale === 'it' ? 'Telefono / WhatsApp' : 'Téléphone / WhatsApp',
-    country: locale === 'en' ? 'Country' : locale === 'it' ? 'Paese' : 'Pays',
-    message: locale === 'en' ? 'Your project & notes' : locale === 'it' ? 'Il vostro progetto e note' : 'Votre projet et remarques',
-    successTitle: locale === 'en' ? 'Quote request sent' : locale === 'it' ? 'Richiesta inviata' : 'Demande envoyée',
-    successRef: locale === 'en' ? 'Reference:' : locale === 'it' ? 'Riferimento:' : 'Référence :',
+    phone: tx.phone,
+    country: tx.country,
+    message: tx.message,
+    successTitle: tx.successTitle,
+    successRef: tx.successRef,
     successNext:
-      locale === 'en'
-        ? 'We will get back to you quickly with a tailored proposal.'
-        : locale === 'it'
-          ? 'Ti ricontatteremo al più presto con una proposta su misura.'
-          : 'Nous vous recontacterons rapidement avec une proposition adaptée.',
+      tx.successNext,
     another:
-      locale === 'en'
-        ? 'Send another request'
-        : locale === 'it'
-          ? 'Inviate un’altra richiesta'
-          : 'Envoyer une autre demande',
+      tx.another,
     accountLink:
-      locale === 'en'
-        ? 'Track this request in My Way'
-        : locale === 'it'
-          ? 'Seguite questa richiesta in My Way'
-          : 'Suivre cette demande dans My Way',
+      tx.accountLink,
     required:
-      locale === 'en'
-        ? 'Please fill in your name, email and phone number.'
-        : locale === 'it'
-          ? 'Compilate nome, email e telefono.'
-          : 'Merci de renseigner votre prénom, e-mail et téléphone.',
+      tx.required,
   }
 
   const regionOptions = block.regions || []
@@ -458,7 +444,7 @@ export function CustomQuoteForm({ block, locale, circuits = [] }: Props) {
                     <p className="text-sm font-semibold text-[#13302A]" data-testid="combine-total-days">
                       {durationRange.minDays === durationRange.maxDays
                         ? te('days', { days: durationRange.minDays })
-                        : `${durationRange.minDays} – ${durationRange.maxDays} ${locale === 'en' ? 'days' : locale === 'it' ? 'giorni' : 'jours'}`}
+                        : `${durationRange.minDays} – ${durationRange.maxDays} ${tx.days}`}
                     </p>
                   )}
                 </div>,

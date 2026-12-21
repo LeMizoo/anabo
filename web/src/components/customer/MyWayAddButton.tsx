@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { Plus, Check, LoaderCircle } from 'lucide-react'
 import { addToGuestCart, readGuestCart } from '@/lib/guest-cart'
 import { LinkIcon } from '@/components/ui/LinkIcon'
+import { useCopy } from '@/lib/use-copy'
 
 type Props = {
   circuitSlug: string
@@ -13,17 +14,12 @@ type Props = {
   locale: 'fr' | 'en' | 'it'
 }
 
-const labels = {
-  fr: { add: 'Ajouter à My Way', added: 'Ajouté à My Way', loading: 'Ajout…', error: 'Impossible d’ajouter ce circuit.', view: 'Voir mon panier My Way' },
-  en: { add: 'Add to My Way', added: 'Added to My Way', loading: 'Adding…', error: 'Could not add this circuit.', view: 'View my My Way basket' },
-  it: { add: 'Aggiungi a My Way', added: 'Aggiunto a My Way', loading: 'Aggiunta…', error: 'Impossibile aggiungere questo circuito.', view: 'Il mio carrello My Way' },
-}
 
 export function MyWayAddButton({ circuitSlug, circuitTitle, locale }: Props) {
   const [added, setAdded] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
-  const text = labels[locale]
+  const text = useCopy('myWayAdd')
 
   const addCircuit = useCallback(async (returnAfterLogin: boolean) => {
     setLoading(true)

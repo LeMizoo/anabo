@@ -4,16 +4,12 @@ import { useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Upload } from 'lucide-react'
 import { ACCEPTED_DOCUMENT_TYPES, CLIENT_DOCUMENT_KINDS, DOCUMENT_KIND_LABELS, MAX_DOCUMENT_SIZE } from '@/lib/document-kinds'
+import { useCopy } from '@/lib/use-copy'
 
-const COPY = {
-  fr: { title: 'Envoyer un document', help: 'Preuve de paiement, passeport, billet d’avion… PDF ou photo, 8 Mo maximum.', file: 'Fichier', kind: 'Type de document', note: 'Message (facultatif)', send: 'Envoyer', sending: 'Envoi…', ok: 'Merci, votre document a bien été envoyé. Nous le vérifions rapidement.', tooBig: 'Fichier trop lourd (8 Mo maximum).', format: 'Format non accepté : PDF, JPG, PNG, WEBP ou HEIC uniquement.', limit: 'Nombre maximal d’envois atteint pour le moment. Écrivez-nous sur WhatsApp.', invalid: 'Lien invalide.', error: 'Envoi impossible. Réessayez ou écrivez-nous sur WhatsApp.' },
-  en: { title: 'Send a document', help: 'Proof of payment, passport, flight ticket… PDF or photo, 8 MB maximum.', file: 'File', kind: 'Document type', note: 'Message (optional)', send: 'Send', sending: 'Sending…', ok: 'Thank you, your document has been sent. We will check it shortly.', tooBig: 'File too large (8 MB maximum).', format: 'Format not accepted: PDF, JPG, PNG, WEBP or HEIC only.', limit: 'Upload limit reached for now. Please write to us on WhatsApp.', invalid: 'Invalid link.', error: 'Upload failed. Try again or write to us on WhatsApp.' },
-  it: { title: 'Inviateci un documento', help: 'Prova di pagamento, passaporto, biglietto aereo… PDF o foto, 8 MB al massimo.', file: 'File', kind: 'Tipo di documento', note: 'Messaggio (facoltativo)', send: 'Inviate', sending: 'Invio…', ok: 'Grazie, il vostro documento è stato inviato. Lo controlliamo al più presto.', tooBig: 'File troppo pesante (8 MB al massimo).', format: 'Formato non accettato: solo PDF, JPG, PNG, WEBP o HEIC.', limit: 'Limite di invii raggiunto per ora. Scriveteci su WhatsApp.', invalid: 'Link non valido.', error: 'Invio non riuscito. Riprovate o scriveteci su WhatsApp.' },
-}
 
 /** Dépôt d'un document par le client depuis son lien de suivi signé. */
 export function ClientDocumentUpload({ reference, token, locale }: { reference: string; token: string; locale: 'fr' | 'en' | 'it' }) {
-  const t = COPY[locale]
+  const t = useCopy('clientUpload')
   const router = useRouter()
   const formRef = useRef<HTMLFormElement>(null)
   const [pending, setPending] = useState(false)
@@ -58,7 +54,7 @@ export function ClientDocumentUpload({ reference, token, locale }: { reference: 
         <label className="block text-sm">
           {t.kind}
           <select name="kind" defaultValue="PREUVE_PAIEMENT" className={input}>
-            {CLIENT_DOCUMENT_KINDS.map((k) => <option key={k} value={k}>{DOCUMENT_KIND_LABELS[k][locale]}</option>)}
+            {CLIENT_DOCUMENT_KINDS.map((k) => <option key={k} value={k}>{t[`kind_${k}`] || DOCUMENT_KIND_LABELS[k][locale]}</option>)}
           </select>
         </label>
         <label className="block text-sm">

@@ -1,14 +1,14 @@
 import Link from 'next/link'
-import { Facebook, Instagram, Mail, MapPin, MessageCircle, Music2, Phone, Youtube } from 'lucide-react'
+import { Facebook, House, Instagram, Mail, MapPin, MessageCircle, Music2, Phone, Youtube } from 'lucide-react'
 import { OFFICIAL_CONTACT, telHref, whatsappHref } from '@/lib/contact'
 import { getLocale, getTranslations } from 'next-intl/server'
+import { getCopy } from '@/lib/copy-server'
 import type { SiteSettings } from '@/lib/types'
 import { titleCase } from '@/lib/typography'
 import { BRAND_SLOGAN, SITE_NAME } from '@/lib/site'
 import { ThemeToggle } from '@/components/ui/ThemeToggle'
 import { LinkIcon } from '@/components/ui/LinkIcon'
 import { TripadvisorLink } from '@/components/ui/TripadvisorLink'
-import { vonjyWord } from '@/lib/tripadvisor'
 import { offersEnabled } from '@/lib/marketing'
 import { resolveMenu } from '@/lib/menus'
 
@@ -31,10 +31,11 @@ const facebookSocialLink = {
 
 
 export async function Footer({ settings }: { settings?: SiteSettings | null }) {
-  const [t, locale, showOffers] = await Promise.all([
+  const [t, locale, showOffers, word] = await Promise.all([
     getTranslations('footer'),
     getLocale(),
     offersEnabled(),
+    getCopy('vonjyWord'),
   ])
   // Menus de Sanity (Paramètres du site > Menus), sinon les menus d'origine.
   const navigation = resolveMenu('footer', settings?.menus, locale, { showOffers })
@@ -44,8 +45,7 @@ export async function Footer({ settings }: { settings?: SiteSettings | null }) {
   const whatsapp = settings?.whatsappNumber || OFFICIAL_CONTACT.whatsapp
   const driverEmail = settings?.driverGuideEmail || OFFICIAL_CONTACT.driverGuideEmail
   const driverName = settings?.driverGuideName || OFFICIAL_CONTACT.driverGuideName
-  const driverLabel =
-    locale === 'en' ? `${driverName}, local driver-guide` : locale === 'it' ? `${driverName}, autista-guida locale` : `${driverName}, chauffeur-guide local`
+  const driverLabel = t('driverLabel', { name: driverName })
 
   const localized = settings?.localized?.[locale as 'en' | 'fr' | 'it']
   const tagline = BRAND_SLOGAN
@@ -86,7 +86,7 @@ export async function Footer({ settings }: { settings?: SiteSettings | null }) {
 
             {/* Petit mot de Vonjy et ses avis Tripadvisor (18/12/2026), sur toutes les pages publiques */}
             <figure className="max-w-md border-l-2 border-accent-light/60 pl-4">
-              <blockquote className="font-accent text-lg italic text-white/90 dark:text-gray-300">« {vonjyWord(locale).quote} »</blockquote>
+              <blockquote className="font-accent text-lg italic text-white/90 dark:text-gray-300">« {word.quote} »</blockquote>
               <figcaption className="mt-1 text-xs uppercase tracking-wider text-white/60">— {driverName}</figcaption>
               <TripadvisorLink locale={locale} className="mt-2 text-accent-light dark:text-gray-200" />
             </figure>
@@ -176,9 +176,13 @@ export async function Footer({ settings }: { settings?: SiteSettings | null }) {
             aria-label={t('legal')}
             className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-center text-xs leading-5 text-white/75 xl:flex-nowrap xl:whitespace-nowrap dark:text-gray-400"
           >
-            {legalLinks.map((link, index) => (
+            {/* Petite maison « Accueil » en tête des liens du bas de page */}
+            <Link href={`/${locale}`} aria-label={t('homeLink')} title={t('homeLink')} className="inline-flex h-7 w-7 items-center justify-center rounded-full transition-colors hover:text-accent-light">
+              <House className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+            {legalLinks.map((link) => (
               <span key={link.href} className="inline-flex items-center gap-3">
-                {index > 0 && <span aria-hidden="true" className="text-white/35">·</span>}
+                <span aria-hidden="true" className="text-white/35">·</span>
                 <Link
                   href={`/${locale}${link.href}`}
                   className="inline-flex items-center gap-1.5 transition-colors hover:text-accent-light hover:underline"

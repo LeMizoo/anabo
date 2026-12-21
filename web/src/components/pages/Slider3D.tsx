@@ -15,6 +15,7 @@ import { AccentTitle } from '@/components/ui/AccentTitle'
 import { LinkIcon } from '@/components/ui/LinkIcon'
 import { GROUP_ANCHORS, slugFromPath, type TourGroup } from '@/lib/tour-groups'
 import type { ShortEscape } from '@/lib/short-escapes'
+import { useCopy } from '@/lib/use-copy'
 
 type Slide = {
   title?: string
@@ -63,15 +64,10 @@ type Props = {
  * (Sanity inchangé), slides rangées dans l'ordre des catégories ; les escapades (src/lib/short-escapes.ts) s'ajoutent
  * en cartes texte. Actif seulement si au moins deux slides mènent à des Classic tours.
  */
-const GROUP_COPY = {
-  fr: { previous: 'Slide précédente', next: 'Slide suivante', escapeLink: 'Voir les Short escapes' },
-  en: { previous: 'Previous slide', next: 'Next slide', escapeLink: 'See the Short escapes' },
-  it: { previous: 'Slide precedente', next: 'Slide successiva', escapeLink: 'Vedere le Short escapes' },
-}
 
 export function Slider3D({ block, locale, classicSlugs = [], escapes: escapeItems = [], groupTitles }: Props) {
   const t = useTranslations('slider')
-  const copy = GROUP_COPY[locale] || GROUP_COPY.fr
+  const copy = useCopy('slider3d')
   const baseSlides: Slide[] = useMemo(() => block.slides?.length
     ? block.slides
     : Array.from({ length: 3 }, () => ({})), [block.slides])

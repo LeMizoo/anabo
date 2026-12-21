@@ -21,7 +21,10 @@
     "tripGuidelines": "Consigli di viaggio",
     "aboutUs": "Chi siamo",
     "contact": "Contatti",
-    "quote": "Chiedete un preventivo"
+    "quote": "Chiedete un preventivo",
+    "homeLink": "Home",
+    "menuOpen": "Apri il menu",
+    "menuClose": "Chiudi il menu"
   },
   "common": {
     "navigation": "Navigazione",
@@ -47,7 +50,8 @@
     "faqSafetyQuestion": "Il Madagascar è sicuro per un viaggio on the road?",
     "faqSafetyAnswer": "Un viaggio su strada va pianificato in base alla stagione, alle condizioni delle strade e alle indicazioni ufficiali aggiornate. Il vostro autista-guida può adattare il percorso e gli orari; informatevi prima della partenza e seguite i suoi consigli.",
     "faqPlacesQuestion": "Quali sono i luoghi migliori da esplorare con il vostro 4x4 privato e il vostro autista-guida personale?",
-    "faqPlacesAnswer": "Tra le mete più amate ci sono la RN7 e il Grande Sud, i paesaggi occidentali con i baobab e gli Altopiani. L’itinerario ideale dipende dalla stagione, dalla durata del viaggio e dalle condizioni delle strade."
+    "faqPlacesAnswer": "Tra le mete più amate ci sono la RN7 e il Grande Sud, i paesaggi occidentali con i baobab e gli Altopiani. L’itinerario ideale dipende dalla stagione, dalla durata del viaggio e dalle condizioni delle strade.",
+    "profileLink": "Scoprite il mio profilo di autista-guida"
   },
   "footer": {
     "navigation": "Navigazione",
@@ -61,7 +65,9 @@
     "paymentTerms": "Condizioni di pagamento",
     "cookiePreferences": "Preferenze sui cookie",
     "faq": "FAQ",
-    "legal": "Note legali"
+    "legal": "Note legali",
+    "homeLink": "Home",
+    "driverLabel": "{name}, autista-guida locale"
   },
   "cookieBanner": {
     "description": "Non uso né statistiche di visita né pubblicità. Le recensioni Tripadvisor sono visibili a tutti (widget Jotform). Con il vostro consenso, il sito può anche mostrare le mappe degli itinerari (Google Maps) e proporvi l’installazione e le pagine offline. A voi la scelta.",
@@ -314,5 +320,504 @@
     "showMap": "Mostra la mappa",
     "reviewsBlocked": "Le recensioni Tripadvisor dei nostri viaggiatori vengono mostrate con il vostro consenso.",
     "showReviews": "Mostra le recensioni"
+  },
+  "contactMe": {
+    "group": "Mettetevi in contatto con me",
+    "contact": "Contattatemi",
+    "mail": "Scrivetemi",
+    "call": "Chiamatemi",
+    "hello": "Buongiorno Vonjy,",
+    "subject": "Richiesta di informazioni – ANABO Roadtrip"
+  },
+  "quickContact": {
+    "whatsapp": "WhatsApp",
+    "call": "Chiamatemi",
+    "mail": "Scrivetemi",
+    "top": "Tornate su",
+    "group": "Contatto rapido",
+    "more": "Altri modi per contattarmi"
+  },
+  "lightbox": {
+    "close": "Chiudi la presentazione",
+    "prev": "Foto precedente",
+    "next": "Foto successiva",
+    "play": "Avvia la presentazione",
+    "pause": "Pausa",
+    "dialog": "Presentazione"
+  },
+  "readMore": {
+    "more": "… Continua a leggere",
+    "less": "Riduci"
+  },
+  "heroSection": {
+    "label": "Chiedete un preventivo"
+  },
+  "imagePlaceholder": {
+    "label": "Anabo Roadtrip Madagascar"
+  },
+  "puzzleGallery": {
+    "open": "Ingrandisci la foto",
+    "showMore": "Altre foto"
+  },
+  "videoBlock": {
+    "label": "Video"
+  },
+  "tripadvisorWidget": {
+    "title": "Si fidano di noi",
+    "loading": "Caricamento delle recensioni Tripadvisor…",
+    "blocked": "Le recensioni Tripadvisor non hanno potuto essere visualizzate: il blocco contenuti del vostro browser (Orion, Brave, Safari con un blocco…) potrebbe impedirne il caricamento. Autorizzate questo sito nel blocco contenuti, poi ricaricate la pagina.",
+    "link": "Vedi le nostre recensioni su Tripadvisor"
+  },
+  "escapeCard": {
+    "label": "Fuga di qualche giorno",
+    "days": "Il programma giorno per giorno",
+    "cta": "Chiedete questa fuga"
+  },
+  "slider3d": {
+    "previous": "Slide precedente",
+    "next": "Slide successiva",
+    "escapeLink": "Vedere le Short escapes"
+  },
+  "promotions": {
+    "title": "Le nostre offerte del momento",
+    "from": "Tariffa speciale da",
+    "fromNote": "per veicolo, autista-guida incluso, per {d} giorni (carburante escluso)",
+    "cta": "Richiedete un preventivo",
+    "until": "Fino al",
+    "all": "Tutti i circuiti",
+    "empty": "Nessuna offerta in corso al momento: scrivetemi e vi propongo la tariffa migliore per le vostre date.",
+    "kinds_special": "Offerta speciale",
+    "kinds_discount": "Sconto",
+    "kinds_package": "Pacchetto",
+    "kinds_seasonal": "Offerta stagionale",
+    "note": "Sconto applicato da Vonjy nel vostro preventivo personalizzato.",
+    "noteSpecial": "Tariffa speciale comunicata nel vostro preventivo personalizzato.",
+    "specialRate": "Tariffa speciale",
+    "fromWord": "da"
+  },
+  "circuitOfYear": {
+    "eyebrow": "Circuito dell’anno {y}",
+    "duration": "Durata",
+    "days": "da {a} a {b} giorni",
+    "route": "Itinerario",
+    "loop": "Partenza e ritorno",
+    "highlights": "Punti salienti",
+    "cta": "Richiedete un preventivo",
+    "see": "Scoprite il programma",
+    "promo": "{badge} in questo momento",
+    "previous": "Foto precedente",
+    "next": "Foto successiva",
+    "goTo": "Foto",
+    "daysSame": "{a} giorni"
+  },
+  "circuitMarketing": {
+    "year": "Circuito dell’anno {y}",
+    "promo": "{badge}: {title}",
+    "promoCta": "Scoprite l’offerta",
+    "reviews": "Hanno fatto questo circuito",
+    "reviewsTagline": "Ospiti alla partenza, amici all’arrivo!"
+  },
+  "featuredVideo": {
+    "valahara_eyebrow": "Da scoprire",
+    "valahara_title": "Valahara in video",
+    "valahara_description": "Scoprite Valahara attraverso questo video.",
+    "valahara_fallback": "Il browser non supporta la riproduzione video.",
+    "rn7_eyebrow": "In viaggio",
+    "rn7_title": "Il sud e la RN7 in video",
+    "rn7_description": "Uno scorcio del viaggio lungo la RN7.",
+    "rn7_fallback": "Il browser non supporta la riproduzione video."
+  },
+  "circuitEssentials": {
+    "eyebrow": "Il circuito in breve",
+    "price": "Prezzo",
+    "from": "A partire da",
+    "fromDetail": "per {days} giorni · {vehicle}, fino a {capacity} persone",
+    "perVehicle": "Prezzo per il veicolo con il suo autista-guida, non a persona. L’importo esatto per le vostre date, il veicolo e la stagione è indicato nella richiesta di preventivo.",
+    "fuelLater": "Il carburante viene aggiunto nel vostro preventivo.",
+    "onRequest": "L’importo viene calcolato nella richiesta di preventivo, secondo le vostre date, il veicolo e la stagione.",
+    "included": "Incluso",
+    "includedItems": [
+      "Veicolo e autista-guida privati per tutta la durata del viaggio",
+      "Indennità dell’autista-guida",
+      "Carburante (distanza del circuito, più 200 km per le visite)",
+      "Rientro a vuoto del veicolo se il viaggio termina lontano da Antananarivo",
+      "Itinerario adattato al vostro modo di viaggiare"
+    ],
+    "notIncluded": "Non incluso",
+    "notIncludedItems": [
+      "Ingressi ai parchi e alle visite",
+      "Alloggi, pasti e altri servizi, salvo se figurano nel vostro preventivo"
+    ],
+    "reviews": "{avg}/5 · {count} recensioni di viaggiatori",
+    "readReviews": "Leggi le recensioni",
+    "guide": "Il vostro autista-guida",
+    "guideText": "Vonjy, autista-guida malgascio certificato dal 2007",
+    "guideLink": "Scoprite il mio profilo",
+    "cta": "Richiedete un preventivo",
+    "terms": "Cosa comprende l’importo",
+    "parks": "Parchi nazionali del circuito",
+    "parksNote": "Dati e pagine ufficiali di Madagascar National Parks, che gestisce questi parchi.",
+    "lemurs": "{n} specie di lemuri",
+    "birds": "{n} specie di uccelli",
+    "unesco": "Patrimonio mondiale UNESCO",
+    "opensNew": "(nuova scheda)",
+    "lemursOne": "{n} specie di lemuri"
+  },
+  "errorPage": {
+    "title": "Ops, la strada è interrotta per un attimo",
+    "text": "Un problema imprevisto impedisce di mostrare questa pagina. Riprovate: di solito tutto torna in pochi secondi.",
+    "retry": "Riprova",
+    "home": "Tornate alla home"
+  },
+  "placesCarousel": {
+    "video_valahara_title": "Valahara in video",
+    "video_valahara_description": "Scoprite Valahara attraverso questo video.",
+    "video_rn7_title": "Il Sud e la RN7",
+    "video_rn7_description": "Uno scorcio video del viaggio lungo la RN7.",
+    "eyebrow": "Da scoprire",
+    "title": "Parchi, riserve, alloggi e ristoranti",
+    "subtitle": "Alcuni luoghi, ristoranti e alloggi da scoprire lungo questo itinerario.",
+    "videosTitle": "Video da scoprire",
+    "category_national_park": "Parco nazionale",
+    "category_reserve": "Riserva",
+    "category_hotel": "Alloggio",
+    "category_restaurant": "Ristorante",
+    "videoFallback": "Video da scoprire"
+  },
+  "promotionsPage": {
+    "title": "Promozioni e offerte speciali",
+    "eyebrow": "Offerte del momento",
+    "intro": "Sconti, pacchetti e promozioni stagionali sui miei circuiti privati con autista-guida in Madagascar. Ogni offerta viene precisata nel vostro preventivo personalizzato.",
+    "meta": "Promozioni sui circuiti privati con autista-guida in Madagascar: tariffe speciali, pacchetti e offerte stagionali."
+  },
+  "tourIdeasCustom": {
+    "title": "Il vostro viaggio, a modo vostro",
+    "text": "Nessun circuito vi corrisponde del tutto? In «{name}», scegliete le regioni e i vostri interessi, combinate più circuiti di questa pagina e indicatemi nel messaggio le tappe da tenere o da aggiungere. Io e il mio team costruiamo poi l’itinerario con voi."
+  },
+  "tourIdeasCards": {
+    "year": "Circuito dell’anno {year}",
+    "previous": "Foto precedente",
+    "next": "Foto successiva",
+    "goTo": "Foto"
+  },
+  "circuitPageExtras": {
+    "sheetTitle": "Con il riferimento della vostra richiesta o il vostro account My Way",
+    "sheet": "Scheda del circuito (PDF)",
+    "tourIdeasCta": "Scoprite le idee di viaggio"
+  },
+  "quoteBar": {
+    "label": "Chiedete un preventivo",
+    "short": "Preventivo"
+  },
+  "publicNewsUi": {
+    "heading": "Novità sul sito",
+    "tipHeading": "Il consiglio di Vonjy",
+    "close": "Chiudi",
+    "ok": "Ho capito",
+    "later": "Più tardi"
+  },
+  "customQuoteForm": {
+    "trip": "Viaggio su misura",
+    "region": "Regioni",
+    "experience": "Esperienze",
+    "vehicleLabel": "Veicolo",
+    "dateStart": "Data di partenza",
+    "dateEnd": "Data di ritorno",
+    "adults": "Adulti",
+    "children": "Bambini",
+    "firstName": "Nome",
+    "lastName": "Cognome",
+    "phone": "Telefono / WhatsApp",
+    "country": "Paese",
+    "message": "Il vostro progetto e note",
+    "successTitle": "Richiesta inviata",
+    "successRef": "Riferimento:",
+    "successNext": "Vi ricontatteremo al più presto con una proposta su misura.",
+    "another": "Inviate un’altra richiesta",
+    "accountLink": "Seguite questa richiesta in My Way",
+    "required": "Compilate nome, email e telefono.",
+    "days": "giorni"
+  },
+  "contactFormExtra": {
+    "season_DRY": "Stagione secca (aprile–ottobre)",
+    "season_RAINY": "Stagione delle piogge (novembre–marzo)",
+    "road_GOOD": "Buono",
+    "road_MEDIUM": "Medio",
+    "road_DIFFICULT": "Difficile",
+    "emailSuggest": "Intendevate {email}? Cliccate per correggere.",
+    "service_legend": "Tipo di servizio",
+    "service_CIRCUIT_title": "Circuito",
+    "service_CIRCUIT_hint": "Uno dei miei circuiti o una combinazione",
+    "service_LOCATION_CHAUFFEUR_title": "Auto con autista",
+    "service_LOCATION_CHAUFFEUR_hint": "Auto e autista-guida, nelle vostre date",
+    "service_TRANSFERT_title": "Transfer",
+    "service_TRANSFERT_hint": "Aeroporto, hotel, stazione…",
+    "service_pickup": "Luogo di partenza",
+    "service_pickupPlaceholder": "Es. aeroporto di Ivato",
+    "service_dropoff": "Destinazione",
+    "service_dropoffPlaceholder": "Es. hotel ad Antananarivo",
+    "service_transferNote": "La tariffa del transfer vi viene comunicata nel preventivo personalizzato.",
+    "indicativeDurationEstimate": "Stima indicativa della durata",
+    "selectADepartureDate": "Selezionate una data di partenza per visualizzare la durata indicativa in base alla stagione.",
+    "loadingIndicativeDurations": "Caricamento delle durate indicative...",
+    "indicativeDurationsAreTemporarily": "Le durate indicative non sono momentaneamente disponibili.",
+    "allSeasonsAddYour": "Tutte le stagioni (indicate la data di partenza per affinare)",
+    "roadConditions": "Condizioni stradali: ",
+    "days": "giorni",
+    "noIndicativeDurationIs": "Nessuna durata indicativa è ancora configurata per questa selezione.",
+    "requestedEscape": "Fuga richiesta",
+    "requestedOffer": "Offerta richiesta"
+  },
+  "clientUpload": {
+    "title": "Inviateci un documento",
+    "help": "Prova di pagamento, passaporto, biglietto aereo… PDF o foto, 8 MB al massimo.",
+    "file": "File",
+    "kind": "Tipo di documento",
+    "note": "Messaggio (facoltativo)",
+    "send": "Inviate",
+    "sending": "Invio…",
+    "ok": "Grazie, il vostro documento è stato inviato. Lo controlliamo al più presto.",
+    "tooBig": "File troppo pesante (8 MB al massimo).",
+    "format": "Formato non accettato: solo PDF, JPG, PNG, WEBP o HEIC.",
+    "limit": "Limite di invii raggiunto per ora. Scriveteci su WhatsApp.",
+    "invalid": "Link non valido.",
+    "error": "Invio non riuscito. Riprovate o scriveteci su WhatsApp.",
+    "kind_PREUVE_PAIEMENT": "Prova di pagamento",
+    "kind_PASSEPORT": "Passaporto / documento d’identità",
+    "kind_BILLET": "Biglietto aereo",
+    "kind_FACTURE": "Fattura",
+    "kind_AUTRE": "Altro documento"
+  },
+  "guestCart": {
+    "remove": "Rimuovi",
+    "quote": "Richiedete un preventivo per questi circuiti",
+    "device": "Questi circuiti sono salvati su questo dispositivo. Accedete con Google per ritrovarli su tutti i vostri dispositivi."
+  },
+  "myWayAdd": {
+    "add": "Aggiungi a My Way",
+    "added": "Aggiunto a My Way",
+    "loading": "Aggiunta…",
+    "error": "Impossibile aggiungere questo circuito.",
+    "view": "Il mio carrello My Way"
+  },
+  "myWayCart": {
+    "empty": "Il vostro carrello è vuoto. Sfogliate i circuiti e aggiungete quelli che vi interessano.",
+    "explore": "Scoprite i circuiti",
+    "remove": "Rimuovi",
+    "quote": "Richiedete un preventivo per questi circuiti",
+    "error": "Impossibile aggiornare il carrello.",
+    "sheet": "Scheda PDF"
+  },
+  "noGoogle": {
+    "text": "Non avete un account Google? Chiedete direttamente il vostro preventivo: riceverete via e-mail un link per seguire la richiesta.",
+    "cta": "Chiedete un preventivo"
+  },
+  "quoteLookup": {
+    "title": "Seguite la vostra richiesta",
+    "intro": "Inserite il riferimento della richiesta (nell’e-mail di conferma) e l’indirizzo e-mail utilizzato.",
+    "reference": "Riferimento",
+    "email": "E-mail della richiesta",
+    "submit": "Vedete la vostra richiesta",
+    "invalid": "Controllate il riferimento (formato AR-…) e l’indirizzo e-mail.",
+    "notFound": "Nessuna richiesta corrisponde a questo riferimento e a questo indirizzo e-mail.",
+    "tooMany": "Troppi tentativi. Riprova tra qualche minuto o contattami."
+  },
+  "tripPreferencesUi": {
+    "interests": "I vostri interessi (facoltativo)",
+    "interestsHint": "Selezionate ciò che vi piace: adatto l’itinerario.",
+    "budget": "Il vostro budget a persona, voli esclusi (facoltativo)",
+    "budgetHint": "Per proporvi il viaggio più adatto.",
+    "interest_nature": "Natura e parchi",
+    "interest_faune": "Lemuri e fauna",
+    "interest_plages": "Spiagge e isole",
+    "interest_culture": "Cultura e incontri con gli abitanti",
+    "interest_photo": "Fotografia",
+    "interest_randonnee": "Escursioni e avventura",
+    "interest_detente": "Relax",
+    "budget_moins_1000": "Meno di 1.000 €",
+    "budget_1000_2000": "Da 1.000 a 2.000 €",
+    "budget_2000_3500": "Da 2.000 a 3.500 €",
+    "budget_plus_3500": "Più di 3.500 €",
+    "budget_inconnu": "Non lo so ancora"
+  },
+  "quoteFormHello": {
+    "name": "Vonjy, il vostro autista-guida",
+    "text": "Io e il mio team leggiamo con attenzione ogni richiesta e vi rispondiamo entro 24-48 ore lavorative. Diteci semplicemente cosa vi farebbe piacere."
+  },
+  "loginPage": {
+    "title": "Accedi a My Way",
+    "intro": "Ritrovate le vostre richieste e preparate il vostro prossimo viaggio in Madagascar.",
+    "signIn": "Continua con Google",
+    "signInError": "Si è verificato un errore. Riprovate.",
+    "unavailable": "L’accesso Google non è ancora configurato. Contattate ANABO per assistenza.",
+    "back": "Tornate al sito",
+    "privacy": "Continuando, la vostra e-mail Google verificata viene usata per trovare le richieste ANABO."
+  },
+  "sheetAccessPage": {
+    "title": "Scheda del circuito (PDF)",
+    "intro": "La scheda è riservata ai viaggiatori che ci hanno già scritto. Due modi per ottenerla:",
+    "refLabel": "Riferimento della vostra richiesta",
+    "refHelp": "Lo trovate nell’e-mail di conferma della vostra richiesta (inizia con AR-).",
+    "refButton": "Scaricate la scheda",
+    "error": "Questo riferimento non è stato trovato. Verificatelo nell’e-mail di conferma, oppure accedete con Google.",
+    "or": "oppure",
+    "google": "Accedete a My Way con Google",
+    "back": "Tornate al circuito"
+  },
+  "accountPage": {
+    "title": "I miei viaggi",
+    "intro": "Ritrovate le richieste di preventivo e i viaggi associati al vostro indirizzo Google.",
+    "signIn": "Accedete con Google per ritrovare le richieste e seguire i vostri viaggi.",
+    "connect": "Continua con Google",
+    "signInError": "Si è verificato un errore. Riprovate.",
+    "unavailable": "L’accesso Google non è ancora configurato.",
+    "noRequests": "Nessuna richiesta è ancora associata a questo indirizzo.",
+    "requested": "Richiesta inviata",
+    "dates": "Date del viaggio",
+    "travelers": "Viaggiatori",
+    "adults": "adulti",
+    "children": "bambini",
+    "total": "Totale del preventivo",
+    "deposit": "Acconto",
+    "balance": "Saldo",
+    "received": "Ricevuto il",
+    "pending": "In attesa",
+    "accepted": "Viaggio confermato il",
+    "proposal": "Dettagli della proposta",
+    "yourMessage": "Il vostro messaggio inviato con la richiesta",
+    "contact": "Contatta ANABO",
+    "status_NOUVEAU": "Nuova richiesta",
+    "status_CONTACTE": "Team contattato",
+    "status_DEVIS_ENVOYE": "Preventivo inviato",
+    "status_CONFIRME": "Viaggio confermato",
+    "status_PERDU": "Richiesta chiusa",
+    "signOut": "Esci",
+    "myWay": "Aprite My Way",
+    "account": "Account Google"
+  },
+  "myWayPage": {
+    "title": "My Way",
+    "intro": "I circuiti scelti, tutti in un unico posto. Preparate il viaggio e poi richiedete un preventivo.",
+    "account": "Account connesso",
+    "signIn": "Accedete con Google per ritrovare il carrello sui vostri dispositivi e seguire le vostre richieste.",
+    "connect": "Continua con Google",
+    "signInError": "Si è verificato un errore. Riprovate.",
+    "unavailable": "L’accesso Google non è ancora configurato.",
+    "explore": "Scoprite i circuiti",
+    "accountLink": "Vedi le mie richieste e i miei viaggi"
+  },
+  "quoteModification": {
+    "title": "Modifica del vostro viaggio",
+    "forceMajeure": "A causa di un caso di forza maggiore, vi propongo la seguente modifica.",
+    "duringTrip": "Come concordato insieme durante il soggiorno, ecco la modifica del vostro viaggio.",
+    "reason": "Motivo",
+    "before": "Prima",
+    "after": "Dopo",
+    "amount": "Importo totale",
+    "accept": "Accetto questa modifica del mio viaggio.",
+    "button": "Accettate la modifica",
+    "accepted": "Modifica accettata il",
+    "note": "L’acconto già versato resta acquisito; l’eventuale differenza è riportata sul saldo. La vostra prima accettazione del preventivo resta il riferimento per le condizioni di cancellazione."
+  },
+  "quoteDocuments": {
+    "title": "I miei documenti",
+    "programme": "Programma su misura (PDF)",
+    "quote": "Preventivo (PDF)",
+    "reservation": "Conferma di prenotazione (PDF)",
+    "receipt": "Ricevuta",
+    "paid": "Pagato",
+    "remaining": "Resta da pagare"
+  },
+  "testimonialFormUi": {
+    "open": "Condividete la vostra testimonianza",
+    "intro": "Raccontate in poche righe il vostro viaggio con me e il mio team: aiuterà altri viaggiatori a scegliere. La leggo prima di pubblicarla sul sito.",
+    "name": "Nome da mostrare",
+    "nameHint": "Per esempio il vostro nome e l’iniziale del cognome.",
+    "country": "Paese (facoltativo)",
+    "rating": "Il vostro voto",
+    "content": "La vostra testimonianza",
+    "contentHint": "Almeno {min} caratteri",
+    "consent": "Accetto che questa testimonianza sia pubblicata sul sito ANABO Roadtrip, con il nome e il paese indicati sopra.",
+    "send": "Inviate la vostra testimonianza",
+    "sending": "Invio…",
+    "update": "Inviate la nuova versione",
+    "thanks": "Grazie mille! La vostra testimonianza è arrivata; la leggo prima di pubblicarla.",
+    "pending": "Grazie! La vostra testimonianza è in lettura prima della pubblicazione.",
+    "published": "La vostra testimonianza è pubblicata sul sito. Misaotra betsaka (grazie mille)!",
+    "rejected": "La vostra testimonianza non è stata pubblicata così com’è. Potete modificarla e inviarla di nuovo.",
+    "edit": "Modificate la vostra testimonianza",
+    "star": "{n} stella su 5",
+    "stars": "{n} stelle su 5"
+  },
+  "quoteFormGuide": {
+    "title": "Guida: come compilare la vostra richiesta",
+    "sep": ": ",
+    "show": "Mostra",
+    "hide": "Nascondi",
+    "intro": "Bastano pochi minuti. Sono obbligatori solo nome, cognome, e-mail e telefono: il resto mi aiuta a prepararvi un preventivo preciso.",
+    "note": "In questa fase non è richiesto alcun pagamento. Io e il mio team vi invieremo poi il vostro preventivo personalizzato.",
+    "step1_title": "Tipo di servizio",
+    "step1_text": "Circuito (uno dei miei circuiti o una combinazione), Auto con autista (auto e autista-guida, nelle vostre date) o Transfer (aeroporto, hotel…). Per un transfer, indicate il luogo di partenza e la destinazione.",
+    "step2_title": "Circuito ed estensioni",
+    "step2_text": "Scegliete un circuito principale, poi aggiungete se volete una o più estensioni. La durata indicativa si mostra secondo la stagione. Non siete sicuri? Lasciate vuota la scelta e descrivete i vostri desideri nel messaggio.",
+    "step3_title": "Date",
+    "step3_text": "Indicate le date di partenza e di ritorno, anche approssimative. Se il vostro soggiorno è più lungo del circuito, vi propongo un circuito aggiuntivo o di modificare la data di ritorno: scegliete voi.",
+    "step4_title": "Viaggiatori e veicolo",
+    "step4_text": "Numero di adulti e bambini. La stima sceglie un veicolo adatto; potete sceglierne un altro.",
+    "step5_title": "Stima",
+    "step5_text": "Si mostra un prezzo indicativo: veicolo, autista-guida e carburante inclusi, con l’acconto richiesto alla prenotazione. Il prezzo definitivo è nel vostro preventivo personalizzato.",
+    "step6_title": "Messaggio",
+    "step6_text": "I vostri desideri, le vostre domande, il budget, un regime alimentare… tutto ciò che mi aiuta a preparare il vostro viaggio.",
+    "step7_title": "Invio",
+    "step7_text": "Prima dell’invio si mostra un riepilogo: controllatelo, poi confermate. Ricevete subito un riferimento e un’e-mail di conferma."
+  },
+  "festiveGreeting": {
+    "christmas_malagasy": "Arahaba tratry ny Noely!",
+    "christmas_title": "Buone feste di fine anno",
+    "christmas_body": "Io e il mio team vi auguriamo un felicissimo Natale, circondati dalle persone che amate, e una bella fine d’anno. Grazie per la vostra fiducia, e a presto sulle strade del Madagascar!",
+    "newYear_malagasy": "Arahaba tratry ny Taona Vaovao!",
+    "newYear_title": "Buon anno {year}!",
+    "newYear_body": "Io e il mio team vi auguriamo uno splendido {year}: salute, gioia e bei viaggi. Non vediamo l’ora di farvi scoprire il Madagascar!",
+    "thanks": "Grazie, anche a voi!",
+    "ideas": "Immaginate il vostro viaggio",
+    "close": "Chiudi gli auguri",
+    "sign": "Vonjy, ANABO Roadtrip Madagascar"
+  },
+  "quotePromo": {
+    "label": "Tariffa speciale",
+    "applied": "Tariffa promozionale indicativa, che vi confermo nel preventivo.",
+    "window": "Per una partenza tra il {start} e il {end}: indicate le vostre date per confermarla.",
+    "notEligible": "Le vostre date sono fuori dal periodo dell’offerta (partenze dal {start} al {end})."
+  },
+  "priceBreakdown": {
+    "title": "Dettaglio del prezzo",
+    "intro": "Niente di nascosto: ecco esattamente cosa comprende questo importo.",
+    "vehicle": "Noleggio del veicolo: {days} gg × {price}",
+    "driver": "Indennità dell’autista-guida: {days} gg × {price}",
+    "times": " × {n} veicoli",
+    "emptyReturn": "Rientro a vuoto verso Antananarivo: {days} gg (veicolo + autista)",
+    "emptyReturnKm": "Rientro a vuoto verso Antananarivo: {days} gg (veicolo + autista), {km}",
+    "noEmptyReturn": "Rientro a vuoto: nessuno per questo viaggio",
+    "emptyReturnHelp": "Quando il viaggio termina lontano da Antananarivo, il veicolo e l’autista devono rientrare: questi giorni di strada sono conteggiati.",
+    "fuel": "Carburante: {total} (circa {litres} L)",
+    "fuelParts": "{circuit} di circuito + {local} per gli spostamenti durante le visite",
+    "fuelPartsReturn": "{circuit} di circuito + {ret} di rientro a vuoto + {local} per gli spostamenti durante le visite",
+    "fuelLater": "≈ {mga}, aggiunto nel vostro preventivo",
+    "fuelUnknown": "Carburante: calcolato nel vostro preventivo",
+    "total": "Totale",
+    "notIncluded": "Non inclusi: ingressi ai parchi e diritti di visita, alloggi e pasti."
+  },
+  "timestamp": {
+    "mg": "ora del Madagascar",
+    "at": "alle"
+  },
+  "vonjyWord": {
+    "quote": "Ospiti alla partenza, amici all’arrivo!",
+    "link": "Leggete le recensioni su Tripadvisor"
+  },
+  "themeToggle": {
+    "light": "Modalità chiara",
+    "dark": "Modalità scura",
+    "system": "Sistema"
   }
 }

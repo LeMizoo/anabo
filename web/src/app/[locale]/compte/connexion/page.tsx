@@ -6,6 +6,7 @@ import { googleLoginEnabled } from '@/lib/auth'
 import { locales, type Locale } from '@/lib/i18n'
 import { NoGoogleFallback } from '@/components/customer/NoGoogleFallback'
 import { LinkIcon } from '@/components/ui/LinkIcon'
+import { getCopy } from '@/lib/copy-server'
 
 type Props = {
   params: Promise<{ locale: string }>
@@ -14,35 +15,6 @@ type Props = {
 
 export const dynamic = 'force-dynamic'
 
-const copy = {
-  fr: {
-    title: 'Connectez-vous à My Way',
-    intro: 'Retrouvez vos demandes et préparez votre prochain voyage à Madagascar.',
-    signIn: 'Continuer avec Google',
-    signInError: 'Une erreur est survenue. Réessayez.',
-    unavailable: 'La connexion Google n’est pas encore configurée. Contactez ANABO pour obtenir de l’aide.',
-    back: 'Retour au site',
-    privacy: 'En continuant, votre adresse Google vérifiée sert à retrouver vos demandes ANABO.',
-  },
-  en: {
-    title: 'Sign in to My Way',
-    intro: 'Find your enquiries and plan your next trip to Madagascar.',
-    signIn: 'Continue with Google',
-    signInError: 'Something went wrong. Please try again.',
-    unavailable: 'Google sign-in is not configured yet. Contact ANABO for help.',
-    back: 'Back to the website',
-    privacy: 'By continuing, your verified Google email is used to find your ANABO enquiries.',
-  },
-  it: {
-    title: 'Accedi a My Way',
-    intro: 'Ritrovate le vostre richieste e preparate il vostro prossimo viaggio in Madagascar.',
-    signIn: 'Continua con Google',
-    signInError: 'Si è verificato un errore. Riprovate.',
-    unavailable: 'L’accesso Google non è ancora configurato. Contattate ANABO per assistenza.',
-    back: 'Tornate al sito',
-    privacy: 'Continuando, la vostra e-mail Google verificata viene usata per trovare le richieste ANABO.',
-  },
-}
 
 function safeReturnTo(value: string | undefined, locale: Locale) {
   if (!value || !value.startsWith(`/${locale}/`) || value.startsWith('//')) return `/${locale}/compte`
@@ -57,7 +29,7 @@ export default async function CustomerSignInPage({ params, searchParams }: Props
   const [{ locale: localeParam }, query] = await Promise.all([params, searchParams])
   if (!locales.includes(localeParam as Locale)) notFound()
   const locale = localeParam as Locale
-  const text = copy[locale]
+  const text = await getCopy('loginPage', locale)
 
   return (
     <main className="container-custom flex flex-1 items-center justify-center py-16">

@@ -3,19 +3,15 @@ import { Compass } from 'lucide-react'
 import type { Locale } from '@/lib/i18n'
 import type { ShortEscape } from '@/lib/short-escapes'
 import { QuoteRow } from '@/components/ui/QuoteRow'
+import { useCopy } from '@/lib/use-copy'
 
 /*
  * Carte d'une escapade de quelques jours (src/lib/short-escapes.ts) : profil du chauffeur-guide
  * et Idées de circuits. Programme jour par jour repliable, demande de devis avec l'escapade préremplie.
  */
-const COPY = {
-  fr: { label: 'Escapade de quelques jours', days: 'Le programme jour par jour', cta: 'Demander cette escapade' },
-  en: { label: 'A few days’ escape', days: 'Day-by-day programme', cta: 'Ask for this trip' },
-  it: { label: 'Fuga di qualche giorno', days: 'Il programma giorno per giorno', cta: 'Chiedete questa fuga' },
-}
 
 export function EscapeCard({ escape, locale, showLabel = false, className = '' }: { escape: ShortEscape; locale: Locale; showLabel?: boolean; className?: string }) {
-  const t = COPY[locale]
+  const t = useCopy('escapeCard')
   return (
     <article className={`flex flex-col rounded-[2rem] border border-ink/10 bg-white p-6 md:p-7 ${className}`}>
       {showLabel && (

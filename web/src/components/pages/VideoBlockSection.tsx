@@ -1,18 +1,19 @@
 import { AccentTitle } from '@/components/ui/AccentTitle'
 import type { Locale } from '@/lib/i18n'
 import type { VideoBlock } from '@/lib/types'
+import { useCopy } from '@/lib/use-copy'
 
 type Props = {
   block: VideoBlock
   locale: Locale
 }
 
-export function VideoBlockSection({ block, locale }: Props) {
+export function VideoBlockSection({ block }: Props) {
+  const videoLabel = useCopy('videoBlock').label
   const videoUrl = block.video?.asset?.url
   if (!videoUrl) return null
 
   const posterUrl = block.poster?.asset?.url
-  const videoLabel = { fr: 'Vidéo', en: 'Video', it: 'Video' }[locale]
 
   return (
     <div className="container-custom">

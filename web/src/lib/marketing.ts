@@ -180,8 +180,8 @@ export async function getMarketingSettings(): Promise<{ circuitOfYear?: CircuitO
     .catch(() => ({}))
 }
 
-/** Libellé court de l’avantage : « −15 % » si le pourcentage est annoncé, sinon « Tarif spécial ». */
-export function promotionBadge(promotion: Pick<ActivePromotion, 'percent' | 'showPercent'>, locale: Locale) {
+/** Libellé court de l’avantage : « −15 % » si le pourcentage est annoncé, sinon le libellé « Tarif spécial » (Textes du site, promotions.specialRate). */
+export function promotionBadge(promotion: Pick<ActivePromotion, 'percent' | 'showPercent'>, specialRateLabel: string) {
   if (promotion.showPercent) return `−${promotion.percent} %`
-  return { fr: 'Tarif spécial', en: 'Special rate', it: 'Tariffa speciale' }[locale]
+  return specialRateLabel
 }

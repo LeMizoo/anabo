@@ -1,12 +1,8 @@
 import Link from 'next/link'
 import { LinkIcon } from '@/components/ui/LinkIcon'
 import { QuoteRow } from '@/components/ui/QuoteRow'
+import { useCopy } from '@/lib/use-copy'
 
-const COPY = {
-  fr: { text: 'Pas de compte Google ? Demandez votre devis directement : vous recevrez par e-mail un lien pour suivre votre demande.', cta: 'Demander un devis' },
-  en: { text: 'No Google account? Request your quote directly: you will receive a link by email to follow your request.', cta: 'Request a quote' },
-  it: { text: 'Non avete un account Google? Chiedete direttamente il vostro preventivo: riceverete via e-mail un link per seguire la richiesta.', cta: 'Chiedete un preventivo' },
-}
 
 /** Issue pour les visiteurs sans compte Google : la demande de devis classique, suivie par lien e-mail. */
 export function NoGoogleFallback({
@@ -19,7 +15,7 @@ export function NoGoogleFallback({
   /** Second bouton affiché à côté de « Demander un devis » (ex. Découvrir les circuits) */
   secondary?: { href: string; label: string }
 }) {
-  const text = COPY[locale]
+  const text = useCopy('noGoogle')
   return (
     <div className={`rounded-2xl border border-dashed border-ink/15 bg-cream-light p-5 ${className}`}>
       <p className="text-sm leading-6 text-ink/70">{text.text}</p>

@@ -11,6 +11,7 @@ import { SplitHero } from './SplitHero'
 import { ContactMeButtons } from '@/components/ui/ContactMeButtons'
 import { LinkIcon } from '@/components/ui/LinkIcon'
 import { QuoteRow } from '@/components/ui/QuoteRow'
+import { useCopy } from '@/lib/use-copy'
 
 type Props = {
   block: HeroBlock
@@ -21,9 +22,9 @@ type Props = {
   quoteButtons?: boolean
 }
 
-const QUOTE_LABEL = { fr: 'Demander un devis', en: 'Get a quote', it: 'Chiedete un preventivo' }
 
 export function HeroSection({ block, locale, contactButtons = false, quoteButtons = false }: Props) {
+  const copy = useCopy('heroSection')
   const imageUrl = block.backgroundImage
     ? getImageUrl(block.backgroundImage, 1920, 85)
     : null
@@ -102,7 +103,7 @@ export function HeroSection({ block, locale, contactButtons = false, quoteButton
                 <QuoteRow locale={locale} tone="hero">
                   <Link href={localizeInternalPath('/contact', locale)} className="btn-accent min-w-0 flex-1 sm:flex-initial">
                     <LinkIcon href="/devis" />
-                    {QUOTE_LABEL[locale as keyof typeof QUOTE_LABEL] || QUOTE_LABEL.fr}
+                    {copy.label}
                   </Link>
                 </QuoteRow>
               )

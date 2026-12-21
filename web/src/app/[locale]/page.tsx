@@ -1,7 +1,6 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { getTranslations, setRequestLocale } from 'next-intl/server'
-import { HomeHero } from '@/components/home/HomeHero'
 import { VonjyIntroduction } from '@/components/home/VonjyIntroduction'
 import { HomeFaqSection } from '@/components/home/HomeFaqSection'
 import { CircuitOfYearSection } from '@/components/marketing/CircuitOfYearSection'
@@ -144,19 +143,18 @@ export default async function HomePage({ params }: Props) {
           __html: JSON.stringify(structuredData).replace(/</g, '\\u003c'),
         }}
       />
-      <HomeHero hero={hero} settings={hero.settings} locale={locale} badge={hero.badge || homeIntro?.[locale]?.heroBadge} />
-      {/* Présentation de Vonjy : bloc de la page Accueil s'il existe (placé où l'on veut), sinon l'ancien réglage des Paramètres du site. */}
-      {!otherModules.some((module) => module._type === 'vonjyIntroBlock') && <VonjyIntroduction locale={locale} intro={homeIntro} />}
-      {/* Circuit de l’année puis offres du moment (n’affichent rien s’ils ne sont pas configurés) :
-          à leur place fixe, sauf si la page Accueil a leur bloc (déplaçable dans Studio). */}
-      {!otherModules.some((module) => module._type === 'circuitOfYearBlock') && <CircuitOfYearSection locale={locale} />}
-      {!otherModules.some((module) => module._type === 'promotionsBlock') && <div className="pb-6"><PromotionsSection locale={locale} limit={3} /></div>}
-
+      {/* Tous les blocs de la page Accueil, Hero compris, dans l'ordre choisi dans Studio. */}
       <PageRenderer
-        modules={otherModules}
+        modules={homePage?.modules ?? []}
         circuits={circuits}
         locale={locale}
+        homeHero={{ badge: homeIntro?.[locale]?.heroBadge }}
       />
+
+      {/* Secours si un bloc manque dans la page Accueil (présentation, circuit de l'année, offres). */}
+      {!otherModules.some((module) => module._type === 'vonjyIntroBlock') && <VonjyIntroduction locale={locale} intro={homeIntro} />}
+      {!otherModules.some((module) => module._type === 'circuitOfYearBlock') && <CircuitOfYearSection locale={locale} />}
+      {!otherModules.some((module) => module._type === 'promotionsBlock') && <div className="pb-6"><PromotionsSection locale={locale} limit={3} /></div>}
 
       {/* Mini-FAQ et avis Tripadvisor : à leur place fixe, sauf si la page Accueil a leur bloc (déplaçable dans Studio). */}
       {!otherModules.some((module) => module._type === 'homeFaqBlock') && <HomeFaqSection locale={locale} />}

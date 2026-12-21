@@ -22,6 +22,8 @@ import { isDryMonth } from '@/lib/season'
 import { SeasonMark } from '@/components/ui/SeasonMark'
 import { TripPreferencesFields } from './TripPreferencesFields'
 import { QuoteRow } from '@/components/ui/QuoteRow'
+import { useCopy } from '@/lib/use-copy'
+import { fill, type Copy } from '@/lib/copy'
 
 type Circuit = {
   slug: string
@@ -67,48 +69,13 @@ function detectSeasonFromDate(dateStr: string): TravelSeason | null {
   return isDryMonth(month) ? 'DRY' : 'RAINY'
 }
 
-function getSeasonLabel(season: TravelSeason | null, locale: string): string {
+function getSeasonLabel(season: TravelSeason | null, tx: Copy): string {
   if (!season) return ''
-
-  if (locale === 'en') {
-    return season === 'DRY' ? 'Dry season (April–October)' : 'Rainy season (November–March)'
-  }
-
-  if (locale === 'it') {
-    return season === 'DRY' ? 'Stagione secca (aprile–ottobre)' : 'Stagione delle piogge (novembre–marzo)'
-  }
-
-  return season === 'DRY' ? 'Saison sèche (avril–octobre)' : 'Saison des pluies (novembre–mars)'
+  return season === 'DRY' ? tx.season_DRY : tx.season_RAINY
 }
 
-function getRoadConditionLabel(condition: RoadCondition, locale: string): string {
-  if (locale === 'en') {
-    if (condition === 'GOOD') return 'Good'
-    if (condition === 'MEDIUM') return 'Medium'
-    return 'Difficult'
-  }
-
-  if (locale === 'it') {
-    if (condition === 'GOOD') return 'Buono'
-    if (condition === 'MEDIUM') return 'Medio'
-    return 'Difficile'
-  }
-
-  if (condition === 'GOOD') return 'Bon'
-  if (condition === 'MEDIUM') return 'Moyen'
-  return 'Difficile'
-}
-
-const EMAIL_SUGGEST_COPY = {
-  fr: (s: string) => `Vouliez-vous dire ${s} ? Cliquez pour corriger.`,
-  en: (s: string) => `Did you mean ${s}? Click to correct.`,
-  it: (s: string) => `Intendevate ${s}? Cliccate per correggere.`,
-}
-
-const SERVICE_COPY = {
-  fr: { legend: 'Type de prestation', CIRCUIT: { title: 'Circuit', hint: 'Un de mes circuits ou une combinaison' }, LOCATION_CHAUFFEUR: { title: 'Location avec chauffeur', hint: 'Voiture et chauffeur-guide, à vos dates' }, TRANSFERT: { title: 'Transfert', hint: 'Aéroport, hôtel, gare…' }, pickup: 'Lieu de prise en charge', pickupPlaceholder: 'Ex. aéroport d’Ivato', dropoff: 'Destination', dropoffPlaceholder: 'Ex. hôtel à Antananarivo', transferNote: 'Le tarif du transfert vous est communiqué dans votre devis personnalisé.' },
-  en: { legend: 'Type of service', CIRCUIT: { title: 'Tour', hint: 'One of my tours or a combination' }, LOCATION_CHAUFFEUR: { title: 'Car with driver', hint: 'Car and driver-guide, on your dates' }, TRANSFERT: { title: 'Transfer', hint: 'Airport, hotel, station…' }, pickup: 'Pick-up place', pickupPlaceholder: 'e.g. Ivato airport', dropoff: 'Destination', dropoffPlaceholder: 'e.g. hotel in Antananarivo', transferNote: 'The transfer rate is given in your personalised quote.' },
-  it: { legend: 'Tipo di servizio', CIRCUIT: { title: 'Circuito', hint: 'Uno dei miei circuiti o una combinazione' }, LOCATION_CHAUFFEUR: { title: 'Auto con autista', hint: 'Auto e autista-guida, nelle vostre date' }, TRANSFERT: { title: 'Transfer', hint: 'Aeroporto, hotel, stazione…' }, pickup: 'Luogo di partenza', pickupPlaceholder: 'Es. aeroporto di Ivato', dropoff: 'Destinazione', dropoffPlaceholder: 'Es. hotel ad Antananarivo', transferNote: 'La tariffa del transfer vi viene comunicata nel preventivo personalizzato.' },
+function getRoadConditionLabel(condition: RoadCondition, tx: Copy): string {
+  return condition === 'GOOD' ? tx.road_GOOD : condition === 'MEDIUM' ? tx.road_MEDIUM : tx.road_DIFFICULT
 }
 
 export function ContactForm({
@@ -120,6 +87,7 @@ export function ContactForm({
 }: Props) {
   const t = useTranslations('contactForm')
   const te = useTranslations('quoteEstimate')
+  const tx = useCopy('contactFormExtra')
   const pathname = usePathname()
 
   const locale = useMemo(() => {
@@ -182,7 +150,6 @@ export function ContactForm({
   // Type de prestation (phase 3) : circuit, location de voiture avec chauffeur ou transfert
   const [serviceType, setServiceType] = useState<'CIRCUIT' | 'LOCATION_CHAUFFEUR' | 'TRANSFERT'>('CIRCUIT')
   const isCircuitService = serviceType === 'CIRCUIT'
-  const serviceLang: 'fr' | 'en' | 'it' = locale === 'en' || locale === 'it' ? locale : 'fr'
   const [endDate, setEndDate] = useState('')
   const [vehicleCode, setVehicleCode] = useState('')
   const [vehicleLabel, setVehicleLabel] = useState('')
@@ -226,8 +193,8 @@ export function ContactForm({
     const promo = params.get('promo') || escapade
     if (!promo) return
     const label = escapade
-      ? { fr: 'Escapade souhaitée', en: 'Requested short trip', it: 'Fuga richiesta' }[locale as 'fr' | 'en' | 'it'] || 'Escapade souhaitée'
-      : { fr: 'Offre souhaitée', en: 'Requested offer', it: 'Offerta richiesta' }[locale as 'fr' | 'en' | 'it'] || 'Offre souhaitée'
+      ? tx.requestedEscape
+      : tx.requestedOffer
     setPromoNote(`${label} : ${promo.slice(0, 150)}
 `)
     setActiveForm('quote')
@@ -362,11 +329,7 @@ export function ContactForm({
   }
 
   const durationEstimateTitle =
-    locale === 'en'
-      ? 'Indicative duration estimate'
-      : locale === 'it'
-        ? 'Stima indicativa della durata'
-        : 'Estimation indicative de durée'
+    tx.indicativeDurationEstimate
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -510,7 +473,7 @@ export function ContactForm({
 
           {isQuote && (
             <fieldset>
-              <legend className={labelClass}>{SERVICE_COPY[serviceLang].legend}</legend>
+              <legend className={labelClass}>{tx.service_legend}</legend>
               <div className="mt-1 grid gap-2 sm:grid-cols-3" role="radiogroup">
                 {(['CIRCUIT', 'LOCATION_CHAUFFEUR', 'TRANSFERT'] as const).map((value) => (
                   <label
@@ -518,8 +481,8 @@ export function ContactForm({
                     className={`flex cursor-pointer flex-col rounded-xl border px-3.5 py-2.5 text-sm transition ${serviceType === value ? 'border-[#13302A] bg-[#13302A] text-white' : 'border-gray-200 bg-white text-gray-700 hover:border-[#13302A]/40'}`}
                   >
                     <input type="radio" name="serviceType" value={value} checked={serviceType === value} onChange={() => setServiceType(value)} className="sr-only" />
-                    <span className="font-semibold">{SERVICE_COPY[serviceLang][value].title}</span>
-                    <span className={`text-xs ${serviceType === value ? 'text-white/75' : 'text-gray-500'}`}>{SERVICE_COPY[serviceLang][value].hint}</span>
+                    <span className="font-semibold">{tx[`service_${value}_title`]}</span>
+                    <span className={`text-xs ${serviceType === value ? 'text-white/75' : 'text-gray-500'}`}>{tx[`service_${value}_hint`]}</span>
                   </label>
                 ))}
               </div>
@@ -529,14 +492,14 @@ export function ContactForm({
           {isQuote && serviceType === 'TRANSFERT' && (
             <div className="grid gap-5 sm:grid-cols-2">
               <div>
-                <label htmlFor="pickupPlace" className={labelClass}>{SERVICE_COPY[serviceLang].pickup}</label>
-                <input id="pickupPlace" name="pickupPlace" type="text" maxLength={191} placeholder={SERVICE_COPY[serviceLang].pickupPlaceholder} className={inputClass} />
+                <label htmlFor="pickupPlace" className={labelClass}>{tx.service_pickup}</label>
+                <input id="pickupPlace" name="pickupPlace" type="text" maxLength={191} placeholder={tx.service_pickupPlaceholder} className={inputClass} />
               </div>
               <div>
-                <label htmlFor="dropoffPlace" className={labelClass}>{SERVICE_COPY[serviceLang].dropoff}</label>
-                <input id="dropoffPlace" name="dropoffPlace" type="text" maxLength={191} placeholder={SERVICE_COPY[serviceLang].dropoffPlaceholder} className={inputClass} />
+                <label htmlFor="dropoffPlace" className={labelClass}>{tx.service_dropoff}</label>
+                <input id="dropoffPlace" name="dropoffPlace" type="text" maxLength={191} placeholder={tx.service_dropoffPlaceholder} className={inputClass} />
               </div>
-              <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900 sm:col-span-2">{SERVICE_COPY[serviceLang].transferNote}</p>
+              <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900 sm:col-span-2">{tx.service_transferNote}</p>
             </div>
           )}
 
@@ -595,7 +558,7 @@ export function ContactForm({
                   }}
                   className="mt-1.5 text-left text-sm text-[#B4541E] underline underline-offset-2"
                 >
-                  {EMAIL_SUGGEST_COPY[serviceLang](emailSuggestion)}
+                  {fill(tx.emailSuggest, { email: emailSuggestion })}
                 </button>
               )}
             </div>
@@ -700,53 +663,37 @@ export function ContactForm({
 
               {!startDate ? (
                 <p className="mt-1 text-xs text-gray-500">
-                  {locale === 'en'
-                    ? 'Select a departure date to view the indicative duration for the corresponding season.'
-                    : locale === 'it'
-                      ? 'Selezionate una data di partenza per visualizzare la durata indicativa in base alla stagione.'
-                      : 'Indiquez une date de départ pour afficher la durée indicative selon la saison.'}
+                  {tx.selectADepartureDate}
                 </p>
               ) : durationLoading ? (
                 <p className="mt-1 text-xs text-gray-500">
-                  {locale === 'en'
-                    ? 'Loading indicative durations...'
-                    : locale === 'it'
-                      ? 'Caricamento delle durate indicative...'
-                      : 'Chargement des durées indicatives...'}
+                  {tx.loadingIndicativeDurations}
                 </p>
               ) : durationLoadError ? (
                 <p className="mt-1 text-xs text-amber-700">
-                  {locale === 'en'
-                    ? 'Indicative durations are temporarily unavailable.'
-                    : locale === 'it'
-                      ? 'Le durate indicative non sono momentaneamente disponibili.'
-                      : 'Les durées indicatives sont momentanément indisponibles.'}
+                  {tx.indicativeDurationsAreTemporarily}
                 </p>
               ) : combinedRange ? (
                 <div className="mt-2 space-y-1">
                   <p className="text-xs text-gray-600">
                     {detectedSeason && <SeasonMark season={detectedSeason} className="mr-1.5" />}
                     {detectedSeason
-                      ? getSeasonLabel(detectedSeason, locale)
-                      : locale === 'en' ? 'All seasons (add your departure date to refine)' : locale === 'it' ? 'Tutte le stagioni (indicate la data di partenza per affinare)' : 'Toutes saisons (indiquez votre date de départ pour affiner)'}
+                      ? getSeasonLabel(detectedSeason, tx)
+                      : tx.allSeasonsAddYour}
                     {detectedSeason && availableRoadConditions.length > 0 && (
                       <>
                         {' · '}
-                        {locale === 'en'
-                          ? 'Road conditions: '
-                          : locale === 'it'
-                            ? 'Condizioni stradali: '
-                            : 'État des routes : '}
+                        {tx.roadConditions}
                         {availableRoadConditions
-                          .map((cond) => getRoadConditionLabel(cond, locale))
+                          .map((cond) => getRoadConditionLabel(cond, tx))
                           .join(', ')}
                       </>
                     )}
                   </p>
                   <p className="text-sm font-semibold text-[#13302A]">
                     {combinedRange.minDays === combinedRange.maxDays
-                      ? `${combinedRange.minDays} ${locale === 'en' ? 'days' : locale === 'it' ? 'giorni' : 'jours'}`
-                      : `${combinedRange.minDays} – ${combinedRange.maxDays} ${locale === 'en' ? 'days' : locale === 'it' ? 'giorni' : 'jours'}`}
+                      ? `${combinedRange.minDays} ${tx.days}`
+                      : `${combinedRange.minDays} – ${combinedRange.maxDays} ${tx.days}`}
                   </p>
                   {circuitRanges.length > 1 && (
                     <ul className="mt-1 space-y-0.5 text-xs text-gray-600">
@@ -760,11 +707,7 @@ export function ContactForm({
                 </div>
               ) : (
                 <p className="mt-1 text-xs text-gray-500">
-                  {locale === 'en'
-                    ? 'No indicative duration is configured yet for this selection.'
-                    : locale === 'it'
-                      ? 'Nessuna durata indicativa è ancora configurata per questa selezione.'
-                      : 'Aucune durée indicative n’est encore configurée pour cette sélection.'}
+                  {tx.noIndicativeDurationIs}
                 </p>
               )}
             </div>

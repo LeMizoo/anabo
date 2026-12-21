@@ -10,6 +10,7 @@ import { locales, type Locale } from '@/lib/i18n'
 import { GuestMyWayCart } from '@/components/customer/GuestMyWayCart'
 import { NoGoogleFallback } from '@/components/customer/NoGoogleFallback'
 import { QuoteLookupForm } from '@/components/customer/QuoteLookupForm'
+import { getCopy } from '@/lib/copy-server'
 
 type Props = {
   params: Promise<{ locale: string }>
@@ -17,41 +18,6 @@ type Props = {
 
 export const dynamic = 'force-dynamic'
 
-const copy = {
-  fr: {
-    title: 'My Way',
-    intro: 'Vos circuits choisis, réunis au même endroit. Préparez votre voyage puis demandez un devis.',
-    account: 'Compte connecté',
-    signIn: 'Connectez-vous avec Google pour retrouver votre panier sur vos appareils et suivre vos demandes.',
-    connect: 'Continuer avec Google',
-    signInError: 'Une erreur est survenue. Réessayez.',
-    unavailable: 'La connexion Google n’est pas encore configurée.',
-    explore: 'Découvrir les circuits',
-    accountLink: 'Voir mes demandes et voyages',
-  },
-  en: {
-    title: 'My Way',
-    intro: 'Your selected tours, together in one place. Plan your trip and then request a quote.',
-    account: 'Signed-in account',
-    signIn: 'Sign in with Google to keep your basket across devices and follow your enquiries.',
-    connect: 'Continue with Google',
-    signInError: 'Something went wrong. Please try again.',
-    unavailable: 'Google sign-in is not configured yet.',
-    explore: 'Explore the tours',
-    accountLink: 'View my enquiries and trips',
-  },
-  it: {
-    title: 'My Way',
-    intro: 'I circuiti scelti, tutti in un unico posto. Preparate il viaggio e poi richiedete un preventivo.',
-    account: 'Account connesso',
-    signIn: 'Accedete con Google per ritrovare il carrello sui vostri dispositivi e seguire le vostre richieste.',
-    connect: 'Continua con Google',
-    signInError: 'Si è verificato un errore. Riprovate.',
-    unavailable: 'L’accesso Google non è ancora configurato.',
-    explore: 'Scoprite i circuiti',
-    accountLink: 'Vedi le mie richieste e i miei viaggi',
-  },
-}
 
 export async function generateMetadata(): Promise<Metadata> {
   return { robots: { index: false, follow: false } }
@@ -61,7 +27,7 @@ export default async function MyWayPage({ params }: Props) {
   const { locale: localeParam } = await params
   if (!locales.includes(localeParam as Locale)) notFound()
   const locale = localeParam as Locale
-  const text = copy[locale]
+  const text = await getCopy('myWayPage', locale)
   const account = await getCurrentCustomerAccount()
 
   if (!account) {

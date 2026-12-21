@@ -21,7 +21,10 @@
     "tripGuidelines": "Trip Guidelines",
     "aboutUs": "About Us",
     "contact": "Contact",
-    "quote": "Get a quote"
+    "quote": "Get a quote",
+    "homeLink": "Home",
+    "menuOpen": "Open menu",
+    "menuClose": "Close menu"
   },
   "common": {
     "navigation": "Navigation",
@@ -47,7 +50,8 @@
     "faqSafetyQuestion": "Is Madagascar safe for a road trip?",
     "faqSafetyAnswer": "A road trip should be planned around the season, road conditions and current official travel advice. Your driver-guide can adapt the route and timing; check guidance before departure and follow their recommendations.",
     "faqPlacesQuestion": "Where are the best places to explore with your private 4x4 and personal driver-guide?",
-    "faqPlacesAnswer": "Popular options include the RN7 and the Grand South, the western landscapes and baobabs, and the Highlands. The best itinerary depends on the season, trip length and road conditions."
+    "faqPlacesAnswer": "Popular options include the RN7 and the Grand South, the western landscapes and baobabs, and the Highlands. The best itinerary depends on the season, trip length and road conditions.",
+    "profileLink": "See my driver-guide profile"
   },
   "footer": {
     "navigation": "Navigation",
@@ -61,7 +65,9 @@
     "paymentTerms": "Payment Terms",
     "cookiePreferences": "Cookie Preferences",
     "faq": "FAQ",
-    "legal": "Legal information"
+    "legal": "Legal information",
+    "homeLink": "Home",
+    "driverLabel": "{name}, local driver-guide"
   },
   "cookieBanner": {
     "description": "I use no analytics and no advertising. Tripadvisor reviews are shown to everyone (Jotform widget). With your consent, the site can also show route maps (Google Maps) and offer installation and offline pages. You choose.",
@@ -314,5 +320,504 @@
     "showMap": "Show the map",
     "reviewsBlocked": "Our travellers’ Tripadvisor reviews are shown with your consent.",
     "showReviews": "Show the reviews"
+  },
+  "contactMe": {
+    "group": "Get in touch with me",
+    "contact": "Contact me",
+    "mail": "Mail me",
+    "call": "Call me",
+    "hello": "Hello Vonjy,",
+    "subject": "Information request – ANABO Roadtrip"
+  },
+  "quickContact": {
+    "whatsapp": "WhatsApp",
+    "call": "Call",
+    "mail": "Mail me",
+    "top": "Back to top",
+    "group": "Quick contact",
+    "more": "More ways to contact me"
+  },
+  "lightbox": {
+    "close": "Close slideshow",
+    "prev": "Previous photo",
+    "next": "Next photo",
+    "play": "Play slideshow",
+    "pause": "Pause",
+    "dialog": "Slideshow"
+  },
+  "readMore": {
+    "more": "… Read more",
+    "less": "Show less"
+  },
+  "heroSection": {
+    "label": "Get a quote"
+  },
+  "imagePlaceholder": {
+    "label": "Anabo Roadtrip Madagascar"
+  },
+  "puzzleGallery": {
+    "open": "Enlarge photo",
+    "showMore": "Show more photos"
+  },
+  "videoBlock": {
+    "label": "Video"
+  },
+  "tripadvisorWidget": {
+    "title": "They trust us",
+    "loading": "Loading Tripadvisor reviews…",
+    "blocked": "The Tripadvisor reviews could not be displayed: your browser’s content blocker (Orion, Brave, Safari with a blocker…) may be preventing them from loading. Allow this site in your blocker, then reload the page.",
+    "link": "See our reviews on Tripadvisor"
+  },
+  "escapeCard": {
+    "label": "A few days’ escape",
+    "days": "Day-by-day programme",
+    "cta": "Ask for this trip"
+  },
+  "slider3d": {
+    "previous": "Previous slide",
+    "next": "Next slide",
+    "escapeLink": "See the Short escapes"
+  },
+  "promotions": {
+    "title": "Our current offers",
+    "from": "Special rate from",
+    "fromNote": "per vehicle, driver-guide included, for {d} days (fuel extra)",
+    "cta": "Request a quote",
+    "until": "Until",
+    "all": "All tours",
+    "empty": "No offer running right now: write to me and I will suggest the best price for your dates.",
+    "kinds_special": "Special offer",
+    "kinds_discount": "Discount",
+    "kinds_package": "Package",
+    "kinds_seasonal": "Seasonal offer",
+    "note": "Discount applied by Vonjy in your personalised quote.",
+    "noteSpecial": "Special rate given in your personalised quote.",
+    "specialRate": "Special rate",
+    "fromWord": "from"
+  },
+  "circuitOfYear": {
+    "eyebrow": "Tour of the year {y}",
+    "duration": "Duration",
+    "days": "{a} to {b} days",
+    "route": "Itinerary",
+    "loop": "Start and finish",
+    "highlights": "Highlights",
+    "cta": "Request a quote",
+    "see": "See the programme",
+    "promo": "{badge} right now",
+    "previous": "Previous photo",
+    "next": "Next photo",
+    "goTo": "Photo",
+    "daysSame": "{a} days"
+  },
+  "circuitMarketing": {
+    "year": "Tour of the year {y}",
+    "promo": "{badge}: {title}",
+    "promoCta": "Discover the offer",
+    "reviews": "They did this tour",
+    "reviewsTagline": "Guests at the start, friends at the end!"
+  },
+  "featuredVideo": {
+    "valahara_eyebrow": "Discover",
+    "valahara_title": "Valahara on video",
+    "valahara_description": "Discover Valahara in this video.",
+    "valahara_fallback": "Your browser does not support video playback.",
+    "rn7_eyebrow": "On the road",
+    "rn7_title": "The South and RN7 on video",
+    "rn7_description": "A glimpse of the journey along the RN7.",
+    "rn7_fallback": "Your browser does not support video playback."
+  },
+  "circuitEssentials": {
+    "eyebrow": "Tour at a glance",
+    "price": "Price",
+    "from": "From",
+    "fromDetail": "for {days} days · {vehicle}, up to {capacity} people",
+    "perVehicle": "Price for the vehicle with its driver-guide, not per person. The exact amount for your dates, vehicle and season is shown in the quote request.",
+    "fuelLater": "Fuel is added in your quote.",
+    "onRequest": "The amount is calculated in the quote request, according to your dates, the vehicle and the season.",
+    "included": "Included",
+    "includedItems": [
+      "Private vehicle and driver-guide for the whole trip",
+      "Driver-guide’s allowance",
+      "Fuel (tour distance, plus 200 km for visits)",
+      "Empty return of the vehicle if the trip ends far from Antananarivo",
+      "Itinerary adapted to the way you travel"
+    ],
+    "notIncluded": "Not included",
+    "notIncludedItems": [
+      "Park entrance and visit fees",
+      "Accommodation, meals and other services, unless they appear in your quote"
+    ],
+    "reviews": "{avg}/5 · {count} traveller reviews",
+    "readReviews": "Read the reviews",
+    "guide": "Your driver-guide",
+    "guideText": "Vonjy, certified Malagasy driver-guide since 2007",
+    "guideLink": "See my profile",
+    "cta": "Request a quote",
+    "terms": "What the amount includes",
+    "parks": "National parks on this tour",
+    "parksNote": "Figures and official pages from Madagascar National Parks, which manages these parks.",
+    "lemurs": "{n} lemur species",
+    "birds": "{n} bird species",
+    "unesco": "UNESCO World Heritage",
+    "opensNew": "(new tab)",
+    "lemursOne": "{n} lemur species"
+  },
+  "errorPage": {
+    "title": "Oops, the road is blocked for a moment",
+    "text": "An unexpected problem is preventing this page from loading. Please try again: it usually comes back within seconds.",
+    "retry": "Try again",
+    "home": "Back to home"
+  },
+  "placesCarousel": {
+    "video_valahara_title": "Valahara on video",
+    "video_valahara_description": "Discover Valahara in this video.",
+    "video_rn7_title": "The South and the RN7",
+    "video_rn7_description": "A video glimpse of the journey along the RN7.",
+    "eyebrow": "Discover",
+    "title": "Parks, reserves, places to stay and eat",
+    "subtitle": "A few places to visit, stay and eat along this itinerary.",
+    "videosTitle": "Videos to discover",
+    "category_national_park": "National park",
+    "category_reserve": "Reserve",
+    "category_hotel": "Accommodation",
+    "category_restaurant": "Restaurant",
+    "videoFallback": "Video to discover"
+  },
+  "promotionsPage": {
+    "title": "Promotions and special offers",
+    "eyebrow": "Current offers",
+    "intro": "Discounts, packages and seasonal offers on my private tours with a driver-guide in Madagascar. Every offer is detailed in your personalised quote.",
+    "meta": "Promotions on private driver-guide tours in Madagascar: special rates, packages and seasonal offers."
+  },
+  "tourIdeasCustom": {
+    "title": "Your trip, your way",
+    "text": "None of the tours quite fits? In “{name}”, choose your regions and interests, combine several tours from this page, and tell me in your message which stops to keep or add. My team and I then build the itinerary with you."
+  },
+  "tourIdeasCards": {
+    "year": "Tour of the year {year}",
+    "previous": "Previous photo",
+    "next": "Next photo",
+    "goTo": "Photo"
+  },
+  "circuitPageExtras": {
+    "sheetTitle": "With your request reference or your My Way account",
+    "sheet": "Tour sheet (PDF)",
+    "tourIdeasCta": "Explore tour ideas"
+  },
+  "quoteBar": {
+    "label": "Get a quote",
+    "short": "Quote"
+  },
+  "publicNewsUi": {
+    "heading": "New on the website",
+    "tipHeading": "Vonjy’s tip",
+    "close": "Close",
+    "ok": "Got it",
+    "later": "Later"
+  },
+  "customQuoteForm": {
+    "trip": "Tailor-made trip",
+    "region": "Regions",
+    "experience": "Experiences",
+    "vehicleLabel": "Vehicle",
+    "dateStart": "Departure date",
+    "dateEnd": "Return date",
+    "adults": "Adults",
+    "children": "Children",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "phone": "Phone / WhatsApp",
+    "country": "Country",
+    "message": "Your project & notes",
+    "successTitle": "Quote request sent",
+    "successRef": "Reference:",
+    "successNext": "We will get back to you quickly with a tailored proposal.",
+    "another": "Send another request",
+    "accountLink": "Track this request in My Way",
+    "required": "Please fill in your name, email and phone number.",
+    "days": "days"
+  },
+  "contactFormExtra": {
+    "season_DRY": "Dry season (April–October)",
+    "season_RAINY": "Rainy season (November–March)",
+    "road_GOOD": "Good",
+    "road_MEDIUM": "Medium",
+    "road_DIFFICULT": "Difficult",
+    "emailSuggest": "Did you mean {email}? Click to correct.",
+    "service_legend": "Type of service",
+    "service_CIRCUIT_title": "Tour",
+    "service_CIRCUIT_hint": "One of my tours or a combination",
+    "service_LOCATION_CHAUFFEUR_title": "Car with driver",
+    "service_LOCATION_CHAUFFEUR_hint": "Car and driver-guide, on your dates",
+    "service_TRANSFERT_title": "Transfer",
+    "service_TRANSFERT_hint": "Airport, hotel, station…",
+    "service_pickup": "Pick-up place",
+    "service_pickupPlaceholder": "e.g. Ivato airport",
+    "service_dropoff": "Destination",
+    "service_dropoffPlaceholder": "e.g. hotel in Antananarivo",
+    "service_transferNote": "The transfer rate is given in your personalised quote.",
+    "indicativeDurationEstimate": "Indicative duration estimate",
+    "selectADepartureDate": "Select a departure date to view the indicative duration for the corresponding season.",
+    "loadingIndicativeDurations": "Loading indicative durations...",
+    "indicativeDurationsAreTemporarily": "Indicative durations are temporarily unavailable.",
+    "allSeasonsAddYour": "All seasons (add your departure date to refine)",
+    "roadConditions": "Road conditions: ",
+    "days": "days",
+    "noIndicativeDurationIs": "No indicative duration is configured yet for this selection.",
+    "requestedEscape": "Requested short trip",
+    "requestedOffer": "Requested offer"
+  },
+  "clientUpload": {
+    "title": "Send a document",
+    "help": "Proof of payment, passport, flight ticket… PDF or photo, 8 MB maximum.",
+    "file": "File",
+    "kind": "Document type",
+    "note": "Message (optional)",
+    "send": "Send",
+    "sending": "Sending…",
+    "ok": "Thank you, your document has been sent. We will check it shortly.",
+    "tooBig": "File too large (8 MB maximum).",
+    "format": "Format not accepted: PDF, JPG, PNG, WEBP or HEIC only.",
+    "limit": "Upload limit reached for now. Please write to us on WhatsApp.",
+    "invalid": "Invalid link.",
+    "error": "Upload failed. Try again or write to us on WhatsApp.",
+    "kind_PREUVE_PAIEMENT": "Proof of payment",
+    "kind_PASSEPORT": "Passport / ID",
+    "kind_BILLET": "Flight ticket",
+    "kind_FACTURE": "Invoice",
+    "kind_AUTRE": "Other document"
+  },
+  "guestCart": {
+    "remove": "Remove",
+    "quote": "Request a quote for these tours",
+    "device": "These tours are saved on this device. Sign in with Google to find them on all your devices."
+  },
+  "myWayAdd": {
+    "add": "Add to My Way",
+    "added": "Added to My Way",
+    "loading": "Adding…",
+    "error": "Could not add this circuit.",
+    "view": "View my My Way basket"
+  },
+  "myWayCart": {
+    "empty": "Your basket is empty. Browse the tours and add the ones you are interested in.",
+    "explore": "Explore the tours",
+    "remove": "Remove",
+    "quote": "Request a quote for these tours",
+    "error": "Could not update your basket.",
+    "sheet": "PDF sheet"
+  },
+  "noGoogle": {
+    "text": "No Google account? Request your quote directly: you will receive a link by email to follow your request.",
+    "cta": "Request a quote"
+  },
+  "quoteLookup": {
+    "title": "Track my request",
+    "intro": "Enter your request reference (in the confirmation email) and the email address you used.",
+    "reference": "Reference",
+    "email": "Email used for the request",
+    "submit": "View my request",
+    "invalid": "Check the reference (AR-… format) and the email address.",
+    "notFound": "No request matches this reference and email address.",
+    "tooMany": "Too many attempts. Try again in a few minutes or contact me."
+  },
+  "tripPreferencesUi": {
+    "interests": "Your interests (optional)",
+    "interestsHint": "Tick what appeals to you: I adapt the itinerary.",
+    "budget": "Your budget per person, excluding flights (optional)",
+    "budgetHint": "So I can suggest the trip that suits you best.",
+    "interest_nature": "Nature and parks",
+    "interest_faune": "Lemurs and wildlife",
+    "interest_plages": "Beaches and islands",
+    "interest_culture": "Culture and meeting local people",
+    "interest_photo": "Photography",
+    "interest_randonnee": "Hiking and adventure",
+    "interest_detente": "Relaxation",
+    "budget_moins_1000": "Under €1,000",
+    "budget_1000_2000": "€1,000 to €2,000",
+    "budget_2000_3500": "€2,000 to €3,500",
+    "budget_plus_3500": "Over €3,500",
+    "budget_inconnu": "Not sure yet"
+  },
+  "quoteFormHello": {
+    "name": "Vonjy, your driver-guide",
+    "text": "My team and I read every request carefully and reply within 24 to 48 business hours. Just tell us what would make your trip special."
+  },
+  "loginPage": {
+    "title": "Sign in to My Way",
+    "intro": "Find your enquiries and plan your next trip to Madagascar.",
+    "signIn": "Continue with Google",
+    "signInError": "Something went wrong. Please try again.",
+    "unavailable": "Google sign-in is not configured yet. Contact ANABO for help.",
+    "back": "Back to the website",
+    "privacy": "By continuing, your verified Google email is used to find your ANABO enquiries."
+  },
+  "sheetAccessPage": {
+    "title": "Tour sheet (PDF)",
+    "intro": "The sheet is for travellers who have already written to us. Two ways to get it:",
+    "refLabel": "Your request reference",
+    "refHelp": "You will find it in the confirmation e-mail of your request (it starts with AR-).",
+    "refButton": "Download the sheet",
+    "error": "This reference was not found. Please check it in your confirmation e-mail, or sign in with Google.",
+    "or": "or",
+    "google": "Sign in to My Way with Google",
+    "back": "Back to the tour"
+  },
+  "accountPage": {
+    "title": "My trips",
+    "intro": "Find quote requests and trips linked to your Google email address.",
+    "signIn": "Sign in with Google to find your requests and follow your trips.",
+    "connect": "Continue with Google",
+    "signInError": "Something went wrong. Please try again.",
+    "unavailable": "Google sign-in is not configured yet.",
+    "noRequests": "No requests are linked to this email address yet.",
+    "requested": "Request sent",
+    "dates": "Trip dates",
+    "travelers": "Travellers",
+    "adults": "adults",
+    "children": "children",
+    "total": "Quote total",
+    "deposit": "Deposit",
+    "balance": "Balance",
+    "received": "Received on",
+    "pending": "Pending",
+    "accepted": "Trip confirmed on",
+    "proposal": "Your proposal details",
+    "yourMessage": "Your message sent with the request",
+    "contact": "Contact ANABO",
+    "status_NOUVEAU": "New request",
+    "status_CONTACTE": "Team contacted",
+    "status_DEVIS_ENVOYE": "Quote sent",
+    "status_CONFIRME": "Trip confirmed",
+    "status_PERDU": "Request closed",
+    "signOut": "Sign out",
+    "myWay": "Open My Way",
+    "account": "Google account"
+  },
+  "myWayPage": {
+    "title": "My Way",
+    "intro": "Your selected tours, together in one place. Plan your trip and then request a quote.",
+    "account": "Signed-in account",
+    "signIn": "Sign in with Google to keep your basket across devices and follow your enquiries.",
+    "connect": "Continue with Google",
+    "signInError": "Something went wrong. Please try again.",
+    "unavailable": "Google sign-in is not configured yet.",
+    "explore": "Explore the tours",
+    "accountLink": "View my enquiries and trips"
+  },
+  "quoteModification": {
+    "title": "Change to your trip",
+    "forceMajeure": "Due to force majeure, I am proposing the following change.",
+    "duringTrip": "As agreed together during your stay, here is the change to your trip.",
+    "reason": "Reason",
+    "before": "Before",
+    "after": "After",
+    "amount": "Total amount",
+    "accept": "I accept this change to my trip.",
+    "button": "Accept the change",
+    "accepted": "Change accepted on",
+    "note": "The deposit already paid is kept; any difference is carried over to the balance. Your first acceptance of the quote remains the reference for the cancellation terms."
+  },
+  "quoteDocuments": {
+    "title": "My documents",
+    "programme": "Tailor-made itinerary (PDF)",
+    "quote": "Quote (PDF)",
+    "reservation": "Booking confirmation (PDF)",
+    "receipt": "Receipt",
+    "paid": "Paid",
+    "remaining": "Remaining"
+  },
+  "testimonialFormUi": {
+    "open": "Share my testimonial",
+    "intro": "Tell other travellers in a few lines about your trip with me and my team: it will help them choose. I read it before publishing it on the website.",
+    "name": "Name to display",
+    "nameHint": "For example your first name and the initial of your last name.",
+    "country": "Country (optional)",
+    "rating": "Your rating",
+    "content": "Your testimonial",
+    "contentHint": "At least {min} characters",
+    "consent": "I agree to this testimonial being published on the ANABO Roadtrip website, with the name and country given above.",
+    "send": "Send my testimonial",
+    "sending": "Sending…",
+    "update": "Send the new version",
+    "thanks": "Thank you very much! Your testimonial has been received; I will read it before publishing it.",
+    "pending": "Thank you! Your testimonial is being read before publication.",
+    "published": "Your testimonial is published on the website. Misaotra betsaka (thank you very much)!",
+    "rejected": "Your testimonial was not published as it is. You can edit it and send it again.",
+    "edit": "Edit my testimonial",
+    "star": "{n} star out of 5",
+    "stars": "{n} stars out of 5"
+  },
+  "quoteFormGuide": {
+    "title": "Guide: how to fill in your request",
+    "sep": ": ",
+    "show": "Show",
+    "hide": "Hide",
+    "intro": "It only takes a few minutes. Only your first name, last name, e-mail and phone are required: everything else helps me prepare an accurate quote.",
+    "note": "No payment is requested at this stage. My team and I will then send you your personalised quote.",
+    "step1_title": "Type of service",
+    "step1_text": "Tour (one of my tours or a combination), Car with driver (car and driver-guide, on your dates) or Transfer (airport, hotel…). For a transfer, enter the pick-up place and the destination.",
+    "step2_title": "Tour and extensions",
+    "step2_text": "Choose a main tour, then add one or more extensions if you wish. The indicative duration is shown according to the season. Not sure yet? Leave it empty and describe your wishes in the message.",
+    "step3_title": "Dates",
+    "step3_text": "Enter your departure and return dates, even approximate ones. If your stay is longer than the tour, I suggest an additional tour or adjusting your return date: the choice is yours.",
+    "step4_title": "Travellers and vehicle",
+    "step4_text": "Number of adults and children. The estimate picks a suitable vehicle; you can choose another one.",
+    "step5_title": "Estimate",
+    "step5_text": "An indicative price is shown: vehicle, driver-guide and fuel included, with the deposit requested at booking. The final price is in your personalised quote.",
+    "step6_title": "Message",
+    "step6_text": "Your wishes, questions, budget, dietary needs… anything that helps me prepare your trip.",
+    "step7_title": "Sending",
+    "step7_text": "A summary is shown before sending: check it, then confirm. You immediately receive a reference and a confirmation e-mail."
+  },
+  "festiveGreeting": {
+    "christmas_malagasy": "Arahaba tratry ny Noely!",
+    "christmas_title": "Happy holidays",
+    "christmas_body": "My team and I wish you a very merry Christmas, surrounded by the people you love, and a wonderful end of the year. Thank you for your trust, and see you soon on the roads of Madagascar!",
+    "newYear_malagasy": "Arahaba tratry ny Taona Vaovao!",
+    "newYear_title": "Happy New Year {year}!",
+    "newYear_body": "My team and I wish you a wonderful {year}: good health, joy and beautiful journeys. We look forward to showing you Madagascar!",
+    "thanks": "Thank you, same to you!",
+    "ideas": "Imagine my trip",
+    "close": "Close the greetings",
+    "sign": "Vonjy, ANABO Roadtrip Madagascar"
+  },
+  "quotePromo": {
+    "label": "Special rate",
+    "applied": "Indicative promotional rate, which I confirm in your quote.",
+    "window": "For a departure between {start} and {end}: enter your dates to confirm it.",
+    "notEligible": "Your dates are outside the offer period (departures from {start} to {end})."
+  },
+  "priceBreakdown": {
+    "title": "Price breakdown",
+    "intro": "Nothing hidden: here is exactly what this amount includes.",
+    "vehicle": "Vehicle rental: {days} d × {price}",
+    "driver": "Driver-guide allowance: {days} d × {price}",
+    "times": " × {n} vehicles",
+    "emptyReturn": "Empty return to Antananarivo: {days} d (vehicle + driver)",
+    "emptyReturnKm": "Empty return to Antananarivo: {days} d (vehicle + driver), {km}",
+    "noEmptyReturn": "Empty return: none for this trip",
+    "emptyReturnHelp": "When the trip ends far from Antananarivo, the vehicle and driver have to drive back: these days on the road are counted.",
+    "fuel": "Fuel: {total} (about {litres} L)",
+    "fuelParts": "{circuit} of touring + {local} for trips during visits",
+    "fuelPartsReturn": "{circuit} of touring + {ret} of empty return + {local} for trips during visits",
+    "fuelLater": "≈ {mga}, added in your quote",
+    "fuelUnknown": "Fuel: calculated in your quote",
+    "total": "Total",
+    "notIncluded": "Not included: park entrances and visit fees, accommodation and meals."
+  },
+  "timestamp": {
+    "mg": "Madagascar time",
+    "at": "at"
+  },
+  "vonjyWord": {
+    "quote": "Guests at the start, friends at the end!",
+    "link": "Read the reviews on Tripadvisor"
+  },
+  "themeToggle": {
+    "light": "Light mode",
+    "dark": "Dark mode",
+    "system": "System"
   }
 }

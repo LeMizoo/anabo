@@ -6,6 +6,7 @@ import { clearGuestCart, readGuestCart } from '@/lib/guest-cart'
 import { FileDown, Trash2 } from 'lucide-react'
 import { LinkIcon } from '@/components/ui/LinkIcon'
 import { QuoteRow } from '@/components/ui/QuoteRow'
+import { useCopy } from '@/lib/use-copy'
 
 export type MyWayItem = {
   circuitSlug: string
@@ -17,34 +18,11 @@ type Props = {
   locale: 'fr' | 'en' | 'it'
 }
 
-const labels = {
-  fr: {
-    empty: 'Votre panier est vide. Parcourez les circuits et ajoutez ceux qui vous intéressent.',
-    explore: 'Découvrir les circuits',
-    remove: 'Retirer',
-    quote: 'Demander un devis pour ces circuits',
-    error: 'Impossible de modifier votre panier.',
-  },
-  en: {
-    empty: 'Your basket is empty. Browse the tours and add the ones you are interested in.',
-    explore: 'Explore the tours',
-    remove: 'Remove',
-    quote: 'Request a quote for these tours',
-    error: 'Could not update your basket.',
-  },
-  it: {
-    empty: 'Il vostro carrello è vuoto. Sfogliate i circuiti e aggiungete quelli che vi interessano.',
-    explore: 'Scoprite i circuiti',
-    remove: 'Rimuovi',
-    quote: 'Richiedete un preventivo per questi circuiti',
-    error: 'Impossibile aggiornare il carrello.',
-  },
-}
 
 export function MyWayCart({ items: initialItems, locale }: Props) {
   const [items, setItems] = useState(initialItems)
   const [error, setError] = useState('')
-  const copy = labels[locale]
+  const copy = useCopy('myWayCart')
 
   // Première visite après connexion : les circuits ajoutés sans compte rejoignent le panier du compte.
   useEffect(() => {
@@ -116,7 +94,7 @@ export function MyWayCart({ items: initialItems, locale }: Props) {
               className="ml-auto inline-flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-sm text-ink/70 transition hover:bg-cream hover:text-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
               <FileDown aria-hidden="true" className="h-4 w-4" />
-              <span className="sr-only sm:not-sr-only">{{ fr: 'Fiche PDF', en: 'PDF sheet', it: 'Scheda PDF' }[locale as 'fr' | 'en' | 'it'] ?? 'Fiche PDF'}</span>
+              <span className="sr-only sm:not-sr-only">{copy.sheet}</span>
             </a>
             <button type="button" onClick={() => void remove(item.circuitSlug)} className="inline-flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-sm text-ink/70 transition hover:bg-red-50 hover:text-red-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent">
               <Trash2 aria-hidden="true" className="h-4 w-4" />

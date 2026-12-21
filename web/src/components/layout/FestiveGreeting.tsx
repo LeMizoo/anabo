@@ -4,6 +4,8 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { X } from 'lucide-react'
 import { useConsent } from '@/lib/consent'
+import { useCopy } from '@/lib/use-copy'
+import { fill } from '@/lib/copy'
 
 type Phase = 'noel' | 'nouvel-an'
 type Lang = 'fr' | 'en' | 'it'
@@ -25,62 +27,13 @@ function currentPhase(now = new Date()): { phase: Phase; year: number } | null {
   return null
 }
 
-const TEXT: Record<Lang, Record<Phase, { malagasy: string; title: (y: number) => string; body: (y: number) => string }> & { thanks: string; ideas: string; close: string; sign: string }> = {
-  fr: {
-    noel: {
-      malagasy: 'Arahaba tratry ny Noely !',
-      title: () => 'Joyeuses fêtes de fin d’année',
-      body: () => 'Mon équipe et moi vous souhaitons un très joyeux Noël, entouré de ceux que vous aimez, et une belle fin d’année. Merci pour votre confiance, et à bientôt sur les routes de Madagascar !',
-    },
-    'nouvel-an': {
-      malagasy: 'Arahaba tratry ny Taona Vaovao !',
-      title: (y) => `Bonne année ${y} !`,
-      body: (y) => `Mon équipe et moi vous souhaitons une très belle année ${y} : la santé, la joie et de beaux voyages. Au plaisir de vous faire découvrir Madagascar !`,
-    },
-    thanks: 'Merci, à vous aussi !',
-    ideas: 'Imaginer mon voyage',
-    close: 'Fermer les vœux',
-    sign: 'Vonjy, ANABO Roadtrip Madagascar',
-  },
-  en: {
-    noel: {
-      malagasy: 'Arahaba tratry ny Noely!',
-      title: () => 'Happy holidays',
-      body: () => 'My team and I wish you a very merry Christmas, surrounded by the people you love, and a wonderful end of the year. Thank you for your trust, and see you soon on the roads of Madagascar!',
-    },
-    'nouvel-an': {
-      malagasy: 'Arahaba tratry ny Taona Vaovao!',
-      title: (y) => `Happy New Year ${y}!`,
-      body: (y) => `My team and I wish you a wonderful ${y}: good health, joy and beautiful journeys. We look forward to showing you Madagascar!`,
-    },
-    thanks: 'Thank you, same to you!',
-    ideas: 'Imagine my trip',
-    close: 'Close the greetings',
-    sign: 'Vonjy, ANABO Roadtrip Madagascar',
-  },
-  it: {
-    noel: {
-      malagasy: 'Arahaba tratry ny Noely!',
-      title: () => 'Buone feste di fine anno',
-      body: () => 'Io e il mio team vi auguriamo un felicissimo Natale, circondati dalle persone che amate, e una bella fine d’anno. Grazie per la vostra fiducia, e a presto sulle strade del Madagascar!',
-    },
-    'nouvel-an': {
-      malagasy: 'Arahaba tratry ny Taona Vaovao!',
-      title: (y) => `Buon anno ${y}!`,
-      body: (y) => `Io e il mio team vi auguriamo uno splendido ${y}: salute, gioia e bei viaggi. Non vediamo l’ora di farvi scoprire il Madagascar!`,
-    },
-    thanks: 'Grazie, anche a voi!',
-    ideas: 'Immaginate il vostro viaggio',
-    close: 'Chiudi gli auguri',
-    sign: 'Vonjy, ANABO Roadtrip Madagascar',
-  },
-}
 
 // Couleurs des ampoules de la guirlande (charte : orange, or, vert, bleu océan)
 const BULBS = ['#D2540F', '#E9B949', '#2F8F5B', '#166EB4', '#E9B949', '#D2540F', '#2F8F5B', '#166EB4', '#E9B949', '#D2540F', '#2F8F5B']
 
 export function FestiveGreeting({ locale }: { locale: string }) {
   const lang: Lang = locale === 'en' || locale === 'it' ? locale : 'fr'
+  const t = useCopy('festiveGreeting')
   const { ready, consent } = useConsent()
   const [state, setState] = useState<{ phase: Phase; year: number } | null>(null)
   const [open, setOpen] = useState(false)
@@ -123,8 +76,8 @@ export function FestiveGreeting({ locale }: { locale: string }) {
   }, [open, close])
 
   if (!open || !state) return null
-  const t = TEXT[lang]
-  const p = t[state.phase]
+  const pk = state.phase === 'noel' ? 'christmas' : 'newYear'
+  const p = { malagasy: t[`${pk}_malagasy`], title: fill(t[`${pk}_title`], { year: state.year }), body: fill(t[`${pk}_body`], { year: state.year }) }
 
   return (
     <div className="fixed inset-0 z-[120] flex items-end justify-center bg-ink/40 p-4 backdrop-blur-[2px] sm:items-center print:hidden" onClick={close}>
@@ -173,8 +126,8 @@ export function FestiveGreeting({ locale }: { locale: string }) {
           {state.phase === 'noel' ? '🎄' : '🎆'}
         </div>
         <p className="font-accent text-lg italic text-[#E9B949]">{p.malagasy}</p>
-        <h2 id="festive-title" className="mt-2 font-caflisch text-4xl font-normal leading-tight text-white">{p.title(state.year)}</h2>
-        <p className="mt-4 text-[0.95rem] leading-7 text-white/85">{p.body(state.year)}</p>
+        <h2 id="festive-title" className="mt-2 font-caflisch text-4xl font-normal leading-tight text-white">{p.title}</h2>
+        <p className="mt-4 text-[0.95rem] leading-7 text-white/85">{p.body}</p>
         <p className="mt-4 text-sm font-medium text-[#E9B949]">{t.sign}</p>
 
         <div className="mt-6 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">

@@ -126,10 +126,41 @@ const INTL: Record<BreakdownLang, string> = { fr: 'fr-FR', en: 'en-GB', it: 'it-
 
 export type BreakdownRow = { label: string; help?: string; amount: string }
 
+type BreakdownTexts = (typeof BREAKDOWN_COPY)[BreakdownLang]
+
+/**
+ * Textes du détail : ceux du code, remplacés par ceux de Sanity (« Textes du site », section priceBreakdown)
+ * quand le site les passe. Les e-mails et les PDF gardent les textes du code.
+ */
+export function breakdownTexts(lang: BreakdownLang, copy?: Record<string, string>): BreakdownTexts {
+  const base = BREAKDOWN_COPY[lang]
+  if (!copy) return base
+  const has = (k: string) => typeof copy[k] === 'string' && copy[k].trim() !== ''
+  const fill = (k: string, v: Record<string, string | number>) => copy[k].replace(/\{(\w+)\}/g, (m, n) => (n in v ? String(v[n]) : m))
+  return {
+    title: has('title') ? copy.title : base.title,
+    intro: has('intro') ? copy.intro : base.intro,
+    vehicle: (days, price) => (has('vehicle') ? fill('vehicle', { days, price }) : base.vehicle(days, price)),
+    driver: (days, price) => (has('driver') ? fill('driver', { days, price }) : base.driver(days, price)),
+    times: (n) => (has('times') ? fill('times', { n }) : base.times(n)),
+    emptyReturn: (days, km) =>
+      km ? (has('emptyReturnKm') ? fill('emptyReturnKm', { days, km }) : base.emptyReturn(days, km)) : has('emptyReturn') ? fill('emptyReturn', { days }) : base.emptyReturn(days, km),
+    noEmptyReturn: has('noEmptyReturn') ? copy.noEmptyReturn : base.noEmptyReturn,
+    emptyReturnHelp: has('emptyReturnHelp') ? copy.emptyReturnHelp : base.emptyReturnHelp,
+    fuel: (total, litres) => (has('fuel') ? fill('fuel', { total, litres }) : base.fuel(total, litres)),
+    fuelParts: (circuit, ret, local) =>
+      ret ? (has('fuelPartsReturn') ? fill('fuelPartsReturn', { circuit, ret, local }) : base.fuelParts(circuit, ret, local)) : has('fuelParts') ? fill('fuelParts', { circuit, local }) : base.fuelParts(circuit, ret, local),
+    fuelLater: (mga) => (has('fuelLater') ? fill('fuelLater', { mga }) : base.fuelLater(mga)),
+    fuelUnknown: has('fuelUnknown') ? copy.fuelUnknown : base.fuelUnknown,
+    total: has('total') ? copy.total : base.total,
+    notIncluded: has('notIncluded') ? copy.notIncluded : base.notIncluded,
+  }
+}
+
 /** Lignes du détail (mêmes textes sur le site et dans les e-mails). */
-export function breakdownRows(b: PublicPriceBreakdown, locale: string): { lang: BreakdownLang; rows: BreakdownRow[]; total: string } {
+export function breakdownRows(b: PublicPriceBreakdown, locale: string, copy?: Record<string, string>): { lang: BreakdownLang; rows: BreakdownRow[]; total: string } {
   const lang: BreakdownLang = locale === 'en' || locale === 'it' ? locale : 'fr'
-  const t = BREAKDOWN_COPY[lang]
+  const t = breakdownTexts(lang, copy)
   const money = (n: number, currency = b.currency) =>
     new Intl.NumberFormat(INTL[lang], { style: 'currency', currency, maximumFractionDigits: 0, useGrouping: 'always' }).format(n)
   const km = (n: number) => `${new Intl.NumberFormat(INTL[lang], { useGrouping: 'always' }).format(n)} km`

@@ -6,29 +6,13 @@ import { Smartphone, Trash2 } from 'lucide-react'
 import { GUEST_CART_EVENT, readGuestCart, removeFromGuestCart, type GuestCartItem } from '@/lib/guest-cart'
 import { LinkIcon } from '@/components/ui/LinkIcon'
 import { QuoteRow } from '@/components/ui/QuoteRow'
+import { useCopy } from '@/lib/use-copy'
 
-const COPY = {
-  fr: {
-    remove: 'Retirer',
-    quote: 'Demander un devis pour ces circuits',
-    device: 'Ces circuits sont enregistrés sur cet appareil. Connectez-vous avec Google pour les retrouver sur tous vos appareils.',
-  },
-  en: {
-    remove: 'Remove',
-    quote: 'Request a quote for these tours',
-    device: 'These tours are saved on this device. Sign in with Google to find them on all your devices.',
-  },
-  it: {
-    remove: 'Rimuovi',
-    quote: 'Richiedete un preventivo per questi circuiti',
-    device: 'Questi circuiti sono salvati su questo dispositivo. Accedete con Google per ritrovarli su tutti i vostri dispositivi.',
-  },
-}
 
 /** Panier My Way d'un visiteur non connecté (circuits gardés dans le navigateur). N'affiche rien s'il est vide. */
 export function GuestMyWayCart({ locale }: { locale: 'fr' | 'en' | 'it' }) {
   const [items, setItems] = useState<GuestCartItem[]>([])
-  const copy = COPY[locale]
+  const copy = useCopy('guestCart')
 
   useEffect(() => {
     const sync = () => setItems(readGuestCart())

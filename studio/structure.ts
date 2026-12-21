@@ -13,13 +13,14 @@ import {
   TextIcon,
   UserIcon,
   DocumentTextIcon,
+  TranslateIcon,
 } from '@sanity/icons'
 
 /**
  * Menu de Studio rangé par usage (21/12/2026). Les listes sont de simples filtres : aucun effet sur le site.
  * Paramètres du site et Textes des circuits s'ouvrent directement (un seul document chacun).
  */
-export const SINGLETONS = { siteSettings: '1cf9094f-5e48-42d8-83c7-e94336d75355', circuitTexts: 'circuitTexts', driverProfile: 'driverProfile' } as const
+export const SINGLETONS = { siteSettings: '1cf9094f-5e48-42d8-83c7-e94336d75355', circuitTexts: 'circuitTexts', driverProfile: 'driverProfile', siteTexts: 'siteTexts' } as const
 
 const LANGS = [
   { id: 'fr', title: 'Français' },
@@ -64,6 +65,11 @@ export const structure: StructureResolver = (S) => {
         .title('Paramètres du site')
         .icon(CogIcon)
         .child(S.document().schemaType('siteSettings').documentId(SINGLETONS.siteSettings).title('Paramètres du site')),
+      S.listItem()
+        .id('siteTexts')
+        .title('Textes du site (boutons, formulaires, menus…)')
+        .icon(TranslateIcon)
+        .child(S.document().schemaType('siteTexts').documentId(SINGLETONS.siteTexts).title('Textes du site')),
       S.divider(),
       pagesByLanguage('home', 'Accueil', 'pageType == "home"', HomeIcon),
       pagesByLanguage('circuit-pages', 'Pages des circuits', 'pageType in ["circuit", "custom-trip"]', EarthGlobeIcon),

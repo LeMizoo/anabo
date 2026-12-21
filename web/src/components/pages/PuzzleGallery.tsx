@@ -12,6 +12,7 @@ import { ImagePlaceholder } from './ImagePlaceholder'
 import { AccentTitle } from '@/components/ui/AccentTitle'
 import { Lightbox, type LightboxItem } from '@/components/ui/Lightbox'
 import { Expand } from 'lucide-react'
+import { useCopy } from '@/lib/use-copy'
 
 type Props = {
   block: PuzzleGalleryBlock
@@ -86,12 +87,9 @@ export function PuzzleGallery({ block, locale }: Props) {
     const src = item.image ? getImageUrl(item.image, 1800, 85) : null
     return src ? [{ key: item._key, src, alt: item.image?.alt || item.caption || '', caption: item.caption }] : []
   })
-  const openLabel = { fr: 'Agrandir la photo', en: 'Enlarge photo', it: 'Ingrandisci la foto' }[locale]
-  const showMoreLabel = {
-    fr: 'Afficher plus de photos',
-    en: 'Show more photos',
-    it: 'Altre foto',
-  }[locale]
+  const copy = useCopy('puzzleGallery')
+  const openLabel = copy.open
+  const showMoreLabel = copy.showMore
 
   const getItemClasses = (size: NonNullable<PuzzleItem['size']>) => {
     switch (size) {

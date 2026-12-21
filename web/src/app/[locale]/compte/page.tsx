@@ -15,6 +15,7 @@ import { QuoteLookupForm } from '@/components/customer/QuoteLookupForm'
 import { LinkIcon } from '@/components/ui/LinkIcon'
 import { TestimonialForm } from '@/components/customer/TestimonialForm'
 import { canWriteTestimonial, defaultAuthorName } from '@/lib/customer-testimonials'
+import { getCopy } from '@/lib/copy-server'
 
 type Props = {
   params: Promise<{ locale: string }>
@@ -22,107 +23,6 @@ type Props = {
 
 export const dynamic = 'force-dynamic'
 
-const copy = {
-  fr: {
-    title: 'Mes voyages',
-    intro: 'Retrouvez ici les demandes de devis et les voyages associés à votre adresse Google.',
-    signIn: 'Connectez-vous avec Google pour retrouver vos demandes et suivre vos voyages.',
-    connect: 'Continuer avec Google',
-    signInError: 'Une erreur est survenue. Réessayez.',
-    unavailable: 'La connexion Google n’est pas encore configurée.',
-    noRequests: 'Aucune demande n’est encore associée à cette adresse.',
-    requested: 'Demande envoyée',
-    dates: 'Dates du voyage',
-    travelers: 'Voyageurs',
-    adults: 'adultes',
-    children: 'enfants',
-    total: 'Montant du devis',
-    deposit: 'Acompte',
-    balance: 'Solde',
-    received: 'Reçu le',
-    pending: 'En attente',
-    accepted: 'Voyage confirmé le',
-    proposal: 'Détails de votre proposition',
-    yourMessage: 'Votre message envoyé avec la demande',
-    contact: 'Contacter ANABO',
-    status: {
-      NOUVEAU: 'Nouvelle demande',
-      CONTACTE: 'Équipe contactée',
-      DEVIS_ENVOYE: 'Devis envoyé',
-      CONFIRME: 'Voyage confirmé',
-      PERDU: 'Demande clôturée',
-    },
-    signOut: 'Se déconnecter',
-    myWay: 'Ouvrir My Way',
-    account: 'Compte Google',
-  },
-  en: {
-    title: 'My trips',
-    intro: 'Find quote requests and trips linked to your Google email address.',
-    signIn: 'Sign in with Google to find your requests and follow your trips.',
-    connect: 'Continue with Google',
-    signInError: 'Something went wrong. Please try again.',
-    unavailable: 'Google sign-in is not configured yet.',
-    noRequests: 'No requests are linked to this email address yet.',
-    requested: 'Request sent',
-    dates: 'Trip dates',
-    travelers: 'Travellers',
-    adults: 'adults',
-    children: 'children',
-    total: 'Quote total',
-    deposit: 'Deposit',
-    balance: 'Balance',
-    received: 'Received on',
-    pending: 'Pending',
-    accepted: 'Trip confirmed on',
-    proposal: 'Your proposal details',
-    yourMessage: 'Your message sent with the request',
-    contact: 'Contact ANABO',
-    status: {
-      NOUVEAU: 'New request',
-      CONTACTE: 'Team contacted',
-      DEVIS_ENVOYE: 'Quote sent',
-      CONFIRME: 'Trip confirmed',
-      PERDU: 'Request closed',
-    },
-    signOut: 'Sign out',
-    myWay: 'Open My Way',
-    account: 'Google account',
-  },
-  it: {
-    title: 'I miei viaggi',
-    intro: 'Ritrovate le richieste di preventivo e i viaggi associati al vostro indirizzo Google.',
-    signIn: 'Accedete con Google per ritrovare le richieste e seguire i vostri viaggi.',
-    connect: 'Continua con Google',
-    signInError: 'Si è verificato un errore. Riprovate.',
-    unavailable: 'L’accesso Google non è ancora configurato.',
-    noRequests: 'Nessuna richiesta è ancora associata a questo indirizzo.',
-    requested: 'Richiesta inviata',
-    dates: 'Date del viaggio',
-    travelers: 'Viaggiatori',
-    adults: 'adulti',
-    children: 'bambini',
-    total: 'Totale del preventivo',
-    deposit: 'Acconto',
-    balance: 'Saldo',
-    received: 'Ricevuto il',
-    pending: 'In attesa',
-    accepted: 'Viaggio confermato il',
-    proposal: 'Dettagli della proposta',
-    yourMessage: 'Il vostro messaggio inviato con la richiesta',
-    contact: 'Contatta ANABO',
-    status: {
-      NOUVEAU: 'Nuova richiesta',
-      CONTACTE: 'Team contattato',
-      DEVIS_ENVOYE: 'Preventivo inviato',
-      CONFIRME: 'Viaggio confermato',
-      PERDU: 'Richiesta chiusa',
-    },
-    signOut: 'Esci',
-    myWay: 'Aprite My Way',
-    account: 'Account Google',
-  },
-}
 
 export async function generateMetadata(): Promise<Metadata> {
   return { robots: { index: false, follow: false } }
@@ -132,7 +32,8 @@ export default async function CustomerAccountPage({ params }: Props) {
   const { locale: localeParam } = await params
   if (!locales.includes(localeParam as Locale)) notFound()
   const locale = localeParam as Locale
-  const text = copy[locale]
+  const text = await getCopy('accountPage', locale)
+  const stamp = await getCopy('timestamp', locale)
   const session = await auth()
   const account = await getCurrentCustomerAccount()
 
@@ -245,10 +146,10 @@ export default async function CustomerAccountPage({ params }: Props) {
                     <div>
                       <p className="text-xs font-semibold uppercase tracking-wide text-ink/70">{quote.reference}</p>
                       <h2 className="mt-2 text-xl font-semibold text-[#13302A]">{quote.circuitTitle || text.title}</h2>
-                      <p className="mt-2 text-sm text-ink/70">{text.requested}: {formatTimestamp(quote.createdAt, locale)}</p>
+                      <p className="mt-2 text-sm text-ink/70">{text.requested}: {formatTimestamp(quote.createdAt, locale, stamp)}</p>
                     </div>
                     <span className={`rounded-full px-3 py-1.5 text-sm font-semibold ${quote.status === 'CONFIRME' ? 'bg-green-50 text-green-800' : quote.status === 'PERDU' ? 'bg-gray-100 text-gray-600' : 'bg-amber-50 text-amber-900'}`}>
-                      {text.status[quote.status]}
+                      {text[`status_${quote.status}`]}
                     </span>
                   </div>
 
@@ -264,7 +165,7 @@ export default async function CustomerAccountPage({ params }: Props) {
                         {quote.children > 0 ? ` · ${quote.children} ${text.children}` : ''}
                       </p>
                       {quote.clientAcceptedAt && (
-                        <p className="mt-3 text-sm text-green-800">{text.accepted}: {formatTimestamp(quote.clientAcceptedAt, locale)}</p>
+                        <p className="mt-3 text-sm text-green-800">{text.accepted}: {formatTimestamp(quote.clientAcceptedAt, locale, stamp)}</p>
                       )}
                     </div>
 

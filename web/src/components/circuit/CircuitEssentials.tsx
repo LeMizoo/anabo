@@ -9,97 +9,24 @@ import { getReviewStats } from '@/lib/review-stats'
 import { QuoteRow } from '@/components/ui/QuoteRow'
 import { circuitParks } from '@/lib/mnp-parks'
 import { getCatalog } from '@/lib/content'
+import { getCopy } from '@/lib/copy-server'
+import { copyFns, copyList, fill } from '@/lib/copy'
 
 /*
  * Fiche claire d'un circuit : prix « à partir de », ce qui est inclus et ce qui ne l'est pas,
  * note des voyageurs et lien vers le profil du chauffeur-guide.
  * Les inclusions reprennent les Conditions de paiement (« Ce que comprend le montant ») : ne rien ajouter sans source.
  */
-const COPY = {
-  fr: {
-    eyebrow: 'L’essentiel du circuit',
-    price: 'Prix',
-    from: 'À partir de',
-    fromDetail: (days: number, vehicle: string, capacity: number) => `pour ${days} jours · ${vehicle}, jusqu’à ${capacity} personnes`,
-    perVehicle: 'Prix pour le véhicule avec son chauffeur-guide, pas par personne. Le montant exact selon vos dates, le véhicule et la saison s’affiche dans la demande de devis.',
-    fuelLater: 'Le carburant est ajouté dans votre devis.',
-    onRequest: 'Le montant est calculé dans la demande de devis, selon vos dates, le véhicule et la saison.',
-    included: 'Inclus',
-    includedItems: ['Véhicule et chauffeur-guide privés, pour toute la durée du voyage', 'Indemnité du chauffeur-guide', 'Carburant (distance du circuit, plus 200 km pour les visites)', 'Retour à vide du véhicule si le voyage se termine loin d’Antananarivo', 'Itinéraire adapté à votre façon de voyager'],
-    notIncluded: 'Non inclus',
-    notIncludedItems: ['Entrées des parcs et droits de visite', 'Hébergements, repas et autres prestations, sauf s’ils figurent dans votre devis'],
-    reviews: (avg: string, count: number) => `${avg}/5 · ${count} avis de voyageurs`,
-    readReviews: 'Lire les avis',
-    guide: 'Votre chauffeur-guide',
-    guideText: 'Vonjy, chauffeur-guide malgache certifié depuis 2007',
-    guideLink: 'Voir mon profil',
-    cta: 'Demander un devis',
-    terms: 'Détail du montant',
-    parks: 'Parcs nationaux du circuit',
-    parksNote: 'Chiffres et pages officielles de Madagascar National Parks, qui gère ces parcs.',
-    lemurs: (n: number) => `${n} espèce${n > 1 ? 's' : ''} de lémuriens`,
-    birds: (n: number) => `${n} espèces d’oiseaux`,
-    unesco: 'Patrimoine mondial UNESCO',
-    opensNew: '(nouvel onglet)',
-  },
-  en: {
-    eyebrow: 'Tour at a glance',
-    price: 'Price',
-    from: 'From',
-    fromDetail: (days: number, vehicle: string, capacity: number) => `for ${days} days · ${vehicle}, up to ${capacity} people`,
-    perVehicle: 'Price for the vehicle with its driver-guide, not per person. The exact amount for your dates, vehicle and season is shown in the quote request.',
-    fuelLater: 'Fuel is added in your quote.',
-    onRequest: 'The amount is calculated in the quote request, according to your dates, the vehicle and the season.',
-    included: 'Included',
-    includedItems: ['Private vehicle and driver-guide for the whole trip', 'Driver-guide’s allowance', 'Fuel (tour distance, plus 200 km for visits)', 'Empty return of the vehicle if the trip ends far from Antananarivo', 'Itinerary adapted to the way you travel'],
-    notIncluded: 'Not included',
-    notIncludedItems: ['Park entrance and visit fees', 'Accommodation, meals and other services, unless they appear in your quote'],
-    reviews: (avg: string, count: number) => `${avg}/5 · ${count} traveller reviews`,
-    readReviews: 'Read the reviews',
-    guide: 'Your driver-guide',
-    guideText: 'Vonjy, certified Malagasy driver-guide since 2007',
-    guideLink: 'See my profile',
-    cta: 'Request a quote',
-    terms: 'What the amount includes',
-    parks: 'National parks on this tour',
-    parksNote: 'Figures and official pages from Madagascar National Parks, which manages these parks.',
-    lemurs: (n: number) => `${n} lemur species`,
-    birds: (n: number) => `${n} bird species`,
-    unesco: 'UNESCO World Heritage',
-    opensNew: '(new tab)',
-  },
-  it: {
-    eyebrow: 'Il circuito in breve',
-    price: 'Prezzo',
-    from: 'A partire da',
-    fromDetail: (days: number, vehicle: string, capacity: number) => `per ${days} giorni · ${vehicle}, fino a ${capacity} persone`,
-    perVehicle: 'Prezzo per il veicolo con il suo autista-guida, non a persona. L’importo esatto per le vostre date, il veicolo e la stagione è indicato nella richiesta di preventivo.',
-    fuelLater: 'Il carburante viene aggiunto nel vostro preventivo.',
-    onRequest: 'L’importo viene calcolato nella richiesta di preventivo, secondo le vostre date, il veicolo e la stagione.',
-    included: 'Incluso',
-    includedItems: ['Veicolo e autista-guida privati per tutta la durata del viaggio', 'Indennità dell’autista-guida', 'Carburante (distanza del circuito, più 200 km per le visite)', 'Rientro a vuoto del veicolo se il viaggio termina lontano da Antananarivo', 'Itinerario adattato al vostro modo di viaggiare'],
-    notIncluded: 'Non incluso',
-    notIncludedItems: ['Ingressi ai parchi e alle visite', 'Alloggi, pasti e altri servizi, salvo se figurano nel vostro preventivo'],
-    reviews: (avg: string, count: number) => `${avg}/5 · ${count} recensioni di viaggiatori`,
-    readReviews: 'Leggi le recensioni',
-    guide: 'Il vostro autista-guida',
-    guideText: 'Vonjy, autista-guida malgascio certificato dal 2007',
-    guideLink: 'Scoprite il mio profilo',
-    cta: 'Richiedete un preventivo',
-    terms: 'Cosa comprende l’importo',
-    parks: 'Parchi nazionali del circuito',
-    parksNote: 'Dati e pagine ufficiali di Madagascar National Parks, che gestisce questi parchi.',
-    lemurs: (n: number) => `${n} specie di lemuri`,
-    birds: (n: number) => `${n} specie di uccelli`,
-    unesco: 'Patrimonio mondiale UNESCO',
-    opensNew: '(nuova scheda)',
-  },
-}
 
 const intlLocale = (locale: Locale) => (locale === 'en' ? 'en-GB' : locale === 'it' ? 'it-IT' : 'fr-FR')
 
 export async function CircuitEssentials({ slug, locale, reviewsAnchor }: { slug: string; locale: Locale; reviewsAnchor?: string }) {
-  const t = COPY[locale]
+  const copy = await getCopy('circuitEssentials', locale)
+  const t = copyFns(copy, { fromDetail: ['days', 'vehicle', 'capacity'], reviews: ['avg', 'count'], birds: ['n'] }, {
+    lemurs: (n: number) => fill(n > 1 ? copy.lemurs : copy.lemursOne || copy.lemurs, { n }),
+    includedItems: copyList(copy, 'includedItems'),
+    notIncludedItems: copyList(copy, 'notIncludedItems'),
+  })
   const [price, stats, catalog] = await Promise.all([circuitFromPrice(slug), getReviewStats({ circuitSlug: slug }), getCatalog()])
   const parks = circuitParks(catalog, slug)
   const quoteHref = `/${locale}/contact?circuit=${encodeURIComponent(slug)}`

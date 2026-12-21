@@ -28,6 +28,7 @@ import { getActivePromotions } from '@/lib/marketing'
 import { VonjyIntroduction } from '@/components/home/VonjyIntroduction'
 import { CircuitOfYearSection } from '@/components/marketing/CircuitOfYearSection'
 import { HomeFaqSection } from '@/components/home/HomeFaqSection'
+import { HomeHero } from '@/components/home/HomeHero'
 
 type Props = {
   modules?: PageModule[] | null
@@ -42,6 +43,8 @@ type Props = {
   heroQuoteButtons?: boolean
   /** Bouton ajouté aux sections de texte qui n'en ont pas */
   sectionCta?: { label: string; link: string }
+  /** Page Accueil : le bloc Hero prend la grande bannière de l'accueil, à sa place dans la page (déplaçable dans Studio). */
+  homeHero?: { badge?: string }
 }
 
 function makeSectionId(title: string, index: number) {
@@ -65,7 +68,7 @@ function isNavigableModule(module: PageModule): module is PageModule & { title: 
   )
 }
 
-export async function PageRenderer({ modules, circuits = [], globalHeadingFont, globalHeadingWeight, locale, sectionLinks = false, heroContactButtons = false, heroQuoteButtons = false, sectionCta }: Props) {
+export async function PageRenderer({ modules, circuits = [], globalHeadingFont, globalHeadingWeight, locale, sectionLinks = false, heroContactButtons = false, heroQuoteButtons = false, sectionCta, homeHero }: Props) {
   const catalog = await getCatalog()
   const sourceModules = Array.isArray(modules) ? modules : []
   // Offres masquées ou aucune offre active : le bloc « Offres du moment » ne laisse pas de section vide.
@@ -106,6 +109,7 @@ export async function PageRenderer({ modules, circuits = [], globalHeadingFont, 
         const content = (() => {
           switch (module._type) {
             case 'heroBlock':
+              if (homeHero) return <HomeHero hero={module} settings={module.settings} locale={locale} badge={module.badge || homeHero.badge} />
               return <HeroSection block={module} locale={locale} contactButtons={heroContactButtons} quoteButtons={heroQuoteButtons} />
             case 'vonjyIntroBlock': {
               const { photo, ...texts } = module

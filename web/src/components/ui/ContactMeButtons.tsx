@@ -1,18 +1,13 @@
 import { Mail, MessageCircle, Phone } from 'lucide-react'
 import { OFFICIAL_CONTACT, telHref, whatsappHref } from '@/lib/contact'
+import { useCopy } from '@/lib/use-copy'
 
-type Locale = 'fr' | 'en' | 'it'
 type Tone = 'dark' | 'light' | 'hero' | 'solid'
 type IconSize = 'sm' | 'md' | 'lg'
 
 /** Hauteur des boutons ronds : la même que le bouton de devis voisin (btn-accent 48 px, btn-ink 44 px, barres 40 px). */
 const ICON_SIZES: Record<IconSize, string> = { sm: 'h-10 w-10', md: 'h-11 w-11', lg: 'h-12 w-12' }
 
-const LABELS: Record<Locale, { group: string; contact: string; mail: string; call: string; hello: string; subject: string }> = {
-  fr: { group: 'Entrer en contact avec moi', contact: 'Contactez-moi', mail: 'Écrivez-moi', call: 'Appelez-moi', hello: 'Bonjour Vonjy,', subject: 'Demande d’information – ANABO Roadtrip' },
-  en: { group: 'Get in touch with me', contact: 'Contact me', mail: 'Mail me', call: 'Call me', hello: 'Hello Vonjy,', subject: 'Information request – ANABO Roadtrip' },
-  it: { group: 'Mettetevi in contatto con me', contact: 'Contattatemi', mail: 'Scrivetemi', call: 'Chiamatemi', hello: 'Buongiorno Vonjy,', subject: 'Richiesta di informazioni – ANABO Roadtrip' },
-}
 
 const TONES: Record<Tone, string> = {
   // Fond clair (crème ou blanc)
@@ -47,8 +42,8 @@ type Props = {
  * « Contactez-moi » (WhatsApp de la plateforme) et « Écrivez-moi » (e-mail de Vonjy), à placer à côté des boutons d'action.
  * C'est Vonjy qui parle : libellés à la première personne, dans les trois langues.
  */
-export function ContactMeButtons({ locale, tone = 'dark', existingHrefs = [], compact = false, size = 'sm', only, withCall = false, channels, className = '' }: Props) {
-  const l = LABELS[(['fr', 'en', 'it'].includes(locale) ? locale : 'fr') as Locale]
+export function ContactMeButtons({ tone = 'dark', existingHrefs = [], compact = false, size = 'sm', only, withCall = false, channels, className = '' }: Props) {
+  const l = useCopy('contactMe')
   const existing = existingHrefs.filter(Boolean).map((href) => String(href).toLowerCase())
   const hasWhatsApp = existing.some((href) => href.includes('wa.me') || href.includes('whatsapp'))
   const hasMail = existing.some((href) => href.startsWith('mailto:'))

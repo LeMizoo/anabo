@@ -16,6 +16,7 @@ import { ClientDocumentUpload } from '@/components/customer/ClientDocumentUpload
 import { DOCUMENT_KIND_LABELS, type DocumentKind } from '@/lib/document-kinds'
 import { Paperclip, Route } from 'lucide-react'
 import { loadQuoteProgramme } from '@/lib/quote-programme'
+import { getCopy } from '@/lib/copy-server'
 
 const REFERENCE_PATTERN = /^AR-[A-Z0-9]+-[A-F0-9]+$/
 
@@ -86,17 +87,7 @@ async function acceptModification(formData: FormData) {
   redirect(`/${locale}/devis/${reference}?token=${encodeURIComponent(token)}`)
 }
 
-const MODIFICATION_COPY = {
-  fr: { title: 'Modification de votre voyage', forceMajeure: 'En raison d’un cas de force majeure, je vous propose la modification suivante.', duringTrip: 'Comme convenu ensemble pendant votre séjour, voici la modification de votre voyage.', reason: 'Motif', before: 'Avant', after: 'Après', amount: 'Montant total', accept: 'J’accepte cette modification de mon voyage.', button: 'Accepter la modification', accepted: 'Modification acceptée le', note: 'L’acompte déjà versé reste acquis ; la différence éventuelle est reportée sur le solde. Votre première acceptation du devis reste la référence pour les conditions d’annulation.' },
-  en: { title: 'Change to your trip', forceMajeure: 'Due to force majeure, I am proposing the following change.', duringTrip: 'As agreed together during your stay, here is the change to your trip.', reason: 'Reason', before: 'Before', after: 'After', amount: 'Total amount', accept: 'I accept this change to my trip.', button: 'Accept the change', accepted: 'Change accepted on', note: 'The deposit already paid is kept; any difference is carried over to the balance. Your first acceptance of the quote remains the reference for the cancellation terms.' },
-  it: { title: 'Modifica del vostro viaggio', forceMajeure: 'A causa di un caso di forza maggiore, vi propongo la seguente modifica.', duringTrip: 'Come concordato insieme durante il soggiorno, ecco la modifica del vostro viaggio.', reason: 'Motivo', before: 'Prima', after: 'Dopo', amount: 'Importo totale', accept: 'Accetto questa modifica del mio viaggio.', button: 'Accettate la modifica', accepted: 'Modifica accettata il', note: 'L’acconto già versato resta acquisito; l’eventuale differenza è riportata sul saldo. La vostra prima accettazione del preventivo resta il riferimento per le condizioni di cancellazione.' },
-}
 
-const DOCUMENTS_COPY = {
-  fr: { title: 'Mes documents', programme: 'Programme personnalisé (PDF)', quote: 'Devis (PDF)', reservation: 'Confirmation de réservation (PDF)', receipt: 'Reçu', paid: 'Payé', remaining: 'Reste à payer' },
-  en: { title: 'My documents', programme: 'Tailor-made itinerary (PDF)', quote: 'Quote (PDF)', reservation: 'Booking confirmation (PDF)', receipt: 'Receipt', paid: 'Paid', remaining: 'Remaining' },
-  it: { title: 'I miei documenti', programme: 'Programma su misura (PDF)', quote: 'Preventivo (PDF)', reservation: 'Conferma di prenotazione (PDF)', receipt: 'Ricevuta', paid: 'Pagato', remaining: 'Resta da pagare' },
-}
 
 export default async function DevisPage({ params, searchParams }: Props) {
   const { locale, reference } = await params
@@ -140,8 +131,10 @@ export default async function DevisPage({ params, searchParams }: Props) {
         .findFirst({ where: { quoteId: quote.id, NOT: { kind: 'AVANT_ACCEPTATION' } }, orderBy: { createdAt: 'desc' } })
         .catch(() => null)
     : null
-  const mc = MODIFICATION_COPY[safeLocale(locale)]
-  const dc = DOCUMENTS_COPY[safeLocale(locale)]
+  const mc = await getCopy('quoteModification', safeLocale(locale))
+  const dc = await getCopy('quoteDocuments', safeLocale(locale))
+  const stamp = await getCopy('timestamp', safeLocale(locale))
+  const docKinds = await getCopy('clientUpload', safeLocale(locale))
   // Reçus des paiements (table absente tant que la migration 0021 n'est pas passée)
   const receipts = hasValidToken
     ? await prisma.quotePayment.findMany({ where: { quoteId: quote.id, cancelledAt: null }, orderBy: { paidAt: 'asc' } }).catch(() => [])
@@ -193,7 +186,7 @@ export default async function DevisPage({ params, searchParams }: Props) {
           <p className="text-sm text-gray-600 mb-6">
             {quote.firstName} {quote.lastName} — {quote.email}
             <br />
-            <span className="text-xs text-gray-500">{formatTimestamp(quote.createdAt, locale)}</span>
+            <span className="text-xs text-gray-500">{formatTimestamp(quote.createdAt, locale, stamp)}</span>
           </p>
         )}
 
@@ -355,7 +348,7 @@ export default async function DevisPage({ params, searchParams }: Props) {
                 <li key={d.id}>
                   <a href={docHref(d.id)} target="_blank" rel="noopener" className="inline-flex items-center gap-2 font-medium text-ink underline underline-offset-4">
                     <Paperclip className="h-4 w-4" aria-hidden="true" />
-                    {DOCUMENT_KIND_LABELS[d.kind as DocumentKind]?.[safeLocale(locale)] || d.kind} · {d.originalName}
+                    {docKinds[`kind_${d.kind}`] || DOCUMENT_KIND_LABELS[d.kind as DocumentKind]?.[safeLocale(locale)] || d.kind} · {d.originalName}
                   </a>
                 </li>
               ))}

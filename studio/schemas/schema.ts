@@ -11,6 +11,7 @@ import place from './documents/place'
 import legalPage, { legalSection } from './documents/legalPage'
 import driverProfile from './documents/driverProfile'
 import menuLink from './objects/menuLink'
+import siteTexts from './documents/siteTexts'
 import { localizedString, localizedText } from './objects/localized'
 
 import seoFields from './objects/seoFields'
@@ -88,6 +89,7 @@ export const schemaTypes = [
   legalSection,
   driverProfile,
   menuLink,
+  siteTexts,
   localizedString,
   localizedText,
   discoverVideo,

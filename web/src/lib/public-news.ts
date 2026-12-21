@@ -21,6 +21,16 @@ export const PUBLIC_NEWS_EVENT = 'anabo-public-news'
 
 export const PUBLIC_NEWS: PublicNewsItem[] = [
   {
+    id: 'icone-accueil',
+    date: '2026-12-21',
+    href: '/',
+    text: {
+      fr: { title: 'Retour à l’accueil en un clic', body: 'Une petite maison en haut de chaque page, et une autre en bas, vous ramène à l’accueil, où que vous soyez sur le site.', link: 'Voir l’accueil' },
+      en: { title: 'Back to the home page in one click', body: 'A small house at the top of every page, and another at the bottom, takes you back to the home page wherever you are on the site.', link: 'See the home page' },
+      it: { title: 'Tornate alla home con un clic', body: 'Una piccola casa in cima a ogni pagina, e un’altra in fondo, vi riporta alla home ovunque vi troviate sul sito.', link: 'Vedere la home' },
+    },
+  },
+  {
     id: 'slider-accueil-categories',
     date: '2026-12-18',
     href: '/',
