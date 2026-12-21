@@ -29,7 +29,8 @@
   "common": {
     "navigation": "Navigation",
     "contact": "Contact",
-    "madagascar": "Madagascar"
+    "madagascar": "Madagascar",
+    "pageLoading": "Loading the page…"
   },
   "home": {
     "eyebrow": "Madagascar Car Rental with Driver-Guide - Malagasy Company",

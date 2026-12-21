@@ -30,7 +30,8 @@ export async function mergeSiteTexts<T>(source: T, locale: string): Promise<T> {
       }
       if (typeof original !== 'string' || typeof value !== 'string' || !value.trim()) continue
       if (placeholders(value) !== placeholders(original) || !balanced(value)) continue
-      merged[section][key] = value
+      // Une apostrophe droite juste avant { ou } désactiverait le repère (syntaxe ICU de next-intl) : apostrophe typographique
+      merged[section][key] = value.replace(/'(?=[{}])/g, '’')
     }
   }
   return merged as unknown as T

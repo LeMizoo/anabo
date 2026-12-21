@@ -29,7 +29,8 @@
   "common": {
     "navigation": "Navigazione",
     "contact": "Contatti",
-    "madagascar": "Madagascar"
+    "madagascar": "Madagascar",
+    "pageLoading": "Caricamento della pagina…"
   },
   "home": {
     "eyebrow": "Madagascar Car Rental with Driver-Guide - Malagasy Company",
@@ -450,7 +451,7 @@
       "Alloggi, pasti e altri servizi, salvo se figurano nel vostro preventivo"
     ],
     "reviews": "{avg}/5 · {count} recensioni di viaggiatori",
-    "readReviews": "Leggi le recensioni",
+    "readReviews": "Leggete le recensioni",
     "guide": "Il vostro autista-guida",
     "guideText": "Vonjy, autista-guida malgascio certificato dal 2007",
     "guideLink": "Scoprite il mio profilo",
@@ -467,7 +468,7 @@
   "errorPage": {
     "title": "Ops, la strada è interrotta per un attimo",
     "text": "Un problema imprevisto impedisce di mostrare questa pagina. Riprovate: di solito tutto torna in pochi secondi.",
-    "retry": "Riprova",
+    "retry": "Riprovate",
     "home": "Tornate alla home"
   },
   "placesCarousel": {
@@ -595,7 +596,7 @@
     "device": "Questi circuiti sono salvati su questo dispositivo. Accedete con Google per ritrovarli su tutti i vostri dispositivi."
   },
   "myWayAdd": {
-    "add": "Aggiungi a My Way",
+    "add": "Aggiungete a My Way",
     "added": "Aggiunto a My Way",
     "loading": "Aggiunta…",
     "error": "Impossibile aggiungere questo circuito.",
@@ -621,7 +622,7 @@
     "submit": "Vedete la vostra richiesta",
     "invalid": "Controllate il riferimento (formato AR-…) e l’indirizzo e-mail.",
     "notFound": "Nessuna richiesta corrisponde a questo riferimento e a questo indirizzo e-mail.",
-    "tooMany": "Troppi tentativi. Riprova tra qualche minuto o contattami."
+    "tooMany": "Troppi tentativi. Riprovate tra qualche minuto o contattatemi."
   },
   "tripPreferencesUi": {
     "interests": "I vostri interessi (facoltativo)",

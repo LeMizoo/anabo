@@ -57,7 +57,9 @@ export async function generateMetadata({
   const page = await getPage(slug, locale)
 
   if (!page) {
-    return {}
+    // Page inconnue : titre de la page 404 (sinon le nom du site apparaissait deux fois), jamais indexée
+    const nf = await getTranslations({ locale, namespace: 'NotFound' })
+    return { title: nf('title'), robots: { index: false, follow: true } }
   }
 
   const seo = page.seo
