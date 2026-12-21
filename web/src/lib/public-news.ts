@@ -21,6 +21,16 @@ export const PUBLIC_NEWS_EVENT = 'anabo-public-news'
 
 export const PUBLIC_NEWS: PublicNewsItem[] = [
   {
+    id: 'parcours-sur-mesure-visible',
+    date: '2026-12-21',
+    href: '/sur-mesure',
+    text: {
+      fr: { title: 'Le parcours toujours sous les yeux', body: 'Sur la page Sur mesure, le parcours indicatif et ses étapes restent visibles en haut de l’écran pendant que vous remplissez votre demande.', link: 'Voir la page Sur mesure' },
+      en: { title: 'Your route always in view', body: 'On the Tailor-made page, the suggested route and its stops stay at the top of the screen while you fill in your request.', link: 'See the Tailor-made page' },
+      it: { title: 'Il percorso sempre sotto gli occhi', body: 'Nella pagina Su misura, l’itinerario indicativo e le sue tappe restano in cima allo schermo mentre compilate la vostra richiesta.', link: 'Vedere la pagina Su misura' },
+    },
+  },
+  {
     id: 'icone-accueil',
     date: '2026-12-21',
     href: '/',

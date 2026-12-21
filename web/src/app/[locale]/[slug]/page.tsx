@@ -354,30 +354,38 @@ export default async function PageBySlug({ params }: Props) {
       {heroModule && (
         <PageRenderer modules={[heroModule]} circuits={circuits} locale={locale} heroContactButtons={slug === 'contact'} heroQuoteButtons={slug === 'about-us' || slug === 'trip-guidelines'} />
       )}
+      {itineraryStops && !heroModule && (
+        <div className="container-custom pt-10 md:pt-14">
+          <h1 className={`mx-auto max-w-5xl font-caflisch font-normal text-[#13302A] ${titleSizeClass('lg')}`}>
+            <AccentTitle text={titleCase(page.title, locale)} />
+          </h1>
+        </div>
+      )}
       {itineraryStops && (
-        <section className="container-custom py-10 md:py-14">
-          <div className="mx-auto max-w-5xl rounded-2xl border border-slate-200 bg-slate-50 p-6 md:p-8">
-            {!heroModule && (
-              <h1 className={`font-caflisch font-normal text-[#13302A] ${titleSizeClass('lg')}`}>
-                <AccentTitle text={titleCase(page.title, locale)} />
-              </h1>
-            )}
-            <p className="mt-3 text-sm leading-6 text-slate-600">{t('suggestedRoute')}</p>
-            <div className="mt-6 flex items-start gap-3">
-              <MapPinned className="mt-1 h-5 w-5 shrink-0 text-accent" aria-hidden="true" />
-              <ol className="flex flex-wrap gap-2" aria-label={t('itinerary')}>
-                {itineraryStops.map((stop, index) => (
-                  <li
-                    key={`${stop}-${index}`}
-                    className="rounded-full border border-slate-200 bg-white px-3 py-1.5 text-sm text-slate-700"
-                  >
-                    {stop.replace(/, Madagascar$/, '')}
-                  </li>
-                ))}
-              </ol>
+        // Parcours indicatif : reste collé sous l'en-tête pendant tout le défilement de la page.
+        <div className="sticky top-16 z-30 mt-6 border-y border-slate-200 bg-slate-50/95 shadow-sm backdrop-blur-md sm:top-20 md:mt-10">
+          <div className="container-custom py-2.5 md:py-3">
+            <div className="mx-auto max-w-5xl">
+              <p className="text-xs leading-5 text-slate-600 sm:text-sm">{t('suggestedRoute')}</p>
+              <div className="mt-1.5 flex items-center gap-2">
+                <MapPinned className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
+                <ol
+                  className="-my-1 flex min-w-0 flex-1 gap-1.5 overflow-x-auto py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                  aria-label={t('itinerary')}
+                >
+                  {itineraryStops.map((stop, index) => (
+                    <li
+                      key={`${stop}-${index}`}
+                      className="shrink-0 whitespace-nowrap rounded-full border border-slate-200 bg-white px-2.5 py-1 text-xs text-slate-700 sm:text-sm"
+                    >
+                      {stop.replace(/, Madagascar$/, '')}
+                    </li>
+                  ))}
+                </ol>
+              </div>
             </div>
           </div>
-        </section>
+        </div>
       )}
       <PageRenderer
         modules={remainingModules}
