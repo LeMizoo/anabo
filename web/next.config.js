@@ -47,6 +47,8 @@ const nextConfig = {
   // La galerie est fusionnée dans la page Madagascar (section « photos »).
   async redirects() {
     return [
+      // « /admin » tout court : vers le tableau de bord (qui renvoie à la connexion si besoin)
+      { source: '/admin', destination: '/admin/dashboard', permanent: false },
       { source: '/:locale(fr|en|it)/gallery', destination: '/:locale/madagascar#photos', permanent: true },
       { source: '/gallery', destination: '/fr/madagascar#photos', permanent: true },
       // Ancienne galerie WordPress (« gallery-2 », signalée par Search Console le 18/12/2026)
