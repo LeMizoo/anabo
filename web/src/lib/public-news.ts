@@ -21,6 +21,16 @@ export const PUBLIC_NEWS_EVENT = 'anabo-public-news'
 
 export const PUBLIC_NEWS: PublicNewsItem[] = [
   {
+    id: 'demande-devis-etapes',
+    date: '2026-12-22',
+    href: '/contact?circuit=sud-et-rn7',
+    text: {
+      fr: { title: 'Une demande de devis plus claire', body: 'Votre circuit, l’estimation de votre voyage et sa durée d’abord, vos coordonnées ensuite : la demande se remplit en 5 étapes numérotées.', link: 'Essayer' },
+      en: { title: 'A clearer quote request', body: 'Your tour, your trip estimate and its duration first, your details last: the request now follows 5 numbered steps.', link: 'Try it' },
+      it: { title: 'Una richiesta di preventivo più chiara', body: 'Prima il vostro circuito, la stima del viaggio e la sua durata, poi i vostri dati: la richiesta si compila in 5 passaggi numerati.', link: 'Provate' },
+    },
+  },
+  {
     id: 'parcours-sur-mesure-visible',
     date: '2026-12-21',
     href: '/sur-mesure',

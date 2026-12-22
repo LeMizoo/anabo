@@ -58,6 +58,8 @@ type Props = {
   circuitSlug?: string | null
   circuitSlugs?: string[] | null
   circuitTitle?: string | null
+  /** Titre déjà affiché par la rubrique qui contient le panneau (fenêtre « Demande de devis »). */
+  hideTitle?: boolean
   regions?: string[] | null
   nosyBeOption?: NosyBeOption
   /** Date de départ (AAAA-MM-JJ) : éligibilité au tarif spécial */
@@ -111,6 +113,7 @@ export function QuoteEstimatePanel({
   circuitSlug = null,
   circuitSlugs = null,
   circuitTitle = null,
+  hideTitle = false,
   regions = null,
   nosyBeOption = NOSY_BE_DEFAULT_OPTION,
   startDate = null,
@@ -327,10 +330,12 @@ export function QuoteEstimatePanel({
 
   return (
     <div className="space-y-4 rounded-2xl border border-[#13302A]/15 bg-[#F6F1E9] p-5">
-      <div className="flex items-center gap-2 text-[#13302A]">
-        <Car className="h-5 w-5 text-accent" aria-hidden="true" />
-        <h3 className="font-sans text-base font-semibold">{t('title')}</h3>
-      </div>
+      {!hideTitle && (
+        <div className="flex items-center gap-2 text-[#13302A]">
+          <Car className="h-5 w-5 text-accent" aria-hidden="true" />
+          <h3 className="font-sans text-base font-semibold">{t('title')}</h3>
+        </div>
+      )}
 
       <div className="space-y-2 rounded-xl bg-white/80 p-3 text-xs leading-5 text-slate-600">
         {depositInfo.percent > 0 && (

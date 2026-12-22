@@ -2,7 +2,7 @@
 
 import { circuitDurationRange } from '@/lib/duration-range'
 import { ExtraDaysSuggestion } from './ExtraDaysSuggestion'
-import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useTranslations } from 'next-intl'
@@ -60,6 +60,19 @@ const inputClass =
   'w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-800 transition focus:border-[#13302A] focus:outline-none focus:ring-2 focus:ring-[#13302A]/15'
 
 const labelClass = 'mb-1.5 block text-sm font-medium text-[#13302A]'
+
+/** Rubrique numérotée de la demande de devis, mise en avant. */
+function FormStep({ n, title, children }: { n: number; title: string; children: ReactNode }) {
+  return (
+    <section className="min-w-0 space-y-4 rounded-2xl border border-[#13302A]/10 bg-white/70 p-3.5 text-left sm:p-5">
+      <h3 className="flex items-center gap-2.5 font-sans text-base font-semibold text-[#13302A]">
+        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-bold text-white" aria-hidden="true">{n}</span>
+        {title}
+      </h3>
+      {children}
+    </section>
+  )
+}
 
 function detectSeasonFromDate(dateStr: string): TravelSeason | null {
   const match = dateStr.match(/^\d{4}-(\d{2})-\d{2}$/)
@@ -331,6 +344,9 @@ export function ContactForm({
   const durationEstimateTitle =
     tx.indicativeDurationEstimate
 
+  // Numéro des rubriques de la demande de devis (celles qui ne s'affichent pas ne comptent pas)
+  let step = 0
+
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     if (isQuote && !reviewOpen) {
@@ -471,375 +487,538 @@ export function ContactForm({
             <input id="website" name="website" type="text" tabIndex={-1} autoComplete="off" />
           </div>
 
-          {isQuote && (
-            <fieldset>
-              <legend className={labelClass}>{tx.service_legend}</legend>
-              <div className="mt-1 grid gap-2 sm:grid-cols-3" role="radiogroup">
-                {(['CIRCUIT', 'LOCATION_CHAUFFEUR', 'TRANSFERT'] as const).map((value) => (
-                  <label
-                    key={value}
-                    className={`flex cursor-pointer flex-col rounded-xl border px-3.5 py-2.5 text-sm transition ${serviceType === value ? 'border-[#13302A] bg-[#13302A] text-white' : 'border-gray-200 bg-white text-gray-700 hover:border-[#13302A]/40'}`}
-                  >
-                    <input type="radio" name="serviceType" value={value} checked={serviceType === value} onChange={() => setServiceType(value)} className="sr-only" />
-                    <span className="font-semibold">{tx[`service_${value}_title`]}</span>
-                    <span className={`text-xs ${serviceType === value ? 'text-white/75' : 'text-gray-500'}`}>{tx[`service_${value}_hint`]}</span>
-                  </label>
-                ))}
-              </div>
-            </fieldset>
-          )}
-
-          {isQuote && serviceType === 'TRANSFERT' && (
-            <div className="grid gap-5 sm:grid-cols-2">
-              <div>
-                <label htmlFor="pickupPlace" className={labelClass}>{tx.service_pickup}</label>
-                <input id="pickupPlace" name="pickupPlace" type="text" maxLength={191} placeholder={tx.service_pickupPlaceholder} className={inputClass} />
-              </div>
-              <div>
-                <label htmlFor="dropoffPlace" className={labelClass}>{tx.service_dropoff}</label>
-                <input id="dropoffPlace" name="dropoffPlace" type="text" maxLength={191} placeholder={tx.service_dropoffPlaceholder} className={inputClass} />
-              </div>
-              <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900 sm:col-span-2">{tx.service_transferNote}</p>
-            </div>
-          )}
-
-          <div className="grid gap-5 sm:grid-cols-2">
-            <div>
-              <label htmlFor="firstName" className={labelClass}>
-                {t('firstName')} *
-              </label>
-              <input
-                id="firstName"
-                name="firstName"
-                type="text"
-                required
-                placeholder={t('firstNamePlaceholder')}
-                className={inputClass}
-              />
-            </div>
-
-            <div>
-              <label htmlFor="lastName" className={labelClass}>
-                {t('lastName')} *
-              </label>
-              <input
-                id="lastName"
-                name="lastName"
-                type="text"
-                required
-                placeholder={t('lastNamePlaceholder')}
-                className={inputClass}
-              />
-            </div>
-          </div>
-
-          <div className="grid gap-5 sm:grid-cols-2">
-            <div>
-              <label htmlFor="email" className={labelClass}>
-                {t('email')} *
-              </label>
-              <input
-                id="email"
-                name="email"
-                type="email"
-                required
-                placeholder={t('emailPlaceholder')}
-                className={inputClass}
-                onBlur={(e) => setEmailSuggestion(suggestEmail(e.currentTarget.value))}
-                onChange={() => emailSuggestion && setEmailSuggestion(null)}
-              />
-              {emailSuggestion && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    const input = document.getElementById('email') as HTMLInputElement | null
-                    if (input) input.value = emailSuggestion
-                    setEmailSuggestion(null)
-                  }}
-                  className="mt-1.5 text-left text-sm text-[#B4541E] underline underline-offset-2"
-                >
-                  {fill(tx.emailSuggest, { email: emailSuggestion })}
-                </button>
+          {isQuote ? (
+            <>
+              {/* Fenêtre « Demande de devis » : le voyage d'abord (circuit, estimation, durée), les coordonnées ensuite (Booking). */}
+              <FormStep n={++step} title={tx.service_legend}>
+              {isQuote && (
+                <fieldset>
+                  <legend className="sr-only">{tx.service_legend}</legend>
+                  <div className="mt-1 grid gap-2 sm:grid-cols-3" role="radiogroup">
+                    {(['CIRCUIT', 'LOCATION_CHAUFFEUR', 'TRANSFERT'] as const).map((value) => (
+                      <label
+                        key={value}
+                        className={`flex cursor-pointer flex-col rounded-xl border px-3.5 py-2.5 text-sm transition ${serviceType === value ? 'border-[#13302A] bg-[#13302A] text-white' : 'border-gray-200 bg-white text-gray-700 hover:border-[#13302A]/40'}`}
+                      >
+                        <input type="radio" name="serviceType" value={value} checked={serviceType === value} onChange={() => setServiceType(value)} className="sr-only" />
+                        <span className="font-semibold">{tx[`service_${value}_title`]}</span>
+                        <span className={`text-xs ${serviceType === value ? 'text-white/75' : 'text-gray-500'}`}>{tx[`service_${value}_hint`]}</span>
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
               )}
-            </div>
 
-            <div>
-              <label htmlFor="phone" className={labelClass}>
-                {t('phone')} *
-              </label>
-              <input
-                id="phone"
-                name="phone"
-                type="tel"
-                required
-                placeholder={t('phonePlaceholder')}
-                className={inputClass}
-              />
-            </div>
-          </div>
+              {isQuote && serviceType === 'TRANSFERT' && (
+                <div className="grid gap-5 sm:grid-cols-2">
+                  <div>
+                    <label htmlFor="pickupPlace" className={labelClass}>{tx.service_pickup}</label>
+                    <input id="pickupPlace" name="pickupPlace" type="text" maxLength={191} placeholder={tx.service_pickupPlaceholder} className={inputClass} />
+                  </div>
+                  <div>
+                    <label htmlFor="dropoffPlace" className={labelClass}>{tx.service_dropoff}</label>
+                    <input id="dropoffPlace" name="dropoffPlace" type="text" maxLength={191} placeholder={tx.service_dropoffPlaceholder} className={inputClass} />
+                  </div>
+                  <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900 sm:col-span-2">{tx.service_transferNote}</p>
+                </div>
+              )}
 
-          <div className="grid gap-5 sm:grid-cols-2">
-            <div>
-              <label htmlFor="country" className={labelClass}>
-                {t('country')}
-              </label>
-              <input
-                id="country"
-                name="country"
-                type="text"
-                placeholder={t('countryPlaceholder')}
-                className={inputClass}
-              />
-            </div>
+              </FormStep>
 
-            {isQuote && isCircuitService && circuitOptions.length > 0 && (
-              <div>
-                <label htmlFor="circuitSlug" className={labelClass}>
-                  {t('circuit')}
-                </label>
-                <select
-                  id="circuitSlug"
-                  name="circuitSlug"
-                  value={selectedCircuit}
-                  onChange={(e) => {
-                    const next = e.target.value
-                    setSelectedCircuit(next)
-                    setExtraCircuits(prev => prev.filter(s => s !== next))
-                  }}
-                  className={inputClass}
-                >
-                  <option value="">{t('circuitPlaceholder')}</option>
-                  {circuitOptions.map((c) => (
-                    <option key={c.slug} value={c.slug}>
-                      {c.title}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            )}
-          </div>
+              {isCircuitService && circuitOptions.length > 0 && (
+                <FormStep n={++step} title={t('circuit')}>
+                  {(
+                    <div>
+                      <label htmlFor="circuitSlug" className="sr-only">
+                        {t('circuit')}
+                      </label>
+                      <select
+                        id="circuitSlug"
+                        name="circuitSlug"
+                        value={selectedCircuit}
+                        onChange={(e) => {
+                          const next = e.target.value
+                          setSelectedCircuit(next)
+                          setExtraCircuits(prev => prev.filter(s => s !== next))
+                        }}
+                        className={inputClass}
+                      >
+                        <option value="">{t('circuitPlaceholder')}</option>
+                        {circuitOptions.map((c) => (
+                          <option key={c.slug} value={c.slug}>
+                            {c.title}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
+                {isQuote && isCircuitService && circuitOptions.length > 1 && (
+                  <div className="rounded-2xl border border-gray-200 bg-white/70 p-3 sm:p-4">
+                    <p className="mb-2.5 text-sm font-medium text-[#13302A]">
+                      {t('extraCircuits')}
+                    </p>
+                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                      {circuitOptions.map((c) => {
+                        if (c.slug === selectedCircuit) return null
+                        const checked = extraCircuits.includes(c.slug)
+                        return (
+                          <label
+                            key={c.slug}
+                            className="flex min-w-0 cursor-pointer items-center gap-2.5 rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm text-gray-700 transition hover:border-[#13302A]/40"
+                          >
+                            <input
+                              type="checkbox"
+                              name="extraCircuits"
+                              value={c.slug}
+                              checked={checked}
+                              onChange={() => toggleExtraCircuit(c.slug)}
+                              className="h-4 w-4 rounded border-gray-300 text-[#13302A] focus:ring-[#13302A]"
+                            />
+                            <span className="truncate">{c.title}</span>
+                          </label>
+                        )
+                      })}
+                    </div>
+                    {/* Enchaînement de plusieurs circuits : fin en région, retour à vide, relais possible (même texte que Sur mesure) */}
+                    <div className={`mt-3 flex gap-3 rounded-xl border p-3.5 text-sm text-gray-700 ${extraCircuits.length > 0 ? 'border-accent/40 bg-accent/5' : 'border-[#13302A]/15 bg-white'}`}>
+                      <Info className="mt-0.5 h-5 w-5 shrink-0 text-accent" aria-hidden="true" />
+                      <p>
+                        <strong className="block text-[#13302A]">{te('combineInfoTitle')}</strong>
+                        {te('combineInfo')}
+                      </p>
+                    </div>
+                  </div>
+                )}
 
-          {isQuote && isCircuitService && circuitOptions.length > 1 && (
-            <div className="rounded-2xl border border-gray-200 bg-white/70 p-4">
-              <p className="mb-2.5 text-sm font-medium text-[#13302A]">
-                {t('extraCircuits')}
-              </p>
-              <div className="grid gap-2 sm:grid-cols-2">
-                {circuitOptions.map((c) => {
-                  if (c.slug === selectedCircuit) return null
-                  const checked = extraCircuits.includes(c.slug)
-                  return (
-                    <label
-                      key={c.slug}
-                      className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm text-gray-700 transition hover:border-[#13302A]/40"
-                    >
+                </FormStep>
+              )}
+
+              {serviceType !== 'TRANSFERT' && (
+                <FormStep n={++step} title={tx.section_estimate}>
+                {isQuote && (
+                  <div className="grid gap-5 sm:grid-cols-2">
+                    <div>
+                      <label htmlFor="adults" className={labelClass}>
+                        {t('adults')}
+                      </label>
                       <input
-                        type="checkbox"
-                        name="extraCircuits"
-                        value={c.slug}
-                        checked={checked}
-                        onChange={() => toggleExtraCircuit(c.slug)}
-                        className="h-4 w-4 rounded border-gray-300 text-[#13302A] focus:ring-[#13302A]"
+                        id="adults"
+                        name="adults"
+                        type="number"
+                        min={1}
+                        max={99}
+                        defaultValue={2}
+                        className={inputClass}
                       />
-                      <span className="truncate">{c.title}</span>
-                    </label>
-                  )
-                })}
-              </div>
-              {/* Enchaînement de plusieurs circuits : fin en région, retour à vide, relais possible (même texte que Sur mesure) */}
-              <div className={`mt-3 flex gap-3 rounded-xl border p-3.5 text-sm text-gray-700 ${extraCircuits.length > 0 ? 'border-accent/40 bg-accent/5' : 'border-[#13302A]/15 bg-white'}`}>
-                <Info className="mt-0.5 h-5 w-5 shrink-0 text-accent" aria-hidden="true" />
-                <p>
-                  <strong className="block text-[#13302A]">{te('combineInfoTitle')}</strong>
-                  {te('combineInfo')}
-                </p>
-              </div>
-            </div>
-          )}
+                    </div>
 
-          {isQuote && isCircuitService && selectedCircuitSlugs.length > 0 && (
-            <div className="rounded-2xl border border-[#13302A]/15 bg-white/80 p-4 text-sm text-gray-700">
-              <p className="font-semibold text-[#13302A]">{durationEstimateTitle}</p>
+                    <div>
+                      <label htmlFor="children" className={labelClass}>
+                        {t('children')}
+                      </label>
+                      <input
+                        id="children"
+                        name="children"
+                        type="number"
+                        min={0}
+                        max={99}
+                        defaultValue={0}
+                        className={inputClass}
+                      />
+                    </div>
+                  </div>
+                )}
 
-              {!startDate ? (
-                <p className="mt-1 text-xs text-gray-500">
-                  {tx.selectADepartureDate}
-                </p>
-              ) : durationLoading ? (
-                <p className="mt-1 text-xs text-gray-500">
-                  {tx.loadingIndicativeDurations}
-                </p>
-              ) : durationLoadError ? (
-                <p className="mt-1 text-xs text-amber-700">
-                  {tx.indicativeDurationsAreTemporarily}
-                </p>
-              ) : combinedRange ? (
-                <div className="mt-2 space-y-1">
-                  <p className="text-xs text-gray-600">
-                    {detectedSeason && <SeasonMark season={detectedSeason} className="mr-1.5" />}
-                    {detectedSeason
-                      ? getSeasonLabel(detectedSeason, tx)
-                      : tx.allSeasonsAddYour}
-                    {detectedSeason && availableRoadConditions.length > 0 && (
-                      <>
-                        {' · '}
-                        {tx.roadConditions}
-                        {availableRoadConditions
-                          .map((cond) => getRoadConditionLabel(cond, tx))
-                          .join(', ')}
-                      </>
-                    )}
-                  </p>
-                  <p className="text-sm font-semibold text-[#13302A]">
-                    {combinedRange.minDays === combinedRange.maxDays
-                      ? `${combinedRange.minDays} ${tx.days}`
-                      : `${combinedRange.minDays} – ${combinedRange.maxDays} ${tx.days}`}
-                  </p>
-                  {circuitRanges.length > 1 && (
-                    <ul className="mt-1 space-y-0.5 text-xs text-gray-600">
-                      {circuitRanges.map((item) => (
-                        <li key={item.circuitSlug}>
-                          {item.circuitTitle} : {item.minDays === item.maxDays ? `${item.minDays} j` : `${item.minDays}–${item.maxDays} j`}
-                        </li>
-                      ))}
-                    </ul>
+                {isQuote && (
+                  <QuoteEstimatePanel
+                    locale={locale}
+                    days={tripDays}
+                    minDays={tripDays || !isCircuitService ? null : combinedRange?.minDays ?? null}
+                    maxDays={tripDays || !isCircuitService ? null : combinedRange?.maxDays ?? null}
+                    programMinDays={isCircuitService ? combinedRange?.minDays ?? null : null}
+                    vehicleCode={vehicleCode}
+                    vehicleLabel={vehicleLabel}
+                    vehicleCount={vehicleCount}
+                    circuitSlug={isCircuitService ? selectedCircuit || null : null}
+                    circuitSlugs={isCircuitService ? selectedCircuitSlugs : []}
+                    circuitTitle={activeCircuitTitle || null}
+                    hideTitle
+                    regions={extraCircuits.length > 0 ? extraCircuits : null}
+                    nosyBeOption={nosyBeOption}
+                    startDate={startDate || null}
+                    onNosyBeOptionChangeAction={setNosyBeOption}
+                    onShippingApplicableChangeAction={setShippingApplicable}
+                    onVehicleChangeAction={(code, label) => {
+                      setVehicleCode(code)
+                      setVehicleLabel(label)
+                    }}
+                    onVehicleCountChangeAction={setVehicleCount}
+                    onEstimateChangeAction={setEstimate}
+                  />
+                )}
+
+                {isQuote && <TripPreferencesFields locale={locale} />}
+                </FormStep>
+              )}
+
+              <FormStep n={++step} title={isCircuitService ? durationEstimateTitle : tx.section_dates}>
+              {/* Dates : uniquement pour une demande de devis. */}
+              {isQuote && (
+              <div className="grid gap-5 sm:grid-cols-2">
+                <div>
+                  <label htmlFor="startDate" className={labelClass}>
+                    {t('startDate')}
+                  </label>
+                  <input
+                    id="startDate"
+                    name="startDate"
+                    type="date"
+                    value={startDate}
+                    onChange={(e) => setStartDate(e.target.value)}
+                    className={inputClass}
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="endDate" className={labelClass}>
+                    {t('endDate')}
+                  </label>
+                  <input
+                    id="endDate"
+                    name="endDate"
+                    type="date"
+                    value={endDate}
+                    onChange={(e) => setEndDate(e.target.value)}
+                    className={inputClass}
+                  />
+                </div>
+              </div>
+              )}
+
+              {isQuote && isCircuitService && selectedCircuitSlugs.length > 0 && (
+                <div className="rounded-2xl border border-[#13302A]/15 bg-white/80 p-4 text-sm text-gray-700">
+                  {!startDate ? (
+                    <p className="text-xs text-gray-500">
+                      {tx.selectADepartureDate}
+                    </p>
+                  ) : durationLoading ? (
+                    <p className="mt-1 text-xs text-gray-500">
+                      {tx.loadingIndicativeDurations}
+                    </p>
+                  ) : durationLoadError ? (
+                    <p className="mt-1 text-xs text-amber-700">
+                      {tx.indicativeDurationsAreTemporarily}
+                    </p>
+                  ) : combinedRange ? (
+                    <div className="mt-2 space-y-1">
+                      <p className="text-xs text-gray-600">
+                        {detectedSeason && <SeasonMark season={detectedSeason} className="mr-1.5" />}
+                        {detectedSeason
+                          ? getSeasonLabel(detectedSeason, tx)
+                          : tx.allSeasonsAddYour}
+                        {detectedSeason && availableRoadConditions.length > 0 && (
+                          <>
+                            {' · '}
+                            {tx.roadConditions}
+                            {availableRoadConditions
+                              .map((cond) => getRoadConditionLabel(cond, tx))
+                              .join(', ')}
+                          </>
+                        )}
+                      </p>
+                      <p className="text-sm font-semibold text-[#13302A]">
+                        {combinedRange.minDays === combinedRange.maxDays
+                          ? `${combinedRange.minDays} ${tx.days}`
+                          : `${combinedRange.minDays} – ${combinedRange.maxDays} ${tx.days}`}
+                      </p>
+                      {circuitRanges.length > 1 && (
+                        <ul className="mt-1 space-y-0.5 text-xs text-gray-600">
+                          {circuitRanges.map((item) => (
+                            <li key={item.circuitSlug}>
+                              {item.circuitTitle} : {item.minDays === item.maxDays ? `${item.minDays} j` : `${item.minDays}–${item.maxDays} j`}
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  ) : (
+                    <p className="mt-1 text-xs text-gray-500">
+                      {tx.noIndicativeDurationIs}
+                    </p>
                   )}
                 </div>
-              ) : (
-                <p className="mt-1 text-xs text-gray-500">
-                  {tx.noIndicativeDurationIs}
-                </p>
               )}
-            </div>
-          )}
 
-          {/* Dates : uniquement pour une demande de devis. */}
-          {isQuote && (
-          <div className="grid gap-5 sm:grid-cols-2">
-            <div>
-              <label htmlFor="startDate" className={labelClass}>
-                {t('startDate')}
-              </label>
-              <input
-                id="startDate"
-                name="startDate"
-                type="date"
-                value={startDate}
-                onChange={(e) => setStartDate(e.target.value)}
-                className={inputClass}
-              />
-            </div>
+              {/* Dates plus longues que le programme : circuit complémentaire ou retour ajusté, au choix du client. */}
+              {isQuote && (
+                <ExtraDaysSuggestion
+                  locale={locale}
+                  days={tripDays}
+                  programme={combinedRange ? { min: combinedRange.minDays, max: combinedRange.maxDays } : null}
+                  startDate={startDate}
+                  season={detectedSeason ?? null}
+                  candidates={circuitOptions.filter((c) => c.slug !== 'sur-mesure' && !selectedCircuitSlugs.includes(c.slug)).map((c) => ({ slug: c.slug, title: c.title }))}
+                  onAddCircuitAction={(slug) => {
+                    if (!selectedCircuit) setSelectedCircuit(slug)
+                    else if (!extraCircuits.includes(slug)) toggleExtraCircuit(slug)
+                  }}
+                  onSetEndDateAction={setEndDate}
+                />
+              )}
 
-            <div>
-              <label htmlFor="endDate" className={labelClass}>
-                {t('endDate')}
-              </label>
-              <input
-                id="endDate"
-                name="endDate"
-                type="date"
-                value={endDate}
-                onChange={(e) => setEndDate(e.target.value)}
-                className={inputClass}
-              />
-            </div>
-          </div>
-          )}
+              {isQuote && serviceType === 'TRANSFERT' && (
+                <div className="grid gap-5 sm:grid-cols-2">
+                  <div>
+                    <label htmlFor="adults" className={labelClass}>
+                      {t('adults')}
+                    </label>
+                    <input
+                      id="adults"
+                      name="adults"
+                      type="number"
+                      min={1}
+                      max={99}
+                      defaultValue={2}
+                      className={inputClass}
+                    />
+                  </div>
 
-          {/* Dates plus longues que le programme : circuit complémentaire ou retour ajusté, au choix du client. */}
-          {isQuote && (
-            <ExtraDaysSuggestion
-              locale={locale}
-              days={tripDays}
-              programme={combinedRange ? { min: combinedRange.minDays, max: combinedRange.maxDays } : null}
-              startDate={startDate}
-              season={detectedSeason ?? null}
-              candidates={circuitOptions.filter((c) => c.slug !== 'sur-mesure' && !selectedCircuitSlugs.includes(c.slug)).map((c) => ({ slug: c.slug, title: c.title }))}
-              onAddCircuitAction={(slug) => {
-                if (!selectedCircuit) setSelectedCircuit(slug)
-                else if (!extraCircuits.includes(slug)) toggleExtraCircuit(slug)
-              }}
-              onSetEndDateAction={setEndDate}
-            />
-          )}
+                  <div>
+                    <label htmlFor="children" className={labelClass}>
+                      {t('children')}
+                    </label>
+                    <input
+                      id="children"
+                      name="children"
+                      type="number"
+                      min={0}
+                      max={99}
+                      defaultValue={0}
+                      className={inputClass}
+                    />
+                  </div>
+                </div>
+              )}
 
-          {isQuote && (
+              </FormStep>
+
+              <FormStep n={++step} title={tx.section_booking}>
+              <div className="grid gap-5 sm:grid-cols-2">
+                <div>
+                  <label htmlFor="firstName" className={labelClass}>
+                    {t('firstName')} *
+                  </label>
+                  <input
+                    id="firstName"
+                    name="firstName"
+                    type="text"
+                    required
+                    placeholder={t('firstNamePlaceholder')}
+                    className={inputClass}
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="lastName" className={labelClass}>
+                    {t('lastName')} *
+                  </label>
+                  <input
+                    id="lastName"
+                    name="lastName"
+                    type="text"
+                    required
+                    placeholder={t('lastNamePlaceholder')}
+                    className={inputClass}
+                  />
+                </div>
+              </div>
+
+              <div className="grid gap-5 sm:grid-cols-2">
+                <div>
+                  <label htmlFor="email" className={labelClass}>
+                    {t('email')} *
+                  </label>
+                  <input
+                    id="email"
+                    name="email"
+                    type="email"
+                    required
+                    placeholder={t('emailPlaceholder')}
+                    className={inputClass}
+                    onBlur={(e) => setEmailSuggestion(suggestEmail(e.currentTarget.value))}
+                    onChange={() => emailSuggestion && setEmailSuggestion(null)}
+                  />
+                  {emailSuggestion && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const input = document.getElementById('email') as HTMLInputElement | null
+                        if (input) input.value = emailSuggestion
+                        setEmailSuggestion(null)
+                      }}
+                      className="mt-1.5 text-left text-sm text-[#B4541E] underline underline-offset-2"
+                    >
+                      {fill(tx.emailSuggest, { email: emailSuggestion })}
+                    </button>
+                  )}
+                </div>
+
+                <div>
+                  <label htmlFor="phone" className={labelClass}>
+                    {t('phone')} *
+                  </label>
+                  <input
+                    id="phone"
+                    name="phone"
+                    type="tel"
+                    required
+                    placeholder={t('phonePlaceholder')}
+                    className={inputClass}
+                  />
+                </div>
+              </div>
+
+              <div className="grid gap-5 sm:grid-cols-2">
+                <div>
+                  <label htmlFor="country" className={labelClass}>
+                    {t('country')}
+                  </label>
+                  <input
+                    id="country"
+                    name="country"
+                    type="text"
+                    placeholder={t('countryPlaceholder')}
+                    className={inputClass}
+                  />
+                </div>
+
+              </div>
+              <div>
+                <label htmlFor="message" className={labelClass}>
+                  {t('message')}
+                </label>
+                <textarea
+                  id="message"
+                  name="message"
+                  key={promoNote || 'message'}
+                  defaultValue={promoNote}
+                  rows={4}
+                  placeholder={isQuote ? t('quoteMessagePlaceholder') : t('messagePlaceholder')}
+                  className={inputClass}
+                />
+              </div>
+
+              </FormStep>
+            </>
+          ) : (
+            <>
             <div className="grid gap-5 sm:grid-cols-2">
               <div>
-                <label htmlFor="adults" className={labelClass}>
-                  {t('adults')}
+                <label htmlFor="firstName" className={labelClass}>
+                  {t('firstName')} *
                 </label>
                 <input
-                  id="adults"
-                  name="adults"
-                  type="number"
-                  min={1}
-                  max={99}
-                  defaultValue={2}
+                  id="firstName"
+                  name="firstName"
+                  type="text"
+                  required
+                  placeholder={t('firstNamePlaceholder')}
                   className={inputClass}
                 />
               </div>
 
               <div>
-                <label htmlFor="children" className={labelClass}>
-                  {t('children')}
+                <label htmlFor="lastName" className={labelClass}>
+                  {t('lastName')} *
                 </label>
                 <input
-                  id="children"
-                  name="children"
-                  type="number"
-                  min={0}
-                  max={99}
-                  defaultValue={0}
+                  id="lastName"
+                  name="lastName"
+                  type="text"
+                  required
+                  placeholder={t('lastNamePlaceholder')}
                   className={inputClass}
                 />
               </div>
             </div>
+
+            <div className="grid gap-5 sm:grid-cols-2">
+              <div>
+                <label htmlFor="email" className={labelClass}>
+                  {t('email')} *
+                </label>
+                <input
+                  id="email"
+                  name="email"
+                  type="email"
+                  required
+                  placeholder={t('emailPlaceholder')}
+                  className={inputClass}
+                  onBlur={(e) => setEmailSuggestion(suggestEmail(e.currentTarget.value))}
+                  onChange={() => emailSuggestion && setEmailSuggestion(null)}
+                />
+                {emailSuggestion && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const input = document.getElementById('email') as HTMLInputElement | null
+                      if (input) input.value = emailSuggestion
+                      setEmailSuggestion(null)
+                    }}
+                    className="mt-1.5 text-left text-sm text-[#B4541E] underline underline-offset-2"
+                  >
+                    {fill(tx.emailSuggest, { email: emailSuggestion })}
+                  </button>
+                )}
+              </div>
+
+              <div>
+                <label htmlFor="phone" className={labelClass}>
+                  {t('phone')} *
+                </label>
+                <input
+                  id="phone"
+                  name="phone"
+                  type="tel"
+                  required
+                  placeholder={t('phonePlaceholder')}
+                  className={inputClass}
+                />
+              </div>
+            </div>
+
+            <div className="grid gap-5 sm:grid-cols-2">
+              <div>
+                <label htmlFor="country" className={labelClass}>
+                  {t('country')}
+                </label>
+                <input
+                  id="country"
+                  name="country"
+                  type="text"
+                  placeholder={t('countryPlaceholder')}
+                  className={inputClass}
+                />
+              </div>
+
+            </div>
+            <div>
+              <label htmlFor="message" className={labelClass}>
+                {t('message')}
+              </label>
+              <textarea
+                id="message"
+                name="message"
+                key={promoNote || 'message'}
+                defaultValue={promoNote}
+                rows={4}
+                placeholder={isQuote ? t('quoteMessagePlaceholder') : t('messagePlaceholder')}
+                className={inputClass}
+              />
+            </div>
+
+            </>
           )}
-
-          {isQuote && serviceType !== 'TRANSFERT' && (
-            <QuoteEstimatePanel
-              locale={locale}
-              days={tripDays}
-              minDays={tripDays || !isCircuitService ? null : combinedRange?.minDays ?? null}
-              maxDays={tripDays || !isCircuitService ? null : combinedRange?.maxDays ?? null}
-              programMinDays={isCircuitService ? combinedRange?.minDays ?? null : null}
-              vehicleCode={vehicleCode}
-              vehicleLabel={vehicleLabel}
-              vehicleCount={vehicleCount}
-              circuitSlug={isCircuitService ? selectedCircuit || null : null}
-              circuitSlugs={isCircuitService ? selectedCircuitSlugs : []}
-              circuitTitle={activeCircuitTitle || null}
-              regions={extraCircuits.length > 0 ? extraCircuits : null}
-              nosyBeOption={nosyBeOption}
-              startDate={startDate || null}
-              onNosyBeOptionChangeAction={setNosyBeOption}
-              onShippingApplicableChangeAction={setShippingApplicable}
-              onVehicleChangeAction={(code, label) => {
-                setVehicleCode(code)
-                setVehicleLabel(label)
-              }}
-              onVehicleCountChangeAction={setVehicleCount}
-              onEstimateChangeAction={setEstimate}
-            />
-          )}
-
-          {isQuote && serviceType !== 'TRANSFERT' && <TripPreferencesFields locale={locale} />}
-
-          <div>
-            <label htmlFor="message" className={labelClass}>
-              {t('message')}
-            </label>
-            <textarea
-              id="message"
-              name="message"
-              key={promoNote || 'message'}
-              defaultValue={promoNote}
-              rows={4}
-              placeholder={isQuote ? t('quoteMessagePlaceholder') : t('messagePlaceholder')}
-              className={inputClass}
-            />
-          </div>
 
           {error && (
             <div className="flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">

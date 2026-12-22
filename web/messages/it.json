@@ -568,7 +568,10 @@
     "days": "giorni",
     "noIndicativeDurationIs": "Nessuna durata indicativa è ancora configurata per questa selezione.",
     "requestedEscape": "Fuga richiesta",
-    "requestedOffer": "Offerta richiesta"
+    "requestedOffer": "Offerta richiesta",
+    "section_estimate": "Stima del viaggio",
+    "section_dates": "Le vostre date",
+    "section_booking": "Booking"
   },
   "clientUpload": {
     "title": "Inviateci un documento",
@@ -760,18 +763,16 @@
     "note": "In questa fase non è richiesto alcun pagamento. Io e il mio team vi invieremo poi il vostro preventivo personalizzato.",
     "step1_title": "Tipo di servizio",
     "step1_text": "Circuito (uno dei miei circuiti o una combinazione), Auto con autista (auto e autista-guida, nelle vostre date) o Transfer (aeroporto, hotel…). Per un transfer, indicate il luogo di partenza e la destinazione.",
-    "step2_title": "Circuito ed estensioni",
-    "step2_text": "Scegliete un circuito principale, poi aggiungete se volete una o più estensioni. La durata indicativa si mostra secondo la stagione. Non siete sicuri? Lasciate vuota la scelta e descrivete i vostri desideri nel messaggio.",
-    "step3_title": "Date",
-    "step3_text": "Indicate le date di partenza e di ritorno, anche approssimative. Se il vostro soggiorno è più lungo del circuito, vi propongo un circuito aggiuntivo o di modificare la data di ritorno: scegliete voi.",
-    "step4_title": "Viaggiatori e veicolo",
-    "step4_text": "Numero di adulti e bambini. La stima sceglie un veicolo adatto; potete sceglierne un altro.",
-    "step5_title": "Stima",
-    "step5_text": "Si mostra un prezzo indicativo: veicolo, autista-guida e carburante inclusi, con l’acconto richiesto alla prenotazione. Il prezzo definitivo è nel vostro preventivo personalizzato.",
-    "step6_title": "Messaggio",
-    "step6_text": "I vostri desideri, le vostre domande, il budget, un regime alimentare… tutto ciò che mi aiuta a preparare il vostro viaggio.",
-    "step7_title": "Invio",
-    "step7_text": "Prima dell’invio si mostra un riepilogo: controllatelo, poi confermate. Ricevete subito un riferimento e un’e-mail di conferma."
+    "step2_title": "Circuito principale desiderato",
+    "step2_text": "Scegliete un circuito principale, poi aggiungete se volete una o più estensioni. Non siete sicuri? Lasciate vuota la scelta e descrivete i vostri desideri nel messaggio.",
+    "step3_title": "Stima del viaggio",
+    "step3_text": "Numero di adulti e bambini, poi il veicolo: si mostra subito un prezzo indicativo (veicolo, autista-guida e carburante inclusi, con l’acconto richiesto alla prenotazione). I vostri interessi e il budget, facoltativi, mi aiutano ad adattare l’itinerario. Il prezzo definitivo è nel vostro preventivo personalizzato.",
+    "step4_title": "Stima indicativa della durata",
+    "step4_text": "Indicate le date di partenza e di ritorno, anche approssimative: la durata indicativa del circuito si mostra secondo la stagione e lo stato delle strade. Se il vostro soggiorno è più lungo del circuito, vi propongo un circuito aggiuntivo o di modificare la data di ritorno: scegliete voi.",
+    "step5_title": "Booking",
+    "step5_text": "I vostri dati (nome, cognome, e-mail e telefono obbligatori, paese di residenza) e il vostro messaggio: i vostri desideri, le vostre domande, un regime alimentare… tutto ciò che mi aiuta a preparare il vostro viaggio.",
+    "step6_title": "Invio",
+    "step6_text": "Prima dell’invio si mostra un riepilogo: controllatelo, poi confermate. Ricevete subito un riferimento e un’e-mail di conferma."
   },
   "festiveGreeting": {
     "christmas_malagasy": "Arahaba tratry ny Noely!",
