@@ -569,7 +569,6 @@
     "noIndicativeDurationIs": "Aucune durée indicative n’est encore configurée pour cette sélection.",
     "requestedEscape": "Escapade souhaitée",
     "requestedOffer": "Offre souhaitée",
-    "section_estimate": "Estimation de voyage",
     "section_dates": "Vos dates",
     "section_booking": "Booking",
     "extensionPlaceholder": "Choisissez une extension (facultatif)",
@@ -579,7 +578,11 @@
     "missing_vehicle": "choisir le véhicule souhaité",
     "missing_transfer": "indiquer le lieu de prise en charge et la destination",
     "missing_startDate": "indiquer la date de départ souhaitée",
-    "circuitStops": "Étapes du circuit"
+    "circuitStops": "Étapes du circuit",
+    "section_participants": "Nombre de participants",
+    "section_vehicle": "Véhicule souhaité",
+    "tripDaysLabel": "Nombre de jours",
+    "tripDaysHint": "calculé dès que vos deux dates sont indiquées"
   },
   "clientUpload": {
     "title": "Envoyer un document",
@@ -773,14 +776,16 @@
     "step1_text": "Circuit (un de mes circuits ou une combinaison), Location avec chauffeur (voiture et chauffeur-guide, à vos dates) ou Transfert (aéroport, hôtel…). Pour un transfert, indiquez le lieu de prise en charge et la destination.",
     "step2_title": "Circuit principal souhaité",
     "step2_text": "Choisissez un circuit principal, puis ajoutez si vous le souhaitez une ou plusieurs extensions. Vous hésitez ? Laissez le choix vide et décrivez vos envies dans le message.",
-    "step3_title": "Estimation de voyage",
-    "step3_text": "Nombre d’adultes et d’enfants, puis le véhicule : un prix indicatif s’affiche aussitôt (véhicule, chauffeur-guide et carburant compris, avec l’acompte demandé à la réservation). Vos centres d’intérêt et votre budget, facultatifs, m’aident à adapter l’itinéraire. Le prix définitif figure dans votre devis personnalisé.",
-    "step4_title": "Estimation indicative de durée",
-    "step4_text": "Indiquez vos dates de départ et de retour, même approximatives : la durée indicative du circuit s’affiche selon la saison et l’état des routes. Si votre séjour est plus long que le circuit, je vous propose un circuit complémentaire ou d’ajuster la date de retour : c’est vous qui choisissez.",
-    "step5_title": "Booking",
-    "step5_text": "Vos coordonnées (prénom, nom, e-mail et téléphone obligatoires, pays de résidence) et votre message : vos envies, vos questions, un régime alimentaire… tout ce qui m’aide à préparer votre voyage.",
-    "step6_title": "Envoi",
-    "step6_text": "Un récapitulatif s’affiche avant l’envoi : vérifiez, puis confirmez. Vous recevez aussitôt une référence et un e-mail de confirmation."
+    "step3_title": "Dates et nombre de jours",
+    "step3_text": "Indiquez vos dates de départ et de retour, même approximatives : le nombre de jours se calcule tout seul, et la durée indicative du circuit s’affiche selon la saison et l’état des routes. Si votre séjour est plus long que le circuit, je vous propose un circuit complémentaire ou d’ajuster la date de retour : c’est vous qui choisissez.",
+    "step4_title": "Nombre de participants",
+    "step4_text": "Nombre d’adultes et d’enfants.",
+    "step5_title": "Véhicule souhaité et montant estimé",
+    "step5_text": "Choisissez le véhicule et leur nombre : un montant estimé s’affiche aussitôt (véhicule, chauffeur-guide et carburant compris, avec l’acompte demandé à la réservation). Le prix définitif figure dans votre devis personnalisé.",
+    "step6_title": "Booking",
+    "step6_text": "Elle s’ouvre une fois le voyage décrit : vos coordonnées (prénom, nom, e-mail et téléphone obligatoires, pays de résidence), vos centres d’intérêt et votre budget (facultatifs), et votre message.",
+    "step7_title": "Envoi",
+    "step7_text": "Un récapitulatif s’affiche avant l’envoi : vérifiez, puis confirmez. Vous recevez aussitôt une référence et un e-mail de confirmation."
   },
   "festiveGreeting": {
     "christmas_malagasy": "Arahaba tratry ny Noely !",

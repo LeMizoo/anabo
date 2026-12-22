@@ -666,76 +666,8 @@ export function ContactForm({
                 </FormStep>
               )}
 
-              {serviceType !== 'TRANSFERT' && (
-                <FormStep n={++step} title={tx.section_estimate}>
-                {isQuote && (
-                  <div className="grid gap-5 sm:grid-cols-2">
-                    <div>
-                      <label htmlFor="adults" className={labelClass}>
-                        {t('adults')}
-                      </label>
-                      <input
-                        id="adults"
-                        name="adults"
-                        type="number"
-                        min={1}
-                        max={99}
-                        defaultValue={2}
-                        className={inputClass}
-                      />
-                    </div>
-
-                    <div>
-                      <label htmlFor="children" className={labelClass}>
-                        {t('children')}
-                      </label>
-                      <input
-                        id="children"
-                        name="children"
-                        type="number"
-                        min={0}
-                        max={99}
-                        defaultValue={0}
-                        className={inputClass}
-                      />
-                    </div>
-                  </div>
-                )}
-
-                {isQuote && (
-                  <QuoteEstimatePanel
-                    locale={locale}
-                    days={tripDays}
-                    minDays={tripDays || !isCircuitService ? null : combinedRange?.minDays ?? null}
-                    maxDays={tripDays || !isCircuitService ? null : combinedRange?.maxDays ?? null}
-                    programMinDays={isCircuitService ? combinedRange?.minDays ?? null : null}
-                    vehicleCode={vehicleCode}
-                    vehicleLabel={vehicleLabel}
-                    vehicleCount={vehicleCount}
-                    circuitSlug={isCircuitService ? selectedCircuit || null : null}
-                    circuitSlugs={isCircuitService ? selectedCircuitSlugs : []}
-                    circuitTitle={activeCircuitTitle || null}
-                    hideTitle
-                  onVehiclesLoadedAction={setVehiclesAvailable}
-                    regions={extraCircuits.length > 0 ? extraCircuits : null}
-                    nosyBeOption={nosyBeOption}
-                    startDate={startDate || null}
-                    onNosyBeOptionChangeAction={setNosyBeOption}
-                    onShippingApplicableChangeAction={setShippingApplicable}
-                    onVehicleChangeAction={(code, label) => {
-                      setVehicleCode(code)
-                      setVehicleLabel(label)
-                    }}
-                    onVehicleCountChangeAction={setVehicleCount}
-                    onEstimateChangeAction={setEstimate}
-                  />
-                )}
-
-                {isQuote && <TripPreferencesFields locale={locale} />}
-                </FormStep>
-              )}
-
-              <FormStep n={++step} title={isCircuitService ? durationEstimateTitle : tx.section_dates}>
+              {/* Ordre de la demande : type, circuit, dates (nombre de jours calculé), participants, véhicule et montant estimé, puis Booking */}
+              <FormStep n={++step} title={tx.section_dates}>
               {/* Dates : uniquement pour une demande de devis. */}
               {isQuote && (
               <div className="grid gap-5 sm:grid-cols-2">
@@ -769,10 +701,22 @@ export function ContactForm({
               </div>
               )}
 
+              {isQuote && (
+                <p className="flex items-center justify-between gap-3 rounded-xl border border-[#13302A]/10 bg-white px-4 py-3 text-sm">
+                  <span className="font-medium text-[#13302A]">{tx.tripDaysLabel}</span>
+                  {tripDays ? (
+                    <span className="font-semibold text-[#13302A]">{tripDays} {tx.days}</span>
+                  ) : (
+                    <span className="text-right text-xs text-gray-500">{tx.tripDaysHint}</span>
+                  )}
+                </p>
+              )}
+
               {isQuote && isCircuitService && selectedCircuitSlugs.length > 0 && (
                 <div className="rounded-2xl border border-[#13302A]/15 bg-white/80 p-4 text-sm text-gray-700">
+                  <p className="font-semibold text-[#13302A]">{durationEstimateTitle}</p>
                   {!startDate ? (
-                    <p className="text-xs text-gray-500">
+                    <p className="mt-1 text-xs text-gray-500">
                       {tx.selectADepartureDate}
                     </p>
                   ) : durationLoading ? (
@@ -840,7 +784,10 @@ export function ContactForm({
                 />
               )}
 
-              {isQuote && serviceType === 'TRANSFERT' && (
+              </FormStep>
+
+              <FormStep n={++step} title={tx.section_participants}>
+              {isQuote && (
                 <div className="grid gap-5 sm:grid-cols-2">
                   <div>
                     <label htmlFor="adults" className={labelClass}>
@@ -875,6 +822,40 @@ export function ContactForm({
               )}
 
               </FormStep>
+
+              {serviceType !== 'TRANSFERT' && (
+                <FormStep n={++step} title={tx.section_vehicle}>
+                {isQuote && (
+                  <QuoteEstimatePanel
+                    locale={locale}
+                    days={tripDays}
+                    minDays={tripDays || !isCircuitService ? null : combinedRange?.minDays ?? null}
+                    maxDays={tripDays || !isCircuitService ? null : combinedRange?.maxDays ?? null}
+                    programMinDays={isCircuitService ? combinedRange?.minDays ?? null : null}
+                    vehicleCode={vehicleCode}
+                    vehicleLabel={vehicleLabel}
+                    vehicleCount={vehicleCount}
+                    circuitSlug={isCircuitService ? selectedCircuit || null : null}
+                    circuitSlugs={isCircuitService ? selectedCircuitSlugs : []}
+                    circuitTitle={activeCircuitTitle || null}
+                    hideTitle
+                  onVehiclesLoadedAction={setVehiclesAvailable}
+                    regions={extraCircuits.length > 0 ? extraCircuits : null}
+                    nosyBeOption={nosyBeOption}
+                    startDate={startDate || null}
+                    onNosyBeOptionChangeAction={setNosyBeOption}
+                    onShippingApplicableChangeAction={setShippingApplicable}
+                    onVehicleChangeAction={(code, label) => {
+                      setVehicleCode(code)
+                      setVehicleLabel(label)
+                    }}
+                    onVehicleCountChangeAction={setVehicleCount}
+                    onEstimateChangeAction={setEstimate}
+                  />
+                )}
+
+                </FormStep>
+              )}
 
               <FormStep n={++step} title={tx.section_booking}>
                 {!bookingReady && (
@@ -979,6 +960,8 @@ export function ContactForm({
                   </div>
 
                 </div>
+                {serviceType !== 'TRANSFERT' && <TripPreferencesFields locale={locale} />}
+
                 <div>
                   <label htmlFor="message" className={labelClass}>
                     {t('message')}

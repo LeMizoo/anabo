@@ -569,7 +569,6 @@
     "noIndicativeDurationIs": "No indicative duration is configured yet for this selection.",
     "requestedEscape": "Requested short trip",
     "requestedOffer": "Requested offer",
-    "section_estimate": "Trip estimate",
     "section_dates": "Your dates",
     "section_booking": "Booking",
     "extensionPlaceholder": "Choose an extension (optional)",
@@ -579,7 +578,11 @@
     "missing_vehicle": "choose the preferred vehicle",
     "missing_transfer": "enter the pick-up place and the destination",
     "missing_startDate": "enter the preferred departure date",
-    "circuitStops": "Tour stops"
+    "circuitStops": "Tour stops",
+    "section_participants": "Number of participants",
+    "section_vehicle": "Preferred vehicle",
+    "tripDaysLabel": "Number of days",
+    "tripDaysHint": "worked out as soon as both dates are entered"
   },
   "clientUpload": {
     "title": "Send a document",
@@ -773,14 +776,16 @@
     "step1_text": "Tour (one of my tours or a combination), Car with driver (car and driver-guide, on your dates) or Transfer (airport, hotel…). For a transfer, enter the pick-up place and the destination.",
     "step2_title": "Preferred main tour",
     "step2_text": "Choose a main tour, then add one or more extensions if you wish. Not sure yet? Leave it empty and describe your wishes in the message.",
-    "step3_title": "Trip estimate",
-    "step3_text": "Number of adults and children, then the vehicle: an indicative price is shown straight away (vehicle, driver-guide and fuel included, with the deposit requested at booking). Your interests and budget, both optional, help me adapt the itinerary. The final price is in your personalised quote.",
-    "step4_title": "Indicative duration estimate",
-    "step4_text": "Enter your departure and return dates, even approximate ones: the indicative duration of the tour is shown according to the season and road conditions. If your stay is longer than the tour, I suggest an additional tour or adjusting your return date: the choice is yours.",
-    "step5_title": "Booking",
-    "step5_text": "Your details (first name, last name, e-mail and phone required, country of residence) and your message: your wishes, questions, dietary needs… anything that helps me prepare your trip.",
-    "step6_title": "Sending",
-    "step6_text": "A summary is shown before sending: check it, then confirm. You immediately receive a reference and a confirmation e-mail."
+    "step3_title": "Dates and number of days",
+    "step3_text": "Enter your departure and return dates, even approximate ones: the number of days is worked out for you, and the indicative tour duration is shown according to the season and road conditions. If your stay is longer than the tour, I suggest an additional tour or adjusting your return date: the choice is yours.",
+    "step4_title": "Number of participants",
+    "step4_text": "Number of adults and children.",
+    "step5_title": "Preferred vehicle and estimated amount",
+    "step5_text": "Choose the vehicle and how many: an estimated amount is shown straight away (vehicle, driver-guide and fuel included, with the deposit requested at booking). The final price is in your personalised quote.",
+    "step6_title": "Booking",
+    "step6_text": "It opens once your trip is described: your details (first name, last name, e-mail and phone required, country of residence), your interests and budget (optional), and your message.",
+    "step7_title": "Sending",
+    "step7_text": "A summary is shown before sending: check it, then confirm. You immediately receive a reference and a confirmation e-mail."
   },
   "festiveGreeting": {
     "christmas_malagasy": "Arahaba tratry ny Noely!",
