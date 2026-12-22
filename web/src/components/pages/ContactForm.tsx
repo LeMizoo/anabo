@@ -6,7 +6,8 @@ import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useTranslations } from 'next-intl'
-import { AlertCircle, CheckCircle2, FileText, Info, Loader2, Mail, Send, X } from 'lucide-react'
+import { AlertCircle, CheckCircle2, FileText, Info, Loader2, Mail, MapPinned, Send, X } from 'lucide-react'
+import { getTourRouteStops } from '@/lib/tour-routes'
 import type { ContactFormBlock } from '@/lib/types'
 import { getPublicCircuitDurations } from '@/lib/circuit-duration-actions'
 import { brandTextColor, titleCase, titleSizeClass, headingFont } from '@/lib/typography'
@@ -28,6 +29,7 @@ import { fill, type Copy } from '@/lib/copy'
 type Circuit = {
   slug: string
   title: string
+  routeStops?: string[] | null
 }
 
 type RoadCondition = 'GOOD' | 'MEDIUM' | 'DIFFICULT'
@@ -60,6 +62,23 @@ const inputClass =
   'w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-800 transition focus:border-[#13302A] focus:outline-none focus:ring-2 focus:ring-[#13302A]/15'
 
 const labelClass = 'mb-1.5 block text-sm font-medium text-[#13302A]'
+
+/** Étapes du circuit choisi (Antananarivo, Antsirabe…), sous sa liste déroulante. */
+function CircuitStops({ stops, label }: { stops?: string[]; label: string }) {
+  if (!stops || stops.length < 2) return null
+  return (
+    <div className="mt-2.5 flex items-start gap-2">
+      <MapPinned className="mt-1 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
+      <ol className="flex flex-wrap gap-1.5" aria-label={label}>
+        {stops.map((stop, index) => (
+          <li key={`${stop}-${index}`} className="rounded-full border border-slate-200 bg-white px-2.5 py-1 text-xs text-slate-700">
+            {stop.replace(/, Madagascar$/, '')}
+          </li>
+        ))}
+      </ol>
+    </div>
+  )
+}
 
 /** Rubrique numérotée de la demande de devis, mise en avant. */
 function FormStep({ n, title, children }: { n: number; title: string; children: ReactNode }) {
@@ -165,6 +184,10 @@ export function ContactForm({
   const isCircuitService = serviceType === 'CIRCUIT'
   const [endDate, setEndDate] = useState('')
   const [vehicleCode, setVehicleCode] = useState('')
+  // null tant que la liste des véhicules n'est pas chargée
+  const [vehiclesAvailable, setVehiclesAvailable] = useState<number | null>(null)
+  const [pickupPlace, setPickupPlace] = useState('')
+  const [dropoffPlace, setDropoffPlace] = useState('')
   const [vehicleLabel, setVehicleLabel] = useState('')
   const [vehicleCount, setVehicleCount] = useState(1)
   const [estimate, setEstimate] = useState<QuoteEstimate | null>(null)
@@ -346,6 +369,21 @@ export function ContactForm({
 
   // Numéro des rubriques de la demande de devis (celles qui ne s'affichent pas ne comptent pas)
   let step = 0
+  const stopsOf = (slug: string) => {
+    const circuit = circuits.find((c) => c.slug === slug)
+    return getTourRouteStops({ slug, pageType: 'circuit', routeStops: circuit?.routeStops })
+  }
+
+  // Rubrique « Booking » masquée tant que le voyage n'est pas décrit (rubriques 1 à 4) : ce qu'il reste à remplir.
+  const missingSteps = !isQuote
+    ? []
+    : [
+        ...(isCircuitService && circuitOptions.length > 0 && !selectedCircuit ? [tx.missing_circuit] : []),
+        ...(serviceType === 'TRANSFERT' && (!pickupPlace.trim() || !dropoffPlace.trim()) ? [tx.missing_transfer] : []),
+        ...(serviceType !== 'TRANSFERT' && !vehicleCode && vehiclesAvailable !== 0 ? [tx.missing_vehicle] : []),
+        ...(!startDate ? [tx.missing_startDate] : []),
+      ]
+  const bookingReady = missingSteps.length === 0
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -513,11 +551,11 @@ export function ContactForm({
                 <div className="grid gap-5 sm:grid-cols-2">
                   <div>
                     <label htmlFor="pickupPlace" className={labelClass}>{tx.service_pickup}</label>
-                    <input id="pickupPlace" name="pickupPlace" type="text" maxLength={191} placeholder={tx.service_pickupPlaceholder} className={inputClass} />
+                    <input id="pickupPlace" name="pickupPlace" type="text" maxLength={191} value={pickupPlace} onChange={(e) => setPickupPlace(e.target.value)} placeholder={tx.service_pickupPlaceholder} className={inputClass} />
                   </div>
                   <div>
                     <label htmlFor="dropoffPlace" className={labelClass}>{tx.service_dropoff}</label>
-                    <input id="dropoffPlace" name="dropoffPlace" type="text" maxLength={191} placeholder={tx.service_dropoffPlaceholder} className={inputClass} />
+                    <input id="dropoffPlace" name="dropoffPlace" type="text" maxLength={191} value={dropoffPlace} onChange={(e) => setDropoffPlace(e.target.value)} placeholder={tx.service_dropoffPlaceholder} className={inputClass} />
                   </div>
                   <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900 sm:col-span-2">{tx.service_transferNote}</p>
                 </div>
@@ -525,71 +563,106 @@ export function ContactForm({
 
               </FormStep>
 
+              {/* Enchaînement de plusieurs circuits : fin en région, retour à vide, relais possible (même texte que Sur mesure), lu avant de choisir */}
+              {isCircuitService && circuitOptions.length > 1 && (
+                <div className={`flex gap-3 rounded-2xl border p-4 text-left text-sm text-gray-700 ${extraCircuits.length > 0 ? 'border-accent/40 bg-accent/5' : 'border-[#13302A]/15 bg-white/70'}`}>
+                  <Info className="mt-0.5 h-5 w-5 shrink-0 text-accent" aria-hidden="true" />
+                  <p>
+                    <strong className="block text-[#13302A]">{te('combineInfoTitle')}</strong>
+                    {te('combineInfo')}
+                  </p>
+                </div>
+              )}
+
               {isCircuitService && circuitOptions.length > 0 && (
                 <FormStep n={++step} title={t('circuit')}>
-                  {(
+                  <div>
+                    <label htmlFor="circuitSlug" className="sr-only">
+                      {t('circuit')}
+                    </label>
+                    <select
+                      id="circuitSlug"
+                      name="circuitSlug"
+                      value={selectedCircuit}
+                      onChange={(e) => {
+                        const next = e.target.value
+                        setSelectedCircuit(next)
+                        // Plus de circuit principal : les extensions disparaissent avec lui.
+                        setExtraCircuits(prev => (next ? prev.filter(s => s !== next) : []))
+                      }}
+                      className={inputClass}
+                    >
+                      <option value="">{t('circuitPlaceholder')}</option>
+                      {circuitOptions.map((c) => (
+                        <option key={c.slug} value={c.slug}>
+                          {c.title}
+                        </option>
+                      ))}
+                    </select>
+                    {selectedCircuit && <CircuitStops stops={stopsOf(selectedCircuit)} label={tx.circuitStops} />}
+                  </div>
+
+                  {/* Extensions : seulement une fois le circuit principal choisi ; une liste déroulante par extension,
+                      comme le circuit principal ; la dernière, vide, en ajoute une autre. */}
+                  {selectedCircuit && circuitOptions.length > 1 && (
                     <div>
-                      <label htmlFor="circuitSlug" className="sr-only">
-                        {t('circuit')}
-                      </label>
-                      <select
-                        id="circuitSlug"
-                        name="circuitSlug"
-                        value={selectedCircuit}
-                        onChange={(e) => {
-                          const next = e.target.value
-                          setSelectedCircuit(next)
-                          setExtraCircuits(prev => prev.filter(s => s !== next))
-                        }}
-                        className={inputClass}
-                      >
-                        <option value="">{t('circuitPlaceholder')}</option>
-                        {circuitOptions.map((c) => (
-                          <option key={c.slug} value={c.slug}>
-                            {c.title}
-                          </option>
+                      <p className={labelClass}>{t('extraCircuits')}</p>
+                      <div className="space-y-2">
+                        {extraCircuits.map((slug, index) => (
+                          <div key={slug}>
+                          <div className="flex items-center gap-2">
+                            <select
+                              value={slug}
+                              aria-label={`${t('extraCircuits')} ${index + 1}`}
+                              onChange={(e) => {
+                                const next = e.target.value
+                                setExtraCircuits(prev => prev.map((s, i) => (i === index ? next : s)))
+                              }}
+                              className={`${inputClass} min-w-0 flex-1`}
+                            >
+                              {circuitOptions
+                                .filter((c) => c.slug !== selectedCircuit && (c.slug === slug || !extraCircuits.includes(c.slug)))
+                                .map((c) => (
+                                  <option key={c.slug} value={c.slug}>
+                                    {c.title}
+                                  </option>
+                                ))}
+                            </select>
+                            <button
+                              type="button"
+                              onClick={() => toggleExtraCircuit(slug)}
+                              aria-label={tx.removeExtension}
+                              title={tx.removeExtension}
+                              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-500 transition hover:border-red-300 hover:text-red-600"
+                            >
+                              <X className="h-4 w-4" aria-hidden="true" />
+                            </button>
+                          </div>
+                          <CircuitStops stops={stopsOf(slug)} label={tx.circuitStops} />
+                          </div>
                         ))}
-                      </select>
+                        {circuitOptions.some((c) => c.slug !== selectedCircuit && !extraCircuits.includes(c.slug)) && (
+                          <select
+                            value=""
+                            aria-label={t('extraCircuits')}
+                            onChange={(e) => {
+                              if (e.target.value) toggleExtraCircuit(e.target.value)
+                            }}
+                            className={inputClass}
+                          >
+                            <option value="">{tx.extensionPlaceholder}</option>
+                            {circuitOptions
+                              .filter((c) => c.slug !== selectedCircuit && !extraCircuits.includes(c.slug))
+                              .map((c) => (
+                                <option key={c.slug} value={c.slug}>
+                                  {c.title}
+                                </option>
+                              ))}
+                          </select>
+                        )}
+                      </div>
                     </div>
                   )}
-                {isQuote && isCircuitService && circuitOptions.length > 1 && (
-                  <div className="rounded-2xl border border-gray-200 bg-white/70 p-3 sm:p-4">
-                    <p className="mb-2.5 text-sm font-medium text-[#13302A]">
-                      {t('extraCircuits')}
-                    </p>
-                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                      {circuitOptions.map((c) => {
-                        if (c.slug === selectedCircuit) return null
-                        const checked = extraCircuits.includes(c.slug)
-                        return (
-                          <label
-                            key={c.slug}
-                            className="flex min-w-0 cursor-pointer items-center gap-2.5 rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm text-gray-700 transition hover:border-[#13302A]/40"
-                          >
-                            <input
-                              type="checkbox"
-                              name="extraCircuits"
-                              value={c.slug}
-                              checked={checked}
-                              onChange={() => toggleExtraCircuit(c.slug)}
-                              className="h-4 w-4 rounded border-gray-300 text-[#13302A] focus:ring-[#13302A]"
-                            />
-                            <span className="truncate">{c.title}</span>
-                          </label>
-                        )
-                      })}
-                    </div>
-                    {/* Enchaînement de plusieurs circuits : fin en région, retour à vide, relais possible (même texte que Sur mesure) */}
-                    <div className={`mt-3 flex gap-3 rounded-xl border p-3.5 text-sm text-gray-700 ${extraCircuits.length > 0 ? 'border-accent/40 bg-accent/5' : 'border-[#13302A]/15 bg-white'}`}>
-                      <Info className="mt-0.5 h-5 w-5 shrink-0 text-accent" aria-hidden="true" />
-                      <p>
-                        <strong className="block text-[#13302A]">{te('combineInfoTitle')}</strong>
-                        {te('combineInfo')}
-                      </p>
-                    </div>
-                  </div>
-                )}
-
                 </FormStep>
               )}
 
@@ -643,6 +716,7 @@ export function ContactForm({
                     circuitSlugs={isCircuitService ? selectedCircuitSlugs : []}
                     circuitTitle={activeCircuitTitle || null}
                     hideTitle
+                  onVehiclesLoadedAction={setVehiclesAvailable}
                     regions={extraCircuits.length > 0 ? extraCircuits : null}
                     nosyBeOption={nosyBeOption}
                     startDate={startDate || null}
@@ -803,111 +877,124 @@ export function ContactForm({
               </FormStep>
 
               <FormStep n={++step} title={tx.section_booking}>
-              <div className="grid gap-5 sm:grid-cols-2">
+                {!bookingReady && (
+                  <div className="rounded-xl border border-dashed border-[#13302A]/25 bg-white/60 p-4 text-sm text-gray-600">
+                    <p className="font-medium text-[#13302A]">{tx.bookingLocked}</p>
+                    <ul className="mt-2 list-disc space-y-1 pl-5">
+                      {missingSteps.map((item) => (
+                        <li key={item}>{item}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+                {/* Masqué, pas retiré : ce qui a déjà été saisi reste en place. */}
+                <div hidden={!bookingReady} className="space-y-5">
+                <div className="grid gap-5 sm:grid-cols-2">
+                  <div>
+                    <label htmlFor="firstName" className={labelClass}>
+                      {t('firstName')} *
+                    </label>
+                    <input
+                      id="firstName"
+                      name="firstName"
+                      type="text"
+                      required
+                      placeholder={t('firstNamePlaceholder')}
+                      className={inputClass}
+                    />
+                  </div>
+
+                  <div>
+                    <label htmlFor="lastName" className={labelClass}>
+                      {t('lastName')} *
+                    </label>
+                    <input
+                      id="lastName"
+                      name="lastName"
+                      type="text"
+                      required
+                      placeholder={t('lastNamePlaceholder')}
+                      className={inputClass}
+                    />
+                  </div>
+                </div>
+
+                <div className="grid gap-5 sm:grid-cols-2">
+                  <div>
+                    <label htmlFor="email" className={labelClass}>
+                      {t('email')} *
+                    </label>
+                    <input
+                      id="email"
+                      name="email"
+                      type="email"
+                      required
+                      placeholder={t('emailPlaceholder')}
+                      className={inputClass}
+                      onBlur={(e) => setEmailSuggestion(suggestEmail(e.currentTarget.value))}
+                      onChange={() => emailSuggestion && setEmailSuggestion(null)}
+                    />
+                    {emailSuggestion && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const input = document.getElementById('email') as HTMLInputElement | null
+                          if (input) input.value = emailSuggestion
+                          setEmailSuggestion(null)
+                        }}
+                        className="mt-1.5 text-left text-sm text-[#B4541E] underline underline-offset-2"
+                      >
+                        {fill(tx.emailSuggest, { email: emailSuggestion })}
+                      </button>
+                    )}
+                  </div>
+
+                  <div>
+                    <label htmlFor="phone" className={labelClass}>
+                      {t('phone')} *
+                    </label>
+                    <input
+                      id="phone"
+                      name="phone"
+                      type="tel"
+                      required
+                      placeholder={t('phonePlaceholder')}
+                      className={inputClass}
+                    />
+                  </div>
+                </div>
+
+                <div className="grid gap-5 sm:grid-cols-2">
+                  <div>
+                    <label htmlFor="country" className={labelClass}>
+                      {t('country')}
+                    </label>
+                    <input
+                      id="country"
+                      name="country"
+                      type="text"
+                      placeholder={t('countryPlaceholder')}
+                      className={inputClass}
+                    />
+                  </div>
+
+                </div>
                 <div>
-                  <label htmlFor="firstName" className={labelClass}>
-                    {t('firstName')} *
+                  <label htmlFor="message" className={labelClass}>
+                    {t('message')}
                   </label>
-                  <input
-                    id="firstName"
-                    name="firstName"
-                    type="text"
-                    required
-                    placeholder={t('firstNamePlaceholder')}
+                  <textarea
+                    id="message"
+                    name="message"
+                    key={promoNote || 'message'}
+                    defaultValue={promoNote}
+                    rows={4}
+                    placeholder={isQuote ? t('quoteMessagePlaceholder') : t('messagePlaceholder')}
                     className={inputClass}
                   />
                 </div>
 
-                <div>
-                  <label htmlFor="lastName" className={labelClass}>
-                    {t('lastName')} *
-                  </label>
-                  <input
-                    id="lastName"
-                    name="lastName"
-                    type="text"
-                    required
-                    placeholder={t('lastNamePlaceholder')}
-                    className={inputClass}
-                  />
                 </div>
-              </div>
-
-              <div className="grid gap-5 sm:grid-cols-2">
-                <div>
-                  <label htmlFor="email" className={labelClass}>
-                    {t('email')} *
-                  </label>
-                  <input
-                    id="email"
-                    name="email"
-                    type="email"
-                    required
-                    placeholder={t('emailPlaceholder')}
-                    className={inputClass}
-                    onBlur={(e) => setEmailSuggestion(suggestEmail(e.currentTarget.value))}
-                    onChange={() => emailSuggestion && setEmailSuggestion(null)}
-                  />
-                  {emailSuggestion && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const input = document.getElementById('email') as HTMLInputElement | null
-                        if (input) input.value = emailSuggestion
-                        setEmailSuggestion(null)
-                      }}
-                      className="mt-1.5 text-left text-sm text-[#B4541E] underline underline-offset-2"
-                    >
-                      {fill(tx.emailSuggest, { email: emailSuggestion })}
-                    </button>
-                  )}
-                </div>
-
-                <div>
-                  <label htmlFor="phone" className={labelClass}>
-                    {t('phone')} *
-                  </label>
-                  <input
-                    id="phone"
-                    name="phone"
-                    type="tel"
-                    required
-                    placeholder={t('phonePlaceholder')}
-                    className={inputClass}
-                  />
-                </div>
-              </div>
-
-              <div className="grid gap-5 sm:grid-cols-2">
-                <div>
-                  <label htmlFor="country" className={labelClass}>
-                    {t('country')}
-                  </label>
-                  <input
-                    id="country"
-                    name="country"
-                    type="text"
-                    placeholder={t('countryPlaceholder')}
-                    className={inputClass}
-                  />
-                </div>
-
-              </div>
-              <div>
-                <label htmlFor="message" className={labelClass}>
-                  {t('message')}
-                </label>
-                <textarea
-                  id="message"
-                  name="message"
-                  key={promoNote || 'message'}
-                  defaultValue={promoNote}
-                  rows={4}
-                  placeholder={isQuote ? t('quoteMessagePlaceholder') : t('messagePlaceholder')}
-                  className={inputClass}
-                />
-              </div>
-
               </FormStep>
             </>
           ) : (
@@ -1030,7 +1117,7 @@ export function ContactForm({
           <button
             type="submit"
             disabled={sending}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#13302A] px-8 py-3.5 font-semibold text-white shadow-md transition hover:-translate-y-0.5 hover:bg-[#1E4A3F] disabled:opacity-60 sm:w-auto"
+            className={`${isQuote && !bookingReady ? 'hidden' : 'inline-flex'} w-full items-center justify-center gap-2 rounded-full bg-[#13302A] px-8 py-3.5 font-semibold text-white shadow-md transition hover:-translate-y-0.5 hover:bg-[#1E4A3F] disabled:opacity-60 sm:w-auto`}
           >
             {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" aria-hidden="true" />}
             {sending

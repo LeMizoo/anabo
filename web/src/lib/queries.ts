@@ -449,6 +449,8 @@ export const circuitsQuery = `
     "slug": slug.current,
     title,
     totalDistanceKm,
+    // Étapes saisies dans Sanity (sinon parcours connu du site, voir lib/tour-routes.ts)
+    routeStops,
     stopDays[] {
       place,
       days

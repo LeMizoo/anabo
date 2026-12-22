@@ -571,7 +571,15 @@
     "requestedOffer": "Offre souhaitée",
     "section_estimate": "Estimation de voyage",
     "section_dates": "Vos dates",
-    "section_booking": "Booking"
+    "section_booking": "Booking",
+    "extensionPlaceholder": "Choisissez une extension (facultatif)",
+    "removeExtension": "Retirer cette extension",
+    "bookingLocked": "Vos coordonnées s’affichent dès que les étapes précédentes sont remplies. Il reste à :",
+    "missing_circuit": "choisir le circuit principal",
+    "missing_vehicle": "choisir le véhicule souhaité",
+    "missing_transfer": "indiquer le lieu de prise en charge et la destination",
+    "missing_startDate": "indiquer la date de départ souhaitée",
+    "circuitStops": "Étapes du circuit"
   },
   "clientUpload": {
     "title": "Envoyer un document",

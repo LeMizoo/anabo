@@ -599,4 +599,6 @@ export interface Circuit {
   }[]
   /** Photos du circuit (galerie, sinon image du hero) */
   slides?: { url: string; alt: string }[] | { url: string; alt: string } | null
+  /** Étapes du parcours saisies dans Sanity */
+  routeStops?: string[] | null
 }

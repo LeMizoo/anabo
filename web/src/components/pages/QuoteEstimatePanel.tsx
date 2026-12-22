@@ -60,6 +60,8 @@ type Props = {
   circuitTitle?: string | null
   /** Titre déjà affiché par la rubrique qui contient le panneau (fenêtre « Demande de devis »). */
   hideTitle?: boolean
+  /** Nombre de véhicules proposés (0 si la liste est indisponible) : la demande de devis n'exige alors pas de véhicule. */
+  onVehiclesLoadedAction?: (count: number) => void
   regions?: string[] | null
   nosyBeOption?: NosyBeOption
   /** Date de départ (AAAA-MM-JJ) : éligibilité au tarif spécial */
@@ -114,6 +116,7 @@ export function QuoteEstimatePanel({
   circuitSlugs = null,
   circuitTitle = null,
   hideTitle = false,
+  onVehiclesLoadedAction,
   regions = null,
   nosyBeOption = NOSY_BE_DEFAULT_OPTION,
   startDate = null,
@@ -141,9 +144,15 @@ export function QuoteEstimatePanel({
 
   useEffect(() => {
     let active = true
-    void listPublicVehiclesAction().then((list) => {
-      if (active) setVehicles(list)
-    })
+    void listPublicVehiclesAction()
+      .then((list) => {
+        if (!active) return
+        setVehicles(list)
+        onVehiclesLoadedAction?.(list.length)
+      })
+      .catch(() => {
+        if (active) onVehiclesLoadedAction?.(0)
+      })
     void getPublicDepositInfoAction().then((info) => {
       if (active) setDepositInfo(info)
     })
@@ -153,6 +162,8 @@ export function QuoteEstimatePanel({
     return () => {
       active = false
     }
+    // Chargement unique à l'ouverture : la fonction de rappel du parent n'a pas à le relancer.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   useEffect(() => {

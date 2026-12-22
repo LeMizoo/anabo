@@ -571,7 +571,15 @@
     "requestedOffer": "Requested offer",
     "section_estimate": "Trip estimate",
     "section_dates": "Your dates",
-    "section_booking": "Booking"
+    "section_booking": "Booking",
+    "extensionPlaceholder": "Choose an extension (optional)",
+    "removeExtension": "Remove this extension",
+    "bookingLocked": "Your details appear as soon as the previous steps are filled in. Still to do:",
+    "missing_circuit": "choose the main tour",
+    "missing_vehicle": "choose the preferred vehicle",
+    "missing_transfer": "enter the pick-up place and the destination",
+    "missing_startDate": "enter the preferred departure date",
+    "circuitStops": "Tour stops"
   },
   "clientUpload": {
     "title": "Send a document",

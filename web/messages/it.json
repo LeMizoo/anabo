@@ -171,8 +171,8 @@
     "close": "Chiudi",
     "circuit": "Tour principale desiderato",
     "circuitDefault": "Su misura / Non lo so ancora",
-    "circuitExtras": "Desideri aggiungere un'estensione?",
-    "extraCircuits": "Desideri aggiungere un'estensione?",
+    "circuitExtras": "Desiderate aggiungere un’estensione?",
+    "extraCircuits": "Desiderate aggiungere un’estensione?",
     "totalDuration": "Durata totale del viaggio: {days} giorni",
     "durationEstimateTitle": "Durata indicativa del viaggio",
     "durationLoading": "Calcolo delle durate indicative in corso...",
@@ -571,7 +571,15 @@
     "requestedOffer": "Offerta richiesta",
     "section_estimate": "Stima del viaggio",
     "section_dates": "Le vostre date",
-    "section_booking": "Booking"
+    "section_booking": "Booking",
+    "extensionPlaceholder": "Scegliete un’estensione (facoltativo)",
+    "removeExtension": "Togliete questa estensione",
+    "bookingLocked": "I vostri dati compaiono non appena i passaggi precedenti sono compilati. Resta da:",
+    "missing_circuit": "scegliere il circuito principale",
+    "missing_vehicle": "scegliere il veicolo preferito",
+    "missing_transfer": "indicare il luogo di partenza e la destinazione",
+    "missing_startDate": "indicare la data di partenza desiderata",
+    "circuitStops": "Tappe del circuito"
   },
   "clientUpload": {
     "title": "Inviateci un documento",
