@@ -519,7 +519,8 @@
     "label": "Book my trip",
     "short": "Book",
     "priceFrom": "From",
-    "priceTitle": "Estimated price from {amount}: I then adjust it to your trip."
+    "priceTitle": "Estimated price from {amount}: I then adjust it to your trip.",
+    "priceEstimate": "Estimate"
   },
   "publicNewsUi": {
     "heading": "Salama, here is Vonjy!",
@@ -592,7 +593,8 @@
     "section_vehicle": "Preferred vehicle",
     "tripDaysLabel": "Number of days",
     "tripDaysHint": "worked out as soon as both dates are entered",
-    "section_amount": "Estimated amount"
+    "section_amount": "Estimated amount",
+    "endDateAuto": "Worked out from the tour length: you can change it."
   },
   "clientUpload": {
     "title": "Send a document",

@@ -13,6 +13,7 @@ import type { SanityImage } from '@/lib/types'
 import { QuoteRow } from '@/components/ui/QuoteRow'
 import { getCopy } from '@/lib/copy-server'
 import { copyFns, fill } from '@/lib/copy'
+import { BOOK_PATH } from '@/lib/book-label'
 
 type CircuitData = {
   title: string
@@ -118,8 +119,8 @@ export async function CircuitOfYearSection({ locale }: { locale: Locale }) {
           )}
           {/* Règle d'or : Appelez-moi et Écrivez-moi juste avant « Demander un devis », sur une seule ligne */}
           <div className="mt-8 flex flex-col items-stretch gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-            <QuoteRow locale={locale} tone="light" price={fromPrice ? { total: fromPrice.total, currency: fromPrice.currency } : undefined}>
-              <Link href={quoteHref} className="btn-accent min-w-0 flex-1 sm:flex-initial">{texts.ctaLabel || t.cta}</Link>
+            <QuoteRow locale={locale} tone="light" price={fromPrice ? { total: fromPrice.total, currency: fromPrice.currency } : undefined} priceHref={quoteHref}>
+              <Link href={`/${locale}${BOOK_PATH}`} className="btn-accent min-w-0 flex-1 sm:flex-initial">{texts.ctaLabel || t.cta}</Link>
             </QuoteRow>
             <Link href={`/${locale}/${slug}`} className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-white/30 px-6 py-3 text-sm font-semibold text-white transition hover:bg-white hover:text-ink sm:w-auto">{t.see}</Link>
           </div>

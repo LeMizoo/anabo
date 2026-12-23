@@ -11,6 +11,7 @@ import { circuitParks } from '@/lib/mnp-parks'
 import { getCatalog } from '@/lib/content'
 import { getCopy } from '@/lib/copy-server'
 import { copyFns, copyList, fill } from '@/lib/copy'
+import { BOOK_PATH } from '@/lib/book-label'
 
 /*
  * Fiche claire d'un circuit : prix « à partir de », ce qui est inclus et ce qui ne l'est pas,
@@ -57,8 +58,8 @@ export async function CircuitEssentials({ slug, locale, reviewsAnchor }: { slug:
             ) : (
               <p className="mt-2 text-sm leading-6 text-ink/75">{t.onRequest}</p>
             )}
-            <QuoteRow locale={locale} className="mt-5" price={price ? { total: price.total, currency: price.currency } : undefined}>
-              <Link href={quoteHref} className="btn-accent min-w-0 flex-1 sm:flex-initial">
+            <QuoteRow locale={locale} className="mt-5" price={price ? { total: price.total, currency: price.currency } : undefined} priceHref={quoteHref}>
+              <Link href={`/${locale}${BOOK_PATH}`} className="btn-accent min-w-0 flex-1 sm:flex-initial">
                 {t.cta}
               </Link>
             </QuoteRow>

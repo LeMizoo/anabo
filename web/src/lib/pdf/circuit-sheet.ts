@@ -154,7 +154,7 @@ export async function buildCircuitSheetPdf(slug: string, locale: string): Promis
   w.text(t.bookText, { size: 10 })
   w.gap(4)
   w.rows([
-    [t.quote, `${SITE_URL}/${lang}/contact?circuit=${encodeURIComponent(slug)}`.replace(/^https?:\/\//, '')],
+    [t.quote, `${SITE_URL}/${lang}/sur-mesure`.replace(/^https?:\/\//, '')],
     [t.vonjy, `${OFFICIAL_CONTACT.driverGuidePhone} · ${OFFICIAL_CONTACT.driverGuideEmail}`],
     [t.platform, `WhatsApp ${OFFICIAL_CONTACT.whatsapp} · ${OFFICIAL_CONTACT.companyEmail}`],
     [t.more, pageUrl.replace(/^https?:\/\//, '')],

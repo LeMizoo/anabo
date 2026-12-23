@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation'
 import { FileText } from 'lucide-react'
 import { QuoteRow } from '@/components/ui/QuoteRow'
 import { useCopy } from '@/lib/use-copy'
+import { BOOK_PATH } from '@/lib/book-label'
 
 // Petits écrans (moins de 370 px) : libellé court, pour garder Appelez-moi et Écrivez-moi sur la même ligne
 // Pages où la barre « Demander un devis » ferait doublon (formulaire déjà là, espace client, suivi d'un devis)
@@ -98,7 +99,7 @@ export function PublicEnhancements({ locale }: { locale: string }) {
       >
         <QuoteRow locale={locale} tone="solid" className="!w-full [@media(max-width:369px)]:!gap-1.5">
           <Link
-            href={`/${locale}/contact`}
+            href={`/${locale}${BOOK_PATH}`}
             className="btn-accent h-12 min-w-0 flex-1 !gap-2 !px-3 [@media(max-width:369px)]:!px-2 shadow-[0_12px_28px_-12px_rgba(19,48,42,0.6)]"
           >
             <FileText className="h-4 w-4 shrink-0 [@media(max-width:399px)]:hidden" aria-hidden="true" />

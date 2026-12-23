@@ -22,6 +22,7 @@ import { EscapeCard } from '@/components/marketing/EscapeCard'
 import { comingSoonLabel, isComingSoon } from '@/lib/coming-soon'
 import { QuoteRow } from '@/components/ui/QuoteRow'
 import { TripadvisorLink } from '@/components/ui/TripadvisorLink'
+import { BOOK_PATH } from '@/lib/book-label'
 
 export const revalidate = 300
 
@@ -133,7 +134,7 @@ export default async function DriverGuidePage({ params }: Props) {
               </dl>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
                 <QuoteRow locale={locale} size="md">
-                  <Link href={`/${locale}/contact`} className="btn-ink min-w-0 flex-1 sm:flex-initial">{t.cta}</Link>
+                  <Link href={`/${locale}${BOOK_PATH}`} className="btn-ink min-w-0 flex-1 sm:flex-initial">{t.cta}</Link>
                 </QuoteRow>
               </div>
               <Link href={`/${locale}/about-us`} className="mt-4 text-sm font-semibold text-accent underline underline-offset-4">{t.about} →</Link>

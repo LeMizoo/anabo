@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { ContactMeButtons } from '@/components/ui/ContactMeButtons'
-import { FromPriceTag, type FromPriceValue } from '@/components/ui/FromPrice'
+import { FromPriceTag, type FromPriceValue, type PriceText } from '@/components/ui/FromPrice'
 
 type Props = {
   locale: string
@@ -11,6 +11,10 @@ type Props = {
   className?: string
   /** Prix estimatif collé au bouton : celui d'un circuit précis ; sans valeur, le prix « dès » du site ; null = aucun. */
   price?: FromPriceValue
+  /** Texte libre de la case prix (ex. tarif journalier d'un véhicule), à la place du prix « dès » */
+  priceText?: PriceText | null
+  /** Lien de la case prix (demande de devis avec l'estimation) ; par défaut /contact?devis=1 */
+  priceHref?: string
   /** Le bouton « Demander un devis » : lui donner `min-w-0 flex-1 sm:flex-initial` pour qu'il remplisse la ligne en mobile. */
   children: ReactNode
 }
@@ -30,11 +34,11 @@ const BUTTON_HEIGHT = {
 const BUTTON_FIT =
   '[&>:last-child]:!py-0 [&>:last-child]:text-center [&>:last-child]:leading-tight [@media(max-width:639px)]:[&>:last-child]:!px-4 [@media(max-width:639px)]:[&>:last-child]:!gap-2'
 
-export function QuoteRow({ locale, tone = 'dark', size = 'lg', className = '', price, children }: Props) {
+export function QuoteRow({ locale, tone = 'dark', size = 'lg', className = '', price, priceText, priceHref, children }: Props) {
   return (
     <div className={`flex w-full min-w-0 flex-nowrap items-center gap-2 sm:w-auto ${BUTTON_HEIGHT[size]} ${BUTTON_FIT} ${className}`}>
       <ContactMeButtons locale={locale} tone={tone} compact size={size} channels={['call', 'mail']} className="shrink-0 flex-nowrap" />
-      <FromPriceTag price={price} tone={tone} size={size} />
+      <FromPriceTag price={price} tone={tone} size={size} custom={priceText} href={priceHref} />
       {children}
     </div>
   )

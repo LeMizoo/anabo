@@ -15,6 +15,7 @@ import { SeasonSwitcher } from '@/components/layout/SeasonSwitcher'
 import { ContactMeButtons } from '@/components/ui/ContactMeButtons'
 import { QuoteRow } from '@/components/ui/QuoteRow'
 import { resolveMenu } from '@/lib/menus'
+import { BOOK_PATH } from '@/lib/book-label'
 
 
 const locales = [
@@ -302,7 +303,7 @@ export function Header({ settings }: { settings?: SiteSettings | null }) {
                   )
                 })}
                 <QuoteRow locale={currentLocale} className="mt-3 !w-full">
-                  <Link href={getHref('/contact')} onClick={() => setMobileOpen(false)} className="btn-accent min-w-0 flex-1">
+                  <Link href={getHref(BOOK_PATH)} onClick={() => setMobileOpen(false)} className="btn-accent min-w-0 flex-1">
                     <LinkIcon href="/devis" />
                     {t('quote')}
                   </Link>

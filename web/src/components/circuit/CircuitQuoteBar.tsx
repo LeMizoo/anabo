@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react'
 import { ContactMeButtons } from '@/components/ui/ContactMeButtons'
 import { LinkIcon } from '@/components/ui/LinkIcon'
 import { FromPriceTag, type FromPriceValue } from '@/components/ui/FromPrice'
+import { BOOK_PATH } from '@/lib/book-label'
 
 type Props = {
   href: string
@@ -49,9 +50,9 @@ export function CircuitQuoteBar({ href, title, detail, cta, ctaShort, hint, pric
         </div>
         {/* Règle d'or : Appelez-moi et Écrivez-moi, le prix estimatif puis « Réserver mon voyage », à la même hauteur (40 px) */}
         <ContactMeButtons locale={href.split('/')[1] || 'fr'} tone="light" compact size="sm" channels={['call', 'mail']} className="shrink-0 !flex-nowrap !gap-1.5 sm:!gap-2" />
-        <FromPriceTag price={price} tone="light" size="sm" />
-        <Link href={href} tabIndex={visible ? 0 : -1} className="btn-accent shrink-0 !px-4 !py-2.5 sm:!px-5 [@media(max-width:399px)]:flex-1">
-          <LinkIcon href={href} label={cta} />
+        <FromPriceTag price={price} tone="light" size="sm" href={href} />
+        <Link href={`/${href.split('/')[1] || 'fr'}${BOOK_PATH}`} tabIndex={visible ? 0 : -1} className="btn-accent shrink-0 !px-4 !py-2.5 sm:!px-5 [@media(max-width:399px)]:flex-1">
+          <LinkIcon href={BOOK_PATH} label={cta} />
           <span className="hidden sm:inline">{cta}</span>
           <span className="sm:hidden">{ctaShort || cta}</span>
         </Link>

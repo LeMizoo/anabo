@@ -22,6 +22,8 @@ import { LinkIcon } from '@/components/ui/LinkIcon'
 import { isDryMonth } from '@/lib/season'
 import { SeasonMark } from '@/components/ui/SeasonMark'
 import { TripPreferencesFields } from './TripPreferencesFields'
+import { BOOK_PATH } from '@/lib/book-label'
+import { OPEN_QUOTE_EVENT } from '@/components/ui/FromPrice'
 import { QuoteRow } from '@/components/ui/QuoteRow'
 import { useCopy } from '@/lib/use-copy'
 import { fill, type Copy } from '@/lib/copy'
@@ -256,6 +258,24 @@ export function ContactForm({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [circuits])
 
+  // Case prix « Dès … » (signet) : /contact?devis=1 ouvre la demande de devis ; sur la page Contact même, un évènement.
+  useEffect(() => {
+    if (!isQuote && !isChoice) return
+    const params = new URLSearchParams(window.location.search)
+    if (params.get('devis') === '1') setActiveForm('quote')
+    const onOpen = (event: Event) => {
+      const slug = (event as CustomEvent<{ circuit?: string } | undefined>).detail?.circuit
+      if (slug && circuits.some((item) => item.slug === slug)) setSelectedCircuit(slug)
+      setReference('')
+      setReceivedAt(null)
+      setError('')
+      setActiveForm('quote')
+    }
+    window.addEventListener(OPEN_QUOTE_EVENT, onOpen)
+    return () => window.removeEventListener(OPEN_QUOTE_EVENT, onOpen)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [circuits])
+
   useEffect(() => {
     if (!modalOpen) return
     const previousOverflow = document.body.style.overflow
@@ -340,6 +360,34 @@ export function ContactForm({
     () => (durationRange ? { minDays: durationRange.minDays, maxDays: durationRange.maxDays } : null),
     [durationRange],
   )
+
+  // Date de retour remplie toute seule : départ + durée du programme (jour de départ compté), tant que le client
+  // ne l'a pas changée lui-même. Elle suit le circuit, les extensions et la saison de la date de départ.
+  const endDateAuto = useRef(false)
+  const [endDateIsAuto, setEndDateIsAuto] = useState(false)
+  useEffect(() => {
+    if (!isQuote || !isCircuitService) return
+    if (endDate && !endDateAuto.current) return
+    const days = combinedRange?.minDays
+    const start = startDate ? Date.parse(`${startDate}T00:00:00Z`) : NaN
+    if (!days || !Number.isFinite(start)) {
+      if (endDateAuto.current) {
+        endDateAuto.current = false
+        setEndDateIsAuto(false)
+        setEndDate('')
+      }
+      return
+    }
+    endDateAuto.current = true
+    setEndDateIsAuto(true)
+    setEndDate(new Date(start + (days - 1) * 86_400_000).toISOString().slice(0, 10))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [startDate, combinedRange?.minDays, isCircuitService, isQuote])
+  const setEndDateByClient = (value: string) => {
+    endDateAuto.current = false
+    setEndDateIsAuto(false)
+    setEndDate(value)
+  }
 
   const availableRoadConditions = useMemo<RoadCondition[]>(() => {
     if (!detectedSeason || selectedCircuitSlugs.length === 0) return []
@@ -479,6 +527,8 @@ export function ContactForm({
       setExtraCircuits([])
       setStartDate('')
       setEndDate('')
+      endDateAuto.current = false
+      setEndDateIsAuto(false)
       setVehicleCode('')
       setVehicleLabel('')
       setVehicleCount(1)
@@ -710,9 +760,10 @@ export function ContactForm({
                     name="endDate"
                     type="date"
                     value={endDate}
-                    onChange={(e) => setEndDate(e.target.value)}
+                    onChange={(e) => setEndDateByClient(e.target.value)}
                     className={inputClass}
                   />
+                  {endDateIsAuto && endDate && <p className="mt-1 text-xs text-gray-500">{tx.endDateAuto}</p>}
                 </div>
               </div>
               )}
@@ -796,7 +847,7 @@ export function ContactForm({
                     if (!selectedCircuit) setSelectedCircuit(slug)
                     else if (!extraCircuits.includes(slug)) toggleExtraCircuit(slug)
                   }}
-                  onSetEndDateAction={setEndDate}
+                  onSetEndDateAction={setEndDateByClient}
                 />
               )}
 
@@ -1173,18 +1224,15 @@ export function ContactForm({
               <Mail className="h-5 w-5" aria-hidden="true" />
               {t('openContact')}
             </button>
-            {/* Règle d'or : Appelez-moi et Écrivez-moi juste avant « Demander un devis » */}
+            {/* Règle d'or : Appelez-moi, Écrivez-moi, l'estimation (ouvre la demande de devis) puis « Réserver mon voyage » (Sur mesure) */}
             <QuoteRow locale={locale}>
-              <button
-                type="button"
-                aria-haspopup="dialog"
-                aria-expanded={activeForm === 'quote'}
-                onClick={(e) => openForm('quote', e.currentTarget)}
+              <Link
+                href={`/${locale}${BOOK_PATH}`}
                 className="inline-flex min-w-0 flex-1 items-center justify-center gap-2 rounded-full bg-[#13302A] px-7 py-3 font-semibold text-white shadow-md transition hover:-translate-y-0.5 hover:bg-[#1E4A3F] sm:flex-initial"
               >
                 <FileText className="h-5 w-5 shrink-0" aria-hidden="true" />
                 {t('openQuote')}
-              </button>
+              </Link>
             </QuoteRow>
           </div>
         </div>

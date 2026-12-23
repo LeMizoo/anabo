@@ -29,7 +29,7 @@ export const PUBLIC_TIPS: PublicTip[] = [
   {
     id: 'circuit-devis',
     context: 'circuit',
-    href: '/contact?circuit={slug}',
+    href: '/sur-mesure',
     text: {
       fr: { title: 'Ce circuit vous plaît ?', body: 'Demandez votre devis : il est gratuit, sans aucun paiement à ce stade, et je l’adapte à vos dates et à votre rythme.', link: 'Réserver mon voyage' },
       en: { title: 'Like this tour?', body: 'Ask for your quote: it is free, with no payment at this stage, and I adapt it to your dates and pace.', link: 'Book my trip' },
@@ -59,7 +59,7 @@ export const PUBLIC_TIPS: PublicTip[] = [
   {
     id: 'devis-gratuit',
     context: 'any',
-    href: '/contact',
+    href: '/sur-mesure',
     text: {
       fr: { title: 'Votre devis est gratuit', body: 'Indiquez vos dates, vos envies et votre budget : je vous prépare un devis personnalisé, sans aucun paiement à ce stade.', link: 'Réserver mon voyage' },
       en: { title: 'Your quote is free', body: 'Tell me your dates, interests and budget: I prepare a personalised quote, with no payment at this stage.', link: 'Book my trip' },

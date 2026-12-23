@@ -8,6 +8,8 @@ import { motion } from 'framer-motion'
 import { getImageUrl } from '@/lib/sanity'
 import { brandTextColor, titleCase, titleSizeClass, headingFont } from '@/lib/typography'
 import { localizeInternalPath } from '@/lib/localized-path'
+import { QuoteRow } from '@/components/ui/QuoteRow'
+import { BOOK_PATH, isBookLabel } from '@/lib/book-label'
 import type { Locale } from '@/lib/i18n'
 import type { TextMediaBlock } from '@/lib/types'
 import { Children, isValidElement, type ReactNode } from 'react'
@@ -197,7 +199,15 @@ export function TextMediaSection({ block, locale, globalHeadingFont, fallbackCta
                 </div>
               </ReadMore>
             )}
-            {cta?.label && cta.link && (
+            {cta?.label && cta.link && isBookLabel(cta.label) ? (
+              // « Réserver mon voyage » : règle d'or, prix estimatif collé au bouton
+              <QuoteRow locale={locale} className="mt-7" priceHref={/\/contact/.test(cta.link) ? localizeInternalPath(cta.link, locale) : undefined}>
+                <Link href={localizeInternalPath(BOOK_PATH, locale)} className="btn-accent min-w-0 flex-1 sm:flex-initial">
+                  <LinkIcon href={cta.link} label={cta.label} />
+                  {cta.label}
+                </Link>
+              </QuoteRow>
+            ) : cta?.label && cta.link ? (
               <Link
                 href={localizeInternalPath(cta.link, locale)}
                 className={`${ctaClass(cta.link)} mt-7`}
@@ -205,7 +215,7 @@ export function TextMediaSection({ block, locale, globalHeadingFont, fallbackCta
                 <LinkIcon href={cta.link} label={cta.label} />
                 {cta.label}
               </Link>
-            )}
+            ) : null}
           </motion.div>
 
           {isImageBottom && (

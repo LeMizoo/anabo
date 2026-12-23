@@ -519,7 +519,8 @@
     "label": "Prenota il mio viaggio",
     "short": "Prenota",
     "priceFrom": "Da",
-    "priceTitle": "Prezzo stimato a partire da {amount}: poi lo adatto al tuo viaggio."
+    "priceTitle": "Prezzo stimato a partire da {amount}: poi lo adatto al tuo viaggio.",
+    "priceEstimate": "Stima"
   },
   "publicNewsUi": {
     "heading": "Salama, here is Vonjy!",
@@ -592,7 +593,8 @@
     "section_vehicle": "Veicolo preferito",
     "tripDaysLabel": "Numero di giorni",
     "tripDaysHint": "calcolato non appena indicate entrambe le date",
-    "section_amount": "Importo stimato"
+    "section_amount": "Importo stimato",
+    "endDateAuto": "Calcolata in base alla durata del circuito: puoi cambiarla."
   },
   "clientUpload": {
     "title": "Inviateci un documento",

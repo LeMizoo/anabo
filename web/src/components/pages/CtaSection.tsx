@@ -6,6 +6,7 @@ import { localizeInternalPath } from '@/lib/localized-path'
 import { AccentTitle } from '@/components/ui/AccentTitle'
 import { ContactMeButtons } from '@/components/ui/ContactMeButtons'
 import { LinkIcon } from '@/components/ui/LinkIcon'
+import { BOOK_PATH, isBookLabel } from '@/lib/book-label'
 import { QuoteRow } from '@/components/ui/QuoteRow'
 
 type Props = {
@@ -49,9 +50,15 @@ export function CtaSection({ block, locale }: Props) {
         {/* Règle d'or : Appelez-moi et Écrivez-moi juste avant le bouton principal, sur une seule ligne */}
         <div className="mx-auto mt-8 flex max-w-md justify-center sm:max-w-none">
           {block.buttonLabel && block.buttonLink ? (
-            <QuoteRow locale={locale} tone={secondary ? 'dark' : 'light'} size={secondary ? 'md' : 'lg'}>
+            <QuoteRow
+              locale={locale}
+              tone={secondary ? 'dark' : 'light'}
+              size={secondary ? 'md' : 'lg'}
+              priceHref={isBookLabel(block.buttonLabel) && /\/contact/.test(block.buttonLink) ? localizeInternalPath(block.buttonLink, locale) : undefined}
+            >
               <Link
-                href={localizeInternalPath(block.buttonLink, locale)}
+                // « Réserver mon voyage » mène toujours à Sur mesure ; la case prix ouvre la demande de devis
+                href={localizeInternalPath(isBookLabel(block.buttonLabel) ? BOOK_PATH : block.buttonLink, locale)}
                 className={`${secondary ? 'btn-ink' : 'btn-accent'} min-w-0 flex-1 sm:flex-initial`}
               >
                 <LinkIcon href={block.buttonLink} label={block.buttonLabel} />

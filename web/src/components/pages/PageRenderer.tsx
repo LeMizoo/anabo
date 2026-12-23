@@ -1,3 +1,4 @@
+import type { FromPriceValue } from '@/components/ui/FromPrice'
 import type { PageModule, Circuit } from '@/lib/types'
 import type { Locale } from '@/lib/i18n'
 import { BlockWrapper } from './BlockWrapper'
@@ -41,6 +42,8 @@ type Props = {
   heroContactButtons?: boolean
   /** Hero des pages À propos et Conseils de voyage : Appelez-moi, Écrivez-moi et « Demander un devis » */
   heroQuoteButtons?: boolean
+  /** Prix « dès » du circuit, collé au bouton « Réserver mon voyage » du Hero */
+  heroPrice?: FromPriceValue
   /** Bouton ajouté aux sections de texte qui n'en ont pas */
   sectionCta?: { label: string; link: string }
   /** Page Accueil : le bloc Hero prend la grande bannière de l'accueil, à sa place dans la page (déplaçable dans Studio). */
@@ -68,7 +71,7 @@ function isNavigableModule(module: PageModule): module is PageModule & { title: 
   )
 }
 
-export async function PageRenderer({ modules, circuits = [], globalHeadingFont, globalHeadingWeight, locale, sectionLinks = false, heroContactButtons = false, heroQuoteButtons = false, sectionCta, homeHero }: Props) {
+export async function PageRenderer({ modules, circuits = [], globalHeadingFont, globalHeadingWeight, locale, sectionLinks = false, heroContactButtons = false, heroQuoteButtons = false, heroPrice, sectionCta, homeHero }: Props) {
   const catalog = await getCatalog()
   const sourceModules = Array.isArray(modules) ? modules : []
   // Offres masquées ou aucune offre active : le bloc « Offres du moment » ne laisse pas de section vide.
@@ -110,7 +113,7 @@ export async function PageRenderer({ modules, circuits = [], globalHeadingFont, 
           switch (module._type) {
             case 'heroBlock':
               if (homeHero) return <HomeHero hero={module} settings={module.settings} locale={locale} badge={module.badge || homeHero.badge} />
-              return <HeroSection block={module} locale={locale} contactButtons={heroContactButtons} quoteButtons={heroQuoteButtons} />
+              return <HeroSection block={module} locale={locale} contactButtons={heroContactButtons} quoteButtons={heroQuoteButtons} price={heroPrice} />
             case 'vonjyIntroBlock': {
               const { photo, ...texts } = module
               return <VonjyIntroduction locale={locale} intro={{ photo, [locale]: texts }} />

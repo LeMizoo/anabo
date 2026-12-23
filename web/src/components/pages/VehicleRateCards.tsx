@@ -6,6 +6,7 @@ import { localizeInternalPath } from '@/lib/localized-path'
 import type { Locale } from '@/lib/i18n'
 import type { CardsBlock } from '@/lib/types'
 import { LinkIcon } from '@/components/ui/LinkIcon'
+import { QuoteRow } from '@/components/ui/QuoteRow'
 
 type Card = NonNullable<CardsBlock['cards']>[number]
 
@@ -82,10 +83,13 @@ export function VehicleRateCards({ cards, locale }: { cards: Card[]; locale: Loc
               <div className="mt-6 pl-6 sm:pl-12">
                 {card.description && <p className="max-w-md leading-relaxed text-ink/70">{card.description}</p>}
                 {card.cta?.label && href && (
-                  <Link href={href} className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-accent underline-offset-4 hover:underline">
-                    <LinkIcon href={href} label={card.cta.label} />
-                    {card.cta.label}
-                  </Link>
+                  // Règle d'or : Appelez-moi, Écrivez-moi, le tarif du véhicule collé au bouton
+                  <QuoteRow locale={locale} className="mt-4" priceText={{ top: rate.unit || rate.name, main: rate.price, title: `${rate.name} · ${rate.price} ${rate.unit}`.trim() }}>
+                    <Link href={href} className="btn-accent min-w-0 flex-1 sm:flex-initial">
+                      <LinkIcon href={href} label={card.cta.label} />
+                      {card.cta.label}
+                    </Link>
+                  </QuoteRow>
                 )}
               </div>
             )}

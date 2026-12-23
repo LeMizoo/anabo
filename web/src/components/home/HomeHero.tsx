@@ -10,6 +10,8 @@ import type { Locale } from '@/lib/i18n'
 import { ImagePlaceholder } from '@/components/pages/ImagePlaceholder'
 import { SplitHero } from '@/components/pages/SplitHero'
 import { ContactMeButtons } from '@/components/ui/ContactMeButtons'
+import { QuoteRow } from '@/components/ui/QuoteRow'
+import { BOOK_PATH, isBookLabel } from '@/lib/book-label'
 import { LinkIcon } from '@/components/ui/LinkIcon'
 
 type HomeHeroProps = {
@@ -65,7 +67,15 @@ export async function HomeHero({ hero, settings, locale, badge }: HomeHeroProps)
         <div className="mt-9 flex flex-wrap gap-3">
           {(() => {
             const cta = hero.ctaPrimary?.label && hero.ctaPrimary.link ? hero.ctaPrimary : hero.ctaSecondary?.label && hero.ctaSecondary.link ? hero.ctaSecondary : null
-            return cta?.label && cta.link ? (
+            return cta?.label && cta.link && isBookLabel(cta.label) ? (
+              // « Réserver mon voyage » : règle d'or, prix estimatif collé au bouton
+              <QuoteRow locale={locale} tone="hero" priceHref={/\/contact/.test(cta.link) ? localizeInternalPath(cta.link, locale) : undefined}>
+                <Link href={localizeInternalPath(BOOK_PATH, locale)} className="btn-accent min-w-0 flex-1 sm:flex-initial">
+                  <LinkIcon href={cta.link} label={cta.label} />
+                  {cta.label}
+                </Link>
+              </QuoteRow>
+            ) : cta?.label && cta.link ? (
               <Link href={localizeInternalPath(cta.link, locale)} className="btn-accent">
                 <LinkIcon href={cta.link} label={cta.label} />
                 {cta.label}

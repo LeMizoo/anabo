@@ -11,6 +11,8 @@ import { SplitHero } from './SplitHero'
 import { ContactMeButtons } from '@/components/ui/ContactMeButtons'
 import { LinkIcon } from '@/components/ui/LinkIcon'
 import { QuoteRow } from '@/components/ui/QuoteRow'
+import type { FromPriceValue } from '@/components/ui/FromPrice'
+import { BOOK_PATH, isBookLabel } from '@/lib/book-label'
 import { useCopy } from '@/lib/use-copy'
 
 type Props = {
@@ -20,10 +22,12 @@ type Props = {
   contactButtons?: boolean
   /** Appelez-moi, Écrivez-moi puis « Demander un devis » (pages À propos et Conseils de voyage) */
   quoteButtons?: boolean
+  /** Prix « dès » du circuit de la page, collé au bouton « Réserver mon voyage » */
+  price?: FromPriceValue
 }
 
 
-export function HeroSection({ block, locale, contactButtons = false, quoteButtons = false }: Props) {
+export function HeroSection({ block, locale, contactButtons = false, quoteButtons = false, price }: Props) {
   const copy = useCopy('heroSection')
   const imageUrl = block.backgroundImage
     ? getImageUrl(block.backgroundImage, 1920, 85)
@@ -101,13 +105,21 @@ export function HeroSection({ block, locale, contactButtons = false, quoteButton
             if (quoteButtons)
               return (
                 <QuoteRow locale={locale} tone="hero">
-                  <Link href={localizeInternalPath('/contact', locale)} className="btn-accent min-w-0 flex-1 sm:flex-initial">
+                  <Link href={localizeInternalPath(BOOK_PATH, locale)} className="btn-accent min-w-0 flex-1 sm:flex-initial">
                     <LinkIcon href="/devis" />
                     {copy.label}
                   </Link>
                 </QuoteRow>
               )
-            return cta?.label && cta.link ? (
+            return cta?.label && cta.link && isBookLabel(cta.label) ? (
+              // « Réserver mon voyage » : règle d'or, prix estimatif collé au bouton
+              <QuoteRow locale={locale} tone="hero" price={price} priceHref={/\/contact/.test(cta.link) ? localizeInternalPath(cta.link, locale) : undefined}>
+                <Link href={localizeInternalPath(BOOK_PATH, locale)} className="btn-accent min-w-0 flex-1 sm:flex-initial">
+                  <LinkIcon href={cta.link} label={cta.label} />
+                  {cta.label}
+                </Link>
+              </QuoteRow>
+            ) : cta?.label && cta.link ? (
               <Link href={localizeInternalPath(cta.link, locale)} className="btn-accent">
                 <LinkIcon href={cta.link} label={cta.label} />
                 {cta.label}

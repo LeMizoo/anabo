@@ -239,6 +239,7 @@ export default async function PageBySlug({ params }: Props) {
           ]}
           circuits={circuits}
           locale={locale}
+          heroPrice={barPrice ? { total: barPrice.total, currency: barPrice.currency } : undefined}
         />
         <CircuitFacts duration={duration} dayCount={days.length} stops={stops} slug={slug} locale={locale} />
         <CircuitMarketingStrip slug={slug} locale={locale} />
