@@ -1,3 +1,4 @@
+import { circuitFromPrice } from '@/lib/promo-pricing'
 import Link from 'next/link'
 import { Check, Clock, MapPinned, Route, Star } from 'lucide-react'
 import type { Locale } from '@/lib/i18n'
@@ -37,10 +38,11 @@ export async function CircuitOfYearSection({ locale }: { locale: Locale }) {
   const { circuitOfYear } = await getMarketingSettings()
   if (!circuitOfYear || circuitOfYear.enabled === false || !circuitOfYear.circuitSlug) return null
   const slug = circuitOfYear.circuitSlug
-  const [circuit, durations, promotions] = await Promise.all([
+  const [circuit, durations, promotions, fromPrice] = await Promise.all([
     sanityClient.fetch<CircuitData | null>(query, { slug, locale }, { next: { revalidate: 300 } }).catch(() => null),
     getPublicCircuitDurations([slug]).catch(() => []),
     getActivePromotions(locale, { circuitSlug: slug }),
+    circuitFromPrice(slug).catch(() => null),
   ])
   if (!circuit) return null
   const copy = await getCopy('circuitOfYear', locale)
@@ -116,7 +118,7 @@ export async function CircuitOfYearSection({ locale }: { locale: Locale }) {
           )}
           {/* Règle d'or : Appelez-moi et Écrivez-moi juste avant « Demander un devis », sur une seule ligne */}
           <div className="mt-8 flex flex-col items-stretch gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-            <QuoteRow locale={locale} tone="light">
+            <QuoteRow locale={locale} tone="light" price={fromPrice ? { total: fromPrice.total, currency: fromPrice.currency } : undefined}>
               <Link href={quoteHref} className="btn-accent min-w-0 flex-1 sm:flex-initial">{texts.ctaLabel || t.cta}</Link>
             </QuoteRow>
             <Link href={`/${locale}/${slug}`} className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-white/30 px-6 py-3 text-sm font-semibold text-white transition hover:bg-white hover:text-ink sm:w-auto">{t.see}</Link>

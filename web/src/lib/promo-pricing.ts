@@ -1,3 +1,4 @@
+import { unstable_cache } from 'next/cache'
 import { toPublicBreakdown, type PublicPriceBreakdown } from '@/lib/price-breakdown'
 import type { Locale } from '@/lib/i18n'
 import { prisma } from '@/lib/prisma'
@@ -112,3 +113,17 @@ export async function circuitFromPrice(circuitSlug: string): Promise<{ total: nu
     return null
   }
 }
+
+/**
+ * Prix « dès » du site : le plus petit prix « à partir de » des circuits donnés (durée minimale, véhicule le moins cher,
+ * carburant compris). Affiché à côté de chaque bouton « Réserver mon voyage » (QuoteRow). Mis en cache une heure.
+ */
+export const siteFromPrice = unstable_cache(
+  async (slugs: string[]): Promise<{ total: number; currency: string } | null> => {
+    const prices = await Promise.all(slugs.map((slug) => circuitFromPrice(slug)))
+    const best = prices.filter((p): p is NonNullable<typeof p> => !!p && p.total > 0).sort((a, b) => a.total - b.total)[0]
+    return best ? { total: best.total, currency: best.currency } : null
+  },
+  ['site-from-price'],
+  { revalidate: 3600 },
+)

@@ -61,7 +61,7 @@ export function PromotionCard({ promotion, locale, full = false, fromPrice }: { 
         </div>
         {promotion.conditions && <p className="mt-3 text-xs leading-5 text-ink/70">{promotion.conditions}</p>}
         <div className="mt-auto pt-5">
-          <QuoteRow locale={locale}>
+          <QuoteRow locale={locale} price={fromPrice ? { total: fromPrice.special, currency: fromPrice.currency } : undefined}>
             <Link href={promotionQuoteHref(locale, promotion)} className="btn-accent min-w-0 flex-1 sm:flex-initial">
               <ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" />
               {promotion.ctaLabel || t.cta}

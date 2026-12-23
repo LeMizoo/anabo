@@ -44,7 +44,7 @@ const COPY = {
     from: (amount: string, days: number, vehicle: string, cap: number) => `À partir de ${amount} pour ${days} jours · ${vehicle}, jusqu’à ${cap} personnes. Prix pour le véhicule avec son chauffeur-guide, pas par personne.`,
     onRequest: 'Le montant est calculé dans la demande de devis, selon vos dates, le véhicule et la saison.',
     book: 'Votre devis', bookText: 'Le devis est gratuit et sans engagement : je l’adapte à vos dates, à votre rythme et à vos envies.',
-    quote: 'Demander un devis', vonjy: 'Vonjy, votre chauffeur-guide', platform: 'Plateforme ANABO', soon: 'Circuit en préparation : le programme, les durées et les distances sont indicatifs.',
+    quote: 'Réserver mon voyage', vonjy: 'Vonjy, votre chauffeur-guide', platform: 'Plateforme ANABO', soon: 'Circuit en préparation : le programme, les durées et les distances sont indicatifs.',
     more: 'Tout le circuit, photos et avis', issued: 'Fiche générée le',
   },
   en: {
@@ -53,7 +53,7 @@ const COPY = {
     from: (amount: string, days: number, vehicle: string, cap: number) => `From ${amount} for ${days} days · ${vehicle}, up to ${cap} people. Price for the vehicle with its driver-guide, not per person.`,
     onRequest: 'The amount is calculated in the quote request, according to your dates, vehicle and season.',
     book: 'Your quote', bookText: 'The quote is free and with no obligation: I adapt it to your dates, your pace and your wishes.',
-    quote: 'Get a quote', vonjy: 'Vonjy, your driver-guide', platform: 'ANABO platform', soon: 'Tour in preparation: programme, durations and distances are indicative.',
+    quote: 'Book my trip', vonjy: 'Vonjy, your driver-guide', platform: 'ANABO platform', soon: 'Tour in preparation: programme, durations and distances are indicative.',
     more: 'The full tour, photos and reviews', issued: 'Sheet generated on',
   },
   it: {
@@ -62,7 +62,7 @@ const COPY = {
     from: (amount: string, days: number, vehicle: string, cap: number) => `A partire da ${amount} per ${days} giorni · ${vehicle}, fino a ${cap} persone. Prezzo per il veicolo con il suo autista-guida, non a persona.`,
     onRequest: 'L’importo viene calcolato nella richiesta di preventivo, secondo le vostre date, il veicolo e la stagione.',
     book: 'Il vostro preventivo', bookText: 'Il preventivo è gratuito e senza impegno: lo adatto alle vostre date, ai vostri ritmi e ai vostri desideri.',
-    quote: 'Richiedete un preventivo', vonjy: 'Vonjy, il vostro autista-guida', platform: 'Piattaforma ANABO', soon: 'Circuito in preparazione: programma, durate e distanze sono indicativi.',
+    quote: 'Prenota il mio viaggio', vonjy: 'Vonjy, il vostro autista-guida', platform: 'Piattaforma ANABO', soon: 'Circuito in preparazione: programma, durate e distanze sono indicativi.',
     more: 'Tutto il circuito, foto e recensioni', issued: 'Scheda generata il',
   },
 } as const

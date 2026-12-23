@@ -3,42 +3,15 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { Lightbulb, Sparkles, X } from 'lucide-react'
+import { X } from 'lucide-react'
 import { useConsent } from '@/lib/consent'
-import {
-  NEWS_DAYS,
-  PUBLIC_NEWS,
-  PUBLIC_NEWS_EVENT,
-  PUBLIC_TIPS,
-  TIP_DAYS,
-  type PublicNewsItem,
-  type PublicNewsLang,
-  type PublicTip,
-} from '@/lib/public-news'
+import { PUBLIC_NEWS_EVENT, PUBLIC_TIPS, TIP_DAYS, type PublicNewsLang, type PublicTip } from '@/lib/public-news'
 import { useCopy } from '@/lib/use-copy'
 
-const SEEN_KEY = 'anabo-news-seen'
 const TIP_LAST_KEY = 'anabo-tip-last'
 const TIP_INDEX_KEY = 'anabo-tip-index'
-/** Une seule carte (nouveauté ou conseil) par visite */
+/** Une seule carte par visite */
 const CARD_SESSION_KEY = 'anabo-card-session'
-
-
-function readSeen(): string[] {
-  try {
-    const raw = JSON.parse(localStorage.getItem(SEEN_KEY) || '[]')
-    return Array.isArray(raw) ? raw.filter((v): v is string => typeof v === 'string') : []
-  } catch {
-    return []
-  }
-}
-
-/** Nouveautés récentes pas encore vues par ce visiteur (aperçu de toutes : ?nouveautes=1). */
-function pendingNews(force: boolean): PublicNewsItem[] {
-  const seen = new Set(readSeen())
-  const limit = Date.now() - NEWS_DAYS * 86_400_000
-  return PUBLIC_NEWS.filter((n) => force || (!seen.has(n.id) && new Date(n.date + 'T00:00:00+03:00').getTime() >= limit)).slice(0, 3)
-}
 
 /** Conseil adapté à la page ; sinon un conseil général, à tour de rôle. */
 function pickTip(pathname: string, circuitSlugs: string[]): { tip: PublicTip; href: string } | null {
@@ -59,7 +32,7 @@ function pickTip(pathname: string, circuitSlugs: string[]): { tip: PublicTip; hr
   return { tip, href: tip.href.replace('{slug}', encodeURIComponent(slug)) }
 }
 
-/** Pas plus d'un conseil tous les TIP_DAYS jours. */
+/** Pas plus d'une carte tous les TIP_DAYS jours. */
 function tipAllowed(): boolean {
   try {
     const last = Number(localStorage.getItem(TIP_LAST_KEY) || 0)
@@ -73,19 +46,17 @@ function tipAllowed(): boolean {
 const QUIET_PAGES = /^\/[a-z]{2}\/(devis|contact|compte|my-way)(\/|$)/
 
 /**
- * Carte flottante du site public (en bas à gauche) :
- * - « Nouveau sur le site » : nouveautés de src/lib/public-news.ts, une seule fois par visiteur ;
- * - sinon « Le conseil de Vonjy » : une suggestion pour demander un devis gratuit, adaptée à la page.
+ * Carte « Salama » du site public (en bas à gauche) : l'accueil de Vonjy (titre et phrase dans Textes du site,
+ * rubrique publicNewsUi, identiques dans les trois langues) puis un conseil adapté à la page (PUBLIC_TIPS).
  * Attend le choix des cookies, la fermeture des vœux de fêtes et de la carte d'installation. Rien n'est demandé au navigateur.
- * Aperçus : ?nouveautes=1 et ?astuce=1.
+ * Aperçu : ?astuce=1 (ou ?salama=1).
  */
-/** circuitSlugs : circuits ayant une fiche dans Sanity (astuce « circuit »), transmis par le layout. */
+/** circuitSlugs : circuits ayant une fiche dans Sanity (conseil « circuit »), transmis par le layout. */
 export function PublicNews({ locale, circuitSlugs = [] }: { locale: string; circuitSlugs?: string[] }) {
   const ui = useCopy('publicNewsUi')
   const lang: PublicNewsLang = locale === 'en' || locale === 'it' ? locale : 'fr'
   const pathname = usePathname() || ''
   const { ready, consent } = useConsent()
-  const [items, setItems] = useState<PublicNewsItem[]>([])
   const [tip, setTip] = useState<{ tip: PublicTip; href: string } | null>(null)
   const [open, setOpen] = useState(false)
   const quiet = QUIET_PAGES.test(pathname)
@@ -93,70 +64,50 @@ export function PublicNews({ locale, circuitSlugs = [] }: { locale: string; circ
   useEffect(() => {
     if (!ready || consent === null || quiet || open) return
     const params = new URLSearchParams(window.location.search)
-    const forceNews = params.get('nouveautes') === '1'
-    const forceTip = params.get('astuce') === '1'
+    const force = params.get('astuce') === '1' || params.get('salama') === '1'
     let cardShownThisVisit = false
     try {
       cardShownThisVisit = !!sessionStorage.getItem(CARD_SESSION_KEY)
     } catch {
       // Sans stockage de session : on ne limite pas
     }
-    if (cardShownThisVisit && !forceNews && !forceTip) return
-    const news = forceTip ? [] : pendingNews(forceNews)
-    const chosenTip = !news.length && (forceTip || tipAllowed()) ? pickTip(pathname, circuitSlugs) : null
-    if (!news.length && !chosenTip) return
-    // Nouveautés : ~6 s de visite ; conseil : ~20 s sur la page, pour ne pas interrompre une première lecture
-    const wait = forceNews || forceTip ? 1000 : news.length ? 6000 : 20000
+    if (cardShownThisVisit && !force) return
+    const chosenTip = force || tipAllowed() ? pickTip(pathname, circuitSlugs) : null
+    if (!chosenTip) return
+    // ~20 s sur la page, pour ne pas interrompre une première lecture
+    const wait = force ? 1000 : 20000
     let elapsed = 0
     const timer = window.setInterval(() => {
       elapsed += 1000
       const busy = document.querySelector('[role="dialog"][aria-modal="true"]') || document.querySelector('[data-install-prompt]:not([data-public-news])')
       if (elapsed >= wait && !busy) {
         window.clearInterval(timer)
-        setItems(news)
         setTip(chosenTip)
         setOpen(true)
         try {
           sessionStorage.setItem(CARD_SESSION_KEY, '1')
+          localStorage.setItem(TIP_LAST_KEY, String(Date.now()))
+          if (chosenTip.tip.context === 'any') localStorage.setItem(TIP_INDEX_KEY, String(Number(localStorage.getItem(TIP_INDEX_KEY) || 0) + 1))
         } catch {
-          // Sans stockage de session
-        }
-        if (chosenTip) {
-          try {
-            localStorage.setItem(TIP_LAST_KEY, String(Date.now()))
-            if (chosenTip.tip.context === 'any') localStorage.setItem(TIP_INDEX_KEY, String(Number(localStorage.getItem(TIP_INDEX_KEY) || 0) + 1))
-          } catch {
-            // Sans stockage : rien n'est retenu
-          }
+          // Sans stockage : rien n'est retenu
         }
       }
     }, 1000)
     return () => window.clearInterval(timer)
-    // Relancé à chaque page : un conseil s'adapte à la page où il apparaît
+    // Relancé à chaque page : le conseil s'adapte à la page où il apparaît
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, consent, pathname, quiet, circuitSlugs])
 
-  const shown = open && !quiet && (items.length > 0 || tip !== null)
+  const tipText = tip?.tip.text[lang]
+  const shown = open && !quiet && !!tip && !!tipText
 
   useEffect(() => {
     window.dispatchEvent(new CustomEvent(PUBLIC_NEWS_EVENT, { detail: shown }))
   }, [shown])
 
-  const close = () => {
-    setOpen(false)
-    if (!items.length) return
-    try {
-      const seen = new Set(readSeen())
-      items.forEach((n) => seen.add(n.id))
-      localStorage.setItem(SEEN_KEY, JSON.stringify(Array.from(seen).slice(-50)))
-    } catch {
-      // Sans stockage : la carte pourra revenir à la prochaine visite
-    }
-  }
+  const close = () => setOpen(false)
 
-  if (!shown) return null
-  const isTip = items.length === 0 && tip !== null
-  const tipText = tip?.tip.text[lang]
+  if (!shown || !tip || !tipText) return null
 
   return (
     <aside
@@ -165,53 +116,28 @@ export function PublicNews({ locale, circuitSlugs = [] }: { locale: string; circ
       aria-labelledby="public-news-title"
       className="public-news fixed bottom-4 left-3 right-20 z-[65] overflow-hidden rounded-2xl border border-accent/30 bg-white shadow-2xl sm:left-4 sm:right-auto sm:w-[23rem] print:hidden"
     >
-      <div className="flex items-center gap-2 bg-[#13302A] px-4 py-2.5 text-white">
-        {isTip ? <Lightbulb className="h-4 w-4 text-[#E9B949]" aria-hidden="true" /> : <Sparkles className="h-4 w-4 text-[#E9B949]" aria-hidden="true" />}
-        <h2 id="public-news-title" className="flex-1 text-sm font-semibold">{isTip ? ui.tipHeading : ui.heading}</h2>
+      <div className="flex items-start gap-2.5 bg-[#13302A] px-4 py-3 text-white">
+        <span className="mt-0.5 text-lg leading-none" aria-hidden="true">👋</span>
+        <div className="min-w-0 flex-1">
+          <h2 id="public-news-title" className="text-[0.95rem] font-semibold">{ui.heading}</h2>
+          {ui.intro && <p className="mt-0.5 text-[0.78rem] leading-5 text-white/80">{ui.intro}</p>}
+        </div>
         <button type="button" onClick={close} aria-label={ui.close} className="rounded-full p-1 text-white/70 transition hover:bg-white/10 hover:text-white">
           <X className="h-4 w-4" aria-hidden="true" />
         </button>
       </div>
-      {isTip && tip && tipText ? (
-        <>
-          <div className="px-4 py-3">
-            <p className="text-sm font-semibold text-ink">{tipText.title}</p>
-            <p className="mt-1 text-[0.82rem] leading-5 text-ink/75">{tipText.body}</p>
-          </div>
-          <div className="flex items-center justify-end gap-3 border-t border-ink/10 px-4 py-2.5">
-            <button type="button" onClick={close} className="text-sm font-medium text-ink/60 hover:text-ink">
-              {ui.later}
-            </button>
-            <Link href={`/${lang}${tip.href}`} onClick={close} className="rounded-full bg-accent px-4 py-1.5 text-sm font-semibold text-white transition hover:opacity-90">
-              {tipText.link}
-            </Link>
-          </div>
-        </>
-      ) : (
-        <>
-          <ul className="max-h-[50vh] divide-y divide-ink/10 overflow-y-auto">
-            {items.map((n) => {
-              const t = n.text[lang]
-              return (
-                <li key={n.id} className="px-4 py-3">
-                  <p className="text-sm font-semibold text-ink">{t.title}</p>
-                  <p className="mt-1 text-[0.82rem] leading-5 text-ink/75">{t.body}</p>
-                  {n.href && t.link && (
-                    <Link href={`/${lang}${n.href}`} onClick={close} className="mt-1.5 inline-block text-[0.82rem] font-semibold text-accent underline underline-offset-4">
-                      {t.link} →
-                    </Link>
-                  )}
-                </li>
-              )
-            })}
-          </ul>
-          <div className="border-t border-ink/10 px-4 py-2.5 text-right">
-            <button type="button" onClick={close} className="rounded-full bg-accent px-4 py-1.5 text-sm font-semibold text-white transition hover:opacity-90">
-              {ui.ok}
-            </button>
-          </div>
-        </>
-      )}
+      <div className="px-4 py-3">
+        <p className="text-sm font-semibold text-ink">{tipText.title}</p>
+        <p className="mt-1 text-[0.82rem] leading-5 text-ink/75">{tipText.body}</p>
+      </div>
+      <div className="flex items-center justify-end gap-3 border-t border-ink/10 px-4 py-2.5">
+        <button type="button" onClick={close} className="text-sm font-medium text-ink/60 hover:text-ink">
+          {ui.later}
+        </button>
+        <Link href={`/${lang}${tip.href}`} onClick={close} className="rounded-full bg-accent px-4 py-1.5 text-sm font-semibold text-white transition hover:opacity-90">
+          {tipText.link}
+        </Link>
+      </div>
     </aside>
   )
 }

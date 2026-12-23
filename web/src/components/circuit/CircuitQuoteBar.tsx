@@ -4,17 +4,22 @@ import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { ContactMeButtons } from '@/components/ui/ContactMeButtons'
 import { LinkIcon } from '@/components/ui/LinkIcon'
+import { FromPriceTag, type FromPriceValue } from '@/components/ui/FromPrice'
 
 type Props = {
   href: string
   title: string
   detail?: string
   cta: string
+  /** Libellé court du bouton en mobile (« Réserver ») */
+  ctaShort?: string
   hint: string
+  /** Prix « dès » du circuit, collé au bouton ; sans valeur, celui du site */
+  price?: FromPriceValue
 }
 
 /** Barre de demande de devis : apparaît une fois le hero dépassé, disparaît près du pied de page. */
-export function CircuitQuoteBar({ href, title, detail, cta, hint }: Props) {
+export function CircuitQuoteBar({ href, title, detail, cta, ctaShort, hint, price }: Props) {
   const [visible, setVisible] = useState(false)
 
   useEffect(() => {
@@ -42,12 +47,13 @@ export function CircuitQuoteBar({ href, title, detail, cta, hint }: Props) {
           <p className="truncate text-sm font-medium">{title}</p>
           <p className="hidden truncate text-xs text-white/60 sm:block">{detail ? `${detail} · ${hint}` : hint}</p>
         </div>
-        {/* Règle d'or : Appelez-moi et Écrivez-moi juste avant « Demander un devis », à la même hauteur (40 px) */}
+        {/* Règle d'or : Appelez-moi et Écrivez-moi, le prix estimatif puis « Réserver mon voyage », à la même hauteur (40 px) */}
         <ContactMeButtons locale={href.split('/')[1] || 'fr'} tone="light" compact size="sm" channels={['call', 'mail']} className="shrink-0 !flex-nowrap !gap-1.5 sm:!gap-2" />
+        <FromPriceTag price={price} tone="light" size="sm" />
         <Link href={href} tabIndex={visible ? 0 : -1} className="btn-accent shrink-0 !px-4 !py-2.5 sm:!px-5 [@media(max-width:399px)]:flex-1">
           <LinkIcon href={href} label={cta} />
           <span className="hidden sm:inline">{cta}</span>
-          <span className="capitalize sm:hidden">{cta.split(' ').slice(-1)[0]}</span>
+          <span className="sm:hidden">{ctaShort || cta}</span>
         </Link>
       </div>
     </div>

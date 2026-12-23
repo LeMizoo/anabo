@@ -20,6 +20,9 @@ import { locales, type Locale } from '@/lib/i18n'
 import { sanityClient } from '@/lib/sanity'
 import { siteSettingsQuery } from '@/lib/queries'
 import { getCatalog } from '@/lib/content'
+import { isComingSoon } from '@/lib/coming-soon'
+import { siteFromPrice } from '@/lib/promo-pricing'
+import { FromPriceProvider } from '@/components/ui/FromPrice'
 import type { SiteSettings } from '@/lib/types'
 import { SITE_NAME, SITE_URL } from '@/lib/site'
 import { fontVariables } from '@/lib/fonts'
@@ -96,6 +99,9 @@ export default async function LocaleLayout({ children, params }: Props) {
     getCatalog(),
   ])
 
+  // Prix « dès » affiché à côté de chaque bouton « Réserver mon voyage » (circuits « Bientôt » exclus)
+  const fromPrice = await siteFromPrice(Object.keys(catalog.circuits).filter((slug) => !isComingSoon(catalog, slug)).sort()).catch(() => null)
+
   const nav = (messages as { nav: Record<string, string> }).nav
 
   return (
@@ -107,6 +113,7 @@ export default async function LocaleLayout({ children, params }: Props) {
       </head>
       <body className="font-sans antialiased">
         <NextIntlClientProvider messages={messages}>
+          <FromPriceProvider value={fromPrice}>
           {/* 👇 Le ThemeProvider englobe tout le contenu pour gérer le mode sombre 👇 */}
           <ThemeProvider attribute="class" defaultTheme="light" enableSystem>
             {/* On ajoute les classes de fond et de texte de base + transition */}
@@ -154,6 +161,7 @@ export default async function LocaleLayout({ children, params }: Props) {
               />
             </div>
           </ThemeProvider>
+          </FromPriceProvider>
         </NextIntlClientProvider>
       </body>
     </html>

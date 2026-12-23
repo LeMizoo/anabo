@@ -58,7 +58,7 @@ export function InstallPrompt({ storageKey, icon, title, text, installLabel, lat
     setConsentOk(Boolean(consent?.install))
   }, [waitForCookieConsent, consent])
 
-  // Carte « Nouveau sur le site » ouverte (PublicNews, même emplacement) : attendre qu'elle soit fermée.
+  // Carte « Salama » ouverte (PublicNews, même emplacement) : attendre qu'elle soit fermée.
   const [newsOpen, setNewsOpen] = useState(false)
   useEffect(() => {
     const onNews = (event: Event) => setNewsOpen(Boolean((event as CustomEvent<boolean>).detail))

@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslations } from 'next-intl'
 import { Car, Fuel, Info, Loader2 } from 'lucide-react'
 import {
@@ -60,6 +60,8 @@ type Props = {
   circuitTitle?: string | null
   /** Titre déjà affiché par la rubrique qui contient le panneau (fenêtre « Demande de devis »). */
   hideTitle?: boolean
+  /** Affiche séparément le choix du véhicule et le montant (deux rubriques de la demande de devis). */
+  renderSplitAction?: (vehiclePart: ReactNode, amountPart: ReactNode) => ReactNode
   /** Nombre de véhicules proposés (0 si la liste est indisponible) : la demande de devis n'exige alors pas de véhicule. */
   onVehiclesLoadedAction?: (count: number) => void
   /** Nombre de voyageurs : nombre de véhicules ajusté à la capacité, véhicule plus grand proposé. */
@@ -120,6 +122,7 @@ export function QuoteEstimatePanel({
   circuitSlugs = null,
   circuitTitle = null,
   hideTitle = false,
+  renderSplitAction,
   onVehiclesLoadedAction,
   travellers = null,
   recommendedVehicles = null,
@@ -382,8 +385,8 @@ export function QuoteEstimatePanel({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [neededVehicles])
 
-  return (
-    <div className="space-y-4 rounded-2xl border border-[#13302A]/15 bg-[#F6F1E9] p-5">
+  const titlePart = (
+    <>
       {!hideTitle && (
         <div className="flex items-center gap-2 text-[#13302A]">
           <Car className="h-5 w-5 text-accent" aria-hidden="true" />
@@ -391,6 +394,10 @@ export function QuoteEstimatePanel({
         </div>
       )}
 
+    </>
+  )
+  const noticePart = (
+    <>
       <div className="space-y-2 rounded-xl bg-white/80 p-3 text-xs leading-5 text-slate-600">
         {depositInfo.percent > 0 && (
           <p className="flex items-start gap-2">
@@ -409,6 +416,10 @@ export function QuoteEstimatePanel({
         )}
       </div>
 
+    </>
+  )
+  const vehiclePart = (
+    <>
       <div className="grid gap-4 sm:grid-cols-2">
         {onVehicleChangeAction && (
           <div>
@@ -523,6 +534,10 @@ export function QuoteEstimatePanel({
         </fieldset>
       )}
 
+    </>
+  )
+  const amountPart = (
+    <>
       {status === 'idle' && !vehicleCode && (
         <p className="text-sm text-slate-600">{t('needVehicle')}</p>
       )}
@@ -597,6 +612,28 @@ export function QuoteEstimatePanel({
           <p className="text-xs text-slate-500">{t('indicative')}</p>
         </div>
       )}
+    </>
+  )
+
+  if (renderSplitAction) {
+    return renderSplitAction(
+      <div className="space-y-4 rounded-2xl border border-[#13302A]/15 bg-[#F6F1E9] p-5">
+        {titlePart}
+        {vehiclePart}
+      </div>,
+      <div className="space-y-4 rounded-2xl border border-[#13302A]/15 bg-[#F6F1E9] p-5">
+        {noticePart}
+        {amountPart}
+      </div>,
+    )
+  }
+
+  return (
+    <div className="space-y-4 rounded-2xl border border-[#13302A]/15 bg-[#F6F1E9] p-5">
+      {titlePart}
+      {noticePart}
+      {vehiclePart}
+      {amountPart}
     </div>
   )
 }

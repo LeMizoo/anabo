@@ -21,7 +21,7 @@
     "tripGuidelines": "Conseils de voyage",
     "aboutUs": "À propos",
     "contact": "Contact",
-    "quote": "Demander un devis",
+    "quote": "Réserver mon voyage",
     "homeLink": "Accueil",
     "menuOpen": "Ouvrir le menu",
     "menuClose": "Fermer le menu"
@@ -165,7 +165,7 @@
   },
   "contactForm": {
     "openContact": "Nous contacter",
-    "openQuote": "Demander un devis",
+    "openQuote": "Réserver mon voyage",
     "contactTitle": "Formulaire de contact",
     "quoteTitle": "Demande de devis",
     "close": "Fermer",
@@ -201,7 +201,7 @@
     "messagePlaceholder": "Décrivez votre projet, vos dates, le nombre de voyageurs…",
     "quoteMessagePlaceholder": "Précisez vos envies, vos contraintes, vos questions…",
     "submit": "Envoyer le message",
-    "submitQuote": "Demander un devis",
+    "submitQuote": "Réserver mon voyage",
     "sending": "Envoi en cours…",
     "success": "Votre demande a bien été enregistrée.",
     "reference": "Référence de votre demande",
@@ -300,8 +300,9 @@
     "dayLabel": "Jour",
     "dayEyebrow": "Programme",
     "dayTitle": "Le voyage, jour par jour",
-    "quoteCta": "Demander un devis",
-    "quoteHint": "Montant estimé dès le choix du circuit"
+    "quoteCta": "Réserver mon voyage",
+    "quoteHint": "Montant estimé dès le choix du circuit",
+    "quoteCtaShort": "Réserver"
   },
   "consent": {
     "necessaryTitle": "Indispensables",
@@ -359,7 +360,7 @@
     "less": "Réduire"
   },
   "heroSection": {
-    "label": "Demander un devis"
+    "label": "Réserver mon voyage"
   },
   "imagePlaceholder": {
     "label": "Anabo Roadtrip Madagascar"
@@ -391,7 +392,7 @@
     "title": "Nos offres du moment",
     "from": "Tarif spécial dès",
     "fromNote": "par véhicule, chauffeur-guide compris, pour {d} jours (carburant en sus)",
-    "cta": "Demander un devis",
+    "cta": "Réserver mon voyage",
     "until": "Jusqu’au",
     "all": "Tous les circuits",
     "empty": "Aucune offre en cours pour le moment : écrivez-moi, je vous propose le meilleur tarif pour vos dates.",
@@ -411,7 +412,7 @@
     "route": "Itinéraire",
     "loop": "Départ et retour",
     "highlights": "Points forts",
-    "cta": "Demander un devis",
+    "cta": "Réserver mon voyage",
     "see": "Voir le programme",
     "promo": "{badge} en ce moment",
     "previous": "Photo précédente",
@@ -462,7 +463,7 @@
     "guide": "Votre chauffeur-guide",
     "guideText": "Vonjy, chauffeur-guide malgache certifié depuis 2007",
     "guideLink": "Voir mon profil",
-    "cta": "Demander un devis",
+    "cta": "Réserver mon voyage",
     "terms": "Détail du montant",
     "parks": "Parcs nationaux du circuit",
     "parksNote": "Chiffres et pages officielles de Madagascar National Parks, qui gère ces parcs.",
@@ -515,14 +516,15 @@
     "tourIdeasCta": "Découvrir les idées de circuits"
   },
   "quoteBar": {
-    "label": "Demander un devis",
-    "short": "Devis"
+    "label": "Réserver mon voyage",
+    "short": "Réserver",
+    "priceFrom": "Dès",
+    "priceTitle": "Prix estimatif à partir de {amount} : je l’ajuste ensuite à ton voyage."
   },
   "publicNewsUi": {
-    "heading": "Nouveau sur le site",
-    "tipHeading": "Le conseil de Vonjy",
+    "heading": "Salama, here is Vonjy!",
+    "intro": "As a tour guide, I start to lead you here for your Madagascar experiences.",
     "close": "Fermer",
-    "ok": "Compris",
     "later": "Plus tard"
   },
   "customQuoteForm": {
@@ -589,7 +591,8 @@
     "section_participants": "Nombre de participants",
     "section_vehicle": "Véhicule souhaité",
     "tripDaysLabel": "Nombre de jours",
-    "tripDaysHint": "calculé dès que vos deux dates sont indiquées"
+    "tripDaysHint": "calculé dès que vos deux dates sont indiquées",
+    "section_amount": "Montant estimé"
   },
   "clientUpload": {
     "title": "Envoyer un document",
@@ -613,7 +616,7 @@
   },
   "guestCart": {
     "remove": "Retirer",
-    "quote": "Demander un devis pour ces circuits",
+    "quote": "Réserver mes circuits",
     "device": "Ces circuits sont enregistrés sur cet appareil. Connectez-vous avec Google pour les retrouver sur tous vos appareils."
   },
   "myWayAdd": {
@@ -627,13 +630,13 @@
     "empty": "Votre panier est vide. Parcourez les circuits et ajoutez ceux qui vous intéressent.",
     "explore": "Découvrir les circuits",
     "remove": "Retirer",
-    "quote": "Demander un devis pour ces circuits",
+    "quote": "Réserver mes circuits",
     "error": "Impossible de modifier votre panier.",
     "sheet": "Fiche PDF"
   },
   "noGoogle": {
     "text": "Pas de compte Google ? Demandez votre devis directement : vous recevrez par e-mail un lien pour suivre votre demande.",
-    "cta": "Demander un devis"
+    "cta": "Réserver mon voyage"
   },
   "quoteLookup": {
     "title": "Suivre ma demande",
@@ -787,12 +790,14 @@
     "step3_text": "Indiquez vos dates de départ et de retour, même approximatives : le nombre de jours se calcule tout seul, et la durée indicative du circuit s’affiche selon la saison et l’état des routes. Si votre séjour est plus long que le circuit, je vous propose un circuit complémentaire ou d’ajuster la date de retour : c’est vous qui choisissez.",
     "step4_title": "Nombre de participants",
     "step4_text": "Nombre d’adultes et d’enfants.",
-    "step5_title": "Véhicule souhaité et montant estimé",
-    "step5_text": "Choisissez le véhicule et leur nombre : un montant estimé s’affiche aussitôt (véhicule, chauffeur-guide et carburant compris, avec l’acompte demandé à la réservation). Le prix définitif figure dans votre devis personnalisé.",
-    "step6_title": "Booking",
-    "step6_text": "Elle s’ouvre une fois le voyage décrit : vos coordonnées (prénom, nom, e-mail et téléphone obligatoires, pays de résidence), vos centres d’intérêt et votre budget (facultatifs), et votre message.",
-    "step7_title": "Envoi",
-    "step7_text": "Un récapitulatif s’affiche avant l’envoi : vérifiez, puis confirmez. Vous recevez aussitôt une référence et un e-mail de confirmation."
+    "step5_title": "Véhicule souhaité",
+    "step5_text": "Choisis le véhicule : le nombre de véhicules s’ajuste tout seul au nombre de voyageurs, et je te signale ceux qui conviennent le mieux à tes circuits. Tu restes libre de ton choix.",
+    "step6_title": "Montant estimé",
+    "step6_text": "Le montant estimé s’affiche aussitôt : véhicule, chauffeur-guide et carburant compris, avec l’acompte demandé à la réservation et le détail ligne par ligne. Le prix définitif figure dans ton devis personnalisé.",
+    "step7_title": "Booking",
+    "step7_text": "Elle s’ouvre une fois le voyage décrit : vos coordonnées (prénom, nom, e-mail et téléphone obligatoires, pays de résidence), vos centres d’intérêt et votre budget (facultatifs), et votre message.",
+    "step8_title": "Envoi",
+    "step8_text": "Un récapitulatif s’affiche avant l’envoi : vérifiez, puis confirmez. Vous recevez aussitôt une référence et un e-mail de confirmation."
   },
   "festiveGreeting": {
     "christmas_malagasy": "Arahaba tratry ny Noely !",

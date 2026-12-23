@@ -21,7 +21,7 @@
     "tripGuidelines": "Trip Guidelines",
     "aboutUs": "About Us",
     "contact": "Contact",
-    "quote": "Get a quote",
+    "quote": "Book my trip",
     "homeLink": "Home",
     "menuOpen": "Open menu",
     "menuClose": "Close menu"
@@ -165,7 +165,7 @@
   },
   "contactForm": {
     "openContact": "Contact us",
-    "openQuote": "Request a quote",
+    "openQuote": "Book my trip",
     "contactTitle": "Contact form",
     "quoteTitle": "Quote request",
     "close": "Close",
@@ -201,7 +201,7 @@
     "messagePlaceholder": "Describe your project, your dates, the number of travellers…",
     "quoteMessagePlaceholder": "Tell us about your wishes, constraints, or questions…",
     "submit": "Send message",
-    "submitQuote": "Request a quote",
+    "submitQuote": "Book my trip",
     "sending": "Sending…",
     "success": "Your request has been saved.",
     "reference": "Your request reference",
@@ -300,8 +300,9 @@
     "dayLabel": "Day",
     "dayEyebrow": "Programme",
     "dayTitle": "The journey, day by day",
-    "quoteCta": "Get a quote",
-    "quoteHint": "Estimated price as soon as you pick the circuit"
+    "quoteCta": "Book my trip",
+    "quoteHint": "Estimated price as soon as you pick the circuit",
+    "quoteCtaShort": "Book"
   },
   "consent": {
     "necessaryTitle": "Essential",
@@ -359,7 +360,7 @@
     "less": "Show less"
   },
   "heroSection": {
-    "label": "Get a quote"
+    "label": "Book my trip"
   },
   "imagePlaceholder": {
     "label": "Anabo Roadtrip Madagascar"
@@ -391,7 +392,7 @@
     "title": "Our current offers",
     "from": "Special rate from",
     "fromNote": "per vehicle, driver-guide included, for {d} days (fuel extra)",
-    "cta": "Request a quote",
+    "cta": "Book my trip",
     "until": "Until",
     "all": "All tours",
     "empty": "No offer running right now: write to me and I will suggest the best price for your dates.",
@@ -411,7 +412,7 @@
     "route": "Itinerary",
     "loop": "Start and finish",
     "highlights": "Highlights",
-    "cta": "Request a quote",
+    "cta": "Book my trip",
     "see": "See the programme",
     "promo": "{badge} right now",
     "previous": "Previous photo",
@@ -462,7 +463,7 @@
     "guide": "Your driver-guide",
     "guideText": "Vonjy, certified Malagasy driver-guide since 2007",
     "guideLink": "See my profile",
-    "cta": "Request a quote",
+    "cta": "Book my trip",
     "terms": "What the amount includes",
     "parks": "National parks on this tour",
     "parksNote": "Figures and official pages from Madagascar National Parks, which manages these parks.",
@@ -515,14 +516,15 @@
     "tourIdeasCta": "Explore tour ideas"
   },
   "quoteBar": {
-    "label": "Get a quote",
-    "short": "Quote"
+    "label": "Book my trip",
+    "short": "Book",
+    "priceFrom": "From",
+    "priceTitle": "Estimated price from {amount}: I then adjust it to your trip."
   },
   "publicNewsUi": {
-    "heading": "New on the website",
-    "tipHeading": "Vonjy’s tip",
+    "heading": "Salama, here is Vonjy!",
+    "intro": "As a tour guide, I start to lead you here for your Madagascar experiences.",
     "close": "Close",
-    "ok": "Got it",
     "later": "Later"
   },
   "customQuoteForm": {
@@ -589,7 +591,8 @@
     "section_participants": "Number of participants",
     "section_vehicle": "Preferred vehicle",
     "tripDaysLabel": "Number of days",
-    "tripDaysHint": "worked out as soon as both dates are entered"
+    "tripDaysHint": "worked out as soon as both dates are entered",
+    "section_amount": "Estimated amount"
   },
   "clientUpload": {
     "title": "Send a document",
@@ -613,7 +616,7 @@
   },
   "guestCart": {
     "remove": "Remove",
-    "quote": "Request a quote for these tours",
+    "quote": "Book my tours",
     "device": "These tours are saved on this device. Sign in with Google to find them on all your devices."
   },
   "myWayAdd": {
@@ -627,13 +630,13 @@
     "empty": "Your basket is empty. Browse the tours and add the ones you are interested in.",
     "explore": "Explore the tours",
     "remove": "Remove",
-    "quote": "Request a quote for these tours",
+    "quote": "Book my tours",
     "error": "Could not update your basket.",
     "sheet": "PDF sheet"
   },
   "noGoogle": {
     "text": "No Google account? Request your quote directly: you will receive a link by email to follow your request.",
-    "cta": "Request a quote"
+    "cta": "Book my trip"
   },
   "quoteLookup": {
     "title": "Track my request",
@@ -787,12 +790,14 @@
     "step3_text": "Enter your departure and return dates, even approximate ones: the number of days is worked out for you, and the indicative tour duration is shown according to the season and road conditions. If your stay is longer than the tour, I suggest an additional tour or adjusting your return date: the choice is yours.",
     "step4_title": "Number of participants",
     "step4_text": "Number of adults and children.",
-    "step5_title": "Preferred vehicle and estimated amount",
-    "step5_text": "Choose the vehicle and how many: an estimated amount is shown straight away (vehicle, driver-guide and fuel included, with the deposit requested at booking). The final price is in your personalised quote.",
-    "step6_title": "Booking",
-    "step6_text": "It opens once your trip is described: your details (first name, last name, e-mail and phone required, country of residence), your interests and budget (optional), and your message.",
-    "step7_title": "Sending",
-    "step7_text": "A summary is shown before sending: check it, then confirm. You immediately receive a reference and a confirmation e-mail."
+    "step5_title": "Preferred vehicle",
+    "step5_text": "Choose the vehicle: the number of vehicles adjusts itself to the number of travellers, and I point out the ones best suited to your tours. The choice is always yours.",
+    "step6_title": "Estimated amount",
+    "step6_text": "The estimated amount appears straight away: vehicle, driver-guide and fuel included, with the deposit requested at booking and a line-by-line breakdown. The final price is in your personalised quote.",
+    "step7_title": "Booking",
+    "step7_text": "It opens once your trip is described: your details (first name, last name, e-mail and phone required, country of residence), your interests and budget (optional), and your message.",
+    "step8_title": "Sending",
+    "step8_text": "A summary is shown before sending: check it, then confirm. You immediately receive a reference and a confirmation e-mail."
   },
   "festiveGreeting": {
     "christmas_malagasy": "Arahaba tratry ny Noely!",

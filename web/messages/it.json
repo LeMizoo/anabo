@@ -21,7 +21,7 @@
     "tripGuidelines": "Consigli di viaggio",
     "aboutUs": "Chi siamo",
     "contact": "Contatti",
-    "quote": "Chiedete un preventivo",
+    "quote": "Prenota il mio viaggio",
     "homeLink": "Home",
     "menuOpen": "Apri il menu",
     "menuClose": "Chiudi il menu"
@@ -165,7 +165,7 @@
   },
   "contactForm": {
     "openContact": "Contattateci",
-    "openQuote": "Richiedete un preventivo",
+    "openQuote": "Prenota il mio viaggio",
     "contactTitle": "Modulo di contatto",
     "quoteTitle": "Richiesta di preventivo",
     "close": "Chiudi",
@@ -201,7 +201,7 @@
     "messagePlaceholder": "Descrivete il vostro progetto, le date, il numero di viaggiatori…",
     "quoteMessagePlaceholder": "Raccontateci i vostri desideri, vincoli o domande…",
     "submit": "Inviate il messaggio",
-    "submitQuote": "Richiedete un preventivo",
+    "submitQuote": "Prenota il mio viaggio",
     "sending": "Invio in corso…",
     "success": "La vostra richiesta è stata registrata.",
     "reference": "Riferimento della richiesta",
@@ -300,8 +300,9 @@
     "dayLabel": "Giorno",
     "dayEyebrow": "Programma",
     "dayTitle": "Il viaggio, giorno per giorno",
-    "quoteCta": "Chiedete un preventivo",
-    "quoteHint": "Prezzo stimato appena scegliete il circuito"
+    "quoteCta": "Prenota il mio viaggio",
+    "quoteHint": "Prezzo stimato appena scegliete il circuito",
+    "quoteCtaShort": "Prenota"
   },
   "consent": {
     "necessaryTitle": "Indispensabili",
@@ -359,7 +360,7 @@
     "less": "Riduci"
   },
   "heroSection": {
-    "label": "Chiedete un preventivo"
+    "label": "Prenota il mio viaggio"
   },
   "imagePlaceholder": {
     "label": "Anabo Roadtrip Madagascar"
@@ -391,7 +392,7 @@
     "title": "Le nostre offerte del momento",
     "from": "Tariffa speciale da",
     "fromNote": "per veicolo, autista-guida incluso, per {d} giorni (carburante escluso)",
-    "cta": "Richiedete un preventivo",
+    "cta": "Prenota il mio viaggio",
     "until": "Fino al",
     "all": "Tutti i circuiti",
     "empty": "Nessuna offerta in corso al momento: scrivetemi e vi propongo la tariffa migliore per le vostre date.",
@@ -411,7 +412,7 @@
     "route": "Itinerario",
     "loop": "Partenza e ritorno",
     "highlights": "Punti salienti",
-    "cta": "Richiedete un preventivo",
+    "cta": "Prenota il mio viaggio",
     "see": "Scoprite il programma",
     "promo": "{badge} in questo momento",
     "previous": "Foto precedente",
@@ -462,7 +463,7 @@
     "guide": "Il vostro autista-guida",
     "guideText": "Vonjy, autista-guida malgascio certificato dal 2007",
     "guideLink": "Scoprite il mio profilo",
-    "cta": "Richiedete un preventivo",
+    "cta": "Prenota il mio viaggio",
     "terms": "Cosa comprende l’importo",
     "parks": "Parchi nazionali del circuito",
     "parksNote": "Dati e pagine ufficiali di Madagascar National Parks, che gestisce questi parchi.",
@@ -515,14 +516,15 @@
     "tourIdeasCta": "Scoprite le idee di viaggio"
   },
   "quoteBar": {
-    "label": "Chiedete un preventivo",
-    "short": "Preventivo"
+    "label": "Prenota il mio viaggio",
+    "short": "Prenota",
+    "priceFrom": "Da",
+    "priceTitle": "Prezzo stimato a partire da {amount}: poi lo adatto al tuo viaggio."
   },
   "publicNewsUi": {
-    "heading": "Novità sul sito",
-    "tipHeading": "Il consiglio di Vonjy",
+    "heading": "Salama, here is Vonjy!",
+    "intro": "As a tour guide, I start to lead you here for your Madagascar experiences.",
     "close": "Chiudi",
-    "ok": "Ho capito",
     "later": "Più tardi"
   },
   "customQuoteForm": {
@@ -589,7 +591,8 @@
     "section_participants": "Numero di partecipanti",
     "section_vehicle": "Veicolo preferito",
     "tripDaysLabel": "Numero di giorni",
-    "tripDaysHint": "calcolato non appena indicate entrambe le date"
+    "tripDaysHint": "calcolato non appena indicate entrambe le date",
+    "section_amount": "Importo stimato"
   },
   "clientUpload": {
     "title": "Inviateci un documento",
@@ -613,7 +616,7 @@
   },
   "guestCart": {
     "remove": "Rimuovi",
-    "quote": "Richiedete un preventivo per questi circuiti",
+    "quote": "Prenota i miei circuiti",
     "device": "Questi circuiti sono salvati su questo dispositivo. Accedete con Google per ritrovarli su tutti i vostri dispositivi."
   },
   "myWayAdd": {
@@ -627,13 +630,13 @@
     "empty": "Il vostro carrello è vuoto. Sfogliate i circuiti e aggiungete quelli che vi interessano.",
     "explore": "Scoprite i circuiti",
     "remove": "Rimuovi",
-    "quote": "Richiedete un preventivo per questi circuiti",
+    "quote": "Prenota i miei circuiti",
     "error": "Impossibile aggiornare il carrello.",
     "sheet": "Scheda PDF"
   },
   "noGoogle": {
     "text": "Non avete un account Google? Chiedete direttamente il vostro preventivo: riceverete via e-mail un link per seguire la richiesta.",
-    "cta": "Chiedete un preventivo"
+    "cta": "Prenota il mio viaggio"
   },
   "quoteLookup": {
     "title": "Seguite la vostra richiesta",
@@ -787,12 +790,14 @@
     "step3_text": "Indicate le date di partenza e di ritorno, anche approssimative: il numero di giorni si calcola da solo e la durata indicativa del circuito si mostra secondo la stagione e lo stato delle strade. Se il vostro soggiorno è più lungo del circuito, vi propongo un circuito aggiuntivo o di modificare la data di ritorno: scegliete voi.",
     "step4_title": "Numero di partecipanti",
     "step4_text": "Numero di adulti e bambini.",
-    "step5_title": "Veicolo preferito e importo stimato",
-    "step5_text": "Scegliete il veicolo e quanti: si mostra subito un importo stimato (veicolo, autista-guida e carburante inclusi, con l’acconto richiesto alla prenotazione). Il prezzo definitivo è nel vostro preventivo personalizzato.",
-    "step6_title": "Booking",
-    "step6_text": "Si apre una volta descritto il viaggio: i vostri dati (nome, cognome, e-mail e telefono obbligatori, paese di residenza), i vostri interessi e il budget (facoltativi) e il vostro messaggio.",
-    "step7_title": "Invio",
-    "step7_text": "Prima dell’invio si mostra un riepilogo: controllatelo, poi confermate. Ricevete subito un riferimento e un’e-mail di conferma."
+    "step5_title": "Veicolo preferito",
+    "step5_text": "Scegli il veicolo: il numero di veicoli si adatta da solo al numero di viaggiatori e ti segnalo quelli più adatti ai tuoi circuiti. La scelta resta sempre tua.",
+    "step6_title": "Importo stimato",
+    "step6_text": "L’importo stimato appare subito: veicolo, autista-guida e carburante inclusi, con l’acconto richiesto alla prenotazione e il dettaglio voce per voce. Il prezzo definitivo è nel tuo preventivo personalizzato.",
+    "step7_title": "Booking",
+    "step7_text": "Si apre una volta descritto il viaggio: i vostri dati (nome, cognome, e-mail e telefono obbligatori, paese di residenza), i vostri interessi e il budget (facoltativi) e il vostro messaggio.",
+    "step8_title": "Invio",
+    "step8_text": "Prima dell’invio si mostra un riepilogo: controllatelo, poi confermate. Ricevete subito un riferimento e un’e-mail di conferma."
   },
   "festiveGreeting": {
     "christmas_malagasy": "Arahaba tratry ny Noely!",

@@ -28,6 +28,7 @@ import { navigableTitle, splitCircuitModules, stopsFromDays } from '@/lib/circui
 import { getPublicCircuitDurations } from '@/lib/circuit-duration-actions'
 import { circuitDurationRange } from '@/lib/duration-range'
 import { LinkIcon } from '@/components/ui/LinkIcon'
+import { circuitFromPrice } from '@/lib/promo-pricing'
 
 type Props = {
   params: Promise<{
@@ -158,6 +159,8 @@ export default async function PageBySlug({ params }: Props) {
   const itineraryStops = page.pageType === 'circuit' || page.pageType === 'custom-trip'
     ? getTourRouteStops(page)
     : undefined
+  // Prix « dès » du circuit, collé au bouton « Réserver mon voyage » de la barre flottante
+  const barPrice = page.pageType === 'circuit' ? await circuitFromPrice(slug).catch(() => null) : null
   const t = await getTranslations('tourIdeas')
   const heroModule = page.modules?.find(
     (module) => module._type === 'heroBlock' && !module.settings?.hidden,
@@ -322,7 +325,9 @@ export default async function PageBySlug({ params }: Props) {
           title={titleCase(page.title, locale)}
           detail={durationLabel}
           cta={tc('quoteCta')}
+          ctaShort={tc('quoteCtaShort')}
           hint={tc('quoteHint')}
+          price={barPrice ? { total: barPrice.total, currency: barPrice.currency } : undefined}
         />
         {faqScript}
         {/* Données structurées : circuit touristique (itinéraire, durée, organisateur) */}

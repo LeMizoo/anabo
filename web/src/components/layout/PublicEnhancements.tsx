@@ -89,17 +89,17 @@ export function PublicEnhancements({ locale }: { locale: string }) {
           <div className="h-full origin-left bg-accent transition-transform duration-150 ease-out" style={{ transform: `scaleX(${progress})` }} />
         </div>
       )}
-      {/* Règle d'or : Appelez-moi et Écrivez-moi juste avant « Demander un devis », à la même hauteur (48 px) */}
+      {/* Règle d'or : Appelez-moi, Écrivez-moi, le prix estimatif puis « Réserver mon voyage », à la même hauteur (48 px) */}
       <div
         aria-hidden={!showQuoteBar}
         className={`fixed bottom-5 left-4 right-[5.25rem] z-[105] transition-all duration-300 md:hidden print:hidden ${
           showQuoteBar ? 'translate-y-0 opacity-100' : 'pointer-events-none invisible translate-y-6 opacity-0'
         }`}
       >
-        <QuoteRow locale={locale} tone="solid" className="!w-full">
+        <QuoteRow locale={locale} tone="solid" className="!w-full [@media(max-width:369px)]:!gap-1.5">
           <Link
             href={`/${locale}/contact`}
-            className="btn-accent h-12 min-w-0 flex-1 !gap-2 !px-3 shadow-[0_12px_28px_-12px_rgba(19,48,42,0.6)]"
+            className="btn-accent h-12 min-w-0 flex-1 !gap-2 !px-3 [@media(max-width:369px)]:!px-2 shadow-[0_12px_28px_-12px_rgba(19,48,42,0.6)]"
           >
             <FileText className="h-4 w-4 shrink-0 [@media(max-width:399px)]:hidden" aria-hidden="true" />
             <span className="truncate [@media(max-width:369px)]:hidden">{quoteCopy.label}</span>

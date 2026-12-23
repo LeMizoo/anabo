@@ -57,7 +57,7 @@ export async function CircuitEssentials({ slug, locale, reviewsAnchor }: { slug:
             ) : (
               <p className="mt-2 text-sm leading-6 text-ink/75">{t.onRequest}</p>
             )}
-            <QuoteRow locale={locale} className="mt-5">
+            <QuoteRow locale={locale} className="mt-5" price={price ? { total: price.total, currency: price.currency } : undefined}>
               <Link href={quoteHref} className="btn-accent min-w-0 flex-1 sm:flex-initial">
                 {t.cta}
               </Link>

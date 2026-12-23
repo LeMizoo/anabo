@@ -841,41 +841,48 @@ export function ContactForm({
 
               </FormStep>
 
-              {serviceType !== 'TRANSFERT' && (
-                <FormStep n={++step} title={tx.section_vehicle}>
-                {isQuote && (
-                  <QuoteEstimatePanel
-                    locale={locale}
-                    days={tripDays}
-                    minDays={tripDays || !isCircuitService ? null : combinedRange?.minDays ?? null}
-                    maxDays={tripDays || !isCircuitService ? null : combinedRange?.maxDays ?? null}
-                    programMinDays={isCircuitService ? combinedRange?.minDays ?? null : null}
-                    vehicleCode={vehicleCode}
-                    vehicleLabel={vehicleLabel}
-                    vehicleCount={vehicleCount}
-                    circuitSlug={isCircuitService ? selectedCircuit || null : null}
-                    circuitSlugs={isCircuitService ? selectedCircuitSlugs : []}
-                    circuitTitle={activeCircuitTitle || null}
-                    hideTitle
-                  onVehiclesLoadedAction={setVehiclesAvailable}
-                  travellers={adults + childrenCount}
-                  recommendedVehicles={isCircuitService ? recommendedVehicles : null}
-                    regions={extraCircuits.length > 0 ? extraCircuits : null}
-                    nosyBeOption={nosyBeOption}
-                    startDate={startDate || null}
-                    onNosyBeOptionChangeAction={setNosyBeOption}
-                    onShippingApplicableChangeAction={setShippingApplicable}
-                    onVehicleChangeAction={(code, label) => {
-                      setVehicleCode(code)
-                      setVehicleLabel(label)
-                    }}
-                    onVehicleCountChangeAction={setVehicleCount}
-                    onEstimateChangeAction={setEstimate}
-                  />
-                )}
-
-                </FormStep>
-              )}
+              {serviceType !== 'TRANSFERT' && isQuote && (() => {
+                // Deux rubriques : le véhicule, puis le montant estimé (numéros réservés avant le rendu du panneau)
+                const vehicleStep = ++step
+                const amountStep = ++step
+                return (
+                    <QuoteEstimatePanel
+                      locale={locale}
+                      days={tripDays}
+                      minDays={tripDays || !isCircuitService ? null : combinedRange?.minDays ?? null}
+                      maxDays={tripDays || !isCircuitService ? null : combinedRange?.maxDays ?? null}
+                      programMinDays={isCircuitService ? combinedRange?.minDays ?? null : null}
+                      vehicleCode={vehicleCode}
+                      vehicleLabel={vehicleLabel}
+                      vehicleCount={vehicleCount}
+                      circuitSlug={isCircuitService ? selectedCircuit || null : null}
+                      circuitSlugs={isCircuitService ? selectedCircuitSlugs : []}
+                      circuitTitle={activeCircuitTitle || null}
+                      hideTitle
+                      renderSplitAction={(vehiclePart, amountPart) => (
+                        <>
+                          <FormStep n={vehicleStep} title={tx.section_vehicle}>{vehiclePart}</FormStep>
+                          <FormStep n={amountStep} title={tx.section_amount}>{amountPart}</FormStep>
+                        </>
+                      )}
+                      onVehiclesLoadedAction={setVehiclesAvailable}
+                      travellers={adults + childrenCount}
+                      recommendedVehicles={isCircuitService ? recommendedVehicles : null}
+                      regions={extraCircuits.length > 0 ? extraCircuits : null}
+                      nosyBeOption={nosyBeOption}
+                      startDate={startDate || null}
+                      onNosyBeOptionChangeAction={setNosyBeOption}
+                      onShippingApplicableChangeAction={setShippingApplicable}
+                      onVehicleChangeAction={(code, label) => {
+                        setVehicleCode(code)
+                        setVehicleLabel(label)
+                      }}
+                      onVehicleCountChangeAction={setVehicleCount}
+                      onEstimateChangeAction={setEstimate}
+                    />
+                )
+              })()}
+              {serviceType !== 'TRANSFERT' && !isQuote && <FormStep n={++step} title={tx.section_vehicle}>{null}</FormStep>}
 
               <FormStep n={++step} title={tx.section_booking}>
                 {!bookingReady && (

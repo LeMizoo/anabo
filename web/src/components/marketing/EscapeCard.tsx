@@ -38,7 +38,8 @@ export function EscapeCard({ escape, locale, showLabel = false, className = '' }
         </details>
       )}
       <div className="mt-auto pt-6">
-        <QuoteRow locale={locale}>
+        {/* Escapade : pas de prix « dès » des circuits, qui ne correspond pas à une escapade */}
+        <QuoteRow locale={locale} price={null}>
           <Link href={`/${locale}/contact?escapade=${encodeURIComponent(escape.title[locale])}`} className="btn-ink min-w-0 flex-1 sm:flex-initial">
             {t.cta}
           </Link>
