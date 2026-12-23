@@ -272,7 +272,14 @@
     "clickToSelect": "Cliquer pour choisir",
     "selected": "Sélectionné",
     "combineInfoTitle": "Bon à savoir avant de combiner des circuits",
-    "combineInfo": "Certains circuits se terminent dans une ville ou un aéroport régional (Tuléar, Diego-Suarez, Morondava…). Pour enchaîner un autre circuit, le véhicule rentre à vide à Antananarivo, et ces jours de retour sont comptés dans le devis ; selon l’itinéraire, un autre véhicule avec son chauffeur-guide peut aussi prendre le relais pour le circuit suivant, et ainsi de suite. Je vous propose l’enchaînement le plus simple et le plus économique."
+    "combineInfo": "Certains circuits se terminent dans une ville ou un aéroport régional (Tuléar, Diego-Suarez, Morondava…). Pour enchaîner un autre circuit, le véhicule rentre à vide à Antananarivo, et ces jours de retour sont comptés dans le devis ; selon l’itinéraire, un autre véhicule avec son chauffeur-guide peut aussi prendre le relais pour le circuit suivant, et ainsi de suite. Je vous propose l’enchaînement le plus simple et le plus économique.",
+    "optionVehicles": "{count} véhicules pour {travellers} voyageurs",
+    "capacityNeeded": "{travellers} voyageurs : il faut {count} × {name} ({seats} places chacun). J’ai ajusté le nombre de véhicules.",
+    "capacityBigger": "Ou un seul véhicule plus grand : {name} ({seats} places).",
+    "optionRecommended": "conseillé pour vos circuits",
+    "recommendedHint": "Conseillé pour les routes de vos circuits : {names}. Vous restez libre de votre choix.",
+    "notRecommended": "Le {name} est moins adapté aux routes de vos circuits ; je vous conseille plutôt : {names}. Vous restez libre de votre choix : j’en tiendrai compte dans votre devis.",
+    "chooseVehicle": "Choisir le {name}"
   },
   "circuitPage": {
     "duration": "Durée",

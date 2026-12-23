@@ -62,6 +62,7 @@ Avant, ces contenus étaient écrits dans le code. Ils ont été importés tels 
   - case « Bientôt » (pastille et rang de priorité),
   - « Quand partir » : repère de couleur, période idéale et note climat, en 3 langues,
   - parcs MNP visités (liste de « Parc MNP »).
+  - **Véhicules adaptés** (nouveau, 23/12/2026) : cases Toyota Prado (4x4), Hyundai Grand Starex, Hyundai County. Les véhicules cochés sont signalés « conseillé pour vos circuits » dans la demande de devis ; un véhicule non coché affiche un conseil, jamais un refus (le client reste libre). Tout décoché = aucun conseil. À remplir par vous, circuit par circuit.
 - **Parc MNP** : nom, page officielle sur parcs-madagascar.com, superficie, espèces de lémuriens et d'oiseaux, UNESCO. Chiffres repris de la page officielle uniquement.
 - **Escapade (Short escapes)** : titre, période, durée, résumé, jour par jour, ordre, affichée ou masquée.
 - **Lieu à découvrir** (carrousel « Parcs, réserves et bonnes adresses » sous chaque circuit) : nom, spécialité, catégories, ville, région, adresse, photo et sa description, circuits où il apparaît, ordre, affiché ou masqué.

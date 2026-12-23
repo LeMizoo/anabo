@@ -451,6 +451,8 @@ export const circuitsQuery = `
     totalDistanceKm,
     // Étapes saisies dans Sanity (sinon parcours connu du site, voir lib/tour-routes.ts)
     routeStops,
+    // Véhicules adaptés aux routes du circuit (Sanity, fiche Circuits du circuit), vide = tous
+    "vehicles": *[_type == "circuitInfo" && slug == ^.slug.current && !(_id in path("drafts.**"))][0].vehicles,
     stopDays[] {
       place,
       days

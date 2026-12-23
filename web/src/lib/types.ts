@@ -601,4 +601,6 @@ export interface Circuit {
   slides?: { url: string; alt: string }[] | { url: string; alt: string } | null
   /** Étapes du parcours saisies dans Sanity */
   routeStops?: string[] | null
+  /** Codes des véhicules adaptés (circuitInfo.vehicles), vide = tous */
+  vehicles?: string[] | null
 }

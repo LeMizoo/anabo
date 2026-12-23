@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { Car, Fuel, Info, Loader2 } from 'lucide-react'
 import {
@@ -62,6 +62,10 @@ type Props = {
   hideTitle?: boolean
   /** Nombre de véhicules proposés (0 si la liste est indisponible) : la demande de devis n'exige alors pas de véhicule. */
   onVehiclesLoadedAction?: (count: number) => void
+  /** Nombre de voyageurs : nombre de véhicules ajusté à la capacité, véhicule plus grand proposé. */
+  travellers?: number | null
+  /** Véhicules conseillés pour les circuits choisis (null = pas de conseil) : jamais imposés. */
+  recommendedVehicles?: string[] | null
   regions?: string[] | null
   nosyBeOption?: NosyBeOption
   /** Date de départ (AAAA-MM-JJ) : éligibilité au tarif spécial */
@@ -117,6 +121,8 @@ export function QuoteEstimatePanel({
   circuitTitle = null,
   hideTitle = false,
   onVehiclesLoadedAction,
+  travellers = null,
+  recommendedVehicles = null,
   regions = null,
   nosyBeOption = NOSY_BE_DEFAULT_OPTION,
   startDate = null,
@@ -339,6 +345,43 @@ export function QuoteEstimatePanel({
       })
     : t('fuelManual')
 
+  // Capacité : assez de véhicules pour tous les voyageurs ; conseils selon les circuits, sans rien imposer
+  const travellerCount = travellers && travellers > 0 ? travellers : 0
+  const selectedVehicle = vehicles.find((v) => v.code === vehicleCode)
+  const vehiclesFor = (capacity: number) => (capacity > 0 && travellerCount ? Math.ceil(travellerCount / capacity) : 1)
+  const neededVehicles = selectedVehicle ? vehiclesFor(selectedVehicle.capacity) : 1
+  const isRecommended = (code: string) => !recommendedVehicles || recommendedVehicles.includes(code)
+  const recommendedNames = recommendedVehicles
+    ? vehicles.filter((v) => recommendedVehicles.includes(v.code)).map((v) => v.name).join(', ')
+    : ''
+  // Un seul véhicule assez grand pour tout le groupe, adapté aux circuits choisis
+  const biggerVehicle =
+    selectedVehicle && neededVehicles > 1
+      ? [...vehicles].filter((v) => v.capacity >= travellerCount && isRecommended(v.code)).sort((a, b) => a.capacity - b.capacity)[0]
+      : undefined
+  // Véhicule choisi moins adapté aux routes : le mieux adapté (le moins de véhicules, puis le plus petit)
+  const betterSuited =
+    selectedVehicle && !isRecommended(selectedVehicle.code)
+      ? [...vehicles].filter((v) => isRecommended(v.code)).sort((a, b) => vehiclesFor(a.capacity) - vehiclesFor(b.capacity) || a.capacity - b.capacity)[0]
+      : undefined
+
+  useEffect(() => {
+    // Nouveau véhicule choisi : juste le nombre nécessaire pour tous les voyageurs
+    // (seulement quand le nombre de voyageurs est connu : la page Sur mesure garde le nombre saisi)
+    if (travellerCount && selectedVehicle && onVehicleCountChangeAction) onVehicleCountChangeAction(neededVehicles)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedVehicle?.code])
+  const previousNeeded = useRef(neededVehicles)
+  useEffect(() => {
+    // Le groupe change : le nombre de véhicules suit (jamais en dessous du nécessaire) ;
+    // un nombre choisi par le client au-dessus du nécessaire est gardé.
+    if (selectedVehicle && onVehicleCountChangeAction) {
+      if (vehicleCount < neededVehicles || vehicleCount === previousNeeded.current) onVehicleCountChangeAction(neededVehicles)
+    }
+    previousNeeded.current = neededVehicles
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [neededVehicles])
+
   return (
     <div className="space-y-4 rounded-2xl border border-[#13302A]/15 bg-[#F6F1E9] p-5">
       {!hideTitle && (
@@ -386,6 +429,8 @@ export function QuoteEstimatePanel({
               {vehicles.map((v) => (
                 <option key={v.code} value={v.code}>
                   {v.name} ({t('seats', { count: v.capacity })})
+                  {recommendedVehicles && recommendedVehicles.includes(v.code) ? ` · ${t('optionRecommended')}` : ''}
+                  {travellerCount > v.capacity && v.capacity > 0 ? ` · ${t('optionVehicles', { count: vehiclesFor(v.capacity), travellers: travellerCount })}` : ''}
                 </option>
               ))}
             </select>
@@ -403,18 +448,56 @@ export function QuoteEstimatePanel({
             <input
               id="quote-vehicle-count"
               type="number"
-              min={1}
+              min={neededVehicles}
               max={99}
               value={vehicleCount}
               onChange={(e) => {
                 const n = parseInt(e.target.value, 10)
-                onVehicleCountChangeAction(Number.isFinite(n) && n >= 1 ? Math.min(99, n) : 1)
+                onVehicleCountChangeAction(Number.isFinite(n) && n >= neededVehicles ? Math.min(99, n) : neededVehicles)
               }}
               className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm text-gray-800 focus:border-[#13302A] focus:outline-none"
             />
           </div>
         )}
       </div>
+
+      {recommendedNames && !vehicleCode && (
+        <p className="text-sm text-gray-700" data-testid="vehicle-recommended">{t('recommendedHint', { names: recommendedNames })}</p>
+      )}
+
+      {selectedVehicle && betterSuited && onVehicleChangeAction && (
+        <div className="rounded-xl border border-[#13302A]/15 bg-white p-3 text-sm text-gray-700" data-testid="vehicle-suitability">
+          <p>{t('notRecommended', { name: selectedVehicle.name, names: recommendedNames })}</p>
+          <button
+            type="button"
+            onClick={() => onVehicleChangeAction(betterSuited.code, betterSuited.name)}
+            className="mt-2 rounded-full border border-accent px-3 py-1 text-xs font-semibold text-accent transition hover:bg-accent hover:text-white"
+          >
+            {t('chooseVehicle', { name: betterSuited.name })}
+          </button>
+        </div>
+      )}
+
+      {selectedVehicle && neededVehicles > 1 && (
+        <div className="rounded-xl border border-accent/30 bg-accent/5 p-3 text-sm text-gray-700" data-testid="vehicle-capacity">
+          <p>{t('capacityNeeded', { travellers: travellerCount, count: neededVehicles, name: selectedVehicle.name, seats: selectedVehicle.capacity })}</p>
+          {biggerVehicle && onVehicleChangeAction && (
+            <p className="mt-1.5 flex flex-wrap items-center gap-2">
+              <span>{t('capacityBigger', { name: biggerVehicle.name, seats: biggerVehicle.capacity })}</span>
+              <button
+                type="button"
+                onClick={() => {
+                  onVehicleChangeAction(biggerVehicle.code, biggerVehicle.name)
+                  onVehicleCountChangeAction?.(1)
+                }}
+                className="rounded-full border border-accent px-3 py-1 text-xs font-semibold text-accent transition hover:bg-accent hover:text-white"
+              >
+                {t('chooseVehicle', { name: biggerVehicle.name })}
+              </button>
+            </p>
+          )}
+        </div>
+      )}
 
       {north && onNosyBeOptionChangeAction && (
         <fieldset className="rounded-xl border border-[#13302A]/10 bg-white p-4" data-testid="nosy-be-option">

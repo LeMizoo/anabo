@@ -21,13 +21,23 @@ export const PUBLIC_NEWS_EVENT = 'anabo-public-news'
 
 export const PUBLIC_NEWS: PublicNewsItem[] = [
   {
+    id: 'devis-vehicule-groupe',
+    date: '2026-12-23',
+    href: '/contact?circuit=sud-et-rn7',
+    text: {
+      fr: { title: 'Le bon véhicule pour votre groupe', body: 'Dans la demande de devis, le nombre de véhicules suit le nombre de voyageurs, et je vous signale les véhicules les mieux adaptés aux routes de vos circuits. Vous restez libre de votre choix.', link: 'Essayer' },
+      en: { title: 'The right vehicle for your group', body: 'In the quote request, the number of vehicles follows the number of travellers, and I point out the vehicles best suited to the roads of your tours. The choice is always yours.', link: 'Try it' },
+      it: { title: 'Il veicolo giusto per il vostro gruppo', body: 'Nella richiesta di preventivo, il numero di veicoli segue il numero di viaggiatori e vi segnalo i veicoli più adatti alle strade dei vostri circuiti. La scelta resta sempre vostra.', link: 'Provate' },
+    },
+  },
+  {
     id: 'demande-devis-etapes',
     date: '2026-12-22',
     href: '/contact?circuit=sud-et-rn7',
     text: {
-      fr: { title: 'Une demande de devis plus claire', body: 'Votre circuit, l’estimation de votre voyage et sa durée d’abord, vos coordonnées ensuite : la demande se remplit en 5 étapes numérotées.', link: 'Essayer' },
-      en: { title: 'A clearer quote request', body: 'Your tour, your trip estimate and its duration first, your details last: the request now follows 5 numbered steps.', link: 'Try it' },
-      it: { title: 'Una richiesta di preventivo più chiara', body: 'Prima il vostro circuito, la stima del viaggio e la sua durata, poi i vostri dati: la richiesta si compila in 5 passaggi numerati.', link: 'Provate' },
+      fr: { title: 'Une demande de devis plus claire', body: 'Votre circuit, l’estimation de votre voyage et sa durée d’abord, vos coordonnées ensuite : la demande se remplit en étapes numérotées.', link: 'Essayer' },
+      en: { title: 'A clearer quote request', body: 'Your tour, your trip estimate and its duration first, your details last: the request now follows numbered steps.', link: 'Try it' },
+      it: { title: 'Una richiesta di preventivo più chiara', body: 'Prima il vostro circuito, la stima del viaggio e la sua durata, poi i vostri dati: la richiesta si compila in passaggi numerati.', link: 'Provate' },
     },
   },
   {

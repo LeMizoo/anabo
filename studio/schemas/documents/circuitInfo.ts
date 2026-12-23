@@ -75,6 +75,22 @@ export default defineType({
       ],
     }),
     defineField({
+      name: 'vehicles',
+      type: 'array',
+      title: 'Véhicules adaptés',
+      description:
+        'Véhicules qui conviennent aux routes de ce circuit : conseillés dans la demande de devis, sans jamais être imposés (le client reste libre de choisir). Tout décoché = tous conviennent, aucun conseil. Valeurs = codes des véhicules dans l’Admin (Prix et véhicules).',
+      of: [{ type: 'string' }],
+      options: {
+        list: [
+          { title: 'Toyota Prado – 4x4, 4 places (4x4)', value: '4x4' },
+          { title: 'Hyundai Grand Starex – minivan, 7 places (minivan)', value: 'minivan' },
+          { title: 'Hyundai County – van, 14 places (van)', value: 'van' },
+        ],
+        layout: 'grid',
+      },
+    }),
+    defineField({
       name: 'parks',
       type: 'array',
       title: 'Parcs MNP visités',

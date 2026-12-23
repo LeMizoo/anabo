@@ -272,7 +272,14 @@
     "clickToSelect": "Cliccate per scegliere",
     "selected": "Selezionato",
     "combineInfoTitle": "Da sapere prima di combinare più circuiti",
-    "combineInfo": "Alcuni circuiti terminano in una città o in un aeroporto regionale (Toliara, Diego-Suarez, Morondava…). Per proseguire con un altro circuito, il veicolo rientra a vuoto ad Antananarivo e questi giorni di rientro sono inclusi nel preventivo; a seconda dell’itinerario, anche un altro veicolo con il suo autista-guida può prendere il testimone per il circuito successivo, e così via. Vi proporrò la combinazione più semplice ed economica."
+    "combineInfo": "Alcuni circuiti terminano in una città o in un aeroporto regionale (Toliara, Diego-Suarez, Morondava…). Per proseguire con un altro circuito, il veicolo rientra a vuoto ad Antananarivo e questi giorni di rientro sono inclusi nel preventivo; a seconda dell’itinerario, anche un altro veicolo con il suo autista-guida può prendere il testimone per il circuito successivo, e così via. Vi proporrò la combinazione più semplice ed economica.",
+    "optionVehicles": "{count} veicoli per {travellers} viaggiatori",
+    "capacityNeeded": "{travellers} viaggiatori: servono {count} × {name} ({seats} posti ciascuno). Ho adattato il numero di veicoli.",
+    "capacityBigger": "Oppure un solo veicolo più grande: {name} ({seats} posti).",
+    "optionRecommended": "consigliato per i vostri circuiti",
+    "recommendedHint": "Consigliato per le strade dei vostri circuiti: {names}. La scelta resta vostra.",
+    "notRecommended": "Il {name} è meno adatto alle strade dei vostri circuiti; vi consiglio piuttosto: {names}. La scelta resta vostra: ne terrò conto nel vostro preventivo.",
+    "chooseVehicle": "Scegliete il {name}"
   },
   "circuitPage": {
     "duration": "Durata",

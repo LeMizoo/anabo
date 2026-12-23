@@ -272,7 +272,14 @@
     "clickToSelect": "Click to choose",
     "selected": "Selected",
     "combineInfoTitle": "Good to know before combining tours",
-    "combineInfo": "Some tours end in a regional town or airport (Toliara, Diego-Suarez, Morondava…). To continue with another tour, the vehicle drives back empty to Antananarivo, and these return days are included in the quote; depending on the itinerary, another vehicle with its own driver-guide can also take over for the next tour, and so on. I will suggest the simplest and most economical combination."
+    "combineInfo": "Some tours end in a regional town or airport (Toliara, Diego-Suarez, Morondava…). To continue with another tour, the vehicle drives back empty to Antananarivo, and these return days are included in the quote; depending on the itinerary, another vehicle with its own driver-guide can also take over for the next tour, and so on. I will suggest the simplest and most economical combination.",
+    "optionVehicles": "{count} vehicles for {travellers} travellers",
+    "capacityNeeded": "{travellers} travellers: {count} × {name} needed ({seats} seats each). I have adjusted the number of vehicles.",
+    "capacityBigger": "Or a single larger vehicle: {name} ({seats} seats).",
+    "optionRecommended": "recommended for your tours",
+    "recommendedHint": "Recommended for the roads of your tours: {names}. The choice is still yours.",
+    "notRecommended": "The {name} is less suited to the roads of your tours; I would rather recommend: {names}. The choice is still yours: I will take it into account in your quote.",
+    "chooseVehicle": "Choose the {name}"
   },
   "circuitPage": {
     "duration": "Duration",

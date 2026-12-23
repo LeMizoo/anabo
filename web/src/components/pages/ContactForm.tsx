@@ -30,6 +30,7 @@ type Circuit = {
   slug: string
   title: string
   routeStops?: string[] | null
+  vehicles?: string[] | null
 }
 
 type RoadCondition = 'GOOD' | 'MEDIUM' | 'DIFFICULT'
@@ -190,6 +191,9 @@ export function ContactForm({
   const [dropoffPlace, setDropoffPlace] = useState('')
   const [vehicleLabel, setVehicleLabel] = useState('')
   const [vehicleCount, setVehicleCount] = useState(1)
+  // Voyageurs : le nombre de véhicules s'ajuste à leur capacité
+  const [adults, setAdults] = useState(2)
+  const [childrenCount, setChildrenCount] = useState(0)
   const [estimate, setEstimate] = useState<QuoteEstimate | null>(null)
   const [reviewOpen, setReviewOpen] = useState(false)
   const pendingForm = useRef<HTMLFormElement | null>(null)
@@ -369,6 +373,16 @@ export function ContactForm({
 
   // Numéro des rubriques de la demande de devis (celles qui ne s'affichent pas ne comptent pas)
   let step = 0
+  // Véhicules conseillés : ceux qui conviennent à tous les circuits choisis qui en précisent (null = pas de conseil).
+  // Ce n'est qu'un conseil : le client garde le choix de son véhicule.
+  const recommendedVehicles = (() => {
+    const lists = selectedCircuitSlugs
+      .map((slug) => circuits.find((c) => c.slug === slug)?.vehicles)
+      .filter((list): list is string[] => Array.isArray(list) && list.length > 0)
+    if (lists.length === 0) return null
+    const common = lists.reduce((acc, list) => acc.filter((code) => list.includes(code)))
+    return common.length > 0 ? common : null
+  })()
   const stopsOf = (slug: string) => {
     const circuit = circuits.find((c) => c.slug === slug)
     return getTourRouteStops({ slug, pageType: 'circuit', routeStops: circuit?.routeStops })
@@ -468,6 +482,8 @@ export function ContactForm({
       setVehicleCode('')
       setVehicleLabel('')
       setVehicleCount(1)
+      setAdults(2)
+      setChildrenCount(0)
       setEstimate(null)
       setReviewOpen(false)
       pendingForm.current = null
@@ -799,7 +815,8 @@ export function ContactForm({
                       type="number"
                       min={1}
                       max={99}
-                      defaultValue={2}
+                      value={adults}
+                      onChange={(e) => setAdults(Math.max(1, Math.min(99, parseInt(e.target.value, 10) || 1)))}
                       className={inputClass}
                     />
                   </div>
@@ -814,7 +831,8 @@ export function ContactForm({
                       type="number"
                       min={0}
                       max={99}
-                      defaultValue={0}
+                      value={childrenCount}
+                      onChange={(e) => setChildrenCount(Math.max(0, Math.min(99, parseInt(e.target.value, 10) || 0)))}
                       className={inputClass}
                     />
                   </div>
@@ -840,6 +858,8 @@ export function ContactForm({
                     circuitTitle={activeCircuitTitle || null}
                     hideTitle
                   onVehiclesLoadedAction={setVehiclesAvailable}
+                  travellers={adults + childrenCount}
+                  recommendedVehicles={isCircuitService ? recommendedVehicles : null}
                     regions={extraCircuits.length > 0 ? extraCircuits : null}
                     nosyBeOption={nosyBeOption}
                     startDate={startDate || null}
