@@ -15,10 +15,10 @@ type ChosenTip = { tip: PublicTip; href: string }
  * Conseils de la page : celui adapté à la page (circuit, idées de circuits, profil) puis les conseils généraux.
  * À chaque affichage (chaque actualisation), le suivant de la liste : le texte et le lien changent.
  */
-function pickTips(pathname: string, circuitSlugs: string[]): { main: ChosenTip; others: ChosenTip[] } | null {
+function pickTips(pathname: string, circuitSlugs: string[], hasText: (tip: PublicTip) => boolean): { main: ChosenTip; others: ChosenTip[] } | null {
   const [, , slug = ''] = pathname.split('/')
   const context = circuitSlugs.includes(slug) ? 'circuit' : slug === 'tour-ideas' ? 'tour-ideas' : slug === 'chauffeur-guide' ? 'profile' : 'any'
-  const pool = [...PUBLIC_TIPS.filter((t) => context !== 'any' && t.context === context), ...PUBLIC_TIPS.filter((t) => t.context === 'any')]
+  const pool = [...PUBLIC_TIPS.filter((t) => context !== 'any' && t.context === context), ...PUBLIC_TIPS.filter((t) => t.context === 'any')].filter(hasText)
   if (!pool.length) return null
   let index = 0
   try {
@@ -54,13 +54,15 @@ export function PublicNews({ locale, circuitSlugs = [] }: { locale: string; circ
   const shownThisLoad = useRef(false)
   const [open, setOpen] = useState(false)
   const quiet = QUIET_PAGES.test(pathname)
+  // Textes des conseils : Textes du site > Général > Carte « Salama » (tip_<clé>_title / _body / _link)
+  const textOf = (tip: PublicTip) => ({ title: ui[`tip_${tip.key}_title`] || '', body: ui[`tip_${tip.key}_body`] || '', link: ui[`tip_${tip.key}_link`] || '' })
 
   useEffect(() => {
     if (quiet || open) return
     const params = new URLSearchParams(window.location.search)
     const force = params.get('astuce') === '1' || params.get('salama') === '1'
     if (shownThisLoad.current && !force) return
-    const chosen = pickTips(pathname, circuitSlugs)
+    const chosen = pickTips(pathname, circuitSlugs, (t) => !!textOf(t).title)
     if (!chosen) return
     // ~10 s sur la page (23/12/2026), même si le visiteur n'a pas encore choisi pour les cookies
     const wait = force ? 1000 : 10000
@@ -84,7 +86,7 @@ export function PublicNews({ locale, circuitSlugs = [] }: { locale: string; circ
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname, quiet, circuitSlugs])
 
-  const tipText = tip?.tip.text[lang]
+  const tipText = tip ? textOf(tip.tip) : null
   const shown = open && !quiet && !!tip && !!tipText
 
   useEffect(() => {
@@ -136,7 +138,7 @@ export function PublicNews({ locale, circuitSlugs = [] }: { locale: string; circ
               {others.map((o) => (
                 <li key={o.tip.id}>
                   <Link href={`/${lang}${o.href}`} onClick={close} className="text-[0.82rem] font-medium text-accent underline-offset-4 hover:underline">
-                    {o.tip.text[lang].title} →
+                    {textOf(o.tip).title} →
                   </Link>
                 </li>
               ))}

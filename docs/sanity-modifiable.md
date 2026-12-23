@@ -44,7 +44,8 @@
 - Chaque champ montre en gris le texte actuel. **Champ vide = texte d'origine.** Les repères entre accolades (`{days}`, `{name}`, `{year}`…) doivent rester exactement : Studio refuse la publication sinon, et le site ignore un texte mal formé.
 - Exemples : « Demander un devis », boutons Appelez-moi / Écrivez-moi, formulaires de devis et de contact, détail du prix, My Way et Mon compte, bandeau cookies, page 404, vœux de fin d'année, « Invités au départ, amis à la fin ! ».
 - Une nouvelle phrase ajoutée au site apparaît ici au prochain déploiement du Studio (les champs viennent de `web/messages/*.json`). Code : `web/src/lib/site-texts.ts` (fusion à chaque requête, cache `sanity`), `copy.ts`, `copy-server.ts`, `use-copy.ts`.
-- Restent dans le code : e-mails, PDF, Admin, et le journal des nouveautés (`lib/public-news.ts`).
+- Restent dans le code : e-mails, PDF, Admin, et pour la carte « Salama » seulement la page où chaque conseil s’affiche et son lien (`lib/public-news.ts`).
+- **Carte « Salama » (23/12/2026)** : Général > Carte « Salama » : en-tête, phrase d’accueil, et les **6 conseils de Vonjy** (titre, texte, lien de chacun : `tip_circuit_…`, `tip_combine_…`, `tip_escapes_…`, `tip_free_…`, `tip_custom_…`, `tip_price_…`). Les textes du code restent la valeur par défaut : un champ vide dans Sanity reprend le texte du code.
 
 ### Page Accueil : présentation de Vonjy (21/12/2026)
 - Bloc **« Présentation de Vonjy »** dans les blocs de la page Accueil de chaque langue : photo (point focal) et texte alternatif, surtitre, titre, texte, « Point fort – carte 1 / carte 2 », lien vers le profil, bouton « À propos ». Il peut être déplacé ou masqué comme les autres blocs.
@@ -103,7 +104,7 @@ C'est voulu : ce sont des données de gestion, pas du contenu.
 
 | Élément | Où c'est aujourd'hui | Peut passer dans Sanity ? |
 |---|---|---|
-| Nouveautés du site (carte « Nouveau » des visiteurs) | `lib/public-news.ts` | Non : journal des évolutions du site, tenu avec le code |
+| Carte « Salama » : page où chaque conseil s’affiche et lien | `lib/public-news.ts` | Non (les textes, eux, sont dans Textes du site) |
 | E-mails envoyés aux clients et à l'équipe, fiches et devis PDF | `lib/email.ts`, `lib/pdf/` | Possible plus tard |
 | Admin (/admin) | code | Non : outil interne |
 | Charte graphique : couleurs, polices, formes des boutons, animations (4x4 sur les ondes) | code (CSS) | Non recommandé : risque de casser l'harmonie |
