@@ -36,6 +36,7 @@ export function CookieBanner() {
       role="dialog"
       aria-modal="false"
       aria-label={c('dialogLabel')}
+      data-cookie-banner=""
       className="fixed inset-x-3 bottom-3 z-[100] max-h-[calc(100svh-1.5rem)] overflow-y-auto overscroll-contain rounded-3xl border border-ink/10 bg-cream-light/95 p-4 shadow-[0_20px_50px_-20px_rgba(19,48,42,0.45)] backdrop-blur-md md:inset-x-6 md:bottom-6 md:p-5"
     >
       <div className={`mx-auto ${customizing ? 'max-w-2xl' : 'max-w-7xl'}`}>

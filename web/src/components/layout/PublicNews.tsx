@@ -1,45 +1,36 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { X } from 'lucide-react'
-import { useConsent } from '@/lib/consent'
-import { PUBLIC_NEWS_EVENT, PUBLIC_TIPS, TIP_DAYS, type PublicNewsLang, type PublicTip } from '@/lib/public-news'
+import { PUBLIC_NEWS_EVENT, PUBLIC_TIPS, type PublicNewsLang, type PublicTip } from '@/lib/public-news'
 import { useCopy } from '@/lib/use-copy'
 
-const TIP_LAST_KEY = 'anabo-tip-last'
 const TIP_INDEX_KEY = 'anabo-tip-index'
-/** Une seule carte par visite */
-const CARD_SESSION_KEY = 'anabo-card-session'
 
-/** Conseil adapté à la page ; sinon un conseil général, à tour de rôle. */
-function pickTip(pathname: string, circuitSlugs: string[]): { tip: PublicTip; href: string } | null {
+type ChosenTip = { tip: PublicTip; href: string }
+
+/**
+ * Conseils de la page : celui adapté à la page (circuit, idées de circuits, profil) puis les conseils généraux.
+ * À chaque affichage (chaque actualisation), le suivant de la liste : le texte et le lien changent.
+ */
+function pickTips(pathname: string, circuitSlugs: string[]): { main: ChosenTip; others: ChosenTip[] } | null {
   const [, , slug = ''] = pathname.split('/')
   const context = circuitSlugs.includes(slug) ? 'circuit' : slug === 'tour-ideas' ? 'tour-ideas' : slug === 'chauffeur-guide' ? 'profile' : 'any'
-  let tip = context === 'any' ? undefined : PUBLIC_TIPS.find((t) => t.context === context)
-  if (!tip) {
-    const general = PUBLIC_TIPS.filter((t) => t.context === 'any')
-    let index = 0
-    try {
-      index = Number(localStorage.getItem(TIP_INDEX_KEY) || 0) % general.length
-    } catch {
-      // Sans stockage : premier conseil
-    }
-    tip = general[index]
-  }
-  if (!tip) return null
-  return { tip, href: tip.href.replace('{slug}', encodeURIComponent(slug)) }
-}
-
-/** Pas plus d'une carte tous les TIP_DAYS jours. */
-function tipAllowed(): boolean {
+  const pool = [...PUBLIC_TIPS.filter((t) => context !== 'any' && t.context === context), ...PUBLIC_TIPS.filter((t) => t.context === 'any')]
+  if (!pool.length) return null
+  let index = 0
   try {
-    const last = Number(localStorage.getItem(TIP_LAST_KEY) || 0)
-    return Date.now() - last > TIP_DAYS * 86_400_000
+    index = Number(localStorage.getItem(TIP_INDEX_KEY) || 0) || 0
+    localStorage.setItem(TIP_INDEX_KEY, String(index + 1))
   } catch {
-    return false
+    // Sans stockage : premier conseil
   }
+  const withHref = (tip: PublicTip): ChosenTip => ({ tip, href: tip.href.replace('{slug}', encodeURIComponent(slug)) })
+  const start = index % pool.length
+  const ordered = [...pool.slice(start), ...pool.slice(0, start)]
+  return { main: withHref(ordered[0]), others: ordered.slice(1, 4).map(withHref) }
 }
 
 // Pages où l'on ne dérange pas : demande de devis, suivi, compte, My Way
@@ -48,7 +39,8 @@ const QUIET_PAGES = /^\/[a-z]{2}\/(devis|contact|compte|my-way)(\/|$)/
 /**
  * Carte « Salama » du site public (en bas à gauche) : l'accueil de Vonjy (titre et phrase dans Textes du site,
  * rubrique publicNewsUi, identiques dans les trois langues) puis un conseil adapté à la page (PUBLIC_TIPS).
- * Attend le choix des cookies, la fermeture des vœux de fêtes et de la carte d'installation. Rien n'est demandé au navigateur.
+ * Revient à chaque actualisation avec un autre conseil, plus une liste d'autres idées (23/12/2026).
+ * N'attend plus le choix des cookies (23/12/2026) : se place au-dessus de la bannière ; attend la fermeture des vœux de fêtes et de la carte d'installation. Rien n'est demandé au navigateur.
  * Aperçu : ?astuce=1 (ou ?salama=1).
  */
 /** circuitSlugs : circuits ayant une fiche dans Sanity (conseil « circuit »), transmis par le layout. */
@@ -56,47 +48,41 @@ export function PublicNews({ locale, circuitSlugs = [] }: { locale: string; circ
   const ui = useCopy('publicNewsUi')
   const lang: PublicNewsLang = locale === 'en' || locale === 'it' ? locale : 'fr'
   const pathname = usePathname() || ''
-  const { ready, consent } = useConsent()
-  const [tip, setTip] = useState<{ tip: PublicTip; href: string } | null>(null)
+  const [tip, setTip] = useState<ChosenTip | null>(null)
+  const [others, setOthers] = useState<ChosenTip[]>([])
+  // Une fois par chargement de page : revient à chaque actualisation, pas à chaque clic dans le site
+  const shownThisLoad = useRef(false)
   const [open, setOpen] = useState(false)
   const quiet = QUIET_PAGES.test(pathname)
 
   useEffect(() => {
-    if (!ready || consent === null || quiet || open) return
+    if (quiet || open) return
     const params = new URLSearchParams(window.location.search)
     const force = params.get('astuce') === '1' || params.get('salama') === '1'
-    let cardShownThisVisit = false
-    try {
-      cardShownThisVisit = !!sessionStorage.getItem(CARD_SESSION_KEY)
-    } catch {
-      // Sans stockage de session : on ne limite pas
-    }
-    if (cardShownThisVisit && !force) return
-    const chosenTip = force || tipAllowed() ? pickTip(pathname, circuitSlugs) : null
-    if (!chosenTip) return
-    // ~20 s sur la page, pour ne pas interrompre une première lecture
-    const wait = force ? 1000 : 20000
+    if (shownThisLoad.current && !force) return
+    const chosen = pickTips(pathname, circuitSlugs)
+    if (!chosen) return
+    // ~10 s sur la page (23/12/2026), même si le visiteur n'a pas encore choisi pour les cookies
+    const wait = force ? 1000 : 10000
     let elapsed = 0
     const timer = window.setInterval(() => {
       elapsed += 1000
-      const busy = document.querySelector('[role="dialog"][aria-modal="true"]') || document.querySelector('[data-install-prompt]:not([data-public-news])')
+      // Bannière des cookies trop haute (petit écran) : attendre qu'elle se referme
+      const banner = document.querySelector('[data-cookie-banner]')
+      const bannerTooTall = banner ? banner.getBoundingClientRect().top < 420 : false
+      const busy = document.querySelector('[role="dialog"][aria-modal="true"]') || document.querySelector('[data-install-prompt]:not([data-public-news])') || bannerTooTall
       if (elapsed >= wait && !busy) {
         window.clearInterval(timer)
-        setTip(chosenTip)
+        shownThisLoad.current = true
+        setTip(chosen.main)
+        setOthers(chosen.others)
         setOpen(true)
-        try {
-          sessionStorage.setItem(CARD_SESSION_KEY, '1')
-          localStorage.setItem(TIP_LAST_KEY, String(Date.now()))
-          if (chosenTip.tip.context === 'any') localStorage.setItem(TIP_INDEX_KEY, String(Number(localStorage.getItem(TIP_INDEX_KEY) || 0) + 1))
-        } catch {
-          // Sans stockage : rien n'est retenu
-        }
       }
     }, 1000)
     return () => window.clearInterval(timer)
     // Relancé à chaque page : le conseil s'adapte à la page où il apparaît
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ready, consent, pathname, quiet, circuitSlugs])
+  }, [pathname, quiet, circuitSlugs])
 
   const tipText = tip?.tip.text[lang]
   const shown = open && !quiet && !!tip && !!tipText
@@ -107,6 +93,19 @@ export function PublicNews({ locale, circuitSlugs = [] }: { locale: string; circ
 
   const close = () => setOpen(false)
 
+  // Bannière des cookies ouverte : la carte se place juste au-dessus pour rester visible
+  const [bannerOffset, setBannerOffset] = useState(0)
+  useEffect(() => {
+    if (!shown) return
+    const update = () => {
+      const banner = document.querySelector('[data-cookie-banner]')
+      setBannerOffset(banner ? Math.max(0, window.innerHeight - banner.getBoundingClientRect().top) + 12 : 0)
+    }
+    update()
+    const timer = window.setInterval(update, 500)
+    return () => window.clearInterval(timer)
+  }, [shown])
+
   if (!shown || !tip || !tipText) return null
 
   return (
@@ -114,6 +113,7 @@ export function PublicNews({ locale, circuitSlugs = [] }: { locale: string; circ
       data-install-prompt=""
       data-public-news=""
       aria-labelledby="public-news-title"
+      style={bannerOffset ? { bottom: bannerOffset } : undefined}
       className="public-news fixed bottom-4 left-3 right-20 z-[65] overflow-hidden rounded-2xl border border-accent/30 bg-white shadow-2xl sm:left-4 sm:right-auto sm:w-[23rem] print:hidden"
     >
       <div className="flex items-start gap-2.5 bg-[#13302A] px-4 py-3 text-white">
@@ -129,6 +129,20 @@ export function PublicNews({ locale, circuitSlugs = [] }: { locale: string; circ
       <div className="px-4 py-3">
         <p className="text-sm font-semibold text-ink">{tipText.title}</p>
         <p className="mt-1 text-[0.82rem] leading-5 text-ink/75">{tipText.body}</p>
+        {others.length > 0 && (
+          <div className="mt-3 border-t border-ink/10 pt-2.5">
+            <p className="text-[0.7rem] font-semibold uppercase tracking-wide text-ink/50">{ui.moreIdeas}</p>
+            <ul className="mt-1.5 space-y-1">
+              {others.map((o) => (
+                <li key={o.tip.id}>
+                  <Link href={`/${lang}${o.href}`} onClick={close} className="text-[0.82rem] font-medium text-accent underline-offset-4 hover:underline">
+                    {o.tip.text[lang].title} →
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </div>
       <div className="flex items-center justify-end gap-3 border-t border-ink/10 px-4 py-2.5">
         <button type="button" onClick={close} className="text-sm font-medium text-ink/60 hover:text-ink">
