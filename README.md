@@ -294,7 +294,7 @@ Les migrations Prisma sont dans `web/prisma/migrations/` (0001 à 0029) et les s
 > **Tâche planifiée** (DirectAdmin → Cron Jobs, créée le 07/12/2026) : chaque jour à 8 h (heure de Madagascar), `curl --silent -H "x-cron-key: …" https://roadtrip.anabo.mg/api/cron/admin-reminders`. La valeur de `CRON_SECRET` est uniquement dans le `.env` du serveur.
 
 1. Construire en local : `cd web && npm run build`.
-2. Créer l’archive : `tar --exclude='.next/cache' -czf next-build-AAAAMMJJ.tar.gz .next geoip public/admin-sw.js public/sw.js public/sw-pages.js public/offline.html public/videos/rn7.mp4 public/videos/valahara.mp4 public/sary/vonjy-accueil.jpeg` (`geoip` : base IP vers pays, voir « Langue selon le pays »).
+2. Créer l’archive (**toujours avec `next.config.js`** : le serveur lit sa propre copie au démarrage ; sans elle, le 24/12/2026, les images en 1280 px étaient refusées) : `tar --exclude='.next/cache' -czf next-build-AAAAMMJJ.tar.gz .next next.config.js geoip public/admin-sw.js public/sw.js public/sw-pages.js public/offline.html public/videos/rn7.mp4 public/videos/valahara.mp4 public/sary/vonjy-accueil.jpeg` (`geoip` : base IP vers pays, voir « Langue selon le pays »).
 3. L’envoyer dans `~/roadtrip.anabo.mg/` sur le serveur, puis :
 
 ```bash
