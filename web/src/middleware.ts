@@ -10,7 +10,35 @@ const intlMiddleware = createMiddleware({
 
 const CANONICAL_HOST = 'roadtrip.anabo.mg'
 
-export default function middleware(request: NextRequest) {
+/*
+ * Vraie erreur 404 pour une page inexistante (24/12/2026). L'écran de chargement ([locale]/loading.tsx) envoie la page
+ * avant que [slug] sache si elle existe : sans ce contrôle, une adresse inconnue répondait « 200 » (avec noindex).
+ * Les adresses d'un seul niveau (/fr/xxx) sont comparées aux pages publiées dans Sanity (liste gardée 5 min).
+ * Si Sanity ne répond pas, rien n'est bloqué.
+ */
+const STATIC_PAGES = new Set(['annulation', 'chauffeur-guide', 'compte', 'cookie-preferences', 'devis', 'disclaimer', 'my-way', 'payment-terms', 'politique-cookies', 'privacy-policy', 'promotions', 'terms', 'tour-ideas'])
+const SLUGS_TTL = 5 * 60 * 1000
+let slugCache: { at: number; slugs: Set<string> } | null = null
+
+async function publishedSlugs(): Promise<Set<string> | null> {
+  if (slugCache && Date.now() - slugCache.at < SLUGS_TTL) return slugCache.slugs
+  const projectId = process.env.NEXT_PUBLIC_SANITY_PROJECT_ID
+  const dataset = process.env.NEXT_PUBLIC_SANITY_DATASET || 'production'
+  if (!projectId) return null
+  try {
+    const query = encodeURIComponent('*[_type == "page" && defined(slug.current) && pageType != "home"]{"k": language + "/" + slug.current}.k')
+    const res = await fetch(`https://${projectId}.apicdn.sanity.io/v2024-01-01/data/query/${dataset}?query=${query}`, { signal: AbortSignal.timeout(3000) })
+    if (!res.ok) return slugCache?.slugs || null
+    const { result } = (await res.json()) as { result?: string[] }
+    if (!Array.isArray(result) || result.length === 0) return slugCache?.slugs || null
+    slugCache = { at: Date.now(), slugs: new Set(result) }
+    return slugCache.slugs
+  } catch {
+    return slugCache?.slugs || null
+  }
+}
+
+export default async function middleware(request: NextRequest) {
   // Une seule adresse officielle : https://roadtrip.anabo.mg
   // (évite les doublons http / www pour Google et force le chiffrement).
   const proto = request.headers.get('x-forwarded-proto')?.split(',')[0].trim()
@@ -45,6 +73,17 @@ export default function middleware(request: NextRequest) {
     const requestHeaders = new Headers(request.headers)
     requestHeaders.set('x-geo-to', pathname + request.nextUrl.search)
     return NextResponse.rewrite(url, { request: { headers: requestHeaders } })
+  }
+
+  // Page d'un seul niveau inconnue de Sanity : page « introuvable » avec un vrai code 404
+  const single = pathname.match(/^\/(fr|en|it)\/([^/]+)\/?$/)
+  if (request.method === 'GET' && single && !STATIC_PAGES.has(single[2])) {
+    const slugs = await publishedSlugs()
+    if (slugs && !slugs.has(`${single[1]}/${decodeURIComponent(single[2])}`)) {
+      const url = request.nextUrl.clone()
+      url.pathname = `/${single[1]}/page-introuvable-404`
+      return NextResponse.rewrite(url, { status: 404 })
+    }
   }
 
   return intlMiddleware(request)

@@ -223,6 +223,9 @@ Points d’attention relevés par l’audit : les migrations appliquées par scr
 - Node.js 20 ou plus récent, npm 10 ou plus récent.
 - Une base MariaDB/MySQL accessible et un projet Sanity.
 
+- **Vraie erreur 404** (24/12/2026, `src/middleware.ts`) : une adresse d’un seul niveau (`/fr/xxx`) inconnue de Sanity répond 404 avec la page « introuvable » (avant, l’écran de chargement faisait partir un code 200). La liste des pages publiées est lue sur l’API publique de Sanity et gardée 5 minutes ; les pages du code sont dans `STATIC_PAGES` (à compléter si une nouvelle page fixe est ajoutée sous `[locale]`). Si Sanity ne répond pas, rien n’est bloqué. Une page tout juste publiée dans Sanity peut répondre 404 jusqu’à 5 minutes.
+- **Dépendances** (audit du 24/12/2026) : mises à jour mineures appliquées (`npm update` ciblé ; `npm audit fix` plante sur une erreur interne de npm à cause du conflit de versions de Sanity). Plus d’alerte critique ; les alertes restantes demandent des versions majeures (Sanity 7, Prisma 8, Resend 6, Next.js 16, Zod 4) : migrations à planifier à part. Next.js reste en 15.5.29, la version du serveur.
+
 ## Installation et démarrage
 
 ```bash
