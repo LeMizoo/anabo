@@ -23,7 +23,13 @@ const nextConfig = {
       },
     ],
     formats: ['image/avif', 'image/webp'],
+    // Moins de tailles proposées par image (audit du 24/12/2026) : les photos Sanity sont limitées à 1920 px,
+    // les tailles 2048 et 3840 ne servaient à rien et alourdissaient chaque page (listes srcset).
+    deviceSizes: [640, 828, 1080, 1280, 1920],
+    imageSizes: [64, 128, 256, 384],
   },
+  // Ne pas annoncer « Next.js » dans les en-têtes (audit du 24/12/2026)
+  poweredByHeader: false,
 
   experimental: {
     optimizePackageImports: ['lucide-react'],
@@ -67,12 +73,16 @@ const nextConfig = {
         headers: [
           { key: 'X-Content-Type-Options', value: 'nosniff' },
           // Les navigateurs utilisent toujours HTTPS pour ce site (1 an).
-          { key: 'Strict-Transport-Security', value: 'max-age=31536000' },
+          { key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains' },
           { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
           {
             key: 'Referrer-Policy',
             value: 'strict-origin-when-cross-origin',
           },
+          // Règles de sécurité avancées (audit du 24/12/2026), choisies pour ne rien casser :
+          // pas de caméra, micro, localisation ni paiement ; pas de plugins ; site non intégrable ailleurs.
+          { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()' },
+          { key: 'Content-Security-Policy', value: "base-uri 'self'; object-src 'none'; frame-ancestors 'self'; upgrade-insecure-requests" },
         ],
       },
     ]
