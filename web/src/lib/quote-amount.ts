@@ -1,4 +1,4 @@
-import { calculateTripVehiclePrice, parseVehicleEstimateSnapshot, type TripVehiclePriceSnapshot, type VehicleEstimateSnapshot } from '@/lib/trip-pricing'
+import { calculateTripVehiclePrice, comingSoonCircuitsWithoutEmptyReturn, parseVehicleEstimateSnapshot, type TripVehiclePriceSnapshot, type VehicleEstimateSnapshot } from '@/lib/trip-pricing'
 import { applyPromotionToEstimate } from '@/lib/promo-pricing'
 import { prisma } from '@/lib/prisma'
 
@@ -75,6 +75,9 @@ async function currentMgaPerEur(): Promise<number | null> {
 }
 
 export async function calculateQuoteAmount(q: QuoteForAmount): Promise<CalculatedAmount | null> {
+  // Circuit « Bientôt » sans retour à vide validé : aucun montant proposé, même l'estimation de la demande
+  // (faite sans retour à vide, donc trop basse). Le montant se saisit à la main.
+  if ((await comingSoonCircuitsWithoutEmptyReturn([q.circuitSlug])).length) return null
   const snapshot = parseSnapshot(q.estimateDetails)
   const days = currentDays(q, snapshot)
   const vehicleCode = q.vehicleCode || snapshot?.vehicleCode || null

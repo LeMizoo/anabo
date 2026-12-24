@@ -1998,4 +1998,6 @@
 "✓ même durée que la demande":"✓ same duration as the request",
 "✓ {0} jours, comme demandé par le client":"✓ {0} days, as requested by the client",
 "✗ Occupé —":"✗ Busy —",
-"🚙 Véhicule":"🚙 Vehicle"}
+"🚙 Véhicule":"🚙 Vehicle",
+"Circuit « Bientôt » : retour à vide pas encore validé, donc aucun montant calculé n’est proposé (une estimation faite avant le 24/12/2026 l’ignorait). Calculez le montant à la main, retour à vide compris, ou ajoutez ce circuit à une règle dans Gestion du parc > Retours à vide, avec sa distance.":"“Coming soon” tour: empty return not validated yet, so no calculated price is offered (an estimate made before 24/12/2026 left it out). Work out the price by hand, empty return included, or add this tour to a rule in Fleet management > Empty returns, with its distance."
+}

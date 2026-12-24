@@ -230,6 +230,7 @@
     "needDates": "Indicate le date di partenza e di ritorno per calcolare l’importo.",
     "calculating": "Calcolo in corso…",
     "unavailable": "Nessuna tariffa è ancora configurata per questo veicolo: l’importo vi sarà comunicato nel preventivo.",
+    "comingSoonOnRequest": "Questo circuito è ancora in preparazione: io e il mio team calcoliamo a mano la tua tariffa, rientro a vuoto compreso, e te la mando nel preventivo.",
     "error": "Stima momentaneamente non disponibile: l’importo vi sarà comunicato nel preventivo.",
     "days": "{days} giorno/i",
     "total": "Importo totale stimato",

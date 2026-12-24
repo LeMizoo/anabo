@@ -3,6 +3,7 @@ import { sanityClient } from '@/lib/sanity'
 import type { RoadCondition, TravelSeason } from '@/generated/prisma/enums'
 import type { NosyBeOption } from '@/lib/nosy-be-option'
 import { isDryMonth } from '@/lib/season'
+import { getCatalog } from '@/lib/content'
 
 /**
  * Nouveau moteur tarifaire ANABO.
@@ -552,6 +553,29 @@ export async function getTripDurationEstimate(input: {
  * La capacité du véhicule est informative uniquement.
  * Le nombre de véhicules n'est jamais augmenté automatiquement.
  */
+/**
+ * Circuits « Bientôt » dont le retour à vide n'est pas encore validé (décision du 24/12/2026).
+ * Validé = une règle active d'Admin > Gestion du parc > Retours à vide cite le circuit (champ circuits,
+ * pas un simple mot-clé) et donne sa distance de retour (ou 0 jour de retour).
+ * Tant qu'un circuit choisi reste dans cette liste, pas d'estimation automatique : sans règle,
+ * le calcul compterait 0 jour et 0 km de retour, donc un prix trop bas.
+ */
+export async function comingSoonCircuitsWithoutEmptyReturn(
+  slugs: (string | null | undefined)[],
+  rules?: EmptyReturnRuleConfig[],
+): Promise<string[]> {
+  const wanted = [...new Set(slugs.filter((s): s is string => typeof s === 'string' && !!s.trim()).map(normalizeSlug))]
+  if (!wanted.length) return []
+  const catalog = await getCatalog()
+  const soon = new Set(Object.values(catalog.circuits).filter((c) => c.comingSoon).map((c) => normalizeSlug(c.slug)))
+  const candidates = wanted.filter((slug) => soon.has(slug))
+  if (!candidates.length) return []
+  const active = rules ?? (await getEmptyReturnRules())
+  return candidates.filter(
+    (slug) => !active.some((rule) => rule.circuitSlugs.includes(slug) && (rule.days === 0 || rule.returnDistanceKm !== null)),
+  )
+}
+
 export async function calculateTripVehiclePrice(input: {
   vehicleCode: string
   days: number
@@ -601,6 +625,10 @@ export async function calculateTripVehiclePrice(input: {
     return null
   }
 
+  const rules = await getEmptyReturnRules()
+  const pending = await comingSoonCircuitsWithoutEmptyReturn([input.circuitSlug, ...(input.circuitSlugs ?? []), ...(input.regions ?? [])], rules)
+  if (pending.length) return null
+
   const returnInfo = resolveEmptyReturnDays(
     {
       destination: input.destination,
@@ -609,7 +637,7 @@ export async function calculateTripVehiclePrice(input: {
       regions: input.regions,
       nosyBeOption: input.nosyBeOption,
     },
-    await getEmptyReturnRules(),
+    rules,
   )
   const fuelEstimate = await calculateFuelEstimate(input, returnInfo)
 

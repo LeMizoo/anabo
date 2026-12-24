@@ -17,6 +17,7 @@ import { parseVehicleEstimateSnapshot } from '@/lib/trip-pricing'
 import { quoteStatusLabel, whatsappDigits } from '@/lib/quote-status'
 import { daysSinceTripEnd, displayStatus, settlementChecklist } from '@/lib/trip-status'
 import { calculateQuoteAmount } from '@/lib/quote-amount'
+import { comingSoonCircuitsWithoutEmptyReturn } from '@/lib/trip-pricing'
 import { validateCalculatedAmountAction } from '@/lib/quote-amount-actions'
 import { quoteDraftFor } from '@/lib/quote-prep'
 import { restoreAutoTextAction, sendQuoteAction } from '@/lib/quote-prep-actions'
@@ -379,6 +380,8 @@ export default async function AdminDemandeDetailPage({ params, searchParams }: P
   const shownStatus = displayStatus(quote)
   // Montant calculé par la plateforme (proposé ; enregistré seulement quand on le valide)
   const calculated = quote.status === 'PERDU' ? null : await calculateQuoteAmount(quote).catch(() => null)
+  // Circuit « Bientôt » dont le retour à vide n'est pas validé : pas de montant calculé, alerte dans la rubrique Montant
+  const soonWithoutReturn = (await comingSoonCircuitsWithoutEmptyReturn([quote.circuitSlug]).catch(() => [])).length > 0
   // Texte automatique du devis : réécrit à chaque affichage d'après la fiche (circuit, dates, durée, montant, programme).
   // Tant que l'équipe ne l'a pas modifié, c'est lui qui part à l'envoi (il est alors enregistré, figé).
   const beforeSending = quote.status === 'NOUVEAU' || quote.status === 'CONTACTE'
@@ -1550,6 +1553,11 @@ export default async function AdminDemandeDetailPage({ params, searchParams }: P
                     : 'Renseignez le montant total pour calculer l’acompte.'}
                   <span className="block text-xs text-gray-500">{payment.method} · {payment.phoneNumber}{payment.accountHolder ? ` · ${payment.accountHolder}` : ' · titulaire à préciser'}</span>
                 </p>
+              {soonWithoutReturn && (
+                <p className="mt-4 rounded-lg border border-violet-200 bg-violet-50 p-3 text-sm text-violet-950">
+                  Circuit « Bientôt » : retour à vide pas encore validé, donc aucun montant calculé n’est proposé (une estimation faite avant le 24/12/2026 l’ignorait). Calculez le montant à la main, retour à vide compris, ou ajoutez ce circuit à une règle dans Gestion du parc &gt; Retours à vide, avec sa distance.
+                </p>
+              )}
               {calculated && calcDiffers && (
                 <div className="mt-4 rounded-xl border border-blue-200 bg-blue-50 p-4">
                   <p className="text-sm text-blue-950">

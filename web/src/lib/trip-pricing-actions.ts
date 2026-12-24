@@ -2,6 +2,7 @@
 
 import {
   calculateTripVehiclePrice,
+  comingSoonCircuitsWithoutEmptyReturn,
   getPublicVehicleTypes,
   getVehicleShippingContext,
   type PublicFuelEstimate,
@@ -57,9 +58,12 @@ export type PublicTripVehicleEstimate = {
  * prix par jour, indemnité, retour à vide et kilomètres du carburant. L'identifiant interne
  * et la capacité du véhicule restent côté serveur.
  */
+/** Pas d'estimation automatique : un circuit « Bientôt » choisi n'a pas encore son retour à vide validé. */
+export type TripEstimateOnRequest = { onRequest: 'coming-soon' }
+
 export async function calculateTripVehiclePriceAction(
   input: CalculateTripVehiclePriceInput,
-): Promise<PublicTripVehicleEstimate | null> {
+): Promise<PublicTripVehicleEstimate | TripEstimateOnRequest | null> {
   if (
     !input ||
     typeof input.vehicleCode !== 'string' ||
@@ -88,6 +92,10 @@ export async function calculateTripVehiclePriceAction(
         .filter(Boolean)
         .slice(0, 20)
     : null
+
+  const circuitSlug = typeof input.circuitSlug === 'string' ? input.circuitSlug.trim().slice(0, 191) || null : null
+  const pending = await comingSoonCircuitsWithoutEmptyReturn([circuitSlug, ...(safeCircuitSlugs ?? []), ...(safeRegions ?? [])])
+  if (pending.length) return { onRequest: 'coming-soon' }
 
   const result = await calculateTripVehiclePrice({
     vehicleCode: input.vehicleCode,

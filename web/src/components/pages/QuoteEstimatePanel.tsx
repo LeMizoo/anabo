@@ -9,6 +9,7 @@ import {
   getVehicleShippingContextAction,
   listPublicVehiclesAction,
   type PublicVehicleOption,
+  type TripEstimateOnRequest,
 } from '@/lib/trip-pricing-actions'
 import type { PublicFuelEstimate } from '@/lib/trip-pricing'
 import type { PublicPriceBreakdown } from '@/lib/price-breakdown'
@@ -142,7 +143,7 @@ export function QuoteEstimatePanel({
     percent: 30,
     method: 'Mobile Money',
   })
-  const [status, setStatus] = useState<'idle' | 'loading' | 'ready' | 'unavailable' | 'error'>('idle')
+  const [status, setStatus] = useState<'idle' | 'loading' | 'ready' | 'unavailable' | 'onRequest' | 'error'>('idle')
   const [estimate, setEstimate] = useState<QuoteEstimate | null>(null)
 
   const regionsKey = Array.isArray(regions) ? regions.join('|') : ''
@@ -239,6 +240,11 @@ export function QuoteEstimatePanel({
         if (hasExactDays) {
           const res = await runSingle(days)
           if (!active) return
+          if (res && 'onRequest' in res) {
+            setStatus('onRequest')
+            publish(null)
+            return
+          }
           if (!res) {
             setStatus('unavailable')
             publish(null)
@@ -269,8 +275,15 @@ export function QuoteEstimatePanel({
           return
         }
 
-        const [low, high] = await Promise.all([runSingle(minDays!), runSingle(maxDays!)])
+        const [lowRes, highRes] = await Promise.all([runSingle(minDays!), runSingle(maxDays!)])
         if (!active) return
+        if ((lowRes && 'onRequest' in lowRes) || (highRes && 'onRequest' in highRes)) {
+          setStatus('onRequest')
+          publish(null)
+          return
+        }
+        const low = lowRes as Exclude<typeof lowRes, TripEstimateOnRequest>
+        const high = highRes as Exclude<typeof highRes, TripEstimateOnRequest>
         if (!low || !high) {
           setStatus('unavailable')
           publish(null)
@@ -552,6 +565,9 @@ export function QuoteEstimatePanel({
       )}
       {status === 'unavailable' && (
         <p className="text-sm text-amber-800">{t('unavailable')}</p>
+      )}
+      {status === 'onRequest' && (
+        <p className="text-sm text-slate-700">{t('comingSoonOnRequest')}</p>
       )}
       {status === 'error' && (
         <p className="text-sm text-amber-800">{t('error')}</p>

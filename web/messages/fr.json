@@ -230,6 +230,7 @@
     "needDates": "Indiquez vos dates de départ et de retour pour calculer le montant.",
     "calculating": "Calcul en cours…",
     "unavailable": "Aucun tarif n’est encore configuré pour ce véhicule : le montant vous sera communiqué dans le devis.",
+    "comingSoonOnRequest": "Ce circuit est encore en préparation : moi et mon équipe calculons ton tarif à la main, retour à vide compris, et je te l’envoie dans le devis.",
     "error": "Estimation momentanément indisponible : le montant vous sera communiqué dans le devis.",
     "days": "{days} jour(s)",
     "total": "Montant total estimé",

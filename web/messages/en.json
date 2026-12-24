@@ -230,6 +230,7 @@
     "needDates": "Enter your departure and return dates to calculate the amount.",
     "calculating": "Calculating…",
     "unavailable": "No rate is set for this vehicle yet: the amount will be given in your quote.",
+    "comingSoonOnRequest": "This tour is still being prepared: my team and I work out your price by hand, empty return included, and I send it to you in your quote.",
     "error": "Estimate temporarily unavailable: the amount will be given in your quote.",
     "days": "{days} day(s)",
     "total": "Estimated total",
