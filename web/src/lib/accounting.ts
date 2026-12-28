@@ -1,5 +1,6 @@
 import { prisma } from '@/lib/prisma'
 import { depositAmount, getPaymentSettings } from '@/lib/payment-settings'
+import { legacyDepositAmount } from '@/lib/payments'
 import { parseVehicleEstimateSnapshot } from '@/lib/trip-pricing'
 
 /**
@@ -46,6 +47,9 @@ export type AccountingTrip = {
   depositPaidAt: Date | null
   balance: number
   balancePaidAt: Date | null
+  /** Part de l'encaissé qui couvre l'acompte, puis le solde */
+  depositCollected: number
+  balanceCollected: number
   collected: number
   remaining: number
   driverId: string | null
@@ -93,8 +97,8 @@ function sumByCurrency(list: AccountingTrip[]): CurrencyTotals[] {
     } else {
       c.unsplit += t.total
     }
-    if (t.depositPaidAt) c.depositCollected += t.deposit
-    if (t.balancePaidAt) c.balanceCollected += t.balance
+    c.depositCollected += t.depositCollected
+    c.balanceCollected += t.balanceCollected
     c.collected += t.collected
     c.remaining += t.remaining
     map.set(t.currency, c)
@@ -129,13 +133,34 @@ export async function getAccounting(year: number) {
     prisma.driver.findMany({ select: { id: true, name: true } }),
   ])
   const driverName = new Map(drivers.map((d) => [d.id, d.name]))
+  // Paiements enregistrés (annulés compris, pour l'acompte coché à la main) ; null = table absente (avant la migration 0021)
+  const payments = quotes.length
+    ? await prisma.quotePayment
+        .findMany({ where: { quoteId: { in: quotes.map((q) => q.id) } }, select: { quoteId: true, amount: true, kind: true, currency: true, paidAt: true, cancelledAt: true } })
+        .catch(() => null)
+    : []
 
   const trips: AccountingTrip[] = quotes.map((q) => {
     const total = q.quoteTotalAmount ?? null
     const split = total !== null && (q.vehicleAmount !== null || q.driverAmount !== null || q.fuelAmount !== null || q.otherAmount !== null)
     const deposit = total ? depositAmount(total, settings.depositPercent) ?? 0 : 0
     const balance = total ? Math.max(total - deposit, 0) : 0
-    const collected = (q.depositPaidAt ? deposit : 0) + (q.balancePaidAt ? balance : 0)
+    // Encaissé : même calcul que la fiche de la demande (paiements enregistrés, acompte coché à la main compté une
+    // fois, « solde reçu » coché = tout réglé). Sans la table des paiements : les cases cochées, comme avant.
+    const currency = (q.quoteCurrency || 'EUR').toUpperCase()
+    let collected: number
+    if (payments === null) {
+      collected = (q.depositPaidAt ? deposit : 0) + (q.balancePaidAt ? balance : 0)
+    } else {
+      const all = payments.filter((p) => p.quoteId === q.id)
+      const paid =
+        all.filter((p) => !p.cancelledAt && (p.currency || 'EUR').toUpperCase() === currency).reduce((sum, p) => sum + p.amount, 0) +
+        legacyDepositAmount(q, all, total ? depositAmount(total, settings.depositPercent) : null)
+      collected = q.balancePaidAt && total !== null ? Math.max(paid, total) : paid
+    }
+    // Réparti : d'abord l'acompte, puis le solde
+    const depositCollected = Math.min(collected, deposit)
+    const balanceCollected = Math.max(collected - deposit, 0)
     return {
       id: q.id,
       reference: q.reference,
@@ -143,7 +168,7 @@ export async function getAccounting(year: number) {
       circuit: q.circuitTitle || q.circuitSlug || 'Voyage sur mesure',
       date: q.startDate ?? q.confirmedAt ?? q.createdAt,
       dateIsConfirmation: !q.startDate,
-      currency: (q.quoteCurrency || 'EUR').toUpperCase(),
+      currency,
       total,
       split,
       vehicle: q.vehicleAmount ?? 0,
@@ -154,6 +179,8 @@ export async function getAccounting(year: number) {
       depositPaidAt: q.depositPaidAt,
       balance,
       balancePaidAt: q.balancePaidAt,
+      depositCollected,
+      balanceCollected,
       collected,
       remaining: total ? Math.max(total - collected, 0) : 0,
       driverId: q.assignedDriverId,

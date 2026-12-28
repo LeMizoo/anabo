@@ -1,5 +1,4 @@
 {
-"% du total ; solde = total − acompte ; encaissé = acomptes et soldes marqués reçus. Total d’un devis = location + indemnité du chauffeur (part A) + carburant (part B). La ventilation (location, indemnité, carburant, autres frais) se saisit dans la fiche de chaque demande.":"% of the total; balance = total − deposit; received = deposits and balances marked received. Quote total = rental + driver allowance (part A) + fuel (part B). The breakdown (rental, allowance, fuel, other costs) is entered in each request file.",
 "% maximum : cliquez sur « Enregistrer » pour confirmer":"% maximum: click “Save” to confirm",
 "% ou choisir une autre valeur.":"% or choose another value.",
 "% seulement.":"% only.",
@@ -615,7 +614,6 @@
 "En ligne · −{0} %":"Online · −{0} %",
 "Encaisser le solde":"Collect the balance",
 "Encaissé":"Received",
-"Encaissé (acomptes et soldes reçus) et reste à encaisser.":"Received (deposits and balances) and left to collect.",
 "Encore ouvert : {0}. L’envoi reste possible.":"Still open: {0}. You can still send.",
 "Enfants":"Children",
 "Enregistrement du fichier impossible sur le serveur.":"Cannot save the file on the server.",
@@ -2071,5 +2069,8 @@
 "Reporté tel quel : ce qui était identique dans les deux langues (photo, masquage d’un bloc, réglages, liens, chiffres), les blocs ajoutés (texte encore dans la langue d’origine, à traduire), retirés ou déplacés.":"Carried over as is: what was identical in both languages (photo, hiding a block, settings, links, numbers), blocks added (text still in the original language, to translate), removed or moved.",
 "À traduire : un texte modifié (il est différent dans chaque langue). Aucune traduction automatique pour l’instant.":"To translate: a changed text (it differs in each language). No automatic translation for now.",
 "À faire à la main : un bloc sans équivalent dans l’autre langue, ou une photo propre à cette langue. Les blocs sont reliés par une même photo, ou par leur place quand la page a la même suite de blocs dans les deux langues.":"To do by hand: a block with no equivalent in the other language, or a photo specific to that language. Blocks are linked by a shared photo, or by their position when the page has the same sequence of blocks in both languages.",
-"Tout part dans un brouillon : relisez-le dans Studio (« Ouvrir le brouillon »), traduisez, puis Publish. Préparer une deuxième fois ne crée pas de doublon.":"Everything goes into a draft: review it in Studio (“Open the draft”), translate, then Publish. Preparing a second time creates no duplicate."
+"Tout part dans un brouillon : relisez-le dans Studio (« Ouvrir le brouillon »), traduisez, puis Publish. Préparer une deuxième fois ne crée pas de doublon.":"Everything goes into a draft: review it in Studio (“Open the draft”), translate, then Publish. Preparing a second time creates no duplicate.",
+"% du total ; solde = total − acompte ; encaissé = paiements enregistrés, comme sur la fiche de chaque demande (« Solde reçu » coché = tout réglé). Total d’un devis = location + indemnité du chauffeur (part A) + carburant (part B). La ventilation (location, indemnité, carburant, autres frais) se saisit dans la fiche de chaque demande.":"% of the total; balance = total − deposit; received = recorded payments, as on each request’s record (“Balance received” ticked = fully paid). Quote total = rental + driver allowance (part A) + fuel (part B). The breakdown (rental, allowance, fuel, other costs) is entered in each request file.",
+"Encaissé et reste à encaisser : désormais calculés comme sur la fiche de chaque demande, à partir des paiements enregistrés (et non plus du montant théorique de l’acompte dès que la case est cochée). « Solde reçu » coché = voyage entièrement réglé.":"Received and still to collect: now calculated as on each request’s record, from recorded payments (no longer from the theoretical deposit amount as soon as the box is ticked). “Balance received” ticked = trip fully paid.",
+"Encaissé (paiements enregistrés, comme sur la fiche de chaque demande ; « dont acomptes » d’abord jusqu’au montant de l’acompte, puis « dont soldes ») et reste à encaisser.":"Received (recorded payments, as on each request’s record; “of which deposits” first up to the deposit amount, then “of which balances”) and still to collect."
 }

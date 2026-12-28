@@ -80,7 +80,7 @@ export default async function AccountingPage({ searchParams }: Props) {
           <h1 className="mt-1 text-3xl font-bold text-gray-900">Comptabilité</h1>
           <p className="mt-1 max-w-3xl text-sm text-gray-500">
             Voyages au statut « Confirmé » dont le départ a lieu dans l’année. Acompte = {data.depositPercent} % du total ; solde = total − acompte ;
-            encaissé = acomptes et soldes marqués reçus. Total d’un devis = location + indemnité du chauffeur (part A) + carburant (part B). La ventilation (location, indemnité, carburant, autres frais) se saisit dans la fiche de chaque demande.
+            encaissé = paiements enregistrés, comme sur la fiche de chaque demande (« Solde reçu » coché = tout réglé). Total d’un devis = location + indemnité du chauffeur (part A) + carburant (part B). La ventilation (location, indemnité, carburant, autres frais) se saisit dans la fiche de chaque demande.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">

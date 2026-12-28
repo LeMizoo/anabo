@@ -311,10 +311,13 @@ const GUIDES: Record<string, AdminGuide> = {
   comptabilite: {
     title: 'Comptabilité',
     intro: 'Les voyages confirmés de l’année : chiffre d’affaires, encaissements et indemnités des chauffeurs.',
+    news: { date: '2026-12-28', items: [
+      'Encaissé et reste à encaisser : désormais calculés comme sur la fiche de chaque demande, à partir des paiements enregistrés (et non plus du montant théorique de l’acompte dès que la case est cochée). « Solde reçu » coché = voyage entièrement réglé.',
+    ] },
     sections: [
       { heading: 'Ce que vous voyez', items: [
         'Chiffre d’affaires confirmé, ventilé en location, indemnités, carburant et autres frais.',
-        'Encaissé (acomptes et soldes reçus) et reste à encaisser.',
+        'Encaissé (paiements enregistrés, comme sur la fiche de chaque demande ; « dont acomptes » d’abord jusqu’au montant de l’acompte, puis « dont soldes ») et reste à encaisser.',
         'Les totaux par mois, les indemnités par chauffeur et la liste des voyages confirmés.',
       ] },
       { heading: 'Ce que vous pouvez faire', items: [
