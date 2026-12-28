@@ -2,10 +2,10 @@ import { createClient } from 'next-sanity'
 import { sanityConfig } from '@/lib/sanity'
 
 /**
- * Traductions à faire (28/12/2026) : une page Sanity existe en un document par langue (pages : même « Groupe de
+ * Pages à aligner (28/12/2026 ; toute modification compte : texte, image, bloc) : une page Sanity existe en un document par langue (pages : même « Groupe de
  * traduction » ; pages juridiques : même « Page »). Quand une langue est publiée et que les autres versions n'ont pas
- * été republiées depuis, l'Admin le signale (« À valider », cloche, rappel du matin), avec un lien vers chaque version
- * dans Studio. L'alerte disparaît d'elle-même quand les autres langues sont republiées, ou avec « Rien à traduire »
+ * été republiées depuis, l'Admin le signale (« Pages à aligner », cloche, rappel du matin), avec un lien vers chaque version
+ * dans Studio. L'alerte disparaît d'elle-même quand les autres langues sont republiées, ou avec « Rien à reporter »
  * (mémorisé dans le document Sanity `translationChecks`, jamais affiché sur le site).
  */
 
@@ -15,7 +15,7 @@ export const TRANSLATION_CHECK_TYPE = 'translationCheck'
 /** Délai laissé pour faire les autres langues avant l'alerte ; deux versions publiées à moins d'une heure d'écart sont « ensemble ». */
 export const TRANSLATION_GRACE_MS = 60 * 60 * 1000
 /** Seules les modifications publiées à partir de cette date sont suivies (pas d'anciens écarts à la mise en service). */
-export const TRANSLATION_WATCH_FROM = '2026-12-28T00:00:00Z'
+export const TRANSLATION_WATCH_FROM = '2026-12-21T00:00:00Z'
 
 export const LANGUAGE_LABEL: Record<string, string> = { fr: 'Français', en: 'English', it: 'Italiano' }
 
@@ -95,7 +95,78 @@ export function computeTranslationTodos(docs: SanityDoc[], acks: Ack[] = [], now
   return todos.sort((a, b) => b.latestAt.localeCompare(a.latestAt))
 }
 
-/** Traductions à faire, lues dans Sanity. En cas d'erreur (Sanity injoignable) : liste vide, rien n'est bloqué. */
+export type TranslationRowStatus = 'todo' | 'pending' | 'dismissed' | 'aligned' | 'old'
+export type TranslationRow = {
+  group: string
+  title: string
+  kind: 'page' | 'legal'
+  latestAt: string
+  /** Version de chaque langue (absente : la page n'existe pas dans cette langue) */
+  versions: Partial<Record<string, TranslationVersion>>
+  /** Langues pas republiées depuis la dernière modification (plus d'1 h d'écart) */
+  behind: string[]
+  /** Langues sans version */
+  missing: string[]
+  /**
+   * todo : à aligner (alerte) · pending : modifiée il y a moins d'1 h, autres langues pas encore faites ·
+   * dismissed : « Rien à reporter » noté · aligned : toutes les langues publiées ensemble · old : écart antérieur au suivi
+   */
+  status: TranslationRowStatus
+  ackAt?: string
+}
+
+/** Calcul pur (testable) : état de chaque page, de la plus récemment modifiée à la plus ancienne. */
+export function computeTranslationRows(docs: SanityDoc[], acks: Ack[] = [], now = Date.now()): TranslationRow[] {
+  const todoGroups = new Set(computeTranslationTodos(docs, acks, now).map((t) => t.group))
+  const ackAt = new Map(acks.filter((a) => a.group && a.at).map((a) => [a.group as string, a.at as string]))
+  const groups = new Map<string, SanityDoc[]>()
+  for (const doc of docs) {
+    if (!doc.group || !doc.language) continue
+    groups.set(doc.group, [...(groups.get(doc.group) || []), doc])
+  }
+  const rows: TranslationRow[] = []
+  for (const [group, list] of groups) {
+    const latest = list.reduce((a, b) => (Date.parse(a._updatedAt) >= Date.parse(b._updatedAt) ? a : b))
+    const latestMs = Date.parse(latest._updatedAt)
+    const versions: TranslationRow['versions'] = {}
+    for (const d of list) {
+      versions[d.language as string] = { id: d._id, type: d._type, language: d.language as string, title: d.title || group, updatedAt: d._updatedAt, studioUrl: studioEditUrl(d._id, d._type) }
+    }
+    const behind = ORDER.filter((l) => versions[l] && latestMs - Date.parse(versions[l]!.updatedAt) > TRANSLATION_GRACE_MS)
+    const recent = ORDER.filter((l) => versions[l] && latestMs - Date.parse(versions[l]!.updatedAt) <= TRANSLATION_GRACE_MS)
+    const ack = ackAt.get(group)
+    let status: TranslationRowStatus = 'aligned'
+    if (todoGroups.has(group)) status = 'todo'
+    else if (list.length > 1 && ack && Date.parse(ack) >= latestMs) status = 'dismissed'
+    else if (list.length > 1 && now - latestMs < TRANSLATION_GRACE_MS && recent.length < list.length) status = 'pending'
+    else if (behind.length > 0) status = 'old'
+    const fr = list.find((d) => d.language === 'fr')
+    rows.push({
+      group,
+      title: (fr || latest).title || group,
+      kind: latest._type === 'legalPage' ? 'legal' : 'page',
+      latestAt: latest._updatedAt,
+      versions,
+      behind: status === 'pending' ? ORDER.filter((l) => versions[l] && !recent.includes(l)) : behind,
+      missing: ORDER.filter((l) => !versions[l]),
+      status,
+      ackAt: ack,
+    })
+  }
+  return rows.sort((a, b) => b.latestAt.localeCompare(a.latestAt))
+}
+
+/** Toutes les pages et leur état (rubrique « Pages à aligner »). En cas d'erreur : null (Sanity injoignable). */
+export async function getTranslationOverview(now = Date.now()): Promise<{ todos: TranslationTodo[]; rows: TranslationRow[] } | null> {
+  try {
+    const { docs, acks } = await sanityTranslationClient().fetch<{ docs: SanityDoc[]; acks: Ack[] | null }>(QUERY, { ackId: TRANSLATION_CHECK_ID })
+    return { todos: computeTranslationTodos(docs || [], acks || [], now), rows: computeTranslationRows(docs || [], acks || [], now) }
+  } catch {
+    return null
+  }
+}
+
+/** Pages à aligner, lues dans Sanity. En cas d'erreur (Sanity injoignable) : liste vide, rien n'est bloqué. */
 export async function getTranslationTodos(now = Date.now()): Promise<TranslationTodo[]> {
   try {
     const { docs, acks } = await sanityTranslationClient().fetch<{ docs: SanityDoc[]; acks: Ack[] | null }>(QUERY, { ackId: TRANSLATION_CHECK_ID })

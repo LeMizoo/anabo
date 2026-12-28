@@ -121,10 +121,11 @@ export const ADMIN_TASKS: AdminTask[] = [
   { id: 'temoignages', group: 'site', href: '/admin/temoignages', title: ['Valider un témoignage', 'Approve a testimonial'], steps: [
     ['« Publier sur le site », « Ne pas publier » ou « Corriger ».', '“Publish on the site”, “Do not publish” or “Correct”.'],
   ] },
-  { id: 'traductions', group: 'site', href: '/admin/a-valider#av-traductions', title: ['Mettre à jour les autres langues (Sanity)', 'Update the other languages (Sanity)'], steps: [
-    ['« À valider », rubrique « Traductions à faire » : les pages modifiées dans une seule langue.', '“To validate”, “Translations to do” section: pages changed in one language only.'],
+  { id: 'traductions', group: 'site', href: '/admin/traductions', title: ['Aligner les autres langues d’une page (Sanity)', 'Align the other languages of a page (Sanity)'], steps: [
+    ['Menu « Pages à aligner » : les pages modifiées dans une seule langue.', '“Pages to align” menu: pages changed in one language only.'],
+    ['« Toutes les pages » : la date de publication de chaque langue, un clic ouvre la version dans Studio.', '“All pages”: the publication date of each language; a click opens the version in Studio.'],
     ['« Ouvrir … dans Studio », faites la même modification, puis Publish : la ligne disparaît.', '“Open … in Studio”, make the same change, then Publish: the line disappears.'],
-    ['Modification valable pour une seule langue : « Rien à traduire ».', 'Change for one language only: “Nothing to translate”.'],
+    ['Modification valable pour une seule langue : « Rien à reporter ».', 'Change for one language only: “Nothing to carry over”.'],
   ] },
   { id: 'promotions', group: 'site', href: '/admin/promotions', superOnly: true, title: ['Régler une promotion', 'Set a promotion'], steps: [
     ['Réduction de 1 à 12 %, tarif spécial facultatif ; le contenu se rédige dans Sanity Studio.', 'Discount from 1 to 12 %, optional special rate; content is written in Sanity Studio.'],

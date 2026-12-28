@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { BookOpen, LayoutDashboard, FileText, LogOut, Home, Server, Database, ExternalLink, Users, Mail, Menu, X, UserCircle, CalendarDays, Car, Wallet, Calculator, BadgePercent, Contact, ChevronDown, CheckCircle2, Smartphone, type LucideIcon, MessageSquareQuote } from 'lucide-react'
+import { BookOpen, LayoutDashboard, FileText, LogOut, Home, Server, Database, ExternalLink, Users, Mail, Menu, X, UserCircle, CalendarDays, Car, Wallet, Calculator, BadgePercent, Contact, ChevronDown, CheckCircle2, Languages, Smartphone, type LucideIcon, MessageSquareQuote } from 'lucide-react'
 import { signOut } from 'next-auth/react'
 import { clearAdminOfflinePages } from '@/lib/offline-pages'
 import { AlertBell } from './AlertBell'
@@ -37,6 +37,7 @@ export function AdminSidebar({ userRole, alerts, mode = 'avance', lang = 'fr' }:
         { label: t('Planning', 'Schedule'), href: '/admin/planning', icon: CalendarDays },
         { label: t('Clients', 'Clients'), href: '/admin/clients', icon: Contact },
         { label: t('Témoignages', 'Testimonials'), href: '/admin/temoignages', icon: MessageSquareQuote },
+        { label: t('Pages à aligner', 'Pages to align'), href: '/admin/traductions', icon: Languages },
       ]
   // Le Super admin gère tout le parc ; l'Admin y gère les chauffeurs.
   const manageItems: Item[] = isDriver ? [] : isSuper ? [
@@ -60,7 +61,7 @@ export function AdminSidebar({ userRole, alerts, mode = 'avance', lang = 'fr' }:
   const [showTools, setShowTools] = useState(false)
 
   // Dossiers en attente sur la page « À valider » (mêmes compteurs que la cloche)
-  const toValidate = alerts ? alerts.newRequests + alerts.quotesToSend + alerts.depositsPending + (alerts.documentsToReview ?? 0) + (alerts.tripsToArchive ?? 0) + (alerts.emailsBounced ?? 0) + (alerts.translationsToDo ?? 0) : 0
+  const toValidate = alerts ? alerts.newRequests + alerts.quotesToSend + alerts.depositsPending + (alerts.documentsToReview ?? 0) + (alerts.tripsToArchive ?? 0) + (alerts.emailsBounced ?? 0) : 0
 
   // Pages dont le guide a des nouveautés pas encore lues sur cet appareil (point orange dans le menu)
   const [newsHrefs, setNewsHrefs] = useState<Set<string>>(new Set())
@@ -113,6 +114,9 @@ export function AdminSidebar({ userRole, alerts, mode = 'avance', lang = 'fr' }:
           )}
           {item.href === '/admin/temoignages' && (alerts?.testimonialsToReview ?? 0) > 0 && (
             <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${isActive ? 'bg-white text-accent' : 'bg-accent text-white'}`}>{alerts?.testimonialsToReview}</span>
+          )}
+          {item.href === '/admin/traductions' && (alerts?.translationsToDo ?? 0) > 0 && (
+            <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${isActive ? 'bg-white text-sky-700' : 'bg-sky-600 text-white'}`}>{alerts?.translationsToDo}</span>
           )}
           {item.href === '/admin/a-valider' && toValidate > 0 && (
             <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${isActive ? 'bg-white text-accent' : 'bg-accent text-white'}`}>{toValidate}</span>

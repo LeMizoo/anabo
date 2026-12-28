@@ -17,9 +17,6 @@ import { formatMgDate, formatTripDate } from '@/lib/datetime'
 import { quoteStatusColor, quoteStatusLabel } from '@/lib/quote-status'
 import { FormSubmitButton } from '@/components/admin/FormSubmitButton'
 import { emailIssues, openEmailIssues } from '@/lib/email-check'
-import { formatMgDateTime } from '@/lib/datetime'
-import { LANGUAGE_LABEL, getTranslationTodos } from '@/lib/translation-status'
-import { dismissTranslationAction } from '@/lib/translation-actions'
 
 export const dynamic = 'force-dynamic'
 
@@ -38,7 +35,7 @@ export default async function AValiderPage({ searchParams }: { searchParams: Pro
   if (!isStaff(admin.role)) redirect('/admin/planning')
 
   await expireOutdatedQuotes()
-  const [toPrepare, confirmed, docs, stale, bounced, translations] = await Promise.all([
+  const [toPrepare, confirmed, docs, stale, bounced] = await Promise.all([
     prisma.quoteRequest.findMany({ where: { ...NOT_ARCHIVED, status: { in: ['NOUVEAU', 'CONTACTE'] } }, orderBy: { createdAt: 'asc' }, take: 30 }),
     prisma.quoteRequest.findMany({ where: { ...NOT_ARCHIVED, status: 'CONFIRME' }, orderBy: { startDate: 'asc' } }),
     prisma.quoteDocument
@@ -46,7 +43,6 @@ export default async function AValiderPage({ searchParams }: { searchParams: Pro
       .catch(() => [] as { quoteId: string }[]),
     findStaleIncompleteQuotes().catch(() => []),
     openEmailIssues().catch(() => []),
-    getTranslationTodos(),
   ])
   const badStale = await emailIssues(stale.map((q) => q.id))
   // Les demandes à relancer ont leur propre liste : elles ne sont pas répétées dans « Devis à préparer ».
@@ -61,7 +57,7 @@ export default async function AValiderPage({ searchParams }: { searchParams: Pro
     ? await prisma.quoteRequest.findMany({ where: { id: { in: docs.map((d) => d.quoteId) } }, select: { id: true, reference: true, firstName: true, lastName: true } })
     : []
 
-  const total = prepared.length + stale.length + bounced.length + toArchive.length + depositsPending.length + docQuotes.length + translations.length
+  const total = prepared.length + stale.length + bounced.length + toArchive.length + depositsPending.length + docQuotes.length
   const card = 'rounded-xl border border-gray-200 bg-white shadow-sm'
 
   return (
@@ -147,34 +143,6 @@ export default async function AValiderPage({ searchParams }: { searchParams: Pro
                 </li>
               )
             })}
-          </ul>
-        </section>
-      )}
-
-      {translations.length > 0 && (
-        <section id="av-traductions" className={`${card} scroll-mt-20 border-sky-200`} aria-labelledby="av-traductions-titre">
-          <h2 id="av-traductions-titre" className="border-b border-sky-100 bg-sky-50/60 px-5 py-3 text-lg font-semibold">Traductions à faire dans Sanity ({translations.length})</h2>
-          <p className="px-5 pt-3 text-xs text-gray-600">Ces pages ont été modifiées dans une langue, mais pas encore dans les autres. Ouvrez chaque version dans Studio, faites la même modification, puis Publish : la ligne disparaît d’elle-même. Si la modification ne concernait qu’une langue (faute de frappe, par exemple), cliquez sur « Rien à traduire ».</p>
-          <ul className="divide-y divide-gray-100">
-            {translations.map((t) => (
-              <li key={t.group} className="flex flex-col gap-3 px-5 py-4 text-sm lg:flex-row lg:items-center lg:justify-between">
-                <div className="min-w-0">
-                  <p className="font-semibold text-gray-900">{t.title}{t.kind === 'legal' && <span className="ml-2 text-xs font-normal text-gray-500">page juridique</span>}</p>
-                  <p className="text-gray-700">Modifiée : {t.updated.map((v) => `${LANGUAGE_LABEL[v.language] || v.language} (${formatMgDateTime(v.updatedAt)})`).join(', ')}</p>
-                  <p className="text-xs text-sky-900">À mettre à jour : {t.behind.map((v) => LANGUAGE_LABEL[v.language] || v.language).join(', ')}</p>
-                </div>
-                <div className="flex shrink-0 flex-wrap items-center gap-2">
-                  {t.behind.map((v) => (
-                    <a key={v.id} href={v.studioUrl} target="_blank" rel="noopener noreferrer" className={btn}>{`Ouvrir ${LANGUAGE_LABEL[v.language] || v.language} dans Studio`}</a>
-                  ))}
-                  <form action={dismissTranslationAction}>
-                    <input type="hidden" name="group" value={t.group} />
-                    <input type="hidden" name="at" value={t.latestAt} />
-                    <FormSubmitButton label="Rien à traduire" pendingLabel="…" className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-60" />
-                  </form>
-                </div>
-              </li>
-            ))}
           </ul>
         </section>
       )}

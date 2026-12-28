@@ -51,7 +51,7 @@ const GUIDES: Record<string, AdminGuide> = {
         'Pour le travail du jour, la page « À valider » regroupe tout ce qui attend un clic.',
       ] },
       { heading: 'Partout dans l’Admin', items: [
-        'La cloche : le nombre d’actions à faire et leur liste (nouvelles demandes, devis à envoyer ou à relancer, chevauchements, acomptes, documents reçus, e-mails refusés, voyages à archiver, traductions à faire dans Sanity). Sur téléphone, elle est en haut de l’écran.',
+        'La cloche : le nombre d’actions à faire et leur liste (nouvelles demandes, devis à envoyer ou à relancer, chevauchements, acomptes, documents reçus, e-mails refusés, voyages à archiver, pages à aligner dans Sanity). Sur téléphone, elle est en haut de l’écran.',
         'La recherche rapide : Ctrl+K (⌘K sur Mac), le bouton « Rechercher » de la barre du haut ou la loupe sur téléphone ; ↑ ↓ pour choisir, Entrée pour ouvrir la fiche.',
         'Le thème (en bas du menu) : Clair, Sombre ou Auto. Le choix est mémorisé sur chaque appareil.',
         'Les messages de confirmation en bas de l’écran après une action : ils disparaissent seuls après quelques secondes.',
@@ -69,14 +69,13 @@ const GUIDES: Record<string, AdminGuide> = {
   'a-valider': {
     title: 'À valider',
     news: { date: '2026-12-28', items: [
-      'Nouvelle rubrique « Traductions à faire dans Sanity » : une page modifiée dans une langue (Français, English ou Italiano) sans les deux autres, une heure après la publication. Un bouton ouvre chaque version dans Studio ; la ligne disparaît quand les autres langues sont republiées, ou avec « Rien à traduire ». Aussi dans la cloche et le rappel du matin.',
+      'Les pages Sanity à aligner dans les autres langues ne sont plus ici : elles ont leur propre page, « Pages à aligner », dans le menu (compteur bleu).',
     ] },
     intro: 'La liste de tout ce qui attend votre clic. La plateforme prépare, vous validez : aucun e-mail ne part au client sans votre bouton.',
     sections: [
       { heading: 'Les rubriques', items: [
         'E-mails refusés (en rouge, s’il y en a) : la messagerie du client a refusé notre e-mail (adresse inexistante, boîte pleine) ou l’a signalé comme spam. Les e-mails automatiques sont arrêtés pour ce client. « WhatsApp » demande la bonne adresse au client ; « Corriger l’adresse » ouvre la fiche.',
         'À relancer (en orange, s’il y en a) : demandes sans date de départ ni montant, sans nouvelles depuis 7 jours. Un e-mail de relance est déjà parti automatiquement (ce qui manque, dans la langue du client). Le bouton WhatsApp ouvre le même message déjà rédigé ; après une relance de votre part, cliquez sur « J’ai relancé ».',
-        'Traductions à faire dans Sanity (en bleu, s’il y en a) : une page du site ou une page juridique modifiée dans une langue, mais pas dans les autres depuis plus d’une heure. « Ouvrir … dans Studio » mène à la bonne version ; faites la même modification puis Publish, la ligne disparaît d’elle-même. « Rien à traduire » l’efface quand la modification ne concernait qu’une langue (elle revient à la prochaine modification).',
         'Devis à préparer : montant calculé et texte du devis (automatique, ou modifié par l’équipe). Dès que le montant est validé, « Valider et envoyer » envoie le devis au client ; « Modifier » ouvre la fiche.',
         'Acomptes attendus : voyages confirmés dont l’acompte n’est pas encore reçu. « Enregistrer un paiement » ouvre la saisie du paiement et du reçu.',
         'Documents reçus des clients : pièces envoyées par le client, à consulter.',
@@ -87,6 +86,25 @@ const GUIDES: Record<string, AdminGuide> = {
         'Pour relancer une telle demande : changez d’abord les dates du voyage, puis le statut.',
         'Voyage confirmé dont le retour est passé : statut « Terminé » le lendemain, et lettre de remerciement envoyée automatiquement au client, une seule fois, dans sa langue (notée au journal).',
         'Une demande sans date de départ ni montant passe « à relancer » après 7 jours sans échange : un e-mail de relance part automatiquement, une seule fois, et c’est noté au journal. Sans réponse, elle passe « Perdu » automatiquement après 30 jours (note dans l’historique). Chaque relance notée par l’équipe, échange au journal ou modification de la fiche repart pour 30 jours.',
+      ] },
+    ],
+  },
+  traductions: {
+    title: 'Pages à aligner',
+    news: { date: '2026-12-28', items: [
+      'Nouvelle page : toutes les pages du site (Sanity) et la date de publication de chaque langue. En tête, les pages à aligner : une modification (texte, image, bloc ajouté, déplacé ou masqué) faite dans une langue et pas dans les autres ; un clic ouvre la bonne version dans Studio.',
+    ] },
+    intro: 'Chaque page du site existe en Français, English et Italiano dans Sanity Studio. Cette page montre celles qui ont été modifiées dans une langue (texte, image, bloc ajouté, déplacé ou masqué) et pas encore dans les autres, puis l’état de toutes les pages.',
+    sections: [
+      { heading: 'Les rubriques', items: [
+        'À aligner (en bleu) : pages modifiées dans une langue depuis plus d’une heure, pas encore dans les autres. « Voir … (modifiée) » montre ce qui a changé ; « Ouvrir … dans Studio » mène à la version à mettre à jour : faites la même modification puis Publish, la ligne disparaît d’elle-même.',
+        '« Rien à reporter » : la modification ne concernait qu’une langue (une faute de frappe, une photo propre à cette langue). La ligne disparaît ; elle revient à la prochaine modification de la page.',
+        'En cours (en orange, s’il y en a) : pages modifiées il y a moins d’une heure. Sans nouvelle publication des autres langues, elles passent dans « À aligner ».',
+        'Toutes les pages : pour chaque langue, la date de la dernière publication (un clic ouvre la version dans Studio). En couleur : la langue à mettre à jour.',
+      ] },
+      { heading: 'Les états', items: [
+        'Alignée : les langues ont été publiées ensemble. À aligner, En cours : voir plus haut. Rien à reporter : noté par l’équipe. Écart ancien : versions publiées à des dates différentes avant le début du suivi (21/12/2026), sans alerte.',
+        'Les pages à aligner sont aussi signalées par le compteur bleu du menu, la cloche et le rappel du matin.',
       ] },
     ],
   },

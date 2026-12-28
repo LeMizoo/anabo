@@ -24,7 +24,7 @@ export async function POST(req: NextRequest) {
       return new Response('Bad Request', { status: 400 })
     }
 
-    // « Rien à traduire » noté depuis l'Admin : document interne, jamais affiché sur le site, pas de vidage du cache
+    // « Rien à reporter » noté depuis l'Admin : document interne, jamais affiché sur le site, pas de vidage du cache
     if (body._type === 'translationCheck') {
       return NextResponse.json({ revalidated: false, type: body._type, now: Date.now() })
     }

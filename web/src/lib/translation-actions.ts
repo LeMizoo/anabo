@@ -6,15 +6,18 @@ import { redirect } from 'next/navigation'
 import { requireStaff } from '@/lib/admin-access'
 import { TRANSLATION_CHECK_ID, TRANSLATION_CHECK_TYPE, sanityTranslationClient } from '@/lib/translation-status'
 
-const RETURN = '/admin/a-valider'
-const back = (kind: 'ok' | 'erreur', message: string) => redirect(`${RETURN}?${kind}=${encodeURIComponent(message)}#av-traductions`)
+/** Pages d'où l'on peut cliquer « Rien à reporter » (retour au même endroit). */
+const RETURNS: Record<string, string> = { '/admin/traductions': '#tr-a-aligner' }
 
 /**
- * « Rien à traduire » : la modification ne concernait qu'une langue (faute de frappe, photo…).
+ * « Rien à reporter » : la modification ne concernait qu'une langue (faute de frappe, photo…).
  * Mémorise la date de la dernière publication du groupe ; une nouvelle publication fera revenir l'alerte.
  */
 export async function dismissTranslationAction(formData: FormData) {
   await requireStaff()
+  const requested = String(formData.get('returnTo') || '')
+  const page = RETURNS[requested] !== undefined ? requested : '/admin/traductions'
+  const back = (kind: 'ok' | 'erreur', message: string) => redirect(`${page}?${kind}=${encodeURIComponent(message)}${RETURNS[page]}`)
   const group = String(formData.get('group') || '').slice(0, 200)
   const at = String(formData.get('at') || '').slice(0, 40)
   if (!/^(page|legal):.+/.test(group) || Number.isNaN(Date.parse(at))) back('erreur', 'Page introuvable.')
@@ -34,6 +37,6 @@ export async function dismissTranslationAction(formData: FormData) {
     console.error('dismissTranslationAction', err)
     back('erreur', 'Enregistrement impossible dans Sanity. Réessayez dans un instant.')
   }
-  revalidatePath(RETURN)
-  back('ok', 'Noté : rien à traduire pour cette page.')
+  revalidatePath('/admin/traductions')
+  back('ok', 'Noté : rien à reporter pour cette page.')
 }

@@ -7,8 +7,8 @@ import { IntentLink } from 'sanity/router'
 /**
  * Rappel des autres langues (28/12/2026). Chaque page existe en un document par langue (pages : même « Groupe de
  * traduction » ; pages juridiques : même « Page »). Après « Publish », une fenêtre liste les autres versions avec un
- * lien vers chacune, pour y faire la même modification. « Rien à traduire » le note pour l'Admin (document
- * `translationChecks`, lu par la rubrique « Traductions à faire » de « À valider ») ; sans réponse, l'Admin le rappelle
+ * lien vers chacune, pour y faire la même modification. « Rien à reporter » le note pour l'Admin (document
+ * `translationChecks`, lu par la page « Pages à aligner » de l'Admin) ; sans réponse, l'Admin le rappelle
  * une heure plus tard.
  */
 export const TRANSLATED_TYPES = new Set(['page', 'legalPage'])
@@ -52,7 +52,7 @@ export function withTranslationReminder(publish: DocumentActionComponent): Docum
         .catch(() => setPending(null))
     }
 
-    // « Rien à traduire » : mémorise la date de publication de cette version pour l'Admin
+    // « Rien à reporter » : mémorise la date de publication de cette version pour l'Admin
     const nothingToTranslate = async (state: Pending) => {
       setPending({ ...state, saving: true, error: undefined })
       try {
@@ -96,8 +96,8 @@ export function withTranslationReminder(publish: DocumentActionComponent): Docum
               content: (
                 <Stack space={4}>
                   <Text size={1}>
-                    Vous venez de publier la version <strong>{LANG[pending.language] || pending.language}</strong> de « {pending.title} ». Faites la même modification dans
-                    les autres langues, puis Publish :
+                    Vous venez de publier la version <strong>{LANG[pending.language] || pending.language}</strong> de « {pending.title} ». Faites la même modification (texte, image,
+                    bloc ajouté, déplacé ou masqué…) dans les autres langues, puis Publish :
                   </Text>
                   <Stack space={2}>
                     {pending.siblings.map((s) => (
@@ -119,7 +119,7 @@ export function withTranslationReminder(publish: DocumentActionComponent): Docum
                     ))}
                   </Stack>
                   <Text size={0} muted>
-                    Sinon, l’Admin le rappellera dans « À valider » (Traductions à faire) une heure après la publication.
+                    Sinon, l’Admin le rappellera dans « Pages à aligner » une heure après la publication.
                   </Text>
                   {pending.error && (
                     <Text size={1} style={{ color: 'var(--card-badge-critical-dot-color, #c00)' }}>
@@ -127,7 +127,7 @@ export function withTranslationReminder(publish: DocumentActionComponent): Docum
                     </Text>
                   )}
                   <Flex gap={2} justify="flex-end">
-                    <Button text="Rien à traduire" mode="ghost" fontSize={1} disabled={pending.saving} onClick={() => nothingToTranslate(pending)} />
+                    <Button text="Rien à reporter" mode="ghost" fontSize={1} disabled={pending.saving} onClick={() => nothingToTranslate(pending)} />
                     <Button text="Plus tard" mode="bleed" fontSize={1} onClick={close} />
                   </Flex>
                 </Stack>
