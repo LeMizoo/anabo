@@ -4,6 +4,7 @@ import { visionTool } from '@sanity/vision'
 import { assist } from '@sanity/assist'
 import { schemaTypes } from './schemas/schema'
 import { SINGLETONS, structure } from './structure'
+import { TRANSLATED_TYPES, withTranslationReminder } from './components/TranslationReminder'
 
 const singletonTypes = new Set<string>(Object.keys(SINGLETONS))
 
@@ -34,7 +35,11 @@ export default defineConfig({
   document: {
     newDocumentOptions: (prev, { creationContext }) =>
       creationContext.type === 'global' ? prev.filter((item) => !singletonTypes.has(item.templateId)) : prev,
-    actions: (prev, { schemaType }) =>
-      singletonTypes.has(schemaType) ? prev.filter(({ action }) => action !== 'delete' && action !== 'duplicate' && action !== 'unpublish') : prev,
+    actions: (prev, { schemaType }) => {
+      if (singletonTypes.has(schemaType)) return prev.filter(({ action }) => action !== 'delete' && action !== 'duplicate' && action !== 'unpublish')
+      // Pages et pages juridiques : après Publish, rappel des autres langues (lien vers chaque version)
+      if (TRANSLATED_TYPES.has(schemaType)) return prev.map((item) => (item.action === 'publish' ? withTranslationReminder(item) : item))
+      return prev
+    },
   },
 })

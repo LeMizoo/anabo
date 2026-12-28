@@ -57,6 +57,7 @@ export function AlertBell({ initial, align = 'left' }: { initial: AdminAlerts; a
     { label: 'E-mails refusés (adresse à corriger)', count: alerts.emailsBounced ?? 0, href: '/admin/a-valider#av-emails' },
     { label: 'Voyages terminés à archiver', count: alerts.tripsToArchive ?? 0, href: '/admin/demandes?suivi=termines' },
     { label: 'Témoignages de clients à valider', count: alerts.testimonialsToReview ?? 0, href: '/admin/temoignages' },
+    { label: 'Traductions à faire (Sanity)', count: alerts.translationsToDo ?? 0, href: '/admin/a-valider#av-traductions' },
   ]
 
   return (

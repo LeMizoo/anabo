@@ -5,6 +5,7 @@ import { getCapacityReport } from '@/lib/fleet-capacity'
 import { isReadyToArchive } from '@/lib/trip-status'
 import { openEmailIssues } from '@/lib/email-check'
 import { countPendingTestimonials } from '@/lib/customer-testimonials'
+import { getTranslationTodos } from '@/lib/translation-status'
 
 const DAY = 86_400_000
 export const FOLLOW_UP_DAYS = 7
@@ -23,6 +24,8 @@ export type AdminAlerts = {
   emailsBounced: number
   /** Témoignages écrits par les clients, pas encore publiés ni écartés */
   testimonialsToReview: number
+  /** Pages Sanity modifiées dans une langue, pas encore dans les autres */
+  translationsToDo: number
   total: number
 }
 
@@ -34,7 +37,7 @@ export type AdminAlerts = {
  */
 export async function getAdminAlerts(): Promise<AdminAlerts> {
   await expireOutdatedQuotes()
-  const [newRequests, quotesToSend, quotesToFollowUp, capacity, depositsPending, documentsToReview, tripsToArchive, emailsBounced, testimonialsToReview] = await Promise.all([
+  const [newRequests, quotesToSend, quotesToFollowUp, capacity, depositsPending, documentsToReview, tripsToArchive, emailsBounced, testimonialsToReview, translationsToDo] = await Promise.all([
     prisma.quoteRequest.count({ where: { ...NOT_ARCHIVED, status: 'NOUVEAU' } }),
     prisma.quoteRequest.count({ where: { ...NOT_ARCHIVED, status: 'CONTACTE' } }),
     prisma.quoteRequest.count({
@@ -59,6 +62,7 @@ export async function getAdminAlerts(): Promise<AdminAlerts> {
       .catch(() => 0),
     openEmailIssues().then((rows) => rows.length).catch(() => 0),
     countPendingTestimonials(),
+    getTranslationTodos().then((list) => list.length).catch(() => 0),
   ])
   // Chevauchements sans assez de véhicules/chauffeurs + doubles affectations d'un chauffeur.
   const capacityIssues = capacity.shortages.length + capacity.driverConflicts.length
@@ -72,6 +76,7 @@ export async function getAdminAlerts(): Promise<AdminAlerts> {
     tripsToArchive,
     emailsBounced,
     testimonialsToReview,
-    total: newRequests + quotesToSend + quotesToFollowUp + capacityIssues + depositsPending + documentsToReview + tripsToArchive + emailsBounced + testimonialsToReview,
+    translationsToDo,
+    total: newRequests + quotesToSend + quotesToFollowUp + capacityIssues + depositsPending + documentsToReview + tripsToArchive + emailsBounced + testimonialsToReview + translationsToDo,
   }
 }

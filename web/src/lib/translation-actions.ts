@@ -1,0 +1,39 @@
+'use server'
+
+import { randomUUID } from 'node:crypto'
+import { revalidatePath } from 'next/cache'
+import { redirect } from 'next/navigation'
+import { requireStaff } from '@/lib/admin-access'
+import { TRANSLATION_CHECK_ID, TRANSLATION_CHECK_TYPE, sanityTranslationClient } from '@/lib/translation-status'
+
+const RETURN = '/admin/a-valider'
+const back = (kind: 'ok' | 'erreur', message: string) => redirect(`${RETURN}?${kind}=${encodeURIComponent(message)}#av-traductions`)
+
+/**
+ * « Rien à traduire » : la modification ne concernait qu'une langue (faute de frappe, photo…).
+ * Mémorise la date de la dernière publication du groupe ; une nouvelle publication fera revenir l'alerte.
+ */
+export async function dismissTranslationAction(formData: FormData) {
+  await requireStaff()
+  const group = String(formData.get('group') || '').slice(0, 200)
+  const at = String(formData.get('at') || '').slice(0, 40)
+  if (!/^(page|legal):.+/.test(group) || Number.isNaN(Date.parse(at))) back('erreur', 'Page introuvable.')
+  if (!process.env.SANITY_API_WRITE_TOKEN) back('erreur', 'Clé d’écriture Sanity absente du serveur (SANITY_API_WRITE_TOKEN).')
+
+  const client = sanityTranslationClient(true)
+  try {
+    const current = await client.fetch<{ group?: string; at?: string; _key?: string }[] | null>(`*[_id == $id][0].acks`, { id: TRANSLATION_CHECK_ID })
+    const acks = (current || []).filter((a) => a.group && a.group !== group)
+    acks.push({ _key: randomUUID().slice(0, 12), group, at })
+    await client
+      .transaction()
+      .createIfNotExists({ _id: TRANSLATION_CHECK_ID, _type: TRANSLATION_CHECK_TYPE, acks: [] })
+      .patch(TRANSLATION_CHECK_ID, (p) => p.set({ acks }))
+      .commit()
+  } catch (err) {
+    console.error('dismissTranslationAction', err)
+    back('erreur', 'Enregistrement impossible dans Sanity. Réessayez dans un instant.')
+  }
+  revalidatePath(RETURN)
+  back('ok', 'Noté : rien à traduire pour cette page.')
+}

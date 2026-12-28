@@ -51,7 +51,7 @@ const GUIDES: Record<string, AdminGuide> = {
         'Pour le travail du jour, la page « À valider » regroupe tout ce qui attend un clic.',
       ] },
       { heading: 'Partout dans l’Admin', items: [
-        'La cloche : le nombre d’actions à faire et leur liste (nouvelles demandes, devis à envoyer ou à relancer, chevauchements, acomptes, documents reçus, e-mails refusés, voyages à archiver). Sur téléphone, elle est en haut de l’écran.',
+        'La cloche : le nombre d’actions à faire et leur liste (nouvelles demandes, devis à envoyer ou à relancer, chevauchements, acomptes, documents reçus, e-mails refusés, voyages à archiver, traductions à faire dans Sanity). Sur téléphone, elle est en haut de l’écran.',
         'La recherche rapide : Ctrl+K (⌘K sur Mac), le bouton « Rechercher » de la barre du haut ou la loupe sur téléphone ; ↑ ↓ pour choisir, Entrée pour ouvrir la fiche.',
         'Le thème (en bas du menu) : Clair, Sombre ou Auto. Le choix est mémorisé sur chaque appareil.',
         'Les messages de confirmation en bas de l’écran après une action : ils disparaissent seuls après quelques secondes.',
@@ -68,14 +68,15 @@ const GUIDES: Record<string, AdminGuide> = {
   },
   'a-valider': {
     title: 'À valider',
-    news: { date: '2026-12-17', items: [
-      'Plus de « Valider le brouillon » : le texte du devis se rédige tout seul. Dès que le montant est validé, « Valider et envoyer » suffit.',
+    news: { date: '2026-12-28', items: [
+      'Nouvelle rubrique « Traductions à faire dans Sanity » : une page modifiée dans une langue (Français, English ou Italiano) sans les deux autres, une heure après la publication. Un bouton ouvre chaque version dans Studio ; la ligne disparaît quand les autres langues sont republiées, ou avec « Rien à traduire ». Aussi dans la cloche et le rappel du matin.',
     ] },
     intro: 'La liste de tout ce qui attend votre clic. La plateforme prépare, vous validez : aucun e-mail ne part au client sans votre bouton.',
     sections: [
       { heading: 'Les rubriques', items: [
         'E-mails refusés (en rouge, s’il y en a) : la messagerie du client a refusé notre e-mail (adresse inexistante, boîte pleine) ou l’a signalé comme spam. Les e-mails automatiques sont arrêtés pour ce client. « WhatsApp » demande la bonne adresse au client ; « Corriger l’adresse » ouvre la fiche.',
         'À relancer (en orange, s’il y en a) : demandes sans date de départ ni montant, sans nouvelles depuis 7 jours. Un e-mail de relance est déjà parti automatiquement (ce qui manque, dans la langue du client). Le bouton WhatsApp ouvre le même message déjà rédigé ; après une relance de votre part, cliquez sur « J’ai relancé ».',
+        'Traductions à faire dans Sanity (en bleu, s’il y en a) : une page du site ou une page juridique modifiée dans une langue, mais pas dans les autres depuis plus d’une heure. « Ouvrir … dans Studio » mène à la bonne version ; faites la même modification puis Publish, la ligne disparaît d’elle-même. « Rien à traduire » l’efface quand la modification ne concernait qu’une langue (elle revient à la prochaine modification).',
         'Devis à préparer : montant calculé et texte du devis (automatique, ou modifié par l’équipe). Dès que le montant est validé, « Valider et envoyer » envoie le devis au client ; « Modifier » ouvre la fiche.',
         'Acomptes attendus : voyages confirmés dont l’acompte n’est pas encore reçu. « Enregistrer un paiement » ouvre la saisie du paiement et du reçu.',
         'Documents reçus des clients : pièces envoyées par le client, à consulter.',

@@ -60,7 +60,7 @@ export function AdminSidebar({ userRole, alerts, mode = 'avance', lang = 'fr' }:
   const [showTools, setShowTools] = useState(false)
 
   // Dossiers en attente sur la page « À valider » (mêmes compteurs que la cloche)
-  const toValidate = alerts ? alerts.newRequests + alerts.quotesToSend + alerts.depositsPending + (alerts.documentsToReview ?? 0) + (alerts.tripsToArchive ?? 0) + (alerts.emailsBounced ?? 0) : 0
+  const toValidate = alerts ? alerts.newRequests + alerts.quotesToSend + alerts.depositsPending + (alerts.documentsToReview ?? 0) + (alerts.tripsToArchive ?? 0) + (alerts.emailsBounced ?? 0) + (alerts.translationsToDo ?? 0) : 0
 
   // Pages dont le guide a des nouveautés pas encore lues sur cet appareil (point orange dans le menu)
   const [newsHrefs, setNewsHrefs] = useState<Set<string>>(new Set())
