@@ -38,6 +38,35 @@ async function publishedSlugs(): Promise<Set<string> | null> {
   }
 }
 
+/*
+ * Offres masquées (Paramètres du site > Marketing, décoché) : /promotions répond un vrai 404 (28/12/2026),
+ * au lieu de « 200 + noindex ». Valeur gardée 5 min ; si Sanity ne répond pas, rien n'est bloqué.
+ */
+let offersCache: { at: number; shown: boolean } | null = null
+
+async function offersShown(): Promise<boolean | null> {
+  if (offersCache && Date.now() - offersCache.at < SLUGS_TTL) return offersCache.shown
+  const projectId = process.env.NEXT_PUBLIC_SANITY_PROJECT_ID
+  const dataset = process.env.NEXT_PUBLIC_SANITY_DATASET || 'production'
+  if (!projectId) return null
+  try {
+    const query = encodeURIComponent('*[_type == "siteSettings"][0].showOffers')
+    const res = await fetch(`https://${projectId}.apicdn.sanity.io/v2024-01-01/data/query/${dataset}?query=${query}`, { signal: AbortSignal.timeout(3000) })
+    if (!res.ok) return offersCache?.shown ?? null
+    const { result } = (await res.json()) as { result?: boolean | null }
+    offersCache = { at: Date.now(), shown: result === true }
+    return offersCache.shown
+  } catch {
+    return offersCache?.shown ?? null
+  }
+}
+
+const notFoundPage = (request: NextRequest, locale: string) => {
+  const url = request.nextUrl.clone()
+  url.pathname = `/${locale}/page-introuvable-404`
+  return NextResponse.rewrite(url, { status: 404 })
+}
+
 export default async function middleware(request: NextRequest) {
   // Une seule adresse officielle : https://roadtrip.anabo.mg
   // (évite les doublons http / www pour Google et force le chiffrement).
@@ -65,6 +94,15 @@ export default async function middleware(request: NextRequest) {
   // Première visite sans langue dans l'adresse ni langue mémorisée : langue selon le pays (adresse IP).
   // La recherche du pays se fait côté serveur Node (/api/geo-locale), qui redirige et mémorise la langue.
   const firstSegment = pathname.split('/')[1] || ''
+
+  // Langue écrite en majuscules (/FR/contact) : redirection vers /fr/contact (avant : /fr/FR/contact, page introuvable).
+  const lowerSegment = firstSegment.toLowerCase()
+  if (lowerSegment !== firstSegment && (locales as readonly string[]).includes(lowerSegment)) {
+    const url = request.nextUrl.clone()
+    url.pathname = `/${lowerSegment}${pathname.slice(firstSegment.length + 1)}`
+    return NextResponse.redirect(url, 308)
+  }
+
   if (request.method === 'GET' && !(locales as readonly string[]).includes(firstSegment) && !request.cookies.has('NEXT_LOCALE')) {
     const url = request.nextUrl.clone()
     url.pathname = '/api/geo-locale'
@@ -77,13 +115,11 @@ export default async function middleware(request: NextRequest) {
 
   // Page d'un seul niveau inconnue de Sanity : page « introuvable » avec un vrai code 404
   const single = pathname.match(/^\/(fr|en|it)\/([^/]+)\/?$/)
-  if (request.method === 'GET' && single && !STATIC_PAGES.has(single[2])) {
+  if (request.method === 'GET' && single && single[2] === 'promotions') {
+    if ((await offersShown()) === false) return notFoundPage(request, single[1])
+  } else if (request.method === 'GET' && single && !STATIC_PAGES.has(single[2])) {
     const slugs = await publishedSlugs()
-    if (slugs && !slugs.has(`${single[1]}/${decodeURIComponent(single[2])}`)) {
-      const url = request.nextUrl.clone()
-      url.pathname = `/${single[1]}/page-introuvable-404`
-      return NextResponse.rewrite(url, { status: 404 })
-    }
+    if (slugs && !slugs.has(`${single[1]}/${decodeURIComponent(single[2])}`)) return notFoundPage(request, single[1])
   }
 
   return intlMiddleware(request)

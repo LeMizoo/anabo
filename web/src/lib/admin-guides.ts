@@ -389,10 +389,13 @@ const GUIDES: Record<string, AdminGuide> = {
   utilisateurs: {
     title: 'Utilisateurs',
     intro: 'Les comptes qui ont accès à l’Admin.',
+    news: { date: '2026-12-28', items: [
+      'Rôle Admin précisé : il voit aussi les Témoignages et peut les publier, les retirer ou les corriger.',
+    ] },
     sections: [
       { heading: 'Les rôles', items: [
         'Super admin : tout, y compris les prix, la comptabilité et les utilisateurs.',
-        'Admin : À valider, demandes, clients, planning et chauffeurs (avec la liste des véhicules), sans les prix, la comptabilité ni les réglages.',
+        'Admin : À valider, demandes, clients, planning, témoignages et chauffeurs (avec la liste des véhicules), sans les prix, la comptabilité ni les réglages.',
         'Chauffeur : uniquement ses voyages et son compte.',
       ] },
       { heading: 'Ce que vous pouvez faire', items: [
