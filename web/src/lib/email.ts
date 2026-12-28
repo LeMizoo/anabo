@@ -7,6 +7,7 @@ import { depositAmount, formatAmount, getPaymentSettings, type PaymentSettingsDa
 import { formatTimestamp, formatTripDate } from '@/lib/datetime'
 import { OFFICIAL_CONTACT, phoneDigits } from '@/lib/contact'
 import { prisma } from '@/lib/prisma'
+import { LANGUAGE_LABEL, type TranslationTodo } from '@/lib/translation-status'
 import { buildFollowUpMessage, buildThankYouMessage, type FollowUpQuote } from '@/lib/follow-up-message'
 
 const resend = new Resend(process.env.RESEND_API_KEY)
@@ -781,3 +782,72 @@ export async function sendThankYouEmail(q: { reference: string; firstName: strin
     `,
   }, { kind: 'REMERCIEMENT', reference: q.reference })
 }
+
+/**
+ * E-mail à l'équipe (contact@anabo.mg) : pages Sanity à aligner dans les autres langues
+ * (« Pages à aligner »), avec ce qu'il faut faire. Envoyé par le rappel quotidien (cron admin-reminders).
+ * Toujours à contact@anabo.mg (demande de Vonjy), même si CONTACT_EMAIL pointe ailleurs.
+ */
+const TRANSLATION_ALERT_EMAIL = 'contact@anabo.mg'
+export async function sendTranslationTodosEmail(todos: TranslationTodo[], options: { gmailHelp?: boolean } = {}) {
+  if (!todos.length) return
+  const lang = (code: string) => LANGUAGE_LABEL[code] || code.toUpperCase()
+  const link = (href: string, label: string) => `<a href="${escapeHtml(href)}" style="color: #13302A;">${escapeHtml(label)}</a>`
+  const rows = todos.map((t) => {
+    const ref = t.updated[0]
+    const behind = t.behind.map((v) => link(v.studioUrl, `Ouvrir ${lang(v.language)} dans Studio`)).join(' · ')
+    return `
+      <li style="margin: 0 0 14px;">
+        <strong>${escapeHtml(t.title)}</strong><br/>
+        Modifiée : ${escapeHtml(lang(ref.language))} (${escapeHtml(formatTimestamp(ref.updatedAt))})<br/>
+        À mettre à jour : ${escapeHtml(t.behind.map((v) => lang(v.language)).join(', '))}<br/>
+        ${link(ref.studioUrl, `Voir ${lang(ref.language)} (modifiée)`)} · ${behind}
+      </li>`
+  }).join('')
+  await sendMail({
+    from: FROM_EMAIL,
+    to: TRANSLATION_ALERT_EMAIL,
+    subject: `Pages à aligner : ${todos.length} page(s) à mettre à jour dans les autres langues`,
+    html: `
+      <p>Bonjour,</p>
+      <p>${todos.length === 1 ? 'Une page a été modifiée' : `${todos.length} pages ont été modifiées`} dans une langue de Sanity depuis plus d’une heure (texte, image, bloc ajouté, déplacé ou masqué…), sans que les autres langues soient mises à jour :</p>
+      <ul style="padding-left: 18px;">${rows}</ul>
+      <p><strong>Ce qu’il faut faire</strong>, pour chaque page :</p>
+      <ol style="padding-left: 18px;">
+        <li>Ouvrez la version modifiée pour voir ce qui a changé.</li>
+        <li>Faites la même modification dans chaque langue à mettre à jour, puis Publish. Publiez les langues dans la même heure : la page disparaît alors d’elle-même de la liste.</li>
+        <li>Plus rapide : dans l’Admin, « Préparer l’alignement automatique » reporte la modification dans un brouillon de chaque autre langue (sans traduire). Relisez, traduisez les textes signalés, puis Publish.</li>
+        <li>Si la modification ne concernait qu’une langue (une faute corrigée, par exemple), cliquez sur « Rien à reporter ».</li>
+      </ol>
+      <p style="margin: 24px 0;"><a href="${SITE_URL}/admin/traductions#tr-a-aligner" style="background-color: #13302A; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: bold; display: inline-block;">Ouvrir « Pages à aligner »</a></p>
+      ${options.gmailHelp ? GMAIL_SETUP_HTML : ''}
+      <p style="font-size: 13px; color: #6b7280;">Ce rappel est envoyé chaque matin tant qu’il reste des pages à aligner.</p>
+    `,
+  })
+}
+
+/**
+ * Guide joint au premier e-mail « Pages à aligner » : lire et envoyer contact@anabo.mg depuis Gmail.
+ * Serveur de la boîte : mail.anabo.mg (IMAP 993 SSL, SMTP 465 SSL). Gmail arrête la récupération POP
+ * (« Consulter d'autres comptes ») : on passe par l'application Gmail en IMAP, ou par un transfert DirectAdmin.
+ */
+const GMAIL_SETUP_HTML = `
+  <div style="margin: 28px 0; padding: 16px 18px; border: 1px solid #d1d5db; border-radius: 8px; background-color: #f9fafb;">
+    <p style="margin: 0 0 10px;"><strong>Lire contact@anabo.mg dans Gmail</strong> (envoyé une seule fois)</p>
+    <p style="margin: 0 0 6px;"><strong>1. Sur le téléphone, avec l’application Gmail</strong> (Android ou iPhone) :</p>
+    <ol style="padding-left: 18px; margin: 0 0 12px;">
+      <li>Photo de profil en haut à droite → « Ajouter un autre compte » → « Autre ».</li>
+      <li>Adresse : contact@anabo.mg, puis « Configuration manuelle » → type de compte « Personnel (IMAP) ».</li>
+      <li>Mot de passe : celui de la boîte contact@anabo.mg (DirectAdmin → E-mail Manager → E-mail Accounts ; « Change » s’il est oublié).</li>
+      <li>Serveur entrant : mail.anabo.mg, port 993, sécurité SSL/TLS, nom d’utilisateur contact@anabo.mg.</li>
+      <li>Serveur sortant : mail.anabo.mg, port 465, sécurité SSL/TLS, même nom d’utilisateur et même mot de passe.</li>
+    </ol>
+    <p style="margin: 0 0 6px;"><strong>2. Pour recevoir aussi les messages dans une boîte Gmail sur l’ordinateur :</strong></p>
+    <ol style="padding-left: 18px; margin: 0 0 12px;">
+      <li>DirectAdmin → E-mail Manager → Forwarders → « Create Forwarder ».</li>
+      <li>Forwarder : contact ; destination : votre adresse Gmail. Une copie de chaque message arrive alors dans Gmail.</li>
+      <li>Si DirectAdmin refuse (la boîte contact existe déjà) : Webmail → Paramètres → Filtres → nouveau filtre « Tous les messages », action « Envoyer une copie à » votre adresse Gmail.</li>
+      <li>Pour répondre, utilisez l’application Gmail du téléphone (compte contact@anabo.mg) ou le webmail (DirectAdmin → Webmail) : la réponse part bien de contact@anabo.mg.</li>
+    </ol>
+    <p style="margin: 0; font-size: 13px; color: #6b7280;">À éviter : « Consulter d’autres comptes » (POP) dans les paramètres de Gmail. Google arrête cette fonction, ainsi que Gmailify.</p>
+  </div>`

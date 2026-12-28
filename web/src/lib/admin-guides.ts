@@ -95,6 +95,7 @@ const GUIDES: Record<string, AdminGuide> = {
       'Nouvelle page : toutes les pages du site (Sanity) et la date de publication de chaque langue. En tête, les pages à aligner : une modification (texte, image, bloc ajouté, déplacé ou masqué) faite dans une langue et pas dans les autres ; un clic ouvre la bonne version dans Studio.',
       '« Rien à reporter » cliqué par erreur : dans « Toutes les pages », « Remettre à aligner » sous l’état de la page.',
       'Nouveau bouton « Préparer l’alignement automatique » : la dernière modification (photos, blocs ajoutés, retirés, déplacés ou masqués, réglages) est reportée dans un brouillon de chaque autre langue ; les textes à traduire et ce qui reste à faire à la main sont listés dessous. Rien n’est publié : relisez dans Studio, traduisez, puis Publish.',
+      'E-mail chaque matin à contact@anabo.mg tant qu’il reste des pages à aligner : la liste des pages, les liens vers Studio et ce qu’il faut faire. Le premier e-mail explique aussi comment lire contact@anabo.mg dans Gmail.',
     ] },
     intro: 'Chaque page du site existe en Français, English et Italiano dans Sanity Studio. Cette page montre celles qui ont été modifiées dans une langue (texte, image, bloc ajouté, déplacé ou masqué) et pas encore dans les autres, puis l’état de toutes les pages.',
     sections: [
@@ -113,7 +114,7 @@ const GUIDES: Record<string, AdminGuide> = {
       ] },
       { heading: 'Les états', items: [
         'Alignée : les langues ont été publiées ensemble. À aligner, En cours : voir plus haut. Rien à reporter : noté par l’équipe. Écart ancien : versions publiées à des dates différentes avant le début du suivi (21/12/2026), sans alerte.',
-        'Les pages à aligner sont aussi signalées par le compteur bleu du menu, la cloche et le rappel du matin.',
+        'Les pages à aligner sont aussi signalées par le compteur bleu du menu, la cloche, le rappel du matin et un e-mail à contact@anabo.mg chaque matin (8 h, heure de Madagascar) tant qu’il en reste, avec ce qu’il faut faire.',
       ] },
     ],
   },
