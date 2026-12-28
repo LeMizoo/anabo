@@ -93,12 +93,13 @@ const GUIDES: Record<string, AdminGuide> = {
     title: 'Pages à aligner',
     news: { date: '2026-12-28', items: [
       'Nouvelle page : toutes les pages du site (Sanity) et la date de publication de chaque langue. En tête, les pages à aligner : une modification (texte, image, bloc ajouté, déplacé ou masqué) faite dans une langue et pas dans les autres ; un clic ouvre la bonne version dans Studio.',
+      '« Rien à reporter » cliqué par erreur : dans « Toutes les pages », « Remettre à aligner » sous l’état de la page.',
     ] },
     intro: 'Chaque page du site existe en Français, English et Italiano dans Sanity Studio. Cette page montre celles qui ont été modifiées dans une langue (texte, image, bloc ajouté, déplacé ou masqué) et pas encore dans les autres, puis l’état de toutes les pages.',
     sections: [
       { heading: 'Les rubriques', items: [
         'À aligner (en bleu) : pages modifiées dans une langue depuis plus d’une heure, pas encore dans les autres. « Voir … (modifiée) » montre ce qui a changé ; « Ouvrir … dans Studio » mène à la version à mettre à jour : faites la même modification puis Publish, la ligne disparaît d’elle-même.',
-        '« Rien à reporter » : la modification ne concernait qu’une langue (une faute de frappe, une photo propre à cette langue). La ligne disparaît ; elle revient à la prochaine modification de la page.',
+        '« Rien à reporter » : la modification ne concernait qu’une langue (une faute de frappe, une photo propre à cette langue). La ligne passe dans « Toutes les pages » ; elle revient à la prochaine modification de la page, ou tout de suite avec « Remettre à aligner » (en cas d’erreur).',
         'En cours (en orange, s’il y en a) : pages modifiées il y a moins d’une heure. Sans nouvelle publication des autres langues, elles passent dans « À aligner ».',
         'Toutes les pages : pour chaque langue, la date de la dernière publication (un clic ouvre la version dans Studio). En couleur : la langue à mettre à jour.',
       ] },

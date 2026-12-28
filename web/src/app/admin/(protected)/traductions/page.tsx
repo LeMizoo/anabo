@@ -4,7 +4,7 @@ import { getCurrentAdmin, isStaff } from '@/lib/admin-access'
 import { formatMgDate, formatMgDateTime } from '@/lib/datetime'
 import { FormSubmitButton } from '@/components/admin/FormSubmitButton'
 import { LANGUAGE_LABEL, TRANSLATION_WATCH_FROM, getTranslationOverview, type TranslationRowStatus } from '@/lib/translation-status'
-import { dismissTranslationAction } from '@/lib/translation-actions'
+import { dismissTranslationAction, restoreTranslationAction } from '@/lib/translation-actions'
 
 export const dynamic = 'force-dynamic'
 
@@ -114,7 +114,7 @@ export default async function TraductionsPage({ searchParams }: { searchParams: 
       <section className={card} aria-labelledby="tr-toutes">
         <h2 id="tr-toutes" className="border-b border-gray-100 px-5 py-3 text-lg font-semibold">Toutes les pages ({rows.length})</h2>
         <p className="px-5 pt-3 text-xs text-gray-600">
-          De la plus récemment modifiée à la plus ancienne. Chaque date est la dernière publication de la langue ; un clic l’ouvre dans Studio. En couleur : la langue à mettre à jour.
+          De la plus récemment modifiée à la plus ancienne. Chaque date est la dernière publication de la langue ; un clic l’ouvre dans Studio. En couleur : la langue à mettre à jour. « Rien à reporter » cliqué par erreur : « Remettre à aligner ».
           <span className="mt-1 block">{`« Écart ancien » : versions publiées à des dates différentes avant le début du suivi, le ${formatMgDate(TRANSLATION_WATCH_FROM)} (pas d’alerte).`}</span>
         </p>
         <div className="overflow-x-auto px-5 py-4">
@@ -148,6 +148,12 @@ export default async function TraductionsPage({ searchParams }: { searchParams: 
                   })}
                   <td className="py-2 whitespace-nowrap">
                     <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${STATUS[r.status].className}`}>{STATUS[r.status].label}</span>
+                    {r.status === 'dismissed' && (
+                      <form action={restoreTranslationAction} className="mt-1">
+                        <input type="hidden" name="group" value={r.group} />
+                        <FormSubmitButton label="Remettre à aligner" pendingLabel="…" className="text-xs font-semibold text-sky-800 hover:underline disabled:opacity-60" />
+                      </form>
+                    )}
                   </td>
                 </tr>
               ))}

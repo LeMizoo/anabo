@@ -40,3 +40,24 @@ export async function dismissTranslationAction(formData: FormData) {
   revalidatePath('/admin/traductions')
   back('ok', 'Noté : rien à reporter pour cette page.')
 }
+
+/** « Remettre à aligner » : annule un « Rien à reporter » ; la page revient dans « À aligner ». */
+export async function restoreTranslationAction(formData: FormData) {
+  await requireStaff()
+  const back = (kind: 'ok' | 'erreur', message: string) => redirect(`/admin/traductions?${kind}=${encodeURIComponent(message)}#tr-a-aligner`)
+  const group = String(formData.get('group') || '').slice(0, 200)
+  if (!/^(page|legal):.+/.test(group)) back('erreur', 'Page introuvable.')
+  if (!process.env.SANITY_API_WRITE_TOKEN) back('erreur', 'Clé d’écriture Sanity absente du serveur (SANITY_API_WRITE_TOKEN).')
+
+  const client = sanityTranslationClient(true)
+  try {
+    const current = await client.fetch<{ group?: string; at?: string; _key?: string }[] | null>(`*[_id == $id][0].acks`, { id: TRANSLATION_CHECK_ID })
+    const acks = (current || []).filter((a) => a.group && a.group !== group)
+    await client.patch(TRANSLATION_CHECK_ID).set({ acks }).commit()
+  } catch (err) {
+    console.error('restoreTranslationAction', err)
+    back('erreur', 'Enregistrement impossible dans Sanity. Réessayez dans un instant.')
+  }
+  revalidatePath('/admin/traductions')
+  back('ok', 'La page est remise à aligner.')
+}
