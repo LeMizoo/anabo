@@ -4,7 +4,8 @@ import { randomUUID } from 'node:crypto'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { requireStaff } from '@/lib/admin-access'
-import { TRANSLATION_CHECK_ID, TRANSLATION_CHECK_TYPE, sanityTranslationClient } from '@/lib/translation-status'
+import { LANGUAGE_LABEL, TRANSLATION_CHECK_ID, TRANSLATION_CHECK_TYPE, sanityTranslationClient } from '@/lib/translation-status'
+import { prepareAlignment } from '@/lib/auto-align'
 
 /** Pages d'où l'on peut cliquer « Rien à reporter » (retour au même endroit). */
 const RETURNS: Record<string, string> = { '/admin/traductions': '#tr-a-aligner' }
@@ -60,4 +61,31 @@ export async function restoreTranslationAction(formData: FormData) {
   }
   revalidatePath('/admin/traductions')
   back('ok', 'La page est remise à aligner.')
+}
+
+/**
+ * « Préparer l'alignement automatique » : reporte la dernière modification dans un brouillon de chaque autre langue
+ * (src/lib/auto-align.ts). Rien n'est publié : relecture et Publish dans Studio.
+ */
+export async function prepareAlignmentAction(formData: FormData) {
+  await requireStaff()
+  const back = (kind: 'ok' | 'erreur', message: string) => redirect(`/admin/traductions?${kind}=${encodeURIComponent(message)}#tr-a-aligner`)
+  const group = String(formData.get('group') || '').slice(0, 200)
+  if (!/^(page|legal):.+/.test(group)) back('erreur', 'Page introuvable.')
+  if (!process.env.SANITY_API_WRITE_TOKEN) back('erreur', 'Clé d’écriture Sanity absente du serveur (SANITY_API_WRITE_TOKEN).')
+  let message = ''
+  try {
+    const run = await prepareAlignment(group)
+    const parts = run.results.map((r) =>
+      r.draftId
+        ? `${LANGUAGE_LABEL[r.language] || r.language} : ${r.applied.length} reporté(s), ${r.translate.length} à traduire, ${r.manual.length} à faire à la main`
+        : `${LANGUAGE_LABEL[r.language] || r.language} : rien à reporter automatiquement`,
+    )
+    message = `Brouillons préparés. ${parts.join(' · ')}. Relisez chaque brouillon dans Studio, puis Publish.`
+  } catch (err) {
+    console.error('prepareAlignmentAction', err)
+    back('erreur', 'Alignement impossible pour le moment. Réessayez dans un instant.')
+  }
+  revalidatePath('/admin/traductions')
+  back('ok', message)
 }

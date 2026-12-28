@@ -4,7 +4,8 @@ import { getCurrentAdmin, isStaff } from '@/lib/admin-access'
 import { formatMgDate, formatMgDateTime } from '@/lib/datetime'
 import { FormSubmitButton } from '@/components/admin/FormSubmitButton'
 import { LANGUAGE_LABEL, TRANSLATION_WATCH_FROM, getTranslationOverview, type TranslationRowStatus } from '@/lib/translation-status'
-import { dismissTranslationAction, restoreTranslationAction } from '@/lib/translation-actions'
+import { dismissTranslationAction, prepareAlignmentAction, restoreTranslationAction } from '@/lib/translation-actions'
+import { getLastRuns } from '@/lib/auto-align'
 
 export const dynamic = 'force-dynamic'
 
@@ -39,6 +40,7 @@ export default async function TraductionsPage({ searchParams }: { searchParams: 
   const todos = overview?.todos ?? []
   const rows = overview?.rows ?? []
   const pending = rows.filter((r) => r.status === 'pending')
+  const runs = await getLastRuns(todos.map((t) => t.group))
 
   return (
     <div className="mx-auto max-w-5xl space-y-6">
@@ -59,10 +61,11 @@ export default async function TraductionsPage({ searchParams }: { searchParams: 
           <p className="px-5 py-4 text-sm text-gray-500">Toutes les pages sont alignées.</p>
         ) : (
           <>
-            <p className="px-5 pt-3 text-xs text-gray-600">Modifiées dans une langue depuis plus d’une heure (texte, image, bloc ajouté, déplacé ou masqué…), pas encore dans les autres. Ouvrez chaque version dans Studio, faites la même modification, puis Publish : la ligne disparaît d’elle-même. Si la modification ne concernait qu’une langue, cliquez sur « Rien à reporter ».</p>
+            <p className="px-5 pt-3 text-xs text-gray-600">Modifiées dans une langue depuis plus d’une heure (texte, image, bloc ajouté, déplacé ou masqué…), pas encore dans les autres. Ouvrez chaque version dans Studio, faites la même modification, puis Publish : la ligne disparaît d’elle-même. Si la modification ne concernait qu’une langue, cliquez sur « Rien à reporter ». « Préparer l’alignement automatique » reporte la dernière modification (photos, blocs ajoutés, retirés, déplacés ou masqués, réglages) dans un brouillon de chaque autre langue et liste les textes à traduire : relisez, traduisez, puis Publish.</p>
             <ul className="divide-y divide-gray-100">
               {todos.map((t) => (
-                <li key={t.group} className="flex flex-col gap-3 px-5 py-4 text-sm lg:flex-row lg:items-center lg:justify-between">
+                <li key={t.group} className="space-y-3 px-5 py-4 text-sm">
+                  <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
                   <div className="min-w-0">
                     <p className="font-semibold text-gray-900">{t.title}{t.kind === 'legal' && <span className="ml-2 text-xs font-normal text-gray-500">page juridique</span>}</p>
                     <p className="text-gray-700">Modifiée : {t.updated.map((v) => `${lang(v.language)} (${formatMgDateTime(v.updatedAt)})`).join(', ')}</p>
@@ -81,7 +84,36 @@ export default async function TraductionsPage({ searchParams }: { searchParams: 
                       <input type="hidden" name="returnTo" value={RETURN} />
                       <FormSubmitButton label="Rien à reporter" pendingLabel="…" className={btnLight} />
                     </form>
+                    <form action={prepareAlignmentAction}>
+                      <input type="hidden" name="group" value={t.group} />
+                      <FormSubmitButton label="Préparer l’alignement automatique" pendingLabel="Préparation…" className="rounded-lg bg-sky-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-sky-800 disabled:opacity-60" />
+                    </form>
                   </div>
+                  </div>
+                  {(() => {
+                    const run = runs[t.group]
+                    if (!run || run.at < t.latestAt) return null
+                    return (
+                      <div className="rounded-lg border border-sky-100 bg-sky-50/50 px-3 py-2 text-xs text-gray-700">
+                        <p className="font-semibold text-sky-900">{`Alignement préparé le ${formatMgDateTime(run.at)}, depuis ${lang(run.source)}`}</p>
+                        {run.results.map((r) => (
+                          <details key={r.language} className="mt-1">
+                            <summary className="cursor-pointer">
+                              {r.draftId
+                                ? `${lang(r.language)} : brouillon prêt · ${r.applied.length} reporté(s) · ${r.translate.length} à traduire · ${r.manual.length} à faire à la main`
+                                : `${lang(r.language)} : rien à reporter automatiquement · ${r.translate.length} à traduire · ${r.manual.length} à faire à la main`}
+                              {r.studioUrl && <a href={r.studioUrl} target="_blank" rel="noopener noreferrer" className="ml-2 font-semibold text-sky-800 hover:underline">Ouvrir le brouillon dans Studio</a>}
+                            </summary>
+                            <ul className="mt-1 space-y-0.5 pl-4">
+                              {r.applied.map((x, i) => <li key={`a${i}`}>✓ {x}</li>)}
+                              {r.translate.map((x, i) => <li key={`t${i}`} className="text-sky-900">✎ À traduire : {x}</li>)}
+                              {r.manual.map((x, i) => <li key={`m${i}`} className="text-amber-900">⚠ À faire à la main : {x}</li>)}
+                            </ul>
+                          </details>
+                        ))}
+                      </div>
+                    )
+                  })()}
                 </li>
               ))}
             </ul>

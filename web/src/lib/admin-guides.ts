@@ -94,6 +94,7 @@ const GUIDES: Record<string, AdminGuide> = {
     news: { date: '2026-12-28', items: [
       'Nouvelle page : toutes les pages du site (Sanity) et la date de publication de chaque langue. En tête, les pages à aligner : une modification (texte, image, bloc ajouté, déplacé ou masqué) faite dans une langue et pas dans les autres ; un clic ouvre la bonne version dans Studio.',
       '« Rien à reporter » cliqué par erreur : dans « Toutes les pages », « Remettre à aligner » sous l’état de la page.',
+      'Nouveau bouton « Préparer l’alignement automatique » : la dernière modification (photos, blocs ajoutés, retirés, déplacés ou masqués, réglages) est reportée dans un brouillon de chaque autre langue ; les textes à traduire et ce qui reste à faire à la main sont listés dessous. Rien n’est publié : relisez dans Studio, traduisez, puis Publish.',
     ] },
     intro: 'Chaque page du site existe en Français, English et Italiano dans Sanity Studio. Cette page montre celles qui ont été modifiées dans une langue (texte, image, bloc ajouté, déplacé ou masqué) et pas encore dans les autres, puis l’état de toutes les pages.',
     sections: [
@@ -102,6 +103,13 @@ const GUIDES: Record<string, AdminGuide> = {
         '« Rien à reporter » : la modification ne concernait qu’une langue (une faute de frappe, une photo propre à cette langue). La ligne passe dans « Toutes les pages » ; elle revient à la prochaine modification de la page, ou tout de suite avec « Remettre à aligner » (en cas d’erreur).',
         'En cours (en orange, s’il y en a) : pages modifiées il y a moins d’une heure. Sans nouvelle publication des autres langues, elles passent dans « À aligner ».',
         'Toutes les pages : pour chaque langue, la date de la dernière publication (un clic ouvre la version dans Studio). En couleur : la langue à mettre à jour.',
+      ] },
+      { heading: 'Alignement automatique', items: [
+        'Seule référence : la dernière modification. La version modifiée est comparée à ce qu’elle était quand l’autre langue a été publiée pour la dernière fois ; seule cette différence est reportée, rien d’autre de la page.',
+        'Reporté tel quel : ce qui était identique dans les deux langues (photo, masquage d’un bloc, réglages, liens, chiffres), les blocs ajoutés (texte encore dans la langue d’origine, à traduire), retirés ou déplacés.',
+        'À traduire : un texte modifié (il est différent dans chaque langue). Aucune traduction automatique pour l’instant.',
+        'À faire à la main : un bloc sans équivalent dans l’autre langue, ou une photo propre à cette langue. Les blocs sont reliés par une même photo, ou par leur place quand la page a la même suite de blocs dans les deux langues.',
+        'Tout part dans un brouillon : relisez-le dans Studio (« Ouvrir le brouillon »), traduisez, puis Publish. Préparer une deuxième fois ne crée pas de doublon.',
       ] },
       { heading: 'Les états', items: [
         'Alignée : les langues ont été publiées ensemble. À aligner, En cours : voir plus haut. Rien à reporter : noté par l’équipe. Écart ancien : versions publiées à des dates différentes avant le début du suivi (21/12/2026), sans alerte.',

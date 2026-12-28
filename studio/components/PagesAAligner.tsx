@@ -183,6 +183,9 @@ export function PagesAAligner() {
                       {r.changed.map((l) => r.versions[l] && <OpenButton key={l} doc={r.versions[l]!} label={`Voir ${LANG[l]} (modifiée)`} mode="ghost" />)}
                       {r.behind.map((l) => r.versions[l] && <OpenButton key={l} doc={r.versions[l]!} label={`Ouvrir ${LANG[l]}`} />)}
                       <Button text="Rien à reporter" mode="ghost" fontSize={1} padding={2} disabled={busy === r.group} onClick={() => saveAcks(r.group, r.latestAt)} />
+                      <a href="https://roadtrip.anabo.mg/admin/traductions#tr-a-aligner" target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'none' }}>
+                        <Button as="span" text="Préparer l’alignement automatique (Admin)" mode="ghost" tone="primary" fontSize={1} padding={2} />
+                      </a>
                     </Flex>
                   </Stack>
                 </Card>
