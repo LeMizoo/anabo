@@ -1,4 +1,5 @@
 import type { StructureResolver } from 'sanity/structure'
+import { PagesAAligner } from './components/PagesAAligner'
 import {
   CogIcon,
   CommentIcon,
@@ -14,6 +15,7 @@ import {
   UserIcon,
   DocumentTextIcon,
   TranslateIcon,
+  SyncIcon,
 } from '@sanity/icons'
 
 /**
@@ -79,6 +81,12 @@ export const structure: StructureResolver = (S) => {
         .title('Toutes les pages')
         .icon(DocumentsIcon)
         .child(S.documentTypeList('page').title('Toutes les pages')),
+      // Même vue que « Pages à aligner » de l'Admin : modifications faites dans une langue et pas dans les autres
+      S.listItem()
+        .id('pages-a-aligner')
+        .title('Pages à aligner (FR, EN, IT)')
+        .icon(SyncIcon)
+        .child(S.component(PagesAAligner).id('pages-a-aligner-vue').title('Pages à aligner')),
       S.divider(),
       S.listItem()
         .id('circuits-data')
