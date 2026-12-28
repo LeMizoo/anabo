@@ -15,12 +15,16 @@ export const PAYMENT_METHOD_LABELS: Record<string, string> = {
 /**
  * Acompte coché avant l'arrivée des paiements détaillés (case « Acompte reçu » sans paiement « Acompte » enregistré) :
  * il est compté comme déjà payé pour ne pas réclamer deux fois l'acompte.
+ * Quand la case a été cochée par un paiement enregistré (même date : depositPaidAt = paidAt), l'argent est déjà dans
+ * ce paiement, quelle que soit sa nature : rien n'est ajouté, même s'il est annulé ensuite.
+ * `payments` : tous les paiements de la demande, annulés compris.
  */
 export function legacyDepositAmount(
   quote: { depositPaidAt: Date | null },
-  activePayments: { kind: string }[],
+  payments: { kind: string; paidAt: Date; cancelledAt: Date | null }[],
   deposit: number | null,
 ) {
   if (!quote.depositPaidAt || deposit === null) return 0
-  return activePayments.some((p) => p.kind === 'ACOMPTE') ? 0 : deposit
+  const checkedAt = quote.depositPaidAt.getTime()
+  return payments.some((p) => (p.kind === 'ACOMPTE' && !p.cancelledAt) || p.paidAt.getTime() === checkedAt) ? 0 : deposit
 }

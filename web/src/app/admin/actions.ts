@@ -75,7 +75,8 @@ export async function updateQuoteStatus(
   const now = new Date()
   const dateData: Prisma.QuoteRequestUpdateInput = {}
 
-  switch (newStatus) {
+  // Statut identique : les dates d'origine (devis envoyé, confirmation…) sont conservées
+  switch (existingQuote.status === newStatus ? null : newStatus) {
     case 'CONTACTE':
       dateData.contactedAt = now
       break

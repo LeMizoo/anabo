@@ -500,6 +500,7 @@
 "Devis accepté, avant le départ : force majeure uniquement":"Quote accepted, before departure: force majeure only",
 "Devis enregistré avec succès !":"Quote saved successfully!",
 "Devis envoyé":"Quote sent",
+"Devis non renvoyé : le statut de la demande a déjà changé.":"Quote not sent again: the request status has already changed.",
 "Devis envoyé au client":"Quote sent to the client",
 "Devis envoyé le {0}. Un appel ou un message aide souvent à décider.":"Quote sent on {0}. A call or a message often helps to decide.",
 "Devis envoyés depuis plus de 7 jours sans réponse":"Quotes sent over 7 days ago without answer",

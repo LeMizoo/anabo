@@ -58,8 +58,11 @@ export async function sendQuoteAction(formData: FormData) {
   if (!quote.quoteDetails?.trim()) {
     await prisma.quoteRequest.update({ where: { id: quoteId }, data: { quoteDetails: await quoteDraftFor(quote) } })
   }
-  if (quote.status === 'NOUVEAU' || quote.status === 'CONTACTE') await updateQuoteStatus(quoteId, 'DEVIS_ENVOYE')
+  // Date dépassée, client sans e-mail ou envoi en échec : le dire, au lieu d'annoncer un envoi qui n'a pas eu lieu
+  const beforeSending = quote.status === 'NOUVEAU' || quote.status === 'CONTACTE'
+  const result = beforeSending ? await updateQuoteStatus(quoteId, 'DEVIS_ENVOYE') : null
   revalidatePath('/admin/a-valider')
-  await flash('Devis envoyé au client')
+  if (result?.emailSent) await flash('Devis envoyé au client')
+  else await flash(result?.emailError || 'Devis non renvoyé : le statut de la demande a déjà changé.', 'warning')
   redirect(back(formData, `/admin/demandes/${quoteId}`))
 }

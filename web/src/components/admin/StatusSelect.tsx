@@ -22,7 +22,10 @@ export function StatusSelect({ quoteId, currentStatus, finished = false }: { quo
     
     startTransition(async () => {
       try {
-        await updateQuoteStatus(quoteId, newStatus)
+        const result = await updateQuoteStatus(quoteId, newStatus)
+        // Changement refusé (date de départ dépassée) : on revient au statut réel ; e-mail non parti : on le signale
+        if (!result.success) setStatus(previousStatus)
+        if (result.emailError) setError(result.emailError)
       } catch (err) {
         setStatus(previousStatus)
         setError(err instanceof Error ? err.message : 'Impossible de modifier le statut.')

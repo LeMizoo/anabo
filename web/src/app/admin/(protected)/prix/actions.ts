@@ -48,10 +48,10 @@ export async function saveFuelPricingSettings(formData: FormData) {
   const consumptionRaw = readText(formData, 'averageConsumptionLPer100Km').replace(',', '.')
   const averageConsumptionLPer100Km = Number(consumptionRaw)
   if (
-    !Number.isFinite(averageConsumptionLPer100Km) ||
+    // Décimales comptées sur le texte saisi : 16.1 * 100 ne vaut pas exactement 1610 en calcul flottant
+    !/^\d+(\.\d{1,2})?$/.test(consumptionRaw) ||
     averageConsumptionLPer100Km <= 0 ||
-    averageConsumptionLPer100Km > 100 ||
-    Math.round(averageConsumptionLPer100Km * 100) !== averageConsumptionLPer100Km * 100
+    averageConsumptionLPer100Km > 100
   ) {
     throw new Error('Consommation invalide (0,01 à 100 L/100 km, deux décimales maximum).')
   }

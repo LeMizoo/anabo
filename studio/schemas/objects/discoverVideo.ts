@@ -54,7 +54,7 @@ export default {
       active,
     }: {
       title?: string
-      media?: unknown
+      media?: any
       filename?: string
       active?: boolean
     }) {

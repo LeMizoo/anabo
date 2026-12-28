@@ -271,7 +271,7 @@ export default async function AdminDemandeDetailPage({ params, searchParams }: P
     .catch(() => null)
   const unseenDocuments = (documents || []).filter((d) => d.source === 'CLIENT' && !d.seenAt).length
   const activePayments = (payments || []).filter((p) => !p.cancelledAt)
-  const legacyDeposit = legacyDepositAmount(quote, activePayments, deposit)
+  const legacyDeposit = legacyDepositAmount(quote, payments || [], deposit)
   const paidTotal = activePayments.filter((p) => p.currency === payCurrency).reduce((sum, p) => sum + p.amount, 0) + legacyDeposit
   const circuitOptions = isSuperAdmin && quote.status !== 'PERDU'
     ? await sanityClient

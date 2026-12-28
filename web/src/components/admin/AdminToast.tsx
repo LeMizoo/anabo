@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { CheckCircle2, X } from 'lucide-react'
+import { AlertCircle, CheckCircle2, X } from 'lucide-react'
 
 const COOKIE = 'admin-flash'
 
@@ -35,16 +35,17 @@ export function AdminToast() {
 
   useEffect(() => {
     if (!message) return
-    const timer = window.setTimeout(() => setMessage(null), 4500)
+    const timer = window.setTimeout(() => setMessage(null), message.startsWith('!') ? 10000 : 4500)
     return () => window.clearTimeout(timer)
   }, [message])
 
   if (!message) return null
+  const warning = message.startsWith('!')
   return (
     <div role="status" aria-live="polite" className="fixed inset-x-0 bottom-5 z-[90] flex justify-center px-4 print:hidden">
       <div className="admin-toast flex max-w-md items-center gap-3 rounded-xl bg-ink px-4 py-3 text-sm font-medium text-white shadow-2xl ring-1 ring-white/10">
-        <CheckCircle2 className="h-5 w-5 shrink-0 text-green-400" aria-hidden="true" />
-        <span className="flex-1">{message}</span>
+        {warning ? <AlertCircle className="h-5 w-5 shrink-0 text-amber-400" aria-hidden="true" /> : <CheckCircle2 className="h-5 w-5 shrink-0 text-green-400" aria-hidden="true" />}
+        <span className="flex-1">{warning ? message.slice(1) : message}</span>
         <button type="button" onClick={() => setMessage(null)} aria-label="Fermer" className="rounded p-1 text-white/60 hover:bg-white/10 hover:text-white">
           <X className="h-4 w-4" aria-hidden="true" />
         </button>

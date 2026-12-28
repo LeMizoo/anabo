@@ -6,6 +6,7 @@ import { sendQuoteEmails } from '@/lib/email'
 import { emailDomainAccepts } from '@/lib/email-check'
 import { suggestEmail } from '@/lib/email-suggest'
 import { sendPushToAdmins } from '@/lib/push'
+import { rateLimitHit, trustedClientIp } from '@/lib/rate-limit'
 import {
   calculateTripVehiclePrice,
   type VehicleEstimateSnapshot,
@@ -14,6 +15,16 @@ import { circuitDurationRange, seasonOf, type DurationRow } from '@/lib/duration
 import { BUDGET_CODES, INTEREST_CODES, tripPreferencesNote } from '@/lib/trip-preferences'
 
 export const runtime = 'nodejs'
+
+// Chaque demande envoie un e-mail à l'adresse saisie : envois limités par adresse IP et par adresse e-mail.
+const RATE_WINDOW_MS = 60 * 60 * 1000
+const MAX_PER_IP = 15
+const MAX_PER_EMAIL = 5
+const TOO_MANY = {
+  fr: 'Trop de demandes envoyées en peu de temps. Réessayez dans une heure ou écrivez-nous sur WhatsApp.',
+  en: 'Too many requests in a short time. Please try again in an hour or message us on WhatsApp.',
+  it: 'Troppe richieste in poco tempo. Riprovate tra un’ora o scriveteci su WhatsApp.',
+}
 
 const optionalDate = z
   .string()
@@ -105,6 +116,15 @@ export async function POST(request: Request) {
       { success: true, reference: null, estimate: null },
       { status: 201 },
     )
+  }
+
+  const ip = trustedClientIp(request.headers)
+  const [byIp, byEmail] = await Promise.all([
+    ip ? rateLimitHit(`quote-ip:${ip}`.slice(0, 191), RATE_WINDOW_MS) : 0,
+    rateLimitHit(`quote-mail:${data.email.toLowerCase()}`.slice(0, 191), RATE_WINDOW_MS),
+  ])
+  if (byIp > MAX_PER_IP || byEmail > MAX_PER_EMAIL) {
+    return NextResponse.json({ error: TOO_MANY[data.locale] }, { status: 429 })
   }
 
   // L'adresse doit pouvoir recevoir des e-mails (domaine existant), sinon le client ne recevrait rien.

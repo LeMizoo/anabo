@@ -102,9 +102,10 @@ export async function addQuotePaymentAction(_prev: PaymentState, formData: FormD
 
   // Synchronisation avec les cases existantes (comptabilité, alertes, planning)
   const settings = await getPaymentSettings()
-  const payments = await prisma.quotePayment.findMany({ where: { quoteId, cancelledAt: null, currency }, select: { amount: true, kind: true } })
+  const allPayments = await prisma.quotePayment.findMany({ where: { quoteId }, select: { amount: true, kind: true, currency: true, paidAt: true, cancelledAt: true } })
+  const payments = allPayments.filter((p) => !p.cancelledAt && p.currency === currency)
   const deposit = depositAmount(quote.quoteTotalAmount, settings.depositPercent)
-  const paid = payments.reduce((s, p) => s + p.amount, 0) + legacyDepositAmount(quote, payments, deposit)
+  const paid = payments.reduce((s, p) => s + p.amount, 0) + legacyDepositAmount(quote, allPayments, deposit)
   const total = quote.quoteTotalAmount
   // Sans montant de devis, un paiement noté « Acompte » suffit à confirmer la réservation
   const bookedNow = !quote.depositPaidAt && (deposit !== null ? paid >= deposit : kind === 'ACOMPTE')
@@ -172,9 +173,10 @@ export async function cancelQuotePaymentAction(_prev: PaymentState, formData: Fo
   // Les cases ne sont jamais décochées automatiquement : on prévient si elles ne correspondent plus.
   const quote = await prisma.quoteRequest.findUnique({ where: { id: payment.quoteId }, select: { quoteTotalAmount: true, depositPaidAt: true, balancePaidAt: true } })
   const settings = await getPaymentSettings()
-  const rest = await prisma.quotePayment.findMany({ where: { quoteId: payment.quoteId, cancelledAt: null, currency: payment.currency }, select: { amount: true, kind: true } })
+  const allPayments = await prisma.quotePayment.findMany({ where: { quoteId: payment.quoteId }, select: { amount: true, kind: true, currency: true, paidAt: true, cancelledAt: true } })
+  const rest = allPayments.filter((p) => !p.cancelledAt && p.currency === payment.currency)
   const deposit = depositAmount(quote?.quoteTotalAmount, settings.depositPercent)
-  const paid = rest.reduce((s, p) => s + p.amount, 0) + (quote ? legacyDepositAmount(quote, rest, deposit) : 0)
+  const paid = rest.reduce((s, p) => s + p.amount, 0) + (quote ? legacyDepositAmount(quote, allPayments, deposit) : 0)
   const warnings: string[] = []
   if (quote?.depositPaidAt && deposit !== null && paid < deposit) warnings.push('« Acompte reçu »')
   if (quote?.balancePaidAt && typeof quote.quoteTotalAmount === 'number' && paid < quote.quoteTotalAmount) warnings.push('« Solde reçu »')

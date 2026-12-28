@@ -72,7 +72,7 @@ export async function loadQuoteDocumentContext(quoteId: string) {
   ])
   const active = payments.filter((p) => !p.cancelledAt)
   // Acompte coché avant les paiements détaillés : compté comme payé
-  const legacy = legacyDepositAmount(quote, active, depositAmount(quote.quoteTotalAmount, settings.depositPercent))
+  const legacy = legacyDepositAmount(quote, payments, depositAmount(quote.quoteTotalAmount, settings.depositPercent))
   const paid = active.filter((p) => p.currency === (quote.quoteCurrency || 'EUR')).reduce((sum, p) => sum + p.amount, 0) + legacy
   return { quote, settings, payments, active, paid, legacy, driver }
 }

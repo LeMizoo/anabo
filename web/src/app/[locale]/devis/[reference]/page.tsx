@@ -136,9 +136,10 @@ export default async function DevisPage({ params, searchParams }: Props) {
   const stamp = await getCopy('timestamp', safeLocale(locale))
   const docKinds = await getCopy('clientUpload', safeLocale(locale))
   // Reçus des paiements (table absente tant que la migration 0021 n'est pas passée)
-  const receipts = hasValidToken
-    ? await prisma.quotePayment.findMany({ where: { quoteId: quote.id, cancelledAt: null }, orderBy: { paidAt: 'asc' } }).catch(() => [])
+  const allPayments = hasValidToken
+    ? await prisma.quotePayment.findMany({ where: { quoteId: quote.id }, orderBy: { paidAt: 'asc' } }).catch(() => [])
     : []
+  const receipts = allPayments.filter((p) => !p.cancelledAt)
   // Programme personnalisé, seulement s'il est partagé (table absente tant que le script 0028 n'est pas passé)
   const sharedProgramme = hasValidToken ? Boolean((await loadQuoteProgramme(quote.id)).programme?.sharedWithClient) : false
   // Documents envoyés par le client ou partagés par l'équipe (table absente tant que la migration 0022 n'est pas passée)
@@ -158,7 +159,7 @@ export default async function DevisPage({ params, searchParams }: Props) {
   const deposit = depositAmount(quote.quoteTotalAmount, payment.depositPercent)
   const paidSum =
     receipts.filter((r) => r.currency === (quote.quoteCurrency || 'EUR')).reduce((sum, r) => sum + r.amount, 0) +
-    legacyDepositAmount(quote, receipts, deposit)
+    legacyDepositAmount(quote, allPayments, deposit)
 
   // Bloc « acompte » : montant, moyen de paiement, référence à indiquer.
   const depositBlock = payment.depositPercent > 0 && (

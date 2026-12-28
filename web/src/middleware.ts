@@ -16,7 +16,7 @@ const CANONICAL_HOST = 'roadtrip.anabo.mg'
  * Les adresses d'un seul niveau (/fr/xxx) sont comparées aux pages publiées dans Sanity (liste gardée 5 min).
  * Si Sanity ne répond pas, rien n'est bloqué.
  */
-const STATIC_PAGES = new Set(['annulation', 'chauffeur-guide', 'compte', 'cookie-preferences', 'devis', 'disclaimer', 'my-way', 'payment-terms', 'politique-cookies', 'privacy-policy', 'promotions', 'terms', 'tour-ideas'])
+const STATIC_PAGES = new Set(['annulation', 'chauffeur-guide', 'compte', 'cookie-preferences', 'disclaimer', 'my-way', 'payment-terms', 'politique-cookies', 'privacy-policy', 'promotions', 'terms', 'tour-ideas'])
 const SLUGS_TTL = 5 * 60 * 1000
 let slugCache: { at: number; slugs: Set<string> } | null = null
 
@@ -118,8 +118,15 @@ export default async function middleware(request: NextRequest) {
   if (request.method === 'GET' && single && single[2] === 'promotions') {
     if ((await offersShown()) === false) return notFoundPage(request, single[1])
   } else if (request.method === 'GET' && single && !STATIC_PAGES.has(single[2])) {
+    // Adresse mal encodée (ex. /fr/%E0%A4%A) : introuvable, au lieu d'une erreur 500
+    let slug: string
+    try {
+      slug = decodeURIComponent(single[2])
+    } catch {
+      return notFoundPage(request, single[1])
+    }
     const slugs = await publishedSlugs()
-    if (slugs && !slugs.has(`${single[1]}/${decodeURIComponent(single[2])}`)) return notFoundPage(request, single[1])
+    if (slugs && !slugs.has(`${single[1]}/${slug}`)) return notFoundPage(request, single[1])
   }
 
   return intlMiddleware(request)
