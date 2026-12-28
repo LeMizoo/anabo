@@ -27,7 +27,9 @@ export type TranslationTodo = {
   group: string
   title: string
   kind: 'page' | 'legal'
-  /** Version(s) publiée(s) en dernier */
+  /** Version de référence (dernière vraie modification) */
+  sourceId: string
+  /** Version de référence, puis celles qui l'ont déjà rattrapée */
   updated: TranslationVersion[]
   /** Versions pas republiées depuis */
   behind: TranslationVersion[]
@@ -54,8 +56,27 @@ const QUERY = `{
 
 const ORDER = ['fr', 'en', 'it']
 
-/** Calcul pur (testable) : groupes dont une langue a été publiée et les autres pas depuis. */
-export function computeTranslationTodos(docs: SanityDoc[], acks: Ack[] = [], now = Date.now()): TranslationTodo[] {
+/** Date de publication précédente de chaque version (clé : _id), lue dans l'historique ; absente = inconnue. */
+export type PrevPublished = Record<string, string | null | undefined>
+
+/**
+ * Référence d'une page : sa dernière VRAIE modification. Une publication qui rattrape une autre langue (juste avant,
+ * cette version était en retard : une autre avait été publiée plus d'1 h après sa version précédente) n'est pas une
+ * modification à reporter, sinon l'alerte s'inverserait après chaque alignement.
+ */
+export function referenceOf<T extends { _id: string; _updatedAt: string }>(list: T[], prev: PrevPublished = {}): T {
+  const t = (d: T) => Date.parse(d._updatedAt)
+  const genuine = list.filter((d) => {
+    const p = prev[d._id]
+    if (!p) return true
+    const pm = Date.parse(p)
+    return !list.some((o) => o !== d && t(o) > pm + TRANSLATION_GRACE_MS && t(o) <= t(d))
+  })
+  return (genuine.length ? genuine : list).reduce((a, b) => (t(a) >= t(b) ? a : b))
+}
+
+/** Calcul pur (testable) : groupes dont une langue a été modifiée et les autres pas depuis. */
+export function computeTranslationTodos(docs: SanityDoc[], acks: Ack[] = [], now = Date.now(), prev: PrevPublished = {}): TranslationTodo[] {
   const ackAt = new Map(acks.filter((a) => a.group && a.at).map((a) => [a.group as string, a.at as string]))
   const groups = new Map<string, SanityDoc[]>()
   for (const doc of docs) {
@@ -65,7 +86,7 @@ export function computeTranslationTodos(docs: SanityDoc[], acks: Ack[] = [], now
   const todos: TranslationTodo[] = []
   for (const [group, list] of groups) {
     if (list.length < 2) continue
-    const latest = list.reduce((a, b) => (Date.parse(a._updatedAt) >= Date.parse(b._updatedAt) ? a : b))
+    const latest = referenceOf(list, prev)
     const latestMs = Date.parse(latest._updatedAt)
     if (latest._updatedAt < TRANSLATION_WATCH_FROM || now - latestMs < TRANSLATION_GRACE_MS) continue
     const ack = ackAt.get(group)
@@ -81,12 +102,14 @@ export function computeTranslationTodos(docs: SanityDoc[], acks: Ack[] = [], now
     const byLang = (a: SanityDoc, b: SanityDoc) => ORDER.indexOf(a.language || '') - ORDER.indexOf(b.language || '')
     const behind = list.filter((d) => latestMs - Date.parse(d._updatedAt) > TRANSLATION_GRACE_MS).sort(byLang)
     if (behind.length === 0) continue
-    const updated = list.filter((d) => !behind.includes(d)).sort(byLang)
+    // La version de référence en premier, puis celles qui l'ont déjà rattrapée
+    const updated = list.filter((d) => !behind.includes(d)).sort((a, b) => (a === latest ? -1 : b === latest ? 1 : byLang(a, b)))
     const fr = list.find((d) => d.language === 'fr')
     todos.push({
       group,
       title: (fr || latest).title || group,
       kind: latest._type === 'legalPage' ? 'legal' : 'page',
+      sourceId: latest._id,
       updated: updated.map(version),
       behind: behind.map(version),
       latestAt: latest._updatedAt,
@@ -116,8 +139,8 @@ export type TranslationRow = {
 }
 
 /** Calcul pur (testable) : état de chaque page, de la plus récemment modifiée à la plus ancienne. */
-export function computeTranslationRows(docs: SanityDoc[], acks: Ack[] = [], now = Date.now()): TranslationRow[] {
-  const todoGroups = new Set(computeTranslationTodos(docs, acks, now).map((t) => t.group))
+export function computeTranslationRows(docs: SanityDoc[], acks: Ack[] = [], now = Date.now(), prev: PrevPublished = {}): TranslationRow[] {
+  const todoGroups = new Set(computeTranslationTodos(docs, acks, now, prev).map((t) => t.group))
   const ackAt = new Map(acks.filter((a) => a.group && a.at).map((a) => [a.group as string, a.at as string]))
   const groups = new Map<string, SanityDoc[]>()
   for (const doc of docs) {
@@ -126,14 +149,14 @@ export function computeTranslationRows(docs: SanityDoc[], acks: Ack[] = [], now 
   }
   const rows: TranslationRow[] = []
   for (const [group, list] of groups) {
-    const latest = list.reduce((a, b) => (Date.parse(a._updatedAt) >= Date.parse(b._updatedAt) ? a : b))
+    const latest = referenceOf(list, prev)
     const latestMs = Date.parse(latest._updatedAt)
     const versions: TranslationRow['versions'] = {}
     for (const d of list) {
       versions[d.language as string] = { id: d._id, type: d._type, language: d.language as string, title: d.title || group, updatedAt: d._updatedAt, studioUrl: studioEditUrl(d._id, d._type) }
     }
     const behind = ORDER.filter((l) => versions[l] && latestMs - Date.parse(versions[l]!.updatedAt) > TRANSLATION_GRACE_MS)
-    const recent = ORDER.filter((l) => versions[l] && latestMs - Date.parse(versions[l]!.updatedAt) <= TRANSLATION_GRACE_MS)
+    const recent = ORDER.filter((l) => versions[l] && !behind.includes(l))
     const ack = ackAt.get(group)
     let status: TranslationRowStatus = 'aligned'
     if (todoGroups.has(group)) status = 'todo'
@@ -156,11 +179,57 @@ export function computeTranslationRows(docs: SanityDoc[], acks: Ack[] = [], now 
   return rows.sort((a, b) => b.latestAt.localeCompare(a.latestAt))
 }
 
+/** Une version telle qu'elle était à une date donnée (historique Sanity). */
+export async function historyDocumentAt(id: string, time: string): Promise<{ _updatedAt?: string; [k: string]: unknown } | null> {
+  const url = `https://${sanityConfig.projectId}.api.sanity.io/v2021-06-07/data/history/${sanityConfig.dataset}/documents/${encodeURIComponent(id)}?time=${encodeURIComponent(time)}`
+  const res = await fetch(url, { headers: { Authorization: `Bearer ${process.env.SANITY_API_WRITE_TOKEN}` }, cache: 'no-store' })
+  if (!res.ok) return null
+  const json = (await res.json()) as { documents?: { _updatedAt?: string }[] }
+  return json.documents?.[0] || null
+}
+
+// Publication précédente d'une version : ne change pas tant que la version n'est pas republiée (cache par version)
+const prevCache = new Map<string, string | null>()
+async function loadPrevPublished(docs: SanityDoc[]): Promise<PrevPublished> {
+  if (!process.env.SANITY_API_WRITE_TOKEN) return {}
+  const groups = new Map<string, SanityDoc[]>()
+  for (const d of docs) if (d.group && d.language) groups.set(d.group, [...(groups.get(d.group) || []), d])
+  // Seulement les pages dont les langues ont été publiées à plus d'1 h d'écart
+  const needed = [...groups.values()].filter((list) => {
+    const ms = list.map((d) => Date.parse(d._updatedAt))
+    return list.length > 1 && Math.max(...ms) - Math.min(...ms) > TRANSLATION_GRACE_MS
+  }).flat()
+  const prev: PrevPublished = {}
+  await Promise.all(needed.map(async (d) => {
+    const key = `${d._id}@${d._updatedAt}`
+    if (!prevCache.has(key)) {
+      const before = new Date(Date.parse(d._updatedAt) - 1000).toISOString()
+      const old = await historyDocumentAt(d._id, before).catch(() => undefined)
+      if (old === undefined) return // erreur passagère : pas mis en cache
+      prevCache.set(key, old?._updatedAt || null)
+    }
+    prev[d._id] = prevCache.get(key)
+  }))
+  return prev
+}
+
+async function loadTranslationData() {
+  const { docs, acks } = await sanityTranslationClient().fetch<{ docs: SanityDoc[]; acks: Ack[] | null }>(QUERY, { ackId: TRANSLATION_CHECK_ID })
+  return { docs: docs || [], acks: acks || [], prev: await loadPrevPublished(docs || []) }
+}
+
+/** Version de référence d'une page (dernière vraie modification), pour l'alignement automatique. */
+export async function referenceIdOf(group: string): Promise<string | null> {
+  const { docs, prev } = await loadTranslationData()
+  const list = docs.filter((d) => d.group === group)
+  return list.length ? referenceOf(list, prev)._id : null
+}
+
 /** Toutes les pages et leur état (rubrique « Pages à aligner »). En cas d'erreur : null (Sanity injoignable). */
 export async function getTranslationOverview(now = Date.now()): Promise<{ todos: TranslationTodo[]; rows: TranslationRow[] } | null> {
   try {
-    const { docs, acks } = await sanityTranslationClient().fetch<{ docs: SanityDoc[]; acks: Ack[] | null }>(QUERY, { ackId: TRANSLATION_CHECK_ID })
-    return { todos: computeTranslationTodos(docs || [], acks || [], now), rows: computeTranslationRows(docs || [], acks || [], now) }
+    const { docs, acks, prev } = await loadTranslationData()
+    return { todos: computeTranslationTodos(docs, acks, now, prev), rows: computeTranslationRows(docs, acks, now, prev) }
   } catch {
     return null
   }
@@ -169,8 +238,8 @@ export async function getTranslationOverview(now = Date.now()): Promise<{ todos:
 /** Pages à aligner, lues dans Sanity. En cas d'erreur (Sanity injoignable) : liste vide, rien n'est bloqué. */
 export async function getTranslationTodos(now = Date.now()): Promise<TranslationTodo[]> {
   try {
-    const { docs, acks } = await sanityTranslationClient().fetch<{ docs: SanityDoc[]; acks: Ack[] | null }>(QUERY, { ackId: TRANSLATION_CHECK_ID })
-    return computeTranslationTodos(docs || [], acks || [], now)
+    const { docs, acks, prev } = await loadTranslationData()
+    return computeTranslationTodos(docs, acks, now, prev)
   } catch {
     return []
   }

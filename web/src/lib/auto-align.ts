@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { sanityConfig } from '@/lib/sanity'
-import { sanityTranslationClient, studioEditUrl } from '@/lib/translation-status'
+import { historyDocumentAt, referenceIdOf, sanityTranslationClient, studioEditUrl } from '@/lib/translation-status'
 
 /**
  * Alignement automatique (28/12/2026). Seule référence : la dernière modification de la version modifiée.
@@ -286,11 +286,7 @@ function lcs(a: string[], b: string[]): Set<string> {
 }
 
 async function documentAt(id: string, time: string): Promise<J | null> {
-  const url = `https://${sanityConfig.projectId}.api.sanity.io/v2021-06-07/data/history/${sanityConfig.dataset}/documents/${encodeURIComponent(id)}?time=${encodeURIComponent(time)}`
-  const res = await fetch(url, { headers: { Authorization: `Bearer ${process.env.SANITY_API_WRITE_TOKEN}` }, cache: 'no-store' })
-  if (!res.ok) return null
-  const json = (await res.json()) as { documents?: J[] }
-  return json.documents?.[0] || null
+  return historyDocumentAt(id, time)
 }
 
 export const blockLinksId = (group: string) => `blockLinks.${group.replace(/[^a-zA-Z0-9_-]/g, '_')}`
@@ -306,7 +302,9 @@ export async function prepareAlignment(group: string, { dryRun = false } = {}): 
   const all = await client.fetch<J[]>(`*[${filter}]`, { v: value })
   const published = all.filter((d) => !d._id.startsWith('drafts.') && d.language)
   if (published.length < 2) throw new Error('Une seule langue pour cette page.')
-  const source = published.reduce((a, b) => (Date.parse(a._updatedAt) >= Date.parse(b._updatedAt) ? a : b))
+  // Référence : la dernière vraie modification (une langue qui en a rattrapé une autre n'en est pas une)
+  const refId = await referenceIdOf(group)
+  const source = published.find((d) => d._id === refId) || published.reduce((a, b) => (Date.parse(a._updatedAt) >= Date.parse(b._updatedAt) ? a : b))
   const linksId = blockLinksId(group)
   const stored = await client.getDocument<{ links?: Link[] }>(linksId)
   const links: Link[] = clone(stored?.links || [])

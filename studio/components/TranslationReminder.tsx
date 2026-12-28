@@ -19,7 +19,8 @@ const CHECK_ID = 'translationChecks'
 const API = { apiVersion: '2024-10-06' }
 
 type Sibling = { _id: string; _type: string; language?: string; title?: string; _updatedAt?: string }
-type Pending = { group: string; groupKey: string; language: string; title: string; siblings: Sibling[] | null; saving?: boolean; error?: string }
+type Pending = { group: string; groupKey: string; language: string; title: string; prevPublished?: string; siblings: Sibling[] | null; saving?: boolean; error?: string }
+const GRACE_MS = 60 * 60 * 1000
 
 const dateFr = (iso?: string) =>
   iso ? new Date(iso).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Indian/Antananarivo' }) : '—'
@@ -46,8 +47,12 @@ export function withTranslationReminder(publish: DocumentActionComponent): Docum
         )
         .then((list) => {
           const siblings = list.sort((a, b) => ORDER.indexOf(a.language || '') - ORDER.indexOf(b.language || ''))
-          // Une seule langue pour cette page : pas de rappel
-          setPending((cur) => (cur && siblings.length > 0 ? { ...cur, siblings } : null))
+          // Rattrapage : cette version était en retard sur une autre langue (publiée plus d'1 h après sa version
+          // précédente) ; c'est un alignement, pas une modification à reporter : pas de rappel
+          const prevMs = state.prevPublished ? Date.parse(state.prevPublished) : NaN
+          const catchUp = !Number.isNaN(prevMs) && siblings.some((x) => x._updatedAt && Date.parse(x._updatedAt) > prevMs + GRACE_MS)
+          // Une seule langue pour cette page, ou rattrapage : pas de rappel
+          setPending((cur) => (cur && siblings.length > 0 && !catchUp ? { ...cur, siblings } : null))
         })
         .catch(() => setPending(null))
     }
@@ -82,6 +87,7 @@ export function withTranslationReminder(publish: DocumentActionComponent): Docum
           groupKey: `${props.type === 'page' ? 'page' : 'legal'}:${group}`,
           language,
           title: typeof doc?.title === 'string' ? doc.title : group,
+          prevPublished: typeof props.published?._updatedAt === 'string' ? props.published._updatedAt : undefined,
           siblings: null,
         }
         setPending(state)

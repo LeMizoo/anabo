@@ -32,6 +32,8 @@ type Ack = { _key?: string; group?: string; at?: string }
 type Status = 'todo' | 'pending' | 'dismissed' | 'aligned' | 'old'
 type Row = { group: string; title: string; legal: boolean; latestAt: string; versions: Partial<Record<string, Doc>>; changed: string[]; behind: string[]; status: Status }
 
+const PREV_CACHE = new Map<string, string | null>()
+
 const STATUS: Record<Status, { label: string; tone: 'primary' | 'caution' | 'default' | 'positive' }> = {
   todo: { label: 'À aligner', tone: 'primary' },
   pending: { label: 'En cours', tone: 'caution' },
@@ -43,19 +45,36 @@ const STATUS: Record<Status, { label: string; tone: 'primary' | 'caution' | 'def
 const dateFr = (iso?: string) =>
   iso ? new Date(iso).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Indian/Antananarivo' }) : '—'
 
-export function computeRows(docs: Doc[], acks: Ack[], now: number): Row[] {
+type Prev = Record<string, string | null | undefined>
+
+/**
+ * Référence d'une page : sa dernière VRAIE modification. Une publication qui rattrape une autre langue (juste avant,
+ * cette version était en retard) n'en est pas une. Même règle que referenceOf dans web/src/lib/translation-status.ts.
+ */
+function referenceOf(list: Doc[], prev: Prev): Doc {
+  const t = (d: Doc) => Date.parse(d._updatedAt)
+  const genuine = list.filter((d) => {
+    const p = prev[d._id]
+    if (!p) return true
+    const pm = Date.parse(p)
+    return !list.some((o) => o !== d && t(o) > pm + GRACE_MS && t(o) <= t(d))
+  })
+  return (genuine.length ? genuine : list).reduce((a, b) => (t(a) >= t(b) ? a : b))
+}
+
+export function computeRows(docs: Doc[], acks: Ack[], now: number, prev: Prev = {}): Row[] {
   const ackAt = new Map(acks.filter((a) => a.group && a.at).map((a) => [a.group as string, a.at as string]))
   const groups = new Map<string, Doc[]>()
   for (const d of docs) if (d.group && d.language) groups.set(d.group, [...(groups.get(d.group) || []), d])
   const rows: Row[] = []
   for (const [group, list] of groups) {
-    const latest = list.reduce((a, b) => (Date.parse(a._updatedAt) >= Date.parse(b._updatedAt) ? a : b))
+    const latest = referenceOf(list, prev)
     const latestMs = Date.parse(latest._updatedAt)
     const versions: Row['versions'] = {}
     for (const d of list) versions[d.language] = d
     const langs = ORDER.filter((l) => versions[l])
     const behind = langs.filter((l) => latestMs - Date.parse(versions[l]!._updatedAt) > GRACE_MS)
-    const changed = langs.filter((l) => !behind.includes(l))
+    const changed = langs.filter((l) => !behind.includes(l)).sort((a, b) => (a === latest.language ? -1 : b === latest.language ? 1 : 0))
     const ack = ackAt.get(group)
     const acked = !!ack && Date.parse(ack) >= latestMs
     let status: Status = 'aligned'
@@ -79,21 +98,52 @@ function OpenButton({ doc, label, mode }: { doc: Doc; label: string; mode?: 'gho
 
 export function PagesAAligner() {
   const client = useClient(API)
-  const [data, setData] = useState<{ docs: Doc[]; acks: Ack[] } | null>(null)
+  const [data, setData] = useState<{ docs: Doc[]; acks: Ack[]; prev: Prev } | null>(null)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState('')
   const [now, setNow] = useState(Date.now())
 
+  // Publication précédente de chaque version (historique Sanity), seulement pour les pages publiées à plus d'1 h d'écart
+  const loadPrev = useCallback(
+    async (docs: Doc[]): Promise<Prev> => {
+      const groups = new Map<string, Doc[]>()
+      for (const d of docs) if (d.group) groups.set(d.group, [...(groups.get(d.group) || []), d])
+      const needed = [...groups.values()]
+        .filter((l) => l.length > 1 && Math.max(...l.map((d) => Date.parse(d._updatedAt))) - Math.min(...l.map((d) => Date.parse(d._updatedAt))) > GRACE_MS)
+        .flat()
+      const prev: Prev = {}
+      const dataset = client.config().dataset
+      await Promise.all(
+        needed.map(async (d) => {
+          const key = `${d._id}@${d._updatedAt}`
+          if (!PREV_CACHE.has(key)) {
+            try {
+              const time = new Date(Date.parse(d._updatedAt) - 1000).toISOString()
+              const res = await client.request<{ documents?: { _updatedAt?: string }[] }>({ uri: `/data/history/${dataset}/documents/${encodeURIComponent(d._id)}?time=${encodeURIComponent(time)}` })
+              PREV_CACHE.set(key, res.documents?.[0]?._updatedAt || null)
+            } catch {
+              return
+            }
+          }
+          prev[d._id] = PREV_CACHE.get(key)
+        }),
+      )
+      return prev
+    },
+    [client],
+  )
+
   const load = useCallback(() => {
     client
       .fetch<{ docs: Doc[]; acks: Ack[] | null }>(QUERY, { ackId: CHECK_ID })
-      .then((r) => {
-        setData({ docs: r.docs || [], acks: r.acks || [] })
+      .then(async (r) => {
+        const docs = r.docs || []
+        setData({ docs, acks: r.acks || [], prev: await loadPrev(docs) })
         setNow(Date.now())
         setError('')
       })
       .catch(() => setError('Lecture impossible pour le moment. Cliquez sur « Actualiser ».'))
-  }, [client])
+  }, [client, loadPrev])
 
   useEffect(() => {
     load()
@@ -111,7 +161,7 @@ export function PagesAAligner() {
     }
   }, [client, load])
 
-  const rows = useMemo(() => (data ? computeRows(data.docs, data.acks, now) : []), [data, now])
+  const rows = useMemo(() => (data ? computeRows(data.docs, data.acks, now, data.prev) : []), [data, now])
   const todos = rows.filter((r) => r.status === 'todo')
   const pending = rows.filter((r) => r.status === 'pending')
 
