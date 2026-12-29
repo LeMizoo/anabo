@@ -1,6 +1,6 @@
 # Ce qui se modifie dans Sanity Studio, et ce qui ne s'y modifie pas
 
-État au 21 décembre 2026. Une modification publiée dans Studio apparaît sur le site en quelques secondes, sans déploiement : Sanity prévient le site (webhook « Revalidation Next.js » vers `/api/revalidate`), qui vide son cache. Sans ce signal, le cache se renouvelle de lui-même toutes les 5 minutes.
+État au 29 décembre 2026. Une modification publiée dans Studio apparaît sur le site en quelques secondes, sans déploiement : Sanity prévient le site (webhook « Revalidation Next.js » vers `/api/revalidate`), qui vide son cache. Sans ce signal, le cache se renouvelle de lui-même toutes les 5 minutes.
 
 ## 1. Modifiable dans Sanity Studio
 
@@ -44,14 +44,17 @@
 - Chaque champ montre en gris le texte actuel. **Champ vide = texte d'origine.** Les repères entre accolades (`{days}`, `{name}`, `{year}`…) doivent rester exactement : Studio refuse la publication sinon, et le site ignore un texte mal formé.
 - Exemples : « Demander un devis », boutons WhatsApp me / Écrivez-moi, formulaires de devis et de contact, détail du prix, My Way et Mon compte, bandeau cookies, page 404, vœux de fin d'année, « Invités au départ, amis à la fin ! ».
 - Une nouvelle phrase ajoutée au site apparaît ici au prochain déploiement du Studio (les champs viennent de `web/messages/*.json`). Code : `web/src/lib/site-texts.ts` (fusion à chaque requête, cache `sanity`), `copy.ts`, `copy-server.ts`, `use-copy.ts`.
-- Restent dans le code : e-mails, PDF, Admin, et pour la carte « Salama » seulement la page où chaque conseil s’affiche et son lien (`lib/public-news.ts`).
-- **Mini Vonjy, « Salama » (29/12/2026)** : Général > Carte « Salama » : les deux phrases de la bulle, et les **6 conseils de Vonjy** (titre, texte, lien de chacun : `tip_circuit_…`, `tip_combine_…`, `tip_escapes_…`, `tip_free_…`, `tip_custom_…`, `tip_price_…`). Les textes du code restent la valeur par défaut : un champ vide dans Sanity reprend le texte du code.
+- Restent dans le code : e-mails, PDF, Admin, et pour le mini Vonjy seulement la page où chaque conseil s’affiche et son lien (`lib/public-news.ts`).
+- **Mini Vonjy (29/12/2026)** : Général > **Mini Vonjy « Salama » (bulle et conseils)** : les deux phrases de la bulle, et les **6 conseils de Vonjy** (titre, texte, lien de chacun : `tip_circuit_…`, `tip_combine_…`, `tip_escapes_…`, `tip_free_…`, `tip_custom_…`, `tip_price_…`), au « tu ». Les textes du code restent la valeur par défaut : un champ vide dans Sanity reprend le texte du code.
 
 ### Page Accueil : présentation de Vonjy (21/12/2026)
 - Bloc **« Présentation de Vonjy »** dans les blocs de la page Accueil de chaque langue : photo (point focal) et texte alternatif, surtitre, titre, texte, « Point fort – carte 1 / carte 2 », lien vers le profil, bouton « À propos ». Il peut être déplacé ou masqué comme les autres blocs.
 - Badge « Local & experienced. » : champ **Badge (accueil)** du bloc Hero. Le **Hero de l'accueil** est un bloc comme les autres : il se déplace, se masque et se modifie dans la page Accueil.
 - Blocs **« Circuit de l'année »** et **« Offres du moment »** : placés sous la présentation, ils se déplacent comme les autres blocs. Le circuit lui-même se choisit toujours dans Paramètres du site > Marketing ; les offres restent cachées tant que « Afficher les offres » est décoché.
 - **Nombre de colonnes** (1 à 4) dans « Réglages de la section » de chaque bloc : utilisé par les blocs en grille (points forts, engagements, cartes, galerie, avis en grille, offres). Sur téléphone : une colonne. Vide = disposition d'origine.
+- **Bannières (Hero)** (29/12/2026) : les champs du bouton sont masqués dans Studio, car les quatre boutons sont fixes. Leurs textes : Textes du site > Accueil et blocs > Grande image (Hero), et Général pour « Estimated price » et « WhatsApp me ».
+- **Case « Estimated price »** à côté de « Réserver mon voyage » (29/12/2026, remplace « Dès … ») : automatique, rien à saisir.
+- **Italique** (29/12/2026) : tout texte mis en italique dans Sanity prend la couleur de la saison (orange ou bleu).
 - **Bouton « Estimated price »** (nouveau, 29/12/2026), deux façons de le placer sur n'importe quelle page faite de blocs :
   - **entre deux sections** : « Ajouter un bloc » > Contact et devis > Bouton « Estimated price » ; choisir la position (gauche, centre, droite) et, si besoin, un circuit ;
   - **sous une section existante** (les bannières l'ont déjà) : ouvrir le bloc > « Réglages de la section » > « Bouton Estimated price sous cette section ». Pour le retirer : « Aucun ».
@@ -109,10 +112,10 @@ C'est voulu : ce sont des données de gestion, pas du contenu.
 
 | Élément | Où c'est aujourd'hui | Peut passer dans Sanity ? |
 |---|---|---|
-| Carte « Salama » : page où chaque conseil s’affiche et lien | `lib/public-news.ts` | Non (les textes, eux, sont dans Textes du site) |
+| Mini Vonjy : page où chaque conseil s’affiche et lien | `lib/public-news.ts` | Non (les textes, eux, sont dans Textes du site) |
 | E-mails envoyés aux clients et à l'équipe, fiches et devis PDF | `lib/email.ts`, `lib/pdf/` | Possible plus tard |
 | Admin (/admin) | code | Non : outil interne |
-| Charte graphique : couleurs, polices, formes des boutons, animations (4x4 sur les ondes) | code (CSS) | Non recommandé : risque de casser l'harmonie |
+| Charte graphique : couleurs, polices, formes des boutons, animations (4x4 sur les ondes), photo du mini Vonjy, les quatre boutons des bannières | code (CSS) | Non recommandé : risque de casser l'harmonie |
 
 ### Champs présents dans Studio mais sans effet
 

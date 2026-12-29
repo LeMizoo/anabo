@@ -10,7 +10,7 @@ export const PUBLIC_NEWS_EVENT = 'anabo-public-news'
 
 /**
  * Conseils de Vonjy, sous l'accueil « Salama » (adaptés à la page, sinon un conseil général, à tour de rôle).
- * Depuis le 23/12/2026, leurs textes (titre, texte, lien) sont dans Textes du site > Général > Carte « Salama »
+ * Depuis le 23/12/2026, leurs textes (titre, texte, lien) sont dans Textes du site > Général > Mini Vonjy « Salama »
  * (messages publicNewsUi.tip_<clé>_title / _body / _link), modifiables dans Sanity. Ici : la page où chacun s'affiche et son lien.
  * Un conseil dont le titre est vide n'est pas affiché.
  */
