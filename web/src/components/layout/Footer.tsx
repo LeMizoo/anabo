@@ -86,7 +86,7 @@ export async function Footer({ settings }: { settings?: SiteSettings | null }) {
 
             {/* Petit mot de Vonjy et ses avis Tripadvisor (18/12/2026), sur toutes les pages publiques */}
             <figure className="max-w-md border-l-2 border-accent-light/60 pl-4">
-              <blockquote className="font-accent text-lg italic text-white/90 dark:text-gray-300">« {word.quote} »</blockquote>
+              <blockquote className="font-accent text-lg italic text-accent-light">« {word.quote} »</blockquote>
               <figcaption className="mt-1 text-xs uppercase tracking-wider text-white/60">— {driverName}</figcaption>
               <TripadvisorLink locale={locale} className="mt-2 text-accent-light dark:text-gray-200" />
             </figure>

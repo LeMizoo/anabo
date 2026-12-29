@@ -45,7 +45,7 @@
 - Exemples : « Demander un devis », boutons WhatsApp me / Écrivez-moi, formulaires de devis et de contact, détail du prix, My Way et Mon compte, bandeau cookies, page 404, vœux de fin d'année, « Invités au départ, amis à la fin ! ».
 - Une nouvelle phrase ajoutée au site apparaît ici au prochain déploiement du Studio (les champs viennent de `web/messages/*.json`). Code : `web/src/lib/site-texts.ts` (fusion à chaque requête, cache `sanity`), `copy.ts`, `copy-server.ts`, `use-copy.ts`.
 - Restent dans le code : e-mails, PDF, Admin, et pour la carte « Salama » seulement la page où chaque conseil s’affiche et son lien (`lib/public-news.ts`).
-- **Carte « Salama » (23/12/2026)** : Général > Carte « Salama » : en-tête, phrase d’accueil, et les **6 conseils de Vonjy** (titre, texte, lien de chacun : `tip_circuit_…`, `tip_combine_…`, `tip_escapes_…`, `tip_free_…`, `tip_custom_…`, `tip_price_…`). Les textes du code restent la valeur par défaut : un champ vide dans Sanity reprend le texte du code.
+- **Mini Vonjy, « Salama » (29/12/2026)** : Général > Carte « Salama » : les deux phrases de la bulle, et les **6 conseils de Vonjy** (titre, texte, lien de chacun : `tip_circuit_…`, `tip_combine_…`, `tip_escapes_…`, `tip_free_…`, `tip_custom_…`, `tip_price_…`). Les textes du code restent la valeur par défaut : un champ vide dans Sanity reprend le texte du code.
 
 ### Page Accueil : présentation de Vonjy (21/12/2026)
 - Bloc **« Présentation de Vonjy »** dans les blocs de la page Accueil de chaque langue : photo (point focal) et texte alternatif, surtitre, titre, texte, « Point fort – carte 1 / carte 2 », lien vers le profil, bouton « À propos ». Il peut être déplacé ou masqué comme les autres blocs.

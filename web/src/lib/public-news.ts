@@ -1,11 +1,11 @@
 /**
- * Carte « Salama » du site public (PublicNews) : accueil de Vonjy et un conseil adapté à la page.
+ * Mini Vonjy du site public (PublicNews) : sa bulle « Salama » et un conseil adapté à la page dans son mini-guide.
  * Titre et phrase d'accueil dans Textes du site (publicNewsUi), conseils ci-dessous.
  * Voix de Vonjy (première personne), tutoiement pour tout nouveau texte (FR/EN/IT), aucun fait inventé.
  */
 export type PublicNewsLang = 'fr' | 'en' | 'it'
 
-/** Évènement diffusé à l'ouverture (true) et à la fermeture (false) de la carte, pour la carte d'installation. */
+/** Évènement diffusé à l'ouverture (true) et à la fermeture (false) de la bulle ou du mini-guide, pour la carte d'installation. */
 export const PUBLIC_NEWS_EVENT = 'anabo-public-news'
 
 /**

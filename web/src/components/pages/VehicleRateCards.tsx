@@ -74,7 +74,7 @@ export function VehicleRateCards({ cards, locale }: { cards: Card[]; locale: Loc
                   <ShipWheel strokeWidth={1.6} className="h-9 w-9 transition-transform duration-700 ease-out group-hover:rotate-90 motion-reduce:transition-none sm:h-10 sm:w-10" />
                 </span>
                 <p className="pr-9 text-[0.62rem] font-semibold uppercase tracking-[0.24em] text-accent-light sm:pr-10">{rate.name}</p>
-                <p className="mt-2 font-accent text-[clamp(2.2rem,5vw,3rem)] font-medium italic leading-none">{rate.price}</p>
+                <p className="mt-2 font-accent text-[clamp(2.2rem,5vw,3rem)] font-medium italic leading-none text-accent-light">{rate.price}</p>
                 {rate.unit && <p className="mt-1 text-sm text-white/70">{rate.unit}</p>}
               </div>
             </div>

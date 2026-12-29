@@ -127,7 +127,7 @@ export function TestimonialsSection({ block, locale }: Props) {
                 {renderTestimonialImage(t)}
                 {renderStars(t.rating)}
                 <div className="flex-1">
-                  <p className="font-accent text-lg italic leading-relaxed text-ink/80">&ldquo;{t.content}&rdquo;</p>
+                  <p className="font-accent text-lg italic leading-relaxed text-accent">&ldquo;{t.content}&rdquo;</p>
                 </div>
                 {renderAuthor(t)}
               </div>
@@ -162,7 +162,7 @@ export function TestimonialsSection({ block, locale }: Props) {
               >
                 {renderTestimonialImage(testimonials[currentIndex])}
                 <div className="flex justify-center">{renderStars(testimonials[currentIndex].rating)}</div>
-                <p className="mb-8 font-accent text-xl italic leading-relaxed text-white/90 md:text-2xl">
+                <p className="mb-8 font-accent text-xl italic leading-relaxed text-accent-light md:text-2xl">
                   &ldquo;{testimonials[currentIndex].content}&rdquo;
                 </p>
                 <div className="flex justify-center">

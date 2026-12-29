@@ -108,7 +108,7 @@ export function TripCard({
             ))}
             {tagline && (
               // Petit titre du circuit : même serif italique que la fin des grands titres (« Beyond the classic »)
-              <span className="title-accent ml-auto max-w-[62%] text-balance text-right text-[1.45rem] leading-[1.1] !text-white [text-shadow:0_1px_10px_rgba(11,31,26,0.75)] sm:text-[1.6rem]">
+              <span className="title-accent ml-auto max-w-[62%] text-balance text-right text-[1.45rem] leading-[1.1] !text-accent-light [text-shadow:0_1px_10px_rgba(11,31,26,0.75)] sm:text-[1.6rem]">
                 {tagline}
               </span>
             )}

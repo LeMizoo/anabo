@@ -19,32 +19,23 @@ export function FromPriceProvider({ value, children }: { value: FromPriceValue; 
   return <FromPriceContext.Provider value={value}>{children}</FromPriceContext.Provider>
 }
 
-const TONES = {
-  dark: 'border-ink/20 text-ink',
-  light: 'border-white/40 text-white',
-  hero: 'border-white/60 text-white backdrop-blur-sm lg:border-ink/20 lg:text-ink lg:backdrop-blur-none',
-  solid: 'border-ink/10 bg-white text-ink shadow-[0_12px_28px_-12px_rgba(19,48,42,0.6)]',
-} as const
 const HEIGHTS = { sm: 'h-10', md: 'h-11', lg: 'h-12' } as const
 
 /**
- * Prix estimatif collé au bouton « Réserver mon voyage » : « Dès 1 752 € ».
- * price : prix d'un circuit précis ; sans prix, celui du site ; null = rien.
+ * Case « Estimated price » collée au bouton « Réserver mon voyage » (29/12/2026 : remplace « Dès 443 € » partout).
+ * Le montant reste dans l'infobulle et pour les lecteurs d'écran.
+ * price : prix d'un circuit précis ; sans prix, celui du site ; null (escapades) = pas de case.
  */
-export function FromPriceTag({ price, tone = 'dark', size = 'lg', custom, href }: { price?: FromPriceValue; tone?: keyof typeof TONES; size?: keyof typeof HEIGHTS; custom?: PriceText | null; href?: string }) {
+export function FromPriceTag({ price, size = 'lg', custom, href }: { price?: FromPriceValue; size?: keyof typeof HEIGHTS; custom?: PriceText | null; href?: string }) {
   const sitePrice = useContext(FromPriceContext)
   const locale = useLocale()
   const copy = useCopy('quoteBar')
+  if (price === null && !custom) return null
   const value = price === undefined ? sitePrice : price
-  // Signet : la case prix ouvre directement la demande de devis, là où se trouve l'estimation
-  const link = href || `/${locale}/contact?devis=1`
-  // Véhicule : le tarif par jour est déjà sur sa carte, la case mène à l'estimation du voyage (29/12/2026)
-  if (custom) return <PriceChip top="" main={copy.estimatedPrice} title={`${copy.estimatedPrice} · ${custom.title}`} wrap tone={tone} size={size} href={link} />
-  // Explicitement null (escapades) : pas de case. Prix inconnu : la case « Estimation » ouvre quand même la demande.
-  if (price === null) return null
-  if (!value) return <PriceChip top="" main={copy.priceEstimate} title={copy.priceEstimate} tone={tone} size={size} href={link} />
-  const amount = new Intl.NumberFormat(locale === 'en' ? 'en-GB' : locale === 'it' ? 'it-IT' : 'fr-FR', { style: 'currency', currency: value.currency, maximumFractionDigits: 0 }).format(value.total)
-  return <PriceChip top={copy.priceFrom} main={amount} title={fill(copy.priceTitle, { amount })} tone={tone} size={size} href={link} />
+  const amount = value && new Intl.NumberFormat(locale === 'en' ? 'en-GB' : locale === 'it' ? 'it-IT' : 'fr-FR', { style: 'currency', currency: value.currency, maximumFractionDigits: 0 }).format(value.total)
+  const detail = custom?.title || (amount ? fill(copy.priceTitle, { amount }) : '')
+  // Signet : la case ouvre directement la demande de devis, là où se trouve l'estimation
+  return <PriceChip label={copy.estimatedPrice} title={detail ? `${copy.estimatedPrice} · ${detail}` : copy.estimatedPrice} size={size} href={href || `/${locale}/contact?devis=1`} />
 }
 
 /** Case « Estimated price » d'un véhicule ; title : son tarif, lu par les lecteurs d'écran (« 4x4 · 60 € / jour »). */
@@ -80,18 +71,17 @@ export function EstimateButton({ circuitSlug, align, className }: { circuitSlug?
   return align ? <div className={`flex ${ESTIMATE_ALIGN[align]}`}>{button}</div> : button
 }
 
-function PriceChip({ top, main, title, wrap = false, tone, size, href }: { top: string; main: string; title?: string; wrap?: boolean; tone: keyof typeof TONES; size: keyof typeof HEIGHTS; href: string }) {
+function PriceChip({ label, title, size, href }: { label: string; title: string; size: keyof typeof HEIGHTS; href: string }) {
   return (
     <Link
       href={href}
       onClick={(event) => openQuoteHere(event, href)}
-      className={`flex shrink-0 flex-col items-center justify-center rounded-2xl px-2.5 text-center leading-none transition [@media(max-width:369px)]:px-1.5 ${HEIGHTS[size]} ${wrap ? ESTIMATE_COLORS : `border hover:border-accent hover:text-accent ${TONES[tone]}`}`}
+      className={`flex shrink-0 items-center justify-center rounded-2xl px-2.5 text-center transition [@media(max-width:369px)]:px-1.5 ${HEIGHTS[size]} ${ESTIMATE_COLORS}`}
       title={title}
-      aria-label={title ? `${title}` : `${top} ${main}`}
+      aria-label={title}
       data-testid="from-price"
     >
-      {top && <span className="text-[0.62rem] font-medium uppercase tracking-wide opacity-75 [@media(max-width:369px)]:text-[0.55rem]">{top}</span>}
-      <span className={`font-bold ${wrap ? 'w-min text-xs leading-tight' : 'mt-0.5 whitespace-nowrap text-sm'} [@media(max-width:369px)]:text-[0.7rem]`}>{main}</span>
+      <span className="w-min text-xs font-bold leading-tight [@media(max-width:369px)]:text-[0.7rem]">{label}</span>
     </Link>
   )
 }

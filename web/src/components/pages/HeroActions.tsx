@@ -15,12 +15,12 @@ const BASE = 'inline-flex min-h-12 w-full items-center justify-center gap-2 roun
  * trois langues : Car pricing, Estimated price, Create my trip, WhatsApp me. Une couleur par rôle pour les repérer
  * d'un coup d'œil ; deux par ligne sur tous les écrans.
  */
-export function HeroActions({ locale, circuitSlug }: { locale: string; circuitSlug?: string }) {
+export function HeroActions({ locale, circuitSlug, onCard = false }: { locale: string; circuitSlug?: string; /** Sur fond clair (mini-guide de Vonjy) */ onCard?: boolean }) {
   const hero = useCopy('heroSection')
   const contact = useCopy('contactMe')
   return (
-    <div className="mt-9 grid w-full max-w-md grid-cols-2 gap-2.5 sm:gap-3" data-testid="hero-actions">
-      <Link href={`/${locale}#tarifs-voitures`} className={`${BASE} border border-white/70 text-white backdrop-blur-sm hover:!bg-white hover:text-ink lg:border-ink/40 lg:text-ink lg:backdrop-blur-none lg:hover:!bg-ink lg:hover:text-white`}>
+    <div className={`grid w-full max-w-md grid-cols-2 ${onCard ? 'mt-3 gap-2' : 'mt-9 gap-2.5 sm:gap-3'}`} data-testid={onCard ? 'guide-actions' : 'hero-actions'}>
+      <Link href={`/${locale}#tarifs-voitures`} className={`${BASE} ${onCard ? 'border border-ink/40 text-ink hover:!bg-ink hover:text-white' : 'border border-white/70 text-white backdrop-blur-sm hover:!bg-white hover:text-ink lg:border-ink/40 lg:text-ink lg:backdrop-blur-none lg:hover:!bg-ink lg:hover:text-white'}`}>
         <Car className="h-4 w-4 shrink-0" aria-hidden="true" />
         {hero.carPricing}
       </Link>

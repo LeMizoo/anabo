@@ -97,7 +97,7 @@ export function PublicEnhancements({ locale }: { locale: string }) {
           showQuoteBar ? 'translate-y-0 opacity-100' : 'pointer-events-none invisible translate-y-6 opacity-0'
         }`}
       >
-        <QuoteRow locale={locale} tone="solid" className="!w-full [@media(max-width:369px)]:!gap-1.5">
+        <QuoteRow locale={locale} bar tone="solid" className="!w-full [@media(max-width:369px)]:!gap-1.5">
           <Link
             href={`/${locale}${BOOK_PATH}`}
             className="btn-accent h-12 min-w-0 flex-1 !gap-2 !px-3 [@media(max-width:369px)]:!px-2 shadow-[0_12px_28px_-12px_rgba(19,48,42,0.6)]"

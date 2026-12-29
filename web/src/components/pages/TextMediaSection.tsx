@@ -103,7 +103,7 @@ export function getPortableTextComponents(
         )
       },
       blockquote: ({ children }: { children?: ReactNode }) => (
-        <blockquote className="my-7 border-l-2 border-accent pl-5 font-accent text-xl italic leading-relaxed text-ink/80 dark:text-gray-300">
+        <blockquote className="my-7 border-l-2 border-accent pl-5 font-accent text-xl italic leading-relaxed text-accent">
           {children}
         </blockquote>
       ),

@@ -125,7 +125,7 @@ export function FestiveGreeting({ locale }: { locale: string }) {
         <div aria-hidden="true" className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-[#E9B949]/15 text-4xl ring-1 ring-[#E9B949]/40">
           {state.phase === 'noel' ? '🎄' : '🎆'}
         </div>
-        <p className="font-accent text-lg italic text-[#E9B949]">{p.malagasy}</p>
+        <p className="font-accent text-lg italic text-accent-light">{p.malagasy}</p>
         <h2 id="festive-title" className="mt-2 font-caflisch text-4xl font-normal leading-tight text-white">{p.title}</h2>
         <p className="mt-4 text-[0.95rem] leading-7 text-white/85">{p.body}</p>
         <p className="mt-4 text-sm font-medium text-[#E9B949]">{t.sign}</p>

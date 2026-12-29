@@ -216,7 +216,7 @@ export default async function DriverGuidePage({ params }: Props) {
       <section id="avis-voyageurs" className="scroll-mt-24 py-14 md:py-20" aria-labelledby="reviews-title">
         <div className="container-custom">
           <h2 id="reviews-title" className="text-center text-[clamp(1.8rem,3.6vw,2.6rem)] font-light text-ink">{t.reviewsTitle}</h2>
-          <p className="mt-3 text-center font-accent text-lg italic text-ink/70">{t.reviewsTagline}</p>
+          <p className="mt-3 text-center font-accent text-lg italic text-accent">{t.reviewsTagline}</p>
           <p className="mt-2 text-center"><TripadvisorLink locale={locale} className="text-accent" /></p>
           {reviews.length > 0 && (
             <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -229,7 +229,7 @@ export default async function DriverGuidePage({ params }: Props) {
                     </p>
                   )}
                   <div className="mt-3 flex-1">
-                    <blockquote className="font-accent text-lg italic leading-relaxed text-ink/80">« {review.content} »</blockquote>
+                    <blockquote className="font-accent text-lg italic leading-relaxed text-accent">« {review.content} »</blockquote>
                   </div>
                   <figcaption className="mt-5 text-sm font-semibold text-ink">{review.authorName}{review.authorCountry ? <span className="font-normal text-ink/70"> · {review.authorCountry}</span> : null}</figcaption>
                 </figure>

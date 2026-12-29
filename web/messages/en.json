@@ -520,17 +520,14 @@
   "quoteBar": {
     "label": "Book my trip",
     "short": "Book",
-    "priceFrom": "From",
     "priceTitle": "Estimated price from {amount}: I then adjust it to your trip.",
-    "priceEstimate": "Estimate",
     "estimatedPrice": "Estimated price"
   },
   "publicNewsUi": {
     "heading": "Salama, here is Vonjy!",
     "intro": "As a tour guide, I start to lead you here for your Madagascar experiences.",
     "close": "Close",
-    "later": "Later",
-    "write": "Message me on WhatsApp",
+    "openGuide": "Open my mini guide",
     "photoAlt": "Vonjy next to his 4x4, by a baobab",
     "moreIdeas": "More ideas",
     "tip_circuit_title": "Like this tour?",

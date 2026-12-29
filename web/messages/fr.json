@@ -520,17 +520,14 @@
   "quoteBar": {
     "label": "Réserver mon voyage",
     "short": "Réserver",
-    "priceFrom": "Dès",
     "priceTitle": "Prix estimatif à partir de {amount} : je l’ajuste ensuite à ton voyage.",
-    "priceEstimate": "Estimation",
     "estimatedPrice": "Estimated price"
   },
   "publicNewsUi": {
     "heading": "Salama, here is Vonjy!",
     "intro": "As a tour guide, I start to lead you here for your Madagascar experiences.",
     "close": "Fermer",
-    "later": "Plus tard",
-    "write": "M’écrire sur WhatsApp",
+    "openGuide": "Ouvre mon mini-guide",
     "photoAlt": "Vonjy devant son 4x4, près d’un baobab",
     "moreIdeas": "D’autres idées",
     "tip_circuit_title": "Ce circuit vous plaît ?",
