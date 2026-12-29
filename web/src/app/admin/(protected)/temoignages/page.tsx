@@ -1,3 +1,4 @@
+import { StickyTabs } from '@/components/admin/StickyTabs'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { CheckCircle2, EyeOff, RotateCcw, Star } from 'lucide-react'
@@ -60,7 +61,7 @@ export default async function TestimonialsPage({ searchParams }: Props) {
         </p>
       )}
 
-      <nav aria-label="Témoignages" className="flex flex-wrap gap-2">
+      <StickyTabs label="Témoignages" activeKey={view.key} second>
         {VIEWS.map((v) => {
           const active = v.key === view.key
           const count = countOf(v.status)
@@ -75,7 +76,7 @@ export default async function TestimonialsPage({ searchParams }: Props) {
             </Link>
           )
         })}
-      </nav>
+      </StickyTabs>
 
       {rows.length === 0 ? (
         <p className="rounded-xl border border-gray-200 bg-white p-6 text-sm text-gray-500">

@@ -5,8 +5,9 @@ import { usePathname } from 'next/navigation'
 import type { AdminAlerts } from '@/lib/admin-alerts'
 import { adminSectionForPath, isAdminPageOpen, pageCount } from '@/lib/admin-menu'
 import { useGuideNews } from '@/lib/use-guide-news'
+import { StickyTabs } from './StickyTabs'
 
-/** Onglets des pages réunies sous une même entrée du menu (ex. Clients · Témoignages). Rien si l'entrée n'a qu'une page. */
+/** Onglets des pages réunies sous une même entrée du menu (ex. Clients · Témoignages), figés en haut. Rien si l'entrée n'a qu'une page. */
 export function AdminSectionTabs({ role, alerts, lang = 'fr' }: { role: string; alerts: AdminAlerts | null; lang?: 'fr' | 'en' }) {
   const pathname = usePathname() || ''
   const section = adminSectionForPath(role, pathname)
@@ -15,7 +16,7 @@ export function AdminSectionTabs({ role, alerts, lang = 'fr' }: { role: string; 
   const l = lang === 'en' ? 1 : 0
 
   return (
-    <nav aria-label={section.label[l]} className="mx-auto mb-5 flex max-w-7xl flex-wrap gap-2 print:hidden">
+    <StickyTabs label={section.label[l]} activeKey={pathname} className="-mt-2 mb-5 md:-mt-6">
       {section.pages.map((page) => {
         const active = isAdminPageOpen(page.href, pathname)
         const count = pageCount(page, alerts)
@@ -32,6 +33,6 @@ export function AdminSectionTabs({ role, alerts, lang = 'fr' }: { role: string; 
           </Link>
         )
       })}
-    </nav>
+    </StickyTabs>
   )
 }

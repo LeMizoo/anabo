@@ -28,6 +28,7 @@ const GUIDES: Record<string, AdminGuide> = {
       'En bas du menu, « Langue, thème, liens » : langue, thème, installation sur l’appareil, Sanity Studio, Webmail et cPanel. Le choix Simple / Avancé n’existe plus : le menu est simple pour tout le monde.',
       'Tableau de bord : d’abord ce qui attend une réponse et les prochains départs. Les compteurs et les graphiques sont repliés dans « Chiffres et statistiques ».',
       'La barre du haut garde trois chiffres : à répondre, à relancer, départs à 60 jours. La protection du clic droit est maintenant dans Réglages, page Mon compte.',
+      'Les onglets restent figés en haut de l’écran pendant que vous descendez dans la page : plus besoin de remonter pour en changer. Sur téléphone, faites-les glisser de côté.',
     ] },
     sections: [
       { heading: 'Ce que vous voyez', items: [
@@ -51,7 +52,7 @@ const GUIDES: Record<string, AdminGuide> = {
         'La barre du haut (toujours visible) : la saison en cours à Madagascar (sèche d’avril à octobre, des pluies de novembre à mars) et trois chiffres à suivre : à répondre, à relancer, départs à 60 jours. Cliquez sur un chiffre pour ouvrir la liste.',
         'Les compteurs du menu et des onglets : le nombre de dossiers, de témoignages ou de pages qui attendent votre clic.',
         'Le point orange dans le menu (et sur le bouton ☰ du téléphone) : une page a changé. Sur cette page, le guide est encadré en orange avec « Nouveau » ; ouvrez-le pour lire les nouveautés, le point disparaît alors (mémorisé sur chaque appareil, pendant 30 jours au plus).',
-        'Les onglets en haut de la page : les autres pages du même sujet (par exemple Clients · Témoignages).',
+        'Les onglets, figés en haut de la page : les autres pages du même sujet (par exemple Clients · Témoignages). Sur téléphone, faites-les glisser de côté.',
         'Le guide repliable en haut de chaque page (celui-ci), et « Installer sur l’appareil » dans « Langue, thème, liens », en bas du menu.',
       ] },
     ],

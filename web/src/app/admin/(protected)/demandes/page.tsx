@@ -1,3 +1,4 @@
+import { StickyTabs } from '@/components/admin/StickyTabs'
 import { expireOutdatedQuotes } from '@/lib/quote-expiry'
 import { OPEN_TARGETS } from '@/lib/admin-tasks'
 import { getAdminLang } from '@/lib/admin-lang'
@@ -299,14 +300,15 @@ export default async function AdminDemandesPage({ searchParams }: Props) {
         </div>
       </div>
 
+      {/* Téléphone : liste déroulante, figée en haut */}
+      <div className="sticky top-24 z-30 -mx-4 mb-3 border-b border-gray-200 bg-cream-light/95 px-4 pb-2 pt-1 backdrop-blur short:top-14 sm:hidden">
       <LinkSelect
         label="Afficher"
-        className="mb-3 sm:hidden"
         options={tabs.map((tab) => ({ label: `${tab.group === 'action' ? 'À faire · ' : tab.group === 'rangement' ? 'Rangement · ' : ''}${tab.label}${tab.count !== null ? ` (${tab.count})` : ''}`, href: tab.href, active: tab.active }))}
       />
-      {/* Onglets en trois groupes : étapes du dossier, actions à faire, rangement (archives et tests) */}
-      <div className="mb-4 hidden space-y-2 sm:block">
-        <nav aria-label="Étapes des demandes" className="flex flex-wrap items-center gap-2">
+      </div>
+      {/* Onglets en trois groupes : étapes du dossier (figées en haut), actions à faire, rangement (archives et tests) */}
+        <StickyTabs label="Étapes des demandes" activeKey={stepTabs.find((tab) => tab.active)?.label || ''} className="mb-2 hidden sm:block">
           <span className="w-16 shrink-0 text-xs font-semibold uppercase tracking-wide text-gray-500">Étapes</span>
           {stepTabs.map((tab) => (
             <Link
@@ -319,7 +321,8 @@ export default async function AdminDemandesPage({ searchParams }: Props) {
               {tab.count !== null && <span className={tab.active ? 'text-blue-100' : 'text-gray-500'}>({tab.count})</span>}
             </Link>
           ))}
-        </nav>
+        </StickyTabs>
+      <div className="mb-4 hidden sm:block">
         <div className="flex flex-wrap items-center justify-between gap-2">
           {actionTabs.length > 0 && <nav aria-label="Actions à faire" className="flex flex-wrap items-center gap-2">
             <span className="w-16 shrink-0 text-xs font-semibold uppercase tracking-wide text-gray-500">À faire</span>
