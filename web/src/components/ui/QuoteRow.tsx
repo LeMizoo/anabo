@@ -24,7 +24,8 @@ type Props = {
 /**
  * Règle d'or : « WhatsApp me » et « Écrivez-moi » (icônes rondes) précèdent toujours « Réserver mon voyage »,
  * avec la case « Estimated price » juste à côté du bouton (29/12/2026).
- * Tout reste sur une seule ligne, à la même hauteur ; sous 360 px, le bouton de réservation passe dessous, en pleine largeur.
+ * Tout reste sur une seule ligne, à la même hauteur ; sur téléphone, ou si la place manque, le bouton de réservation passe
+ * dessous, entier et lisible (29/12/2026). Exception : les barres fixes du bas (bar).
  */
 // Le bouton de devis prend exactement la hauteur des icônes ; un libellé trop long passe sur deux lignes serrées
 // au lieu d'agrandir le bouton (classes écrites en entier pour Tailwind).
@@ -35,15 +36,15 @@ const BUTTON_HEIGHT = {
 } as const
 const BUTTON_FIT =
   '[&>:last-child]:!py-0 [&>:last-child]:text-center [&>:last-child]:leading-tight [@media(max-width:639px)]:[&>:last-child]:!px-4 [@media(max-width:639px)]:[&>:last-child]:!gap-2'
-// Téléphone de moins de 360 px : icônes et « Estimated price » sur la première ligne, réservation en dessous (29/12/2026)
+// Téléphone (moins de 480 px) : icônes et « Estimated price » sur la première ligne, réservation en dessous (29/12/2026)
 const NARROW =
-  '[@media(max-width:359px)]:flex-wrap [@media(max-width:359px)]:[&>[data-testid=from-price]]:flex-1 [@media(max-width:359px)]:[&>[data-testid=from-price]>span]:!w-auto [@media(max-width:359px)]:[&>[data-testid=from-price]+*]:!basis-full'
+  'flex-wrap [@media(max-width:479px)]:[&>[data-testid=from-price]]:flex-1 [@media(max-width:479px)]:[&>[data-testid=from-price]>span]:!w-auto [@media(max-width:479px)]:[&>[data-testid=from-price]+*]:!basis-full'
 // Barre fixe du bas : toujours une ligne (le mini Vonjy est juste au-dessus) ; très petit téléphone : l'e-mail reste dans le menu flottant
-const BAR = '[@media(max-width:369px)]:[&>:first-child>:last-child]:hidden'
+const BAR = 'flex-nowrap [@media(max-width:369px)]:[&>:first-child>:last-child]:hidden'
 
 export function QuoteRow({ locale, tone = 'dark', size = 'lg', className = '', price, priceText, priceHref, bar = false, children }: Props) {
   return (
-    <div className={`flex w-full min-w-0 flex-nowrap items-center gap-2 sm:w-auto ${BUTTON_HEIGHT[size]} ${BUTTON_FIT} ${bar ? BAR : NARROW} ${className}`}>
+    <div className={`flex w-full min-w-0 items-center gap-2 sm:w-auto ${BUTTON_HEIGHT[size]} ${BUTTON_FIT} ${bar ? BAR : NARROW} ${className}`}>
       <ContactMeButtons locale={locale} tone={tone} compact size={size} channels={['whatsapp', 'mail']} className="shrink-0 flex-nowrap" />
       <FromPriceTag price={price} size={size} custom={priceText} href={priceHref} />
       {children}
