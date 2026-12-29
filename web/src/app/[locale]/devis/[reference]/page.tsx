@@ -17,6 +17,8 @@ import { DOCUMENT_KIND_LABELS, type DocumentKind } from '@/lib/document-kinds'
 import { Paperclip, Route } from 'lucide-react'
 import { loadQuoteProgramme } from '@/lib/quote-programme'
 import { getCopy } from '@/lib/copy-server'
+import { TripCompanion } from '@/components/customer/TripCompanion'
+import { tripView } from '@/lib/trip-companion'
 
 const REFERENCE_PATTERN = /^AR-[A-Z0-9]+-[A-F0-9]+$/
 
@@ -149,6 +151,7 @@ export default async function DevisPage({ params, searchParams }: Props) {
         .findMany({ where: { quoteId: quote.id, deletedAt: null, OR: [{ source: 'CLIENT' }, { sharedWithClient: true }] }, orderBy: { createdAt: 'asc' } })
         .catch(() => null)
     : null
+  const trip = hasValidToken && quote.status === 'CONFIRME' ? await tripView(quote, safeLocale(locale)).catch(() => null) : null
   const docHref = (id: string) => `/api/devis-documents?ref=${encodeURIComponent(quote.reference)}&token=${encodeURIComponent(token || '')}&doc=${id}`
   const pdfHref = (type: string, paymentId?: string) =>
     `/api/devis-pdf?ref=${encodeURIComponent(quote.reference)}&token=${encodeURIComponent(token || '')}&type=${type}${paymentId ? `&paiement=${paymentId}` : ''}`
@@ -199,6 +202,9 @@ export default async function DevisPage({ params, searchParams }: Props) {
               : localizedError}
           </p>
         )}
+
+        {/* Voyage confirmé : compte à rebours, étape du jour, valise, contact (voyageurs sans compte Google compris) */}
+        {trip && <div className="mb-8"><TripCompanion trip={trip} locale={safeLocale(locale)} onTrackPage /></div>}
 
         {hasValidToken && (
           <section className="mb-8 whitespace-pre-wrap text-sm text-gray-800">

@@ -10,6 +10,8 @@ import { locales, type Locale } from '@/lib/i18n'
 import { GuestMyWayCart } from '@/components/customer/GuestMyWayCart'
 import { NoGoogleFallback } from '@/components/customer/NoGoogleFallback'
 import { QuoteLookupForm } from '@/components/customer/QuoteLookupForm'
+import { MyTrips } from '@/components/customer/MyTrips'
+import { TripPhases } from '@/components/customer/TripPhases'
 import { getCopy } from '@/lib/copy-server'
 
 type Props = {
@@ -50,6 +52,7 @@ export default async function MyWayPage({ params }: Props) {
           </div>
           {/* Sans compte : retrouver une demande avec sa référence et son e-mail */}
           <QuoteLookupForm locale={locale} className="mt-6" />
+          <div className="mt-10"><TripPhases locale={locale} /></div>
         </div>
       </main>
     )
@@ -61,6 +64,8 @@ export default async function MyWayPage({ params }: Props) {
     select: { circuitSlug: true, circuitTitle: true },
   })
 
+  const trip = await getCopy('tripCompanion', locale)
+
   return (
     <main className="container-custom flex-1 py-12 md:py-16">
       <div className="mx-auto max-w-3xl">
@@ -68,6 +73,9 @@ export default async function MyWayPage({ params }: Props) {
         <h1 className="mt-3 font-caflisch text-4xl font-normal text-[#13302A] md:text-5xl">{text.title}</h1>
         <p className="mt-4 leading-7 text-ink/70">{text.intro}</p>
         <p className="mt-5 text-sm text-ink/70">{text.account}: {account.name || account.email}</p>
+        {/* Le voyage d'abord (avant, pendant, après), puis les circuits choisis */}
+        <div className="mt-8"><MyTrips locale={locale} /></div>
+        <h2 className="mb-4 mt-10 font-sans text-xl font-semibold text-ink">{trip.myCircuits}</h2>
         <MyWayCart items={items} locale={locale} />
         <Link href={`/${locale}/compte`} className="mt-8 inline-block text-sm font-semibold text-[#13302A] underline underline-offset-4">{text.accountLink}</Link>
       </div>

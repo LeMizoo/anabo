@@ -210,6 +210,8 @@ export function ContactForm({
   // Gardés seulement dans la page ouverte, rien n'est enregistré sur l'appareil.
   const formRef = useRef<HTMLFormElement | null>(null)
   const draft = useRef<Record<string, string>>({})
+  // Centres d'intérêt et budget cochés
+  const draftChoices = useRef<{ interests: string[]; budget: string }>({ interests: [], budget: '' })
 
   // Nombre de jours inclus (du 1er au 5 = 5 jours), comme le calcul du serveur.
   const tripDays = (() => {
@@ -310,7 +312,12 @@ export function ContactForm({
       const field = formRef.current?.elements.namedItem(name)
       if ((field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) && value) field.value = value
     }
-  }, [modalOpen, activeForm])
+    for (const field of Array.from(formRef.current?.elements ?? [])) {
+      if (!(field instanceof HTMLInputElement)) continue
+      if (field.name === 'interests') field.checked = draftChoices.current.interests.includes(field.value)
+      if (field.name === 'budget') field.checked = draftChoices.current.budget === field.value
+    }
+  }, [modalOpen, activeForm, serviceType])
 
   const openForm = (kind: 'contact' | 'quote', button: HTMLButtonElement) => {
     triggerRef.current = button
@@ -559,6 +566,7 @@ export function ContactForm({
       setReviewOpen(false)
       pendingForm.current = null
       draft.current = {}
+      draftChoices.current = { interests: [], budget: '' }
       formElement.reset()
     } catch {
       // Connexion coupée : la saisie reste en place, le voyageur peut renvoyer
@@ -613,6 +621,11 @@ export function ContactForm({
           onChange={(e) => {
             const field = e.target as unknown as HTMLInputElement
             if (DRAFT_FIELDS.includes(field.name)) draft.current[field.name] = field.value
+            if (field.name === 'budget') draftChoices.current.budget = field.value
+            if (field.name === 'interests') {
+              const others = draftChoices.current.interests.filter((x) => x !== field.value)
+              draftChoices.current.interests = field.checked ? [...others, field.value] : others
+            }
           }}
           className="space-y-5"
         >
@@ -659,6 +672,13 @@ export function ContactForm({
               )}
 
               </FormStep>
+
+              {/* Les envies d'abord, comme dans une conversation : elles guident le choix du circuit (facultatif) */}
+              {serviceType !== 'TRANSFERT' && (
+                <FormStep n={++step} title={tx.section_wishes}>
+                  <TripPreferencesFields locale={locale} />
+                </FormStep>
+              )}
 
               {/* Enchaînement de plusieurs circuits : fin en région, retour à vide, relais possible (même texte que Sur mesure), lu avant de choisir */}
               {isCircuitService && circuitOptions.length > 1 && (
@@ -1074,7 +1094,6 @@ export function ContactForm({
                   </div>
 
                 </div>
-                {serviceType !== 'TRANSFERT' && <TripPreferencesFields locale={locale} />}
 
                 <div>
                   <label htmlFor="message" className={labelClass}>

@@ -152,6 +152,7 @@ const GUIDES: Record<string, AdminGuide> = {
     news: { date: '2026-12-29', items: [
       'Nouveau bouton « Renvoyer le devis au client » (sous le texte du devis, statut « Devis envoyé ») : après une correction, le client reçoit le même lien et le devis PDF à jour.',
       'Voyage modifié après l’accord du client : le planning, le statut « Terminé », la lettre de remerciement, le programme PDF et le montant calculé suivent les nouvelles dates. La première acceptation reste la référence pour l’annulation.',
+      'My Way et la page de suivi montrent au client son voyage avant (compte à rebours, acompte, valise), pendant (étape du jour et du lendemain) et après. L’étape du jour vient du programme personnalisé : cochez « Visible par le client » avant le départ.',
       'Un client qui a payé, même une partie de l’acompte, n’est plus jamais classé « Perdu » automatiquement.',
       'Montant recalculé : les kilomètres des extensions sont gardés, et un changement de circuit est pris en compte.',
       '« Dates : pas encore fixées, à choisir avec le client » dans le message : le voyageur a coché cette case dans le formulaire du site.',

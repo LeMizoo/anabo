@@ -10,6 +10,8 @@ import { useCopy } from '@/lib/use-copy'
 export function QuoteFormGuide(_props: { locale?: string }) {
   const g = useCopy('quoteFormGuide')
   const steps = Array.from({ length: 12 }, (_, i) => ({ title: g[`step${i + 1}_title`], text: g[`step${i + 1}_text`] })).filter((s) => s.title || s.text)
+  // « Tes envies » vient juste après le type de prestation, comme dans le formulaire
+  if (g.wishes_title) steps.splice(1, 0, { title: g.wishes_title, text: g.wishes_text })
   const h = useCopy('quoteFormHello')
   return (
     <>
