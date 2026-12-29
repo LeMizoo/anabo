@@ -30,6 +30,10 @@ export function Features({ block, locale, globalHeadingFont, globalHeadingWeight
   const titleFont = headingFont(block.titleFont || globalHeadingFont, block.title)
   const titleWeight = block.titleWeight || globalHeadingWeight || 'font-normal'
 
+  // 4 cartes (ou 8) : 4 colonnes sur ordinateur, sinon la dernière reste seule sur sa ligne. Le choix fait dans Sanity passe avant.
+  const fourColumns = features.length > 0 && features.length % 4 === 0
+  const autoColumns = fourColumns ? 'md:grid-cols-2 lg:grid-cols-4' : 'md:grid-cols-2 lg:grid-cols-3'
+
   return (
     <section className="overflow-hidden bg-[#F6F1E9] dark:bg-gray-800">
       <div className="container-custom mx-auto max-w-6xl px-4">
@@ -46,7 +50,7 @@ export function Features({ block, locale, globalHeadingFont, globalHeadingWeight
             {block.content}
           </p>
         )}
-        <div className={`mt-8 grid gap-4 ${gridColumns(block.settings?.columns, 'md:grid-cols-2 lg:grid-cols-3')}`}>
+        <div className={`mt-8 grid gap-4 ${gridColumns(block.settings?.columns, autoColumns)}`}>
           {features.map((f, i) => (
             <motion.div
               key={f._key}
@@ -54,7 +58,7 @@ export function Features({ block, locale, globalHeadingFont, globalHeadingWeight
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.5, delay: Math.min(i, 6) * 0.08 }}
-              className="group rounded-[2rem] bg-white p-7 shadow-[0_24px_50px_-36px_rgba(19,48,42,0.5)] ring-1 ring-ink/10 transition-all duration-300 hover:-translate-y-1 hover:ring-accent/40 dark:bg-gray-900"
+              className={`group rounded-[2rem] bg-white ${fourColumns ? 'p-7 lg:p-5 xl:p-6' : 'p-7'} shadow-[0_24px_50px_-36px_rgba(19,48,42,0.5)] ring-1 ring-ink/10 transition-all duration-300 hover:-translate-y-1 hover:ring-accent/40 dark:bg-gray-900`}
             >
               <span className="mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-accent text-sm font-semibold text-white transition-transform duration-300 group-hover:scale-110">
                 {i + 1}
