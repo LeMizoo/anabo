@@ -1,11 +1,14 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { X } from 'lucide-react'
+import { ArrowRight, MessageCircle, X } from 'lucide-react'
+import { OFFICIAL_CONTACT, whatsappHref } from '@/lib/contact'
 import { PUBLIC_NEWS_EVENT, PUBLIC_TIPS, type PublicNewsLang, type PublicTip } from '@/lib/public-news'
 import { useCopy } from '@/lib/use-copy'
+import { AccentTitle } from '@/components/ui/AccentTitle'
 
 const TIP_INDEX_KEY = 'anabo-tip-index'
 
@@ -41,6 +44,7 @@ const QUIET_PAGES = /^\/[a-z]{2}\/(devis|contact|compte|my-way)(\/|$)/
  * rubrique publicNewsUi, identiques dans les trois langues) puis un conseil adapté à la page (PUBLIC_TIPS).
  * Revient à chaque actualisation avec un autre conseil, plus une liste d'autres idées (23/12/2026).
  * N'attend plus le choix des cookies (23/12/2026) : se place au-dessus de la bannière ; attend la fermeture des vœux de fêtes et de la carte d'installation. Rien n'est demandé au navigateur.
+ * Depuis le 29/12/2026 : la photo de Vonjy en tête, un seul bouton principal, WhatsApp ; les autres idées sont repliées.
  * Aperçu : ?astuce=1 (ou ?salama=1).
  */
 /** circuitSlugs : circuits ayant une fiche dans Sanity (conseil « circuit »), transmis par le layout. */
@@ -115,44 +119,49 @@ export function PublicNews({ locale, circuitSlugs = [] }: { locale: string; circ
       data-install-prompt=""
       data-public-news=""
       aria-labelledby="public-news-title"
-      style={bannerOffset ? { bottom: bannerOffset } : undefined}
-      className="public-news fixed bottom-4 left-3 right-20 z-[65] overflow-hidden rounded-2xl border border-accent/30 bg-white shadow-2xl sm:left-4 sm:right-auto sm:w-[23rem] print:hidden"
+      style={bannerOffset ? { bottom: bannerOffset, maxHeight: `calc(100dvh - ${bannerOffset}px - 5rem)` } : undefined}
+      className="public-news fixed bottom-4 left-3 right-20 z-[65] flex max-h-[calc(100dvh-6rem)] flex-col overflow-hidden rounded-3xl bg-white shadow-2xl ring-1 ring-accent/30 sm:left-4 sm:right-auto sm:w-[23rem] print:hidden"
     >
-      <div className="flex items-start gap-2.5 bg-[#13302A] px-4 py-3 text-white">
-        <span className="mt-0.5 text-lg leading-none" aria-hidden="true">👋</span>
-        <div className="min-w-0 flex-1">
-          <h2 id="public-news-title" className="text-[0.95rem] font-semibold">{ui.heading}</h2>
-          {ui.intro && <p className="mt-0.5 text-[0.78rem] leading-5 text-white/80">{ui.intro}</p>}
-        </div>
-        <button type="button" onClick={close} aria-label={ui.close} className="rounded-full p-1 text-white/70 transition hover:bg-white/10 hover:text-white">
-          <X className="h-4 w-4" aria-hidden="true" />
+      {/* Vonjy en photo : on voit tout de suite qui parle */}
+      <div className="relative h-32 shrink-0 sm:h-44 [@media(max-height:700px)]:h-24">
+        <Image src="/sary/vonjy-accueil.jpeg" alt={ui.photoAlt || ''} fill sizes="368px" className="object-cover object-[50%_73%]" />
+        <span className="absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-[#13302A] to-transparent" aria-hidden="true" />
+        <button type="button" onClick={close} aria-label={ui.close} className="absolute right-2.5 top-2.5 flex h-10 w-10 items-center justify-center rounded-full bg-[#13302A]/75 text-white transition hover:bg-[#13302A]">
+          <X className="h-5 w-5" aria-hidden="true" />
         </button>
       </div>
-      <div className="px-4 py-3">
-        <p className="text-sm font-semibold text-ink">{tipText.title}</p>
-        <p className="mt-1 text-[0.82rem] leading-5 text-ink/75">{tipText.body}</p>
+      <div className="shrink-0 bg-[#13302A] px-5 pb-4 text-white">
+        <h2 id="public-news-title" className="flex items-start gap-2 font-sans text-2xl leading-tight text-white sm:text-[1.7rem]">
+          <span className="min-w-0"><AccentTitle text={ui.heading} light /></span>
+          <span className="public-news-wave shrink-0" aria-hidden="true">👋</span>
+        </h2>
+        {ui.intro && <p className="mt-1.5 text-sm leading-5 text-white/90">{ui.intro}</p>}
+      </div>
+      <div className="min-h-0 overflow-y-auto px-5 py-4">
+        <p className="font-semibold text-ink">{tipText.title}</p>
+        <p className="mt-1 text-sm leading-5 text-ink/75 [@media(max-height:560px)]:hidden">{tipText.body}</p>
+        <Link href={`/${lang}${tip.href}`} onClick={close} className="mt-3 flex min-h-11 items-center justify-center gap-2 rounded-full bg-accent px-5 py-2 text-center font-semibold text-white transition hover:opacity-90">
+          {tipText.link}
+          <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+        </Link>
+        <a href={whatsappHref(OFFICIAL_CONTACT.whatsapp)} target="_blank" rel="noopener noreferrer" onClick={close} className="mt-1 flex min-h-11 items-center justify-center gap-2 text-sm font-semibold text-ink underline-offset-4 hover:underline">
+          <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+          {ui.write}
+        </a>
         {others.length > 0 && (
-          <div className="mt-3 border-t border-ink/10 pt-2.5">
-            <p className="text-[0.7rem] font-semibold uppercase tracking-wide text-ink/50">{ui.moreIdeas}</p>
-            <ul className="mt-1.5 space-y-1">
+          <details className="border-t border-ink/10 pt-2">
+            <summary className="flex min-h-9 cursor-pointer items-center justify-center text-xs font-medium text-ink/70">{ui.moreIdeas}</summary>
+            <ul className="space-y-1 pb-1">
               {others.map((o) => (
                 <li key={o.tip.id}>
-                  <Link href={`/${lang}${o.href}`} onClick={close} className="text-[0.82rem] font-medium text-accent underline-offset-4 hover:underline">
+                  <Link href={`/${lang}${o.href}`} onClick={close} className="block py-1 text-sm font-medium text-accent underline-offset-4 hover:underline">
                     {textOf(o.tip).title} →
                   </Link>
                 </li>
               ))}
             </ul>
-          </div>
+          </details>
         )}
-      </div>
-      <div className="flex items-center justify-end gap-3 border-t border-ink/10 px-4 py-2.5">
-        <button type="button" onClick={close} className="text-sm font-medium text-ink/60 hover:text-ink">
-          {ui.later}
-        </button>
-        <Link href={`/${lang}${tip.href}`} onClick={close} className="rounded-full bg-accent px-4 py-1.5 text-sm font-semibold text-white transition hover:opacity-90">
-          {tipText.link}
-        </Link>
       </div>
     </aside>
   )

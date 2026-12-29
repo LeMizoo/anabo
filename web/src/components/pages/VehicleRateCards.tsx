@@ -80,11 +80,11 @@ export function VehicleRateCards({ cards, locale }: { cards: Card[]; locale: Loc
             </div>
 
             {(card.description || (card.cta?.label && href)) && (
-              <div className="mt-6 pl-6 sm:pl-12">
+              <div className="mt-6 pl-6 sm:pl-12 md:pl-0 lg:pl-12">
                 {card.description && <p className="max-w-md leading-relaxed text-ink/70">{card.description}</p>}
                 {card.cta?.label && href && (
-                  // Règle d'or : Appelez-moi, Écrivez-moi, le tarif du véhicule collé au bouton
-                  <QuoteRow locale={locale} className="mt-4" priceText={{ top: rate.unit || rate.name, main: rate.price, title: `${rate.name} · ${rate.price} ${rate.unit}`.trim() }}>
+                  // Règle d'or : Appelez-moi, Écrivez-moi, le tarif du véhicule collé au bouton (marges réduites sur tablette, sinon le bouton déborde)
+                  <QuoteRow locale={locale} className="mt-4 [@media(max-width:1023px)]:[&>:last-child]:!px-4" priceText={{ top: rate.unit || rate.name, main: rate.price, title: `${rate.name} · ${rate.price} ${rate.unit}`.trim() }}>
                     <Link href={href} className="btn-accent min-w-0 flex-1 sm:flex-initial">
                       <LinkIcon href={href} label={card.cta.label} />
                       {card.cta.label}

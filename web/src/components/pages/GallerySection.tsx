@@ -1,11 +1,6 @@
-import Image from 'next/image'
-import { getImageUrl } from '@/lib/sanity'
-import { brandTextColor, titleCase, titleSizeClass, headingFont } from '@/lib/typography'
 import type { Locale } from '@/lib/i18n'
-import type { GalleryBlock } from '@/lib/types'
-import { ImagePlaceholder } from './ImagePlaceholder'
-import { AccentTitle } from '@/components/ui/AccentTitle'
-import { masonryColumns } from '@/lib/columns'
+import type { GalleryBlock, PuzzleItem, SanityImage } from '@/lib/types'
+import { PuzzleGallery } from './PuzzleGallery'
 
 type Props = {
   block: GalleryBlock
@@ -13,65 +8,49 @@ type Props = {
 }
 
 /**
- * Galerie en mosaïque : chaque photo garde ses proportions d'origine (aucun recadrage),
- * les colonnes s'équilibrent d'elles-mêmes. Légende sous la photo.
+ * Case du collage choisie d'après la forme de la photo (jamais recadrée) : une photo en hauteur prend une case haute,
+ * une panoramique une case large ; parmi les autres, une sur cinq est mise en grand.
+ */
+function pickSizes(images: SanityImage[]): NonNullable<PuzzleItem['size']>[] {
+  let regular = 0
+  return images.map((image) => {
+    const { width, height } = image.asset?.metadata?.dimensions || {}
+    const ratio = width && height ? width / height : 1.5
+    if (ratio < 0.9) return 'tall'
+    if (ratio >= 2) return 'wide'
+    regular += 1
+    return regular % 5 === 1 ? 'large' : 'small'
+  })
+}
+
+/**
+ * Galerie photos (ex. « Photos du circuit ») : même collage de tirages que « Madagascar en images » (29/12/2026),
+ * avec légendes, diaporama plein écran et « Voir plus ».
  */
 export function GallerySection({ block, locale }: Props) {
   const images = (block.images ?? []).filter((image) => image?.asset)
+  const sizes = pickSizes(images)
 
   return (
-    <section className="container-custom">
-      <div className="mx-auto max-w-6xl">
-        {block.title && (
-          <h2
-            className={`mb-8 text-center text-[#13302A] ${headingFont(block.titleFont, block.title)} ${block.titleWeight || 'font-normal'} ${titleSizeClass(block.titleSize)}`}
-            style={{ color: brandTextColor(block.titleColor) }}
-          >
-            <AccentTitle text={titleCase(block.title, locale)} />
-          </h2>
-        )}
-        {images.length > 0 ? (
-          <div className={`gap-4 ${masonryColumns(block.settings?.columns, 'columns-1 sm:columns-2 lg:columns-3')}`}>
-            {images.map((image, index) => {
-              const dims = image.asset?.metadata?.dimensions
-              const width = dims?.width || 1200
-              const height = dims?.height || 800
-              const imageUrl = getImageUrl(image, 900, 85)
-              if (!imageUrl) return null
-
-              return (
-                <figure
-                  key={image._key || index}
-                  className="reveal-up group mb-4 break-inside-avoid overflow-hidden rounded-[1.5rem] bg-white ring-1 ring-ink/5 transition-shadow duration-500 hover:shadow-[0_24px_50px_-30px_rgba(19,48,42,0.55)]"
-                >
-                  <div className="overflow-hidden">
-                    <Image
-                      src={imageUrl}
-                      alt={image.alt || image.caption || ''}
-                      width={width}
-                      height={height}
-                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                      className="h-auto w-full transition-transform duration-[1200ms] ease-out group-hover:scale-[1.04]"
-                    />
-                  </div>
-                  {image.caption && (
-                    <figcaption className="flex items-start gap-2 px-4 py-3 text-sm leading-snug text-ink/75">
-                      <span aria-hidden="true" className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
-                      {image.caption}
-                    </figcaption>
-                  )}
-                </figure>
-              )
-            })}
-          </div>
-        ) : (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {Array.from({ length: 6 }, (_, index) => (
-              <ImagePlaceholder key={index} locale={locale} className="aspect-[4/3] rounded-[1.5rem]" />
-            ))}
-          </div>
-        )}
-      </div>
-    </section>
+    <PuzzleGallery
+      locale={locale}
+      block={{
+        _type: 'puzzleGalleryBlock',
+        title: block.title,
+        titleFont: block.titleFont,
+        titleWeight: block.titleWeight,
+        titleColor: block.titleColor,
+        titleSize: block.titleSize,
+        settings: block.settings,
+        layout: 'manual',
+        items: images.map(({ _key, caption, asset, alt, presentation, crop, hotspot }, index) => ({
+          _key: _key || `photo-${index}`,
+          size: sizes[index],
+          caption,
+          // Seulement l'utile : le collage est rendu dans le navigateur, inutile d'y envoyer toutes les métadonnées
+          image: { asset: { _id: asset?._id, url: asset?.url }, alt, presentation, crop, hotspot },
+        })),
+      }}
+    />
   )
 }

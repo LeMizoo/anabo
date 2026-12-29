@@ -11,12 +11,5 @@ const GRID: Record<Columns, string> = {
   '3': 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3',
   '4': 'grid-cols-1 md:grid-cols-2 lg:grid-cols-4',
 }
-const MASONRY: Record<Columns, string> = {
-  '1': 'columns-1',
-  '2': 'columns-1 sm:columns-2',
-  '3': 'columns-1 sm:columns-2 lg:columns-3',
-  '4': 'columns-1 sm:columns-2 lg:columns-4',
-}
 
 export const gridColumns = (value: string | undefined, fallback: string) => (value && value in GRID ? GRID[value as Columns] : fallback)
-export const masonryColumns = (value: string | undefined, fallback: string) => (value && value in MASONRY ? MASONRY[value as Columns] : fallback)

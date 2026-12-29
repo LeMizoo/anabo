@@ -88,6 +88,7 @@ export function TripCard({
           placeholder
         )}
         <span aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0B1F1A]/90 via-[#0B1F1A]/15 to-transparent" />
+        {tagline && <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-2/5 bg-gradient-to-b from-[#0B1F1A]/75 via-[#0B1F1A]/35 to-transparent" />}
 
         {(shownBadges.length > 0 || tagline || promoBadge || highlightBadge || soonBadge) && (
           <div className="absolute inset-x-4 top-4 z-[2] flex flex-wrap items-start gap-2">
@@ -106,7 +107,8 @@ export function TripCard({
               </span>
             ))}
             {tagline && (
-              <span className="ml-auto max-w-[60%] rounded-full bg-accent px-3 py-1 text-right text-[0.7rem] font-semibold tracking-wide text-white">
+              // Petit titre du circuit : même serif italique que la fin des grands titres (« Beyond the classic »)
+              <span className="title-accent ml-auto max-w-[62%] text-balance text-right text-[1.45rem] leading-[1.1] !text-white [text-shadow:0_1px_10px_rgba(11,31,26,0.75)] sm:text-[1.6rem]">
                 {tagline}
               </span>
             )}

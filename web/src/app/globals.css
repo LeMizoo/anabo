@@ -871,3 +871,12 @@ html[data-offline] form :is(button[type='submit'], button:not([type]), input[typ
     animation: festive-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
   }
 }
+
+/* Carte « Salama » : Vonjy salue de la main, deux fois, à l’ouverture */
+@keyframes public-news-wave {
+  0%, 60%, 100% { transform: rotate(0); }
+  10%, 30% { transform: rotate(18deg); }
+  20%, 40% { transform: rotate(-10deg); }
+}
+.public-news-wave { display: inline-block; transform-origin: 70% 70%; animation: public-news-wave 1.6s ease-in-out 0.6s 2; }
+@media (prefers-reduced-motion: reduce) { .public-news-wave { animation: none; } }

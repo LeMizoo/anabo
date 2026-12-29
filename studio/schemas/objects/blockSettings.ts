@@ -60,7 +60,7 @@ export default {
       name: 'columns',
       type: 'string',
       title: 'Nombre de colonnes (blocs en grille)',
-      description: 'Points forts, engagements, cartes, galerie, avis en grille, offres. Sur téléphone : toujours une colonne. Vide = disposition d’origine.',
+      description: 'Points forts, engagements, cartes, avis en grille, offres. Sur téléphone : toujours une colonne. Vide = disposition d’origine.',
       options: {
         list: [
           { title: '1', value: '1' },
