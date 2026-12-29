@@ -614,6 +614,10 @@
     "tripDaysLabel": "Numero di giorni",
     "tripDaysHint": "calcolato non appena indicate entrambe le date",
     "section_amount": "Importo stimato",
+    "datesOpen": "Le mie date non sono ancora fissate",
+    "datesOpenHint": "Nessun problema: scrivimi il periodo nel messaggio e sceglieremo le date insieme.",
+    "countLess": "Uno in meno: {label}",
+    "countMore": "Uno in più: {label}",
     "endDateAuto": "Calcolata in base alla durata del circuito: puoi cambiarla."
   },
   "clientUpload": {

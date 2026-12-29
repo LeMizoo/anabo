@@ -26,6 +26,8 @@ import { BOOK_PATH } from '@/lib/book-label'
 import { OPEN_QUOTE_EVENT } from '@/components/ui/FromPrice'
 import { QuoteRow } from '@/components/ui/QuoteRow'
 import { useCopy } from '@/lib/use-copy'
+import { useToday } from '@/lib/use-today'
+import { CountInput } from '@/components/ui/CountInput'
 import { fill, type Copy } from '@/lib/copy'
 
 type Circuit = {
@@ -63,6 +65,8 @@ type Props = {
 
 const inputClass =
   'w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm text-gray-800 transition focus:border-[#13302A] focus:outline-none focus:ring-2 focus:ring-[#13302A]/15'
+
+const DRAFT_FIELDS = ['firstName', 'lastName', 'email', 'phone', 'country', 'message']
 
 const labelClass = 'mb-1.5 block text-sm font-medium text-[#13302A]'
 
@@ -186,6 +190,9 @@ export function ContactForm({
   const [serviceType, setServiceType] = useState<'CIRCUIT' | 'LOCATION_CHAUFFEUR' | 'TRANSFERT'>('CIRCUIT')
   const isCircuitService = serviceType === 'CIRCUIT'
   const [endDate, setEndDate] = useState('')
+  // « Mes dates ne sont pas encore fixées » : la demande part sans dates
+  const [datesOpen, setDatesOpen] = useState(false)
+  const today = useToday()
   const [vehicleCode, setVehicleCode] = useState('')
   // null tant que la liste des véhicules n'est pas chargée
   const [vehiclesAvailable, setVehiclesAvailable] = useState<number | null>(null)
@@ -199,6 +206,10 @@ export function ContactForm({
   const [estimate, setEstimate] = useState<QuoteEstimate | null>(null)
   const [reviewOpen, setReviewOpen] = useState(false)
   const pendingForm = useRef<HTMLFormElement | null>(null)
+  // Coordonnées et message gardés si la fenêtre est fermée par erreur (clic à côté, Échap), remis à la réouverture.
+  // Gardés seulement dans la page ouverte, rien n'est enregistré sur l'appareil.
+  const formRef = useRef<HTMLFormElement | null>(null)
+  const draft = useRef<Record<string, string>>({})
 
   // Nombre de jours inclus (du 1er au 5 = 5 jours), comme le calcul du serveur.
   const tripDays = (() => {
@@ -292,6 +303,14 @@ export function ContactForm({
       trigger?.focus()
     }
   }, [modalOpen])
+
+  useEffect(() => {
+    if (!modalOpen) return
+    for (const [name, value] of Object.entries(draft.current)) {
+      const field = formRef.current?.elements.namedItem(name)
+      if ((field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) && value) field.value = value
+    }
+  }, [modalOpen, activeForm])
 
   const openForm = (kind: 'contact' | 'quote', button: HTMLButtonElement) => {
     triggerRef.current = button
@@ -443,7 +462,7 @@ export function ContactForm({
         ...(isCircuitService && circuitOptions.length > 0 && !selectedCircuit ? [tx.missing_circuit] : []),
         ...(serviceType === 'TRANSFERT' && (!pickupPlace.trim() || !dropoffPlace.trim()) ? [tx.missing_transfer] : []),
         ...(serviceType !== 'TRANSFERT' && !vehicleCode && vehiclesAvailable !== 0 ? [tx.missing_vehicle] : []),
-        ...(!startDate ? [tx.missing_startDate] : []),
+        ...(!startDate && !datesOpen ? [tx.missing_startDate] : []),
       ]
   const bookingReady = missingSteps.length === 0
 
@@ -491,10 +510,12 @@ export function ContactForm({
       email: String(form.get('email') || '').trim(),
       phone: String(form.get('phone') || '').trim(),
       country: String(form.get('country') || '').trim(),
+      ...(isQuote && datesOpen ? { datesOpen: true } : {}),
       startDate: String(form.get('startDate') || ''),
       endDate: String(form.get('endDate') || ''),
-      adults: Number(form.get('adults') || 2),
-      children: Number(form.get('children') || 0),
+      // Valeurs retenues par le formulaire (un champ peut être vide pendant la saisie)
+      adults,
+      children: childrenCount,
       message: String(form.get('message') || '').trim(),
       ...(isQuote && serviceType !== 'TRANSFERT' ? { interests: form.getAll('interests').map(String), budget: String(form.get('budget') || '') || undefined } : {}),
       website: String(form.get('website') || ''),
@@ -511,14 +532,13 @@ export function ContactForm({
         body: JSON.stringify(payload),
       })
 
-      const result = await response.json()
+      // Réponse illisible (serveur en redémarrage) : message clair dans la langue du voyageur
+      const result = await response.json().catch(() => ({}))
 
       if (!response.ok) {
-        const fieldErrors = result.fields
-          ? Object.values(result.fields).flat().filter(Boolean).join(' ')
-          : ''
-
-        throw new Error(fieldErrors || result.error || t('error'))
+        setError(result.error || t('error'))
+        setReviewOpen(false)
+        return
       }
 
       setReference(result.reference || '')
@@ -527,6 +547,7 @@ export function ContactForm({
       setExtraCircuits([])
       setStartDate('')
       setEndDate('')
+      setDatesOpen(false)
       endDateAuto.current = false
       setEndDateIsAuto(false)
       setVehicleCode('')
@@ -537,9 +558,11 @@ export function ContactForm({
       setEstimate(null)
       setReviewOpen(false)
       pendingForm.current = null
+      draft.current = {}
       formElement.reset()
-    } catch (err) {
-      setError(err instanceof Error ? err.message : t('error'))
+    } catch {
+      // Connexion coupée : la saisie reste en place, le voyageur peut renvoyer
+      setError(t('error'))
       setReviewOpen(false)
     } finally {
       setSending(false)
@@ -584,7 +607,15 @@ export function ContactForm({
           </Link>
         </div>
       ) : (
-        <form onSubmit={handleSubmit} className="space-y-5">
+        <form
+          ref={formRef}
+          onSubmit={handleSubmit}
+          onChange={(e) => {
+            const field = e.target as unknown as HTMLInputElement
+            if (DRAFT_FIELDS.includes(field.name)) draft.current[field.name] = field.value
+          }}
+          className="space-y-5"
+        >
           {/* Champ anti-spam invisible pour les humains */}
           <div className="hidden" aria-hidden="true">
             <label htmlFor="website">Website</label>
@@ -736,6 +767,26 @@ export function ContactForm({
               <FormStep n={++step} title={tx.section_dates}>
               {/* Dates : uniquement pour une demande de devis. */}
               {isQuote && (
+                <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-[#13302A]/10 bg-white px-4 py-3 text-sm">
+                  <input
+                    type="checkbox"
+                    checked={datesOpen}
+                    onChange={(e) => {
+                      setDatesOpen(e.target.checked)
+                      if (e.target.checked) {
+                        setStartDate('')
+                        setEndDateByClient('')
+                      }
+                    }}
+                    className="mt-0.5 h-5 w-5 shrink-0 accent-[#13302A]"
+                  />
+                  <span>
+                    <span className="font-medium text-[#13302A]">{tx.datesOpen}</span>
+                    {datesOpen && <span className="mt-0.5 block text-gray-600">{tx.datesOpenHint}</span>}
+                  </span>
+                </label>
+              )}
+              {isQuote && !datesOpen && (
               <div className="grid gap-5 sm:grid-cols-2">
                 <div>
                   <label htmlFor="startDate" className={labelClass}>
@@ -745,6 +796,7 @@ export function ContactForm({
                     id="startDate"
                     name="startDate"
                     type="date"
+                    min={today || undefined}
                     value={startDate}
                     onChange={(e) => setStartDate(e.target.value)}
                     className={inputClass}
@@ -759,6 +811,7 @@ export function ContactForm({
                     id="endDate"
                     name="endDate"
                     type="date"
+                    min={startDate || today || undefined}
                     value={endDate}
                     onChange={(e) => setEndDateByClient(e.target.value)}
                     className={inputClass}
@@ -768,7 +821,7 @@ export function ContactForm({
               </div>
               )}
 
-              {isQuote && (
+              {isQuote && !datesOpen && (
                 <p className="flex items-center justify-between gap-3 rounded-xl border border-[#13302A]/10 bg-white px-4 py-3 text-sm">
                   <span className="font-medium text-[#13302A]">{tx.tripDaysLabel}</span>
                   {tripDays ? (
@@ -782,7 +835,7 @@ export function ContactForm({
               {isQuote && isCircuitService && selectedCircuitSlugs.length > 0 && (
                 <div className="rounded-2xl border border-[#13302A]/15 bg-white/80 p-4 text-sm text-gray-700">
                   <p className="font-semibold text-[#13302A]">{durationEstimateTitle}</p>
-                  {!startDate ? (
+                  {!startDate && !datesOpen ? (
                     <p className="mt-1 text-xs text-gray-500">
                       {tx.selectADepartureDate}
                     </p>
@@ -860,32 +913,14 @@ export function ContactForm({
                     <label htmlFor="adults" className={labelClass}>
                       {t('adults')}
                     </label>
-                    <input
-                      id="adults"
-                      name="adults"
-                      type="number"
-                      min={1}
-                      max={99}
-                      value={adults}
-                      onChange={(e) => setAdults(Math.max(1, Math.min(99, parseInt(e.target.value, 10) || 1)))}
-                      className={inputClass}
-                    />
+                    <CountInput id="adults" name="adults" label={t('adults')} min={1} value={adults} onChangeAction={setAdults} />
                   </div>
 
                   <div>
                     <label htmlFor="children" className={labelClass}>
                       {t('children')}
                     </label>
-                    <input
-                      id="children"
-                      name="children"
-                      type="number"
-                      min={0}
-                      max={99}
-                      value={childrenCount}
-                      onChange={(e) => setChildrenCount(Math.max(0, Math.min(99, parseInt(e.target.value, 10) || 0)))}
-                      className={inputClass}
-                    />
+                    <CountInput id="children" name="children" label={t('children')} min={0} value={childrenCount} onChangeAction={setChildrenCount} />
                   </div>
                 </div>
               )}
@@ -999,6 +1034,7 @@ export function ContactForm({
                         onClick={() => {
                           const input = document.getElementById('email') as HTMLInputElement | null
                           if (input) input.value = emailSuggestion
+                          draft.current.email = emailSuggestion
                           setEmailSuggestion(null)
                         }}
                         className="mt-1.5 text-left text-sm text-[#B4541E] underline underline-offset-2"
@@ -1111,6 +1147,7 @@ export function ContactForm({
                     onClick={() => {
                       const input = document.getElementById('email') as HTMLInputElement | null
                       if (input) input.value = emailSuggestion
+                      draft.current.email = emailSuggestion
                       setEmailSuggestion(null)
                     }}
                     className="mt-1.5 text-left text-sm text-[#B4541E] underline underline-offset-2"

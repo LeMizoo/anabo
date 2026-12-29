@@ -5,6 +5,7 @@ import { prisma } from '@/lib/prisma'
 import { sendQuoteEmails } from '@/lib/email'
 import { emailDomainAccepts } from '@/lib/email-check'
 import { suggestEmail } from '@/lib/email-suggest'
+import { madagascarToday } from '@/lib/quote-expiry'
 import { sendPushToAdmins } from '@/lib/push'
 import { rateLimitHit, trustedClientIp } from '@/lib/rate-limit'
 import {
@@ -25,6 +26,51 @@ const TOO_MANY = {
   en: 'Too many requests in a short time. Please try again in an hour or message us on WhatsApp.',
   it: 'Troppe richieste in poco tempo. Riprovate tra un’ora o scriveteci su WhatsApp.',
 }
+
+type Lang = 'fr' | 'en' | 'it'
+// Messages montrés au voyageur, dans sa langue
+const ERRORS = {
+  content: {
+    fr: 'Le contenu envoyé est invalide.',
+    en: 'The information sent is not valid.',
+    it: 'I dati inviati non sono validi.',
+  },
+  fields: {
+    fr: 'Veuillez vérifier les champs du formulaire.',
+    en: 'Please check the fields in the form.',
+    it: 'Controlla i campi del modulo.',
+  },
+  email: {
+    fr: 'Ton adresse e-mail semble incomplète : vérifie-la, c’est là que je t’envoie ton devis.',
+    en: 'Your email address looks incomplete: please check it, that is where I send your quote.',
+    it: 'Il tuo indirizzo e-mail sembra incompleto: controllalo, è lì che ti invio il preventivo.',
+  },
+  phone: {
+    fr: 'Ton numéro de téléphone semble incomplet : vérifie-le.',
+    en: 'Your phone number looks incomplete: please check it.',
+    it: 'Il tuo numero di telefono sembra incompleto: controllalo.',
+  },
+  date: {
+    fr: 'Une date du voyage est invalide.',
+    en: 'One of the travel dates is not valid.',
+    it: 'Una data del viaggio non è valida.',
+  },
+  pastDate: {
+    fr: 'Ta date de départ est déjà passée : choisis une date à venir.',
+    en: 'Your departure date has already passed: please choose a later date.',
+    it: 'La tua data di partenza è già passata: scegli una data futura.',
+  },
+  dateOrder: {
+    fr: 'La date de retour doit être postérieure ou égale à la date de départ.',
+    en: 'The return date must be on or after the departure date.',
+    it: 'La data di ritorno deve essere uguale o successiva alla data di partenza.',
+  },
+  save: {
+    fr: 'Impossible d’enregistrer la demande pour le moment.',
+    en: 'Your request could not be saved right now. Please try again in a moment.',
+    it: 'Al momento non è possibile registrare la richiesta. Riprova tra poco.',
+  },
+} satisfies Record<string, Record<Lang, string>>
 
 const optionalDate = z
   .string()
@@ -47,6 +93,8 @@ const quoteSchema = z.object({
   circuitSlugs: z.array(z.string().trim().min(1).max(191)).max(20).optional(),
   startDate: optionalDate,
   endDate: optionalDate,
+  // « Mes dates ne sont pas encore fixées »
+  datesOpen: z.boolean().optional(),
   adults: z.coerce.number().int().min(1).max(99).default(2),
   children: z.coerce.number().int().min(0).max(99).default(0),
   vehicleCode: z.string().trim().max(120).optional().or(z.literal('')),
@@ -91,18 +139,22 @@ export async function POST(request: Request) {
     body = await request.json()
   } catch {
     return NextResponse.json(
-      { error: 'Le contenu envoyé est invalide.' },
+      { error: ERRORS.content.fr },
       { status: 400 }
     )
   }
 
+  const asked = (body as { locale?: unknown } | null)?.locale
+  const lang: Lang = asked === 'en' || asked === 'it' ? asked : 'fr'
   const result = quoteSchema.safeParse(body)
 
   if (!result.success) {
+    const fields = result.error.flatten().fieldErrors
+    const kind = fields.email ? 'email' : fields.phone ? 'phone' : fields.startDate || fields.endDate ? 'date' : 'fields'
     return NextResponse.json(
       {
-        error: 'Veuillez vérifier les champs du formulaire.',
-        fields: result.error.flatten().fieldErrors,
+        error: ERRORS[kind][lang],
+        fields,
       },
       { status: 400 }
     )
@@ -146,16 +198,20 @@ export async function POST(request: Request) {
     endDate = parseDate(data.endDate)
   } catch {
     return NextResponse.json(
-      { error: 'Une date du voyage est invalide.' },
+      { error: ERRORS.date[lang] },
       { status: 400 }
     )
+  }
+
+  // Départ déjà passé : la demande serait classée « Perdu » dès le lendemain. Un jour de marge pour les fuseaux horaires.
+  if (startDate && startDate.getTime() < madagascarToday().getTime() - 86_400_000) {
+    return NextResponse.json({ error: ERRORS.pastDate[lang] }, { status: 400 })
   }
 
   if (startDate && endDate && endDate < startDate) {
     return NextResponse.json(
       {
-        error:
-          'La date de retour doit être postérieure ou égale à la date de départ.',
+        error: ERRORS.dateOrder[lang],
       },
       { status: 400 }
     )
@@ -223,6 +279,7 @@ export async function POST(request: Request) {
           ...estimate,
           ...(promotion ? { promotion } : {}),
           durationBasis: rentalDays > 0 ? 'dates' : 'programme',
+          ...(circuitSlugs.length ? { circuitSlugs } : {}),
           ...(rentalDays === 0 && programmeRange ? { durationRange: programmeRange, totalMax: totalMax ?? estimate.total } : {}),
         }
       }
@@ -265,7 +322,8 @@ export async function POST(request: Request) {
     ? `Transfert : ${data.pickupPlace || '?'} → ${data.dropoffPlace || '?'}`
     : ''
   const preferencesNote = tripPreferencesNote(data.interests, data.budget)
-  const fullMessage = [transferNote, preferencesNote, data.message || '', nosyBeNote].filter(Boolean).join('\n\n') || null
+  const datesNote = data.datesOpen && !startDate ? 'Dates : pas encore fixées, à choisir avec le client.' : ''
+  const fullMessage = [transferNote, datesNote, preferencesNote, data.message || '', nosyBeNote].filter(Boolean).join('\n\n') || null
   // Type de prestation : choix du formulaire, sinon déduit (circuit, sur mesure, location, autre)
   const serviceType = data.serviceType
     ?? (data.circuitSlug === 'sur-mesure' ? 'SUR_MESURE' : data.circuitSlug ? 'CIRCUIT' : data.vehicleCode ? 'LOCATION_CHAUFFEUR' : 'AUTRE')
@@ -364,8 +422,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json(
       {
-        error:
-          'Impossible d’enregistrer la demande pour le moment.',
+        error: ERRORS.save[lang],
       },
       { status: 500 }
     )

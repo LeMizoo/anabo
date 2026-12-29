@@ -16,6 +16,7 @@ import type { PublicPriceBreakdown } from '@/lib/price-breakdown'
 import { PriceBreakdown } from '@/components/pages/PriceBreakdown'
 import { involvesNorth, NOSY_BE_DEFAULT_OPTION, type NosyBeOption, type VehicleShippingContext } from '@/lib/nosy-be-option'
 import { useCopy } from '@/lib/use-copy'
+import { CountInput } from '@/components/ui/CountInput'
 import { fill } from '@/lib/copy'
 
 export type QuoteEstimate = {
@@ -255,8 +256,8 @@ export function QuoteEstimatePanel({
           publish({
             totalMin: res.total,
             totalMax: res.total,
-            depositMin: Math.round((res.total * pct) / 100),
-            depositMax: Math.round((res.total * pct) / 100),
+            depositMin: Math.ceil((res.total * pct) / 100),
+            depositMax: Math.ceil((res.total * pct) / 100),
             depositPercent: pct,
             paymentMethod: depositInfo.method,
             currency: res.currency,
@@ -293,7 +294,7 @@ export function QuoteEstimatePanel({
         const minTotal = Math.min(low.total, high.total)
         const maxTotal = Math.max(low.total, high.total)
         // Montant exact affiché = durée du programme (durée minimale) ; fourchette en complément.
-        const refDeposit = Math.round((low.total * pct) / 100)
+        const refDeposit = Math.ceil((low.total * pct) / 100)
         setStatus('ready')
         publish({
           totalMin: minTotal,
@@ -383,7 +384,7 @@ export function QuoteEstimatePanel({
 
   useEffect(() => {
     // Nouveau véhicule choisi : juste le nombre nécessaire pour tous les voyageurs
-    // (seulement quand le nombre de voyageurs est connu : la page Sur mesure garde le nombre saisi)
+    // (seulement quand le nombre de voyageurs est connu)
     if (travellerCount && selectedVehicle && onVehicleCountChangeAction) onVehicleCountChangeAction(neededVehicles)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedVehicle?.code])
@@ -469,17 +470,12 @@ export function QuoteEstimatePanel({
             <label htmlFor="quote-vehicle-count" className="mb-1.5 block text-sm font-medium text-[#13302A]">
               {t('vehicleCount')}
             </label>
-            <input
+            <CountInput
               id="quote-vehicle-count"
-              type="number"
+              label={t('vehicleCount')}
               min={neededVehicles}
-              max={99}
               value={vehicleCount}
-              onChange={(e) => {
-                const n = parseInt(e.target.value, 10)
-                onVehicleCountChangeAction(Number.isFinite(n) && n >= neededVehicles ? Math.min(99, n) : neededVehicles)
-              }}
-              className="w-full rounded-xl border border-gray-200 bg-white px-3.5 py-2.5 text-sm text-gray-800 focus:border-[#13302A] focus:outline-none"
+              onChangeAction={onVehicleCountChangeAction}
             />
           </div>
         )}

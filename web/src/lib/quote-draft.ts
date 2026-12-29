@@ -78,8 +78,8 @@ export function buildQuoteDraft(q: DraftQuote, amount: DraftAmount | null, setti
   const t = T[lang]
   const intl = lang === 'en' ? 'en-GB' : lang === 'it' ? 'it-IT' : 'fr-FR'
   const money = (n: number) => formatAmount(n, amount?.currency || 'EUR', intl).replace(/[  ]/g, ' ')
-  const start = q.acceptedStartDate || q.startDate
-  const end = q.acceptedEndDate || q.endDate
+  const start = q.startDate || q.acceptedStartDate
+  const end = q.endDate || q.acceptedEndDate
   const days = q.selectedDurationDays || (start && end && end >= start ? Math.round((end.getTime() - start.getTime()) / 86_400_000) + 1 : null) || programme?.days || null
 
   const lines = [

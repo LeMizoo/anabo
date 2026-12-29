@@ -20,7 +20,7 @@ import { calculateQuoteAmount } from '@/lib/quote-amount'
 import { comingSoonCircuitsWithoutEmptyReturn } from '@/lib/trip-pricing'
 import { validateCalculatedAmountAction } from '@/lib/quote-amount-actions'
 import { quoteDraftFor } from '@/lib/quote-prep'
-import { restoreAutoTextAction, sendQuoteAction } from '@/lib/quote-prep-actions'
+import { restoreAutoTextAction, resendQuoteAction, sendQuoteAction } from '@/lib/quote-prep-actions'
 import { signQuoteToken } from '@/lib/quote-token'
 import { SITE_URL } from '@/lib/site'
 import { CopyButton } from '@/components/admin/CopyButton'
@@ -288,7 +288,7 @@ export default async function AdminDemandeDetailPage({ params, searchParams }: P
       : sanityClient.fetch<{ slug: string; title: string }[]>(circuitsQuery, { locale: 'fr' }).then((rows) => rows.filter((row) => row.slug && row.title)).catch(() => []),
   ])
   const programmeLang = quote.locale === 'en' || quote.locale === 'it' ? quote.locale : 'fr'
-  const requestedDays = requestedDuration({ startDate: quote.acceptedStartDate || quote.startDate, endDate: quote.acceptedEndDate || quote.endDate, message: quote.message, saved: programme?.requestedDays ?? null })
+  const requestedDays = requestedDuration({ startDate: quote.startDate || quote.acceptedStartDate, endDate: quote.endDate || quote.acceptedEndDate, message: quote.message, saved: programme?.requestedDays ?? null })
   const kindLabel: Record<string, string> = { AVANT_ACCEPTATION: 'Avant acceptation', FORCE_MAJEURE: 'Force majeure', PENDANT_SEJOUR: 'Pendant le séjour (accord commun)' }
   // Horodatages : heure de Madagascar (GMT+3) + équivalent GMT. Dates de voyage : UTC.
   const mgDateTime = (d: Date) => formatTimestamp(d, 'fr')
@@ -352,8 +352,8 @@ export default async function AdminDemandeDetailPage({ params, searchParams }: P
 
   // ---- Résumé du voyage (bandeau en tête de fiche) ----
   const DAY_MS = 86_400_000
-  const tripStart = quote.acceptedStartDate || quote.startDate
-  const tripEndDate = quote.acceptedEndDate || quote.endDate
+  const tripStart = quote.startDate || quote.acceptedStartDate
+  const tripEndDate = quote.endDate || quote.acceptedEndDate
   const datesDays = tripStart && tripEndDate && tripEndDate >= tripStart
     ? Math.round((tripEndDate.getTime() - tripStart.getTime()) / DAY_MS) + 1
     : null
@@ -396,8 +396,8 @@ export default async function AdminDemandeDetailPage({ params, searchParams }: P
     children: quote.children,
     vehicleLabel: quote.vehicleLabel,
     vehicleCount: quote.vehicleCount,
-    startDate: quote.acceptedStartDate || quote.startDate,
-    endDate: quote.acceptedEndDate || quote.endDate,
+    startDate: quote.startDate || quote.acceptedStartDate,
+    endDate: quote.endDate || quote.acceptedEndDate,
     requestedDays: requestedDays?.days ?? null,
     programmeDays: programme?.days.length ?? 0,
     selectedDurationDays: quote.selectedDurationDays,
@@ -1177,7 +1177,7 @@ export default async function AdminDemandeDetailPage({ params, searchParams }: P
                         lang={programmeLang}
                         circuits={programmeCircuits}
                         defaultCircuit={quote.circuitSlug}
-                        startDate={isoDay(quote.acceptedStartDate || quote.startDate) || null}
+                        startDate={isoDay(quote.startDate || quote.acceptedStartDate) || null}
                         initial={programme}
                         requested={requestedDays}
                       />
@@ -1512,6 +1512,17 @@ export default async function AdminDemandeDetailPage({ params, searchParams }: P
                     <input type="hidden" name="returnTo" value={`/admin/demandes/${quote.id}`} />
                     <FormSubmitButton label="Valider et envoyer le devis au client" pendingLabel="Envoi…" className="rounded-lg bg-green-700 px-4 py-2 text-sm font-semibold text-white hover:bg-green-800 disabled:opacity-60" />
                     <span className="text-xs text-green-900">Texte et montant prêts{customText ? '' : ' : le texte automatique ci-dessus est enregistré tel quel à l’envoi'}. Le client reçoit son lien et le devis PDF{quote.email ? ' par e-mail' : ' (sans e-mail : partagez le lien client par WhatsApp)'}.</span>
+                  </form>
+                )}
+                {quote.status === 'DEVIS_ENVOYE' && (
+                  <form action={resendQuoteAction} className="mt-3 flex flex-wrap items-center gap-3 rounded-lg border border-blue-200 bg-blue-50 p-3 print:hidden">
+                    <input type="hidden" name="quoteId" value={quote.id} />
+                    <input type="hidden" name="returnTo" value={`/admin/demandes/${quote.id}#devis`} />
+                    <FormSubmitButton label="Renvoyer le devis au client" pendingLabel="Envoi…" className="rounded-lg bg-ink px-4 py-2 text-sm font-semibold text-white hover:bg-ink-soft disabled:opacity-60" />
+                    <span className="flex-1 text-xs text-blue-950">
+                      Après une correction (montant, dates, texte ou adresse e-mail) : le client reçoit le même lien et le devis PDF à jour.
+                      {autoTextChanged && <strong className="mt-1 block text-amber-900">Le texte ci-dessus ne correspond plus à la fiche : mettez-le à jour avant de renvoyer.</strong>}
+                    </span>
                   </form>
                 )}
                 <EditDisclosure label={customText || draft ? 'Modifier le texte du devis' : 'Rédiger le devis'} open={!customText && !draft && quote.status !== 'PERDU'}>

@@ -104,6 +104,8 @@ export type VehicleEstimateSnapshot = TripVehiclePriceSnapshot & {
   calculatedAt: string
   /** « dates » : durée = dates du client ; « programme » : durée de référence des circuits choisis (sans dates). */
   durationBasis?: 'dates' | 'programme'
+  /** Circuits du voyage au moment de la demande (principal et extensions, ou circuits combinés), depuis le 29/12/2026. */
+  circuitSlugs?: string[]
   /** Fourchette de durée des circuits choisis (saison et état des routes) et montant pour la durée maximale. */
   durationRange?: { min: number; max: number }
   totalMax?: number

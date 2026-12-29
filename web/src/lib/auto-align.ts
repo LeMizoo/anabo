@@ -1,5 +1,4 @@
 import { randomUUID } from 'node:crypto'
-import { sanityConfig } from '@/lib/sanity'
 import { historyDocumentAt, referenceIdOf, sanityTranslationClient, studioEditUrl } from '@/lib/translation-status'
 
 /**

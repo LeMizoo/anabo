@@ -16,6 +16,7 @@ import { auth } from '@/lib/auth'
 import { requireStaff, requireSuperAdmin as requireSuperAdminAccess } from '@/lib/admin-access'
 import { sendQuoteStatusEmail, sendNewUserEmail, sendDepositReceivedEmail } from '@/lib/email'
 import { signQuoteToken } from '@/lib/quote-token'
+import { quoteDraftFor } from '@/lib/quote-prep'
 import { notifyIfShortage } from '@/lib/capacity-alerts'
 import { getPaymentSettings } from '@/lib/payment-settings'
 import { parseVehicleEstimateSnapshot, type FuelEstimateSnapshot } from '@/lib/trip-pricing'
@@ -36,6 +37,97 @@ async function requireSession() {
 
 async function requireSuperAdmin() {
   return { user: await requireSuperAdminAccess() }
+}
+
+type QuoteRow = NonNullable<Awaited<ReturnType<typeof prisma.quoteRequest.findUnique>>>
+
+/**
+ * E-mail « devis prêt » (devis PDF et programme partagé joints) ou « voyage confirmé ».
+ * Lève une erreur si l'e-mail ne part pas ; un PDF en échec n'empêche pas l'envoi.
+ */
+async function mailQuoteStatus(quote: QuoteRow, status: 'DEVIS_ENVOYE' | 'CONFIRME') {
+  // Montant validé mais aucun texte rédigé : le texte automatique est enregistré, sinon le client ouvrirait un devis vide
+  if (status === 'DEVIS_ENVOYE' && !quote.quoteDetails?.trim() && quote.quoteTotalAmount !== null) {
+    quote = await prisma.quoteRequest.update({ where: { id: quote.id }, data: { quoteDetails: await quoteDraftFor(quote) } })
+  }
+  const token =
+    status === 'DEVIS_ENVOYE'
+      ? signQuoteToken(quote.id)
+      : undefined
+  let fuelEstimate: FuelEstimateSnapshot | null = null
+  if (typeof quote.estimateDetails === 'string') {
+    try {
+      fuelEstimate = parseVehicleEstimateSnapshot(
+        JSON.parse(quote.estimateDetails),
+      )?.fuelEstimate ?? null
+    } catch (error) {
+      console.error('[admin] Impossible de lire l’estimation carburant du devis :', error)
+    }
+  }
+
+  // Devis envoyé : le devis PDF est joint à l'e-mail, avec le programme personnalisé s'il est partagé
+  // (l'e-mail part même si un PDF échoue)
+  let attachments: { filename: string; content: Buffer }[] | undefined
+  if (status === 'DEVIS_ENVOYE') {
+    try {
+      const { buildQuotePdf, loadQuoteDocumentContext, pdfFileName } = await import('@/lib/pdf/quote-documents')
+      const ctx = await loadQuoteDocumentContext(quote.id)
+      if (ctx) {
+        attachments = [{ filename: pdfFileName('devis', ctx), content: await buildQuotePdf(ctx) }]
+        try {
+          const { loadQuoteProgramme } = await import('@/lib/quote-programme')
+          const { programme } = await loadQuoteProgramme(quote.id)
+          if (programme?.sharedWithClient && programme.days.length) {
+            const { buildProgrammePdf, programmeFileName } = await import('@/lib/pdf/programme-sheet')
+            attachments.push({ filename: programmeFileName(ctx), content: await buildProgrammePdf(ctx, programme) })
+          }
+        } catch (error) {
+          console.error('[admin] Programme PDF impossible :', error)
+        }
+      }
+    } catch (error) {
+      console.error('[admin] Devis PDF impossible :', error)
+    }
+  }
+
+  await sendQuoteStatusEmail(
+    quote.email,
+    quote.firstName,
+    status,
+    quote.reference,
+    token,
+    quote.locale,
+    {
+      settings: await getPaymentSettings(),
+      total: quote.quoteTotalAmount,
+      currency: quote.quoteCurrency,
+      fuelEstimate,
+    },
+    attachments,
+  )
+}
+
+/**
+ * Renvoie au client son devis à jour (montant, dates, texte et PDF du moment), sans changer le statut.
+ * La date d'envoi repart d'aujourd'hui : « à relancer » se compte depuis ce dernier envoi.
+ */
+export async function resendQuoteEmail(quoteId: string): Promise<{ sent: boolean; error: string | null }> {
+  await requireSession()
+  const quote = await prisma.quoteRequest.findUnique({ where: { id: quoteId } })
+  if (!quote) return { sent: false, error: 'Demande introuvable.' }
+  if (quote.status !== 'DEVIS_ENVOYE') return { sent: false, error: 'Devis non renvoyé : le statut de la demande a déjà changé.' }
+  if (!quote.email) return { sent: false, error: 'Ce client n’a pas d’e-mail : partagez-lui son lien de devis par WhatsApp.' }
+  try {
+    await mailQuoteStatus(quote, 'DEVIS_ENVOYE')
+  } catch (error) {
+    console.error('[admin] Renvoi du devis impossible :', error)
+    return { sent: false, error: 'L’e-mail n’a pas pu partir : réessayez ou partagez le lien par WhatsApp.' }
+  }
+  await prisma.quoteRequest.updateMany({ where: { id: quoteId, status: 'DEVIS_ENVOYE' }, data: { quoteSentAt: new Date() } })
+  revalidatePath('/admin/demandes')
+  revalidatePath(`/admin/demandes/${quoteId}`)
+  revalidatePath('/admin/dashboard')
+  return { sent: true, error: null }
 }
 
 export async function updateQuoteStatus(
@@ -114,61 +206,7 @@ export async function updateQuoteStatus(
     (newStatus === 'DEVIS_ENVOYE' || newStatus === 'CONFIRME')
   ) {
     try {
-      const token =
-        newStatus === 'DEVIS_ENVOYE'
-          ? signQuoteToken(updatedQuote.id)
-          : undefined
-      let fuelEstimate: FuelEstimateSnapshot | null = null
-      if (typeof updatedQuote.estimateDetails === 'string') {
-        try {
-          fuelEstimate = parseVehicleEstimateSnapshot(
-            JSON.parse(updatedQuote.estimateDetails),
-          )?.fuelEstimate ?? null
-        } catch (error) {
-          console.error('[admin] Impossible de lire l’estimation carburant du devis :', error)
-        }
-      }
-
-      // Devis envoyé : le devis PDF est joint à l'e-mail, avec le programme personnalisé s'il est partagé
-      // (l'e-mail part même si un PDF échoue)
-      let attachments: { filename: string; content: Buffer }[] | undefined
-      if (newStatus === 'DEVIS_ENVOYE') {
-        try {
-          const { buildQuotePdf, loadQuoteDocumentContext, pdfFileName } = await import('@/lib/pdf/quote-documents')
-          const ctx = await loadQuoteDocumentContext(updatedQuote.id)
-          if (ctx) {
-            attachments = [{ filename: pdfFileName('devis', ctx), content: await buildQuotePdf(ctx) }]
-            try {
-              const { loadQuoteProgramme } = await import('@/lib/quote-programme')
-              const { programme } = await loadQuoteProgramme(updatedQuote.id)
-              if (programme?.sharedWithClient && programme.days.length) {
-                const { buildProgrammePdf, programmeFileName } = await import('@/lib/pdf/programme-sheet')
-                attachments.push({ filename: programmeFileName(ctx), content: await buildProgrammePdf(ctx, programme) })
-              }
-            } catch (error) {
-              console.error('[admin] Programme PDF impossible :', error)
-            }
-          }
-        } catch (error) {
-          console.error('[admin] Devis PDF impossible :', error)
-        }
-      }
-
-      await sendQuoteStatusEmail(
-        updatedQuote.email,
-        updatedQuote.firstName,
-        newStatus,
-        updatedQuote.reference,
-        token,
-        updatedQuote.locale,
-        {
-          settings: await getPaymentSettings(),
-          total: updatedQuote.quoteTotalAmount,
-          currency: updatedQuote.quoteCurrency,
-          fuelEstimate,
-        },
-        attachments,
-      )
+      await mailQuoteStatus(updatedQuote, newStatus)
 
       emailSent = true
     } catch (error) {

@@ -77,6 +77,10 @@ export async function modifyTripAction(_prev: TripModificationState, formData: F
   const unchanged = newCircuitSlug === quote.circuitSlug && sameDay(newStartDate, quote.startDate) && sameDay(newEndDate, quote.endDate) && newTotalAmount === quote.quoteTotalAmount
   if (unchanged) return { error: 'Aucun changement : modifiez le circuit, les dates ou le montant.' }
 
+  // La durée retenue sert au montant calculé : elle suit les nouvelles dates, sinon le prix resterait celui de l'ancien séjour
+  const datesChanged = !sameDay(newStartDate, quote.startDate) || !sameDay(newEndDate, quote.endDate)
+  const newDuration = datesChanged && quote.selectedDurationDays && newStartDate && newEndDate ? calendarDaysBetween(newStartDate, newEndDate) + 1 : null
+
   const modification = await prisma.quoteModification.create({
     data: {
       quoteId: quote.id,
@@ -107,6 +111,7 @@ export async function modifyTripAction(_prev: TripModificationState, formData: F
       startDate: newStartDate,
       endDate: newEndDate,
       quoteTotalAmount: newTotalAmount,
+      ...(newDuration ? { selectedDurationDays: newDuration } : {}),
       // clientAcceptedAt, acceptedStartDate et acceptedEndDate ne sont jamais modifiés ici.
     },
   })

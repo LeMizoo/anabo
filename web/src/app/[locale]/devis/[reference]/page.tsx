@@ -64,9 +64,10 @@ async function confirm(formData: FormData) {
   const result = await confirmQuoteByClient(quoteId, token)
 
   if (!result.success) {
-    redirect(`/${locale}/devis/${reference}?error=${encodeURIComponent(result.error || 'unknown')}`)
+    redirect(`/${locale}/devis/${reference}?token=${encodeURIComponent(token)}&error=${encodeURIComponent(result.error || 'unknown')}`)
   }
-  redirect(`/${locale}/devis/${reference}?confirmed=1`)
+  // Lien signé gardé : le client voit tout de suite l'acompte à régler et ses documents
+  redirect(`/${locale}/devis/${reference}?token=${encodeURIComponent(token)}&confirmed=1`)
 }
 
 /** Le client accepte une modification de son voyage (force majeure ou accord commun pendant le séjour). */
@@ -83,7 +84,7 @@ async function acceptModification(formData: FormData) {
   if (formData.get('acceptModification') !== 'on') redirect(`/${locale}/devis/${reference}?token=${encodeURIComponent(token)}`)
   const { acceptTripModificationByClient } = await import('@/lib/trip-modification')
   const result = await acceptTripModificationByClient(quoteId, token, modificationId)
-  if (!result.success) redirect(`/${locale}/devis/${reference}?error=${encodeURIComponent(result.error)}`)
+  if (!result.success) redirect(`/${locale}/devis/${reference}?token=${encodeURIComponent(token)}&error=${encodeURIComponent(result.error)}`)
   redirect(`/${locale}/devis/${reference}?token=${encodeURIComponent(token)}`)
 }
 
@@ -94,14 +95,14 @@ export default async function DevisPage({ params, searchParams }: Props) {
   const { token, error } = await searchParams
   const t = await getTranslations({ locale, namespace: 'quotePage' })
   const tq = await getTranslations({ locale, namespace: 'quoteEstimate' })
-  const errorMessage = error ? decodeURIComponent(error) : ''
+  const errorMessage = typeof error === 'string' ? error : ''
   const errorTranslations: Record<string, string> = {
     'Lien invalide.': t('invalidLink'),
     'Demande introuvable.': t('requestNotFound'),
     "Ce devis n'est pas disponible à la confirmation.": t('notReady'),
     'Une erreur est survenue lors de la confirmation.': t('confirmationError'),
   }
-  const localizedError = errorTranslations[errorMessage] || errorMessage
+  const localizedError = errorTranslations[errorMessage] || t('confirmationError')
 
   const { prisma } = await import('@/lib/prisma')
   if (!REFERENCE_PATTERN.test(reference)) notFound()

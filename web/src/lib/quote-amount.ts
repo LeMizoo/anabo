@@ -29,6 +29,8 @@ export type CalculatedAmount = {
 }
 
 type QuoteForAmount = {
+  /** Sert à savoir si le circuit a été changé depuis la demande */
+  id?: string
   estimateDetails: string | null
   vehicleCode: string | null
   vehicleCount: number
@@ -55,8 +57,8 @@ function parseSnapshot(raw: string | null): VehicleEstimateSnapshot | null {
 /** Durée actuelle du voyage : durée retenue, sinon dates, sinon estimation de la demande. */
 function currentDays(q: QuoteForAmount, snapshot: VehicleEstimateSnapshot | null) {
   if (q.selectedDurationDays && q.selectedDurationDays > 0) return q.selectedDurationDays
-  const start = q.acceptedStartDate || q.startDate
-  const end = q.acceptedEndDate || q.endDate
+  const start = q.startDate || q.acceptedStartDate
+  const end = q.endDate || q.acceptedEndDate
   if (start && end && end >= start) return Math.round((end.getTime() - start.getTime()) / DAY) + 1
   return snapshot?.days ?? null
 }
@@ -74,17 +76,28 @@ async function currentMgaPerEur(): Promise<number | null> {
   return settings?.mgaPerEur && settings.mgaPerEur > 0 ? settings.mgaPerEur : null
 }
 
+/** Circuit changé par l'équipe depuis la demande (« Modifier le voyage ») : l'estimation d'origine ne vaut plus. */
+async function circuitChangedSinceRequest(q: QuoteForAmount): Promise<boolean> {
+  if (!q.id) return false
+  const first = await prisma.quoteModification
+    .findFirst({ where: { quoteId: q.id }, orderBy: { createdAt: 'asc' }, select: { previousCircuitSlug: true } })
+    .catch(() => null)
+  return !!first && first.previousCircuitSlug !== q.circuitSlug
+}
+
 export async function calculateQuoteAmount(q: QuoteForAmount): Promise<CalculatedAmount | null> {
   // Circuit « Bientôt » sans retour à vide validé : aucun montant proposé, même l'estimation de la demande
   // (faite sans retour à vide, donc trop basse). Le montant se saisit à la main.
   if ((await comingSoonCircuitsWithoutEmptyReturn([q.circuitSlug])).length) return null
   const snapshot = parseSnapshot(q.estimateDetails)
+  const circuitChanged = await circuitChangedSinceRequest(q)
+  const requestCircuits = !circuitChanged && snapshot?.circuitSlugs?.length ? snapshot.circuitSlugs : null
   const days = currentDays(q, snapshot)
   const vehicleCode = q.vehicleCode || snapshot?.vehicleCode || null
   if (!vehicleCode || !days) return null
 
   const vehicleCount = q.vehicleCount || snapshot?.vehicleCount || 1
-  const unchanged = !!snapshot && snapshot.days === days && snapshot.vehicleCode === vehicleCode && snapshot.vehicleCount === vehicleCount
+  const unchanged = !!snapshot && !circuitChanged && snapshot.days === days && snapshot.vehicleCode === vehicleCode && snapshot.vehicleCount === vehicleCount
 
   let estimate: TripVehiclePriceSnapshot | null = unchanged ? snapshot : null
   if (!estimate) {
@@ -93,9 +106,11 @@ export async function calculateQuoteAmount(q: QuoteForAmount): Promise<Calculate
       days,
       vehicleCount,
       circuitSlug: q.circuitSlug,
+      // Circuits combinés et extensions enregistrés avec la demande (depuis le 29/12/2026)
+      ...(requestCircuits ? { circuitSlugs: requestCircuits } : {}),
       circuitTitle: q.circuitTitle,
-      // Même retour à vide que la demande (circuits combinés compris)
-      regions: snapshot?.emptyReturn?.matchedSlug ? [snapshot.emptyReturn.matchedSlug] : null,
+      // Même retour à vide que la demande (circuits combinés compris), sauf si le circuit a changé
+      regions: !circuitChanged && snapshot?.emptyReturn?.matchedSlug ? [snapshot.emptyReturn.matchedSlug] : null,
       nosyBeOption: snapshot?.emptyReturn?.nosyBeOption ?? null,
     }).catch(() => null)
   }
@@ -104,8 +119,11 @@ export async function calculateQuoteAmount(q: QuoteForAmount): Promise<Calculate
   // (A) location + indemnité, sans carburant
   const rentalTotal = estimate.total - (estimate.fuelCost ?? 0)
 
-  // (B) carburant : ne dépend pas de la durée ; repris de la demande si le recalcul ne peut pas l'estimer
-  const fuelSource = estimate.fuelEstimate ?? snapshot?.fuelEstimate ?? null
+  // (B) carburant : ne dépend pas de la durée. Repris de la demande si le recalcul ne peut pas l'estimer, ou s'il
+  // compte moins de circuits (le recalcul ne connaît que le circuit principal ; 200 km de visites par circuit) :
+  // sinon les kilomètres des extensions disparaissaient du montant dès qu'une date changeait.
+  const requestFuel = circuitChanged ? null : snapshot?.fuelEstimate ?? null
+  const fuelSource = requestFuel && requestFuel.localDistanceKm > (estimate.fuelEstimate?.localDistanceKm ?? 0) ? requestFuel : estimate.fuelEstimate
   const fuelScale = fuelSource && fuelSource.vehicleCount > 0 ? vehicleCount / fuelSource.vehicleCount : 1
   const mgaPerEur = await currentMgaPerEur()
   const fuelMGA = fuelSource ? Math.round(fuelSource.totalCostMGA * fuelScale) : null
@@ -116,13 +134,13 @@ export async function calculateQuoteAmount(q: QuoteForAmount): Promise<Calculate
   const fuelMissing: CalculatedAmount['fuelMissing'] = fuel > 0 ? null : fuelSource ? 'rate' : 'distance'
 
   // Tarif spécial : départ éligible seulement ; la remise porte sur la location, jamais sur le carburant
-  const start = q.acceptedStartDate || q.startDate
+  const start = q.startDate || q.acceptedStartDate
   let promotion: CalculatedAmount['promotion'] = null
   let rental = rentalTotal
   const stored = unchanged && snapshot?.promotion ? snapshot.promotion : null
   const applied = stored
     ? { ...stored, specialTotal: stored.specialTotal - (snapshot?.fuelCost ?? 0) }
-    : await applyPromotionToEstimate({ ...estimate, fuelCost: 0, total: rentalTotal }, { circuitSlugs: q.circuitSlug ? [q.circuitSlug] : [], startDate: start ? start.toISOString().slice(0, 10) : null }).catch(() => null)
+    : await applyPromotionToEstimate({ ...estimate, fuelCost: 0, total: rentalTotal }, { circuitSlugs: requestCircuits ?? (q.circuitSlug ? [q.circuitSlug] : []), startDate: start ? start.toISOString().slice(0, 10) : null }).catch(() => null)
   if (applied && applied.eligible === true && applied.specialTotal < rentalTotal) {
     promotion = { title: applied.title, normalTotal: rentalTotal + fuel }
     rental = applied.specialTotal

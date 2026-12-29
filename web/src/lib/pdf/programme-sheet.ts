@@ -87,7 +87,7 @@ export async function buildProgrammePdf(ctx: QuoteDocumentContext, programme: Qu
   const t = COPY[lang]
   const intl = INTL[lang]
   const days = programme.days
-  const start = q.acceptedStartDate || q.startDate
+  const start = q.startDate || q.acceptedStartDate
   const dateOf = (i: number) => (start ? new Date(start.getTime() + i * DAY_MS) : null)
   const fmtDate = (d: Date, opts: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(intl, { ...opts, timeZone: 'UTC' }).format(d)
   const km = (n: number | undefined) => `${new Intl.NumberFormat(intl, { useGrouping: 'always' }).format(Math.round(n || 0))} km`

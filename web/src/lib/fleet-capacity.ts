@@ -200,7 +200,7 @@ export async function driverAvailability(start: Date, end: Date, options: { excl
     .sort((a, b) => Number(b.free) - Number(a.free) || Number(a.isTemporary) - Number(b.isTemporary) || a.name.localeCompare(b.name))
 }
 
-/** Période d'une demande (dates acceptées, sinon demandées), retour à vide compris. */
+/** Période d'une demande (dates actuelles du voyage, comme les autres voyages du planning), retour à vide compris. */
 export function quotePeriod(q: {
   startDate: Date | null
   endDate: Date | null
@@ -209,9 +209,9 @@ export function quotePeriod(q: {
   selectedDurationDays: number | null
   estimateDetails: string | null
 }) {
-  const start = q.acceptedStartDate ?? q.startDate
+  const start = q.startDate ?? q.acceptedStartDate
   if (!start) return null
-  const end = tripEnd(start, q.acceptedEndDate ?? q.endDate, q.selectedDurationDays)
+  const end = tripEnd(start, q.endDate ?? q.acceptedEndDate ?? null, q.selectedDurationDays)
   return { start, end: new Date(utcDay(end) + returnDaysOf(q.estimateDetails) * DAY) }
 }
 

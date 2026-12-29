@@ -614,6 +614,10 @@
     "tripDaysLabel": "Number of days",
     "tripDaysHint": "worked out as soon as both dates are entered",
     "section_amount": "Estimated amount",
+    "datesOpen": "My dates are not fixed yet",
+    "datesOpenHint": "No problem: just tell me roughly when in your message, and we will choose the dates together.",
+    "countLess": "One less: {label}",
+    "countMore": "One more: {label}",
     "endDateAuto": "Worked out from the tour length: you can change it."
   },
   "clientUpload": {

@@ -149,7 +149,12 @@ const GUIDES: Record<string, AdminGuide> = {
   },
   'demandes-fiche': {
     title: 'Fiche d’une demande',
-    news: { date: '2026-12-18', items: [
+    news: { date: '2026-12-29', items: [
+      'Nouveau bouton « Renvoyer le devis au client » (sous le texte du devis, statut « Devis envoyé ») : après une correction, le client reçoit le même lien et le devis PDF à jour.',
+      'Voyage modifié après l’accord du client : le planning, le statut « Terminé », la lettre de remerciement, le programme PDF et le montant calculé suivent les nouvelles dates. La première acceptation reste la référence pour l’annulation.',
+      'Un client qui a payé, même une partie de l’acompte, n’est plus jamais classé « Perdu » automatiquement.',
+      'Montant recalculé : les kilomètres des extensions sont gardés, et un changement de circuit est pris en compte.',
+      '« Dates : pas encore fixées, à choisir avec le client » dans le message : le voyageur a coché cette case dans le formulaire du site.',
       'En haut de la fiche, la carte « Étape en cours » : les 6 étapes du dossier (préciser la demande, chiffrer, envoyer le devis, accord du client, acompte, voyage et solde) et un seul bouton pour l’étape à faire maintenant. Elle remplace « Prochaines actions » ; les autres actions en attente sont dessous.',
       'Sans circuit ni dates : la carte vous propose d’appeler le client (son numéro, la langue à parler, les questions à poser, seulement ce qui manque). Pas de réponse : un message WhatsApp déjà rédigé dans sa langue. Puis « Noter l’appel au journal » et « Saisir circuit et dates ».',
       'Rubrique 05 : « E-mails envoyés au client », le contenu exact de chaque e-mail parti de la plateforme pour cette demande (cliquez pour le lire). Copie conservée à partir du 18/12/2026.',
@@ -180,7 +185,7 @@ const GUIDES: Record<string, AdminGuide> = {
         '07 Informations administratives : prestation, origine, historique, opérations sensibles.',
       ] },
       { heading: 'Ce que la plateforme fait seule (noté au journal, rubrique 05)', items: [
-        '« Règle automatique » : demande classée « Perdu » (date de départ dépassée sans confirmation, ou 30 jours sans nouvelles).',
+        '« Règle automatique » : demande classée « Perdu » (date de départ dépassée sans confirmation, ou 30 jours sans nouvelles). Jamais si le client a déjà payé.',
         '« Relance automatique » : e-mail envoyé au client après 7 jours sans nouvelles, pour une demande sans date de départ ni montant. Un encadré orange l’annonce dans la vue d’ensemble.',
         '« Lettre de remerciement » : envoyée au client le lendemain du retour, une seule fois.',
         '« Contrôle e-mail » : adresse refusée par la messagerie du client, ou adresse corrigée par l’équipe.',

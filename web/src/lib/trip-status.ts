@@ -17,11 +17,15 @@ export type TripStatusFields = {
 const DAY = 86_400_000
 const utcToday = (now = new Date()) => Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())
 
-/** Dernier jour du voyage (dates acceptées par le client en priorité). */
+/**
+ * Dernier jour du voyage, d'après ses dates actuelles : après une modification (report, séjour prolongé),
+ * startDate / endDate sont à jour alors que les dates acceptées gardent celles du premier accord
+ * (elles ne servent qu'au délai d'annulation). Sinon un voyage reporté serait « Terminé » et remercié avant son départ.
+ */
 export function tripLastDay(q: TripStatusFields) {
-  const start = q.acceptedStartDate || q.startDate
+  const start = q.startDate || q.acceptedStartDate
   if (!start) return null
-  return tripEnd(start, q.acceptedEndDate || q.endDate, q.selectedDurationDays ?? null)
+  return tripEnd(start, q.endDate || q.acceptedEndDate || null, q.selectedDurationDays ?? null)
 }
 
 /** Voyage confirmé dont le dernier jour est passé (le lendemain du retour, heure UTC). */

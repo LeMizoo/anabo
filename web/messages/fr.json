@@ -614,6 +614,10 @@
     "tripDaysLabel": "Nombre de jours",
     "tripDaysHint": "calculé dès que vos deux dates sont indiquées",
     "section_amount": "Montant estimé",
+    "datesOpen": "Mes dates ne sont pas encore fixées",
+    "datesOpenHint": "Pas de souci : dis-moi simplement la période dans ton message, on choisira les dates ensemble.",
+    "countLess": "Un de moins : {label}",
+    "countMore": "Un de plus : {label}",
     "endDateAuto": "Calculée d’après la durée du circuit : tu peux la changer."
   },
   "clientUpload": {

@@ -45,15 +45,19 @@ export function archiveRuleWhere(rule: ArchiveRule, now = new Date()): Prisma.Qu
       ...NOT_ARCHIVED,
       status: 'CONFIRME',
       OR: [
-        { acceptedEndDate: { lt: limit } },
-        { acceptedEndDate: null, endDate: { lt: limit } },
-        { acceptedEndDate: null, endDate: null, startDate: { lt: limit } },
+        // Dates actuelles : un voyage reporté ou prolongé n'est pas archivé d'après ses anciennes dates
+        { endDate: { lt: limit } },
+        { endDate: null, acceptedEndDate: { lt: limit } },
+        { endDate: null, acceptedEndDate: null, startDate: { lt: limit } },
       ],
     }
   }
   return {
     ...NOT_ARCHIVED,
     status: { in: ['NOUVEAU', 'CONTACTE', 'DEVIS_ENVOYE'] },
+    // Un client qui a payé n'est pas « sans suite »
+    depositPaidAt: null,
+    balancePaidAt: null,
     OR: [{ startDate: { lt: today } }, { startDate: null, createdAt: { lt: new Date(now.getTime() - 60 * DAY) } }],
   }
 }

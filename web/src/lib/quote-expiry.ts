@@ -12,6 +12,8 @@ import { EMAIL_CHECK_AUTHOR, emailIssues } from '@/lib/email-check'
  * est classée « Perdu » automatiquement. Aucun e-mail n'est envoyé au client.
  * Une note est ajoutée à l'historique des échanges de la demande.
  *
+ * Jamais appliquée à un client qui a payé, même une partie de l'acompte : la demande reste à confirmer par l'équipe.
+ *
  * Pour la relancer : changer d'abord les dates du voyage dans la fiche, puis le statut.
  *
  * Règle « sans nouvelles » : une demande Nouveau ou Contacté sans date de départ ni montant
@@ -39,7 +41,14 @@ export function isDeparturePast(startDate: Date | null | undefined, now = new Da
 }
 
 export function expiredQuoteWhere(now = new Date()): Prisma.QuoteRequestWhereInput {
-  return { ...NOT_ARCHIVED, status: { in: [...OPEN_STATUSES] }, startDate: { lt: madagascarToday(now) } }
+  return { ...NOT_ARCHIVED, status: { in: [...OPEN_STATUSES] }, startDate: { lt: madagascarToday(now) }, depositPaidAt: null, balancePaidAt: null }
+}
+
+/** Demandes ayant au moins un paiement enregistré et non annulé (même inférieur à l'acompte). */
+async function quotesWithPayment(ids: string[]): Promise<Set<string>> {
+  if (!ids.length) return new Set()
+  const rows = await prisma.quotePayment.findMany({ where: { quoteId: { in: ids }, cancelledAt: null }, select: { quoteId: true }, distinct: ['quoteId'] })
+  return new Set(rows.map((r) => r.quoteId))
 }
 
 const fmt = (d: Date) => new Intl.DateTimeFormat('fr-FR', { timeZone: 'UTC', day: '2-digit', month: '2-digit', year: 'numeric' }).format(d)
@@ -55,7 +64,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 /** Demandes Nouveau ou Contacté sans date de départ ni montant (candidates à la relance). */
 export function incompleteQuoteWhere(): Prisma.QuoteRequestWhereInput {
-  return { ...NOT_ARCHIVED, status: { in: ['NOUVEAU', 'CONTACTE'] }, startDate: null, quoteTotalAmount: null }
+  return { ...NOT_ARCHIVED, status: { in: ['NOUVEAU', 'CONTACTE'] }, startDate: null, quoteTotalAmount: null, depositPaidAt: null, balancePaidAt: null }
 }
 
 export type StaleQuote = {
@@ -130,7 +139,9 @@ export function expireOutdatedQuotes(force = false): Promise<number> {
   running = (async () => {
     try {
       const now = new Date()
-      const quotes = await prisma.quoteRequest.findMany({ where: expiredQuoteWhere(now), select: { id: true, startDate: true, status: true } })
+      const outdated = await prisma.quoteRequest.findMany({ where: expiredQuoteWhere(now), select: { id: true, startDate: true, status: true } })
+      const paid = await quotesWithPayment(outdated.map((q) => q.id))
+      const quotes = outdated.filter((q) => !paid.has(q.id))
       for (const q of quotes) {
         await prisma.$transaction([
           // Condition répétée : ne rien écraser si le statut a changé entre-temps.

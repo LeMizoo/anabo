@@ -68,7 +68,7 @@ export async function addQuotePaymentAction(_prev: PaymentState, formData: FormD
 
   const quote = await prisma.quoteRequest.findUnique({
     where: { id: quoteId },
-    select: { id: true, reference: true, email: true, firstName: true, locale: true, quoteTotalAmount: true, quoteCurrency: true, depositPaidAt: true, balancePaidAt: true },
+    select: { id: true, status: true, reference: true, email: true, firstName: true, locale: true, quoteTotalAmount: true, quoteCurrency: true, depositPaidAt: true, balancePaidAt: true },
   })
   if (!quote) return { error: 'Demande introuvable.' }
   const currency = (quote.quoteCurrency || 'EUR').toUpperCase()
@@ -150,7 +150,9 @@ export async function addQuotePaymentAction(_prev: PaymentState, formData: FormD
 
   revalidateQuote(quoteId)
   const flags = [bookedNow ? '« Acompte reçu » coché' : '', settledNow ? '« Solde reçu » coché' : ''].filter(Boolean).join(', ')
-  return { error: null, ok: `Paiement enregistré (reçu ${receiptNumber}).${flags ? ` ${flags}.` : ''}${mailNote}` }
+  // Payé sans avoir cliqué sur « Confirmer » : sans le statut Confirmé, le voyage manque au planning et à la comptabilité
+  const statusNote = (quote.depositPaidAt || bookedNow || settledNow) && quote.status !== 'CONFIRME' ? ' À faire : passez la demande en « Confirmé » pour la voir au planning et en comptabilité.' : ''
+  return { error: null, ok: `Paiement enregistré (reçu ${receiptNumber}).${flags ? ` ${flags}.` : ''}${mailNote}${statusNote}` }
 }
 
 /** Annule un paiement saisi par erreur (super admin) : il reste dans l'historique avec la mention « annulé ». */

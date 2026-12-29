@@ -19,6 +19,8 @@ import { NOSY_BE_DEFAULT_OPTION, type NosyBeOption } from '@/lib/nosy-be-option'
 import { AccentTitle } from '@/components/ui/AccentTitle'
 import { LinkIcon } from '@/components/ui/LinkIcon'
 import { useCopy } from '@/lib/use-copy'
+import { useToday } from '@/lib/use-today'
+import { CountInput } from '@/components/ui/CountInput'
 
 type Props = { block: CustomQuoteBlock; locale: Locale; circuits?: Circuit[] }
 
@@ -54,6 +56,10 @@ export function CustomQuoteForm({ block, locale, circuits = [] }: Props) {
   const [endDate, setEndDate] = useState('')
   const [consecutiveCircuits, setConsecutiveCircuits] = useState(1)
   const [vehicleCount, setVehicleCount] = useState(1)
+  // Voyageurs : le nombre de véhicules (et donc le montant estimé) suit la taille du groupe
+  const [adults, setAdults] = useState(2)
+  const [childrenCount, setChildrenCount] = useState(0)
+  const today = useToday()
   const [estimate, setEstimate] = useState<QuoteEstimate | null>(null)
   const [reviewOpen, setReviewOpen] = useState(false)
   const pendingForm = useRef<HTMLFormElement | null>(null)
@@ -178,8 +184,8 @@ export function CustomQuoteForm({ block, locale, circuits = [] }: Props) {
           country: String(fd.get('country') || '').trim(),
           startDate: String(fd.get('startDate') || ''),
           endDate: String(fd.get('endDate') || ''),
-          adults: Number(fd.get('adults') || 2),
-          children: Number(fd.get('children') || 0),
+          adults,
+          children: childrenCount,
           vehicleCode: vehicle || '',
           vehicleLabel: vehicleTitle,
           consecutiveCircuits,
@@ -192,7 +198,9 @@ export function CustomQuoteForm({ block, locale, circuits = [] }: Props) {
 
       const data = await res.json().catch(() => ({}))
       if (!res.ok) {
-        throw new Error(data.error || t('error'))
+        setError(data.error || t('error'))
+        setReviewOpen(false)
+        return
       }
 
       setReference(data.reference || 'OK')
@@ -205,12 +213,15 @@ export function CustomQuoteForm({ block, locale, circuits = [] }: Props) {
       setEndDate('')
       setConsecutiveCircuits(1)
       setVehicleCount(1)
+      setAdults(2)
+      setChildrenCount(0)
       setEstimate(null)
       setReviewOpen(false)
       pendingForm.current = null
       formElement.reset()
-    } catch (err) {
-      setError(err instanceof Error ? err.message : t('error'))
+    } catch {
+      // Connexion coupée : la saisie reste en place, le voyageur peut renvoyer
+      setError(t('error'))
       setReviewOpen(false)
     } finally {
       setSending(false)
@@ -469,32 +480,34 @@ export function CustomQuoteForm({ block, locale, circuits = [] }: Props) {
 
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-gray-600">{labels.dateStart}</label>
+                  <label htmlFor="custom-startDate" className="mb-1 block text-xs font-medium text-gray-600">{labels.dateStart}</label>
                   <input
                     type="date"
-                    name="startDate"
+                    id="custom-startDate" name="startDate"
+                    min={today || undefined}
                     value={startDate}
                     onChange={(e) => setStartDate(e.target.value)}
                     className={inputCls}
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-gray-600">{labels.dateEnd}</label>
+                  <label htmlFor="custom-endDate" className="mb-1 block text-xs font-medium text-gray-600">{labels.dateEnd}</label>
                   <input
                     type="date"
-                    name="endDate"
+                    id="custom-endDate" name="endDate"
+                    min={startDate || today || undefined}
                     value={endDate}
                     onChange={(e) => setEndDate(e.target.value)}
                     className={inputCls}
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-gray-600">{labels.adults}</label>
-                  <input type="number" name="adults" min={1} max={99} defaultValue={2} className={inputCls} />
+                  <label htmlFor="custom-adults" className="mb-1 block text-xs font-medium text-gray-600">{labels.adults}</label>
+                  <CountInput id="custom-adults" label={labels.adults} min={1} value={adults} onChangeAction={setAdults} />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-gray-600">{labels.children}</label>
-                  <input type="number" name="children" min={0} max={99} defaultValue={0} className={inputCls} />
+                  <label htmlFor="custom-children" className="mb-1 block text-xs font-medium text-gray-600">{labels.children}</label>
+                  <CountInput id="custom-children" label={labels.children} min={0} value={childrenCount} onChangeAction={setChildrenCount} />
                 </div>
               </div>
 
@@ -518,6 +531,7 @@ export function CustomQuoteForm({ block, locale, circuits = [] }: Props) {
                 vehicleCode={vehicle}
                 vehicleLabel={vehicleOptions.find((v) => v.value === vehicle)?.title || ''}
                 vehicleCount={vehicleCount}
+                travellers={adults + childrenCount}
                 circuitSlug="sur-mesure"
                 circuitSlugs={selectedCircuits}
                 circuitTitle={labels.trip}
@@ -532,31 +546,31 @@ export function CustomQuoteForm({ block, locale, circuits = [] }: Props) {
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-gray-600">{labels.firstName} *</label>
-                  <input type="text" name="firstName" required className={inputCls} />
+                  <label htmlFor="custom-firstName" className="mb-1 block text-xs font-medium text-gray-600">{labels.firstName} *</label>
+                  <input type="text" id="custom-firstName" name="firstName" required className={inputCls} />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-gray-600">{labels.lastName} *</label>
-                  <input type="text" name="lastName" required className={inputCls} />
+                  <label htmlFor="custom-lastName" className="mb-1 block text-xs font-medium text-gray-600">{labels.lastName} *</label>
+                  <input type="text" id="custom-lastName" name="lastName" required className={inputCls} />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-gray-600">{labels.email} *</label>
-                  <input type="email" name="email" required className={inputCls} />
+                  <label htmlFor="custom-email" className="mb-1 block text-xs font-medium text-gray-600">{labels.email} *</label>
+                  <input type="email" id="custom-email" name="email" required className={inputCls} />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-gray-600">{labels.phone} *</label>
-                  <input type="tel" name="phone" required className={inputCls} />
+                  <label htmlFor="custom-phone" className="mb-1 block text-xs font-medium text-gray-600">{labels.phone} *</label>
+                  <input type="tel" id="custom-phone" name="phone" required className={inputCls} />
                 </div>
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-medium text-gray-600">{labels.country}</label>
-                <input type="text" name="country" className={inputCls} />
+                <label htmlFor="custom-country" className="mb-1 block text-xs font-medium text-gray-600">{labels.country}</label>
+                <input type="text" id="custom-country" name="country" className={inputCls} />
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-medium text-gray-600">{labels.message}</label>
-                <textarea name="message" rows={4} className={inputCls} />
+                <label htmlFor="custom-message" className="mb-1 block text-xs font-medium text-gray-600">{labels.message}</label>
+                <textarea id="custom-message" name="message" rows={4} className={inputCls} />
               </div>
             </fieldset>
 

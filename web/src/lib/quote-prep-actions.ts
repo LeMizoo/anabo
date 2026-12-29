@@ -6,7 +6,7 @@ import { redirect } from 'next/navigation'
 import { requireStaff } from '@/lib/admin-access'
 import { prisma } from '@/lib/prisma'
 import { quoteDraftFor } from '@/lib/quote-prep'
-import { updateQuoteStatus } from '@/app/admin/actions'
+import { resendQuoteEmail, updateQuoteStatus } from '@/app/admin/actions'
 
 const back = (formData: FormData, fallback: string) => {
   const r = String(formData.get('returnTo') || '')
@@ -41,6 +41,16 @@ export async function restoreAutoTextAction(formData: FormData) {
   await prisma.quoteRequest.update({ where: { id: quoteId }, data: { quoteDetails: beforeSending ? null : await quoteDraftFor(quote) } })
   revalidatePath(`/admin/demandes/${quoteId}`)
   await flash(beforeSending ? 'Texte automatique rétabli' : 'Texte du devis mis à jour')
+  redirect(back(formData, `/admin/demandes/${quoteId}#devis`))
+}
+
+/** « Renvoyer le devis au client » : après une correction (montant, dates, texte, adresse e-mail). Jamais sans ce clic. */
+export async function resendQuoteAction(formData: FormData) {
+  await requireStaff()
+  const quoteId = String(formData.get('quoteId') || '')
+  const { sent, error } = await resendQuoteEmail(quoteId)
+  if (sent) await flash('Devis renvoyé au client')
+  else await flash(error || 'Devis non renvoyé.', 'warning')
   redirect(back(formData, `/admin/demandes/${quoteId}#devis`))
 }
 
