@@ -49,7 +49,7 @@
 
 ### Page Accueil : présentation de Vonjy (21/12/2026)
 - Bloc **« Présentation de Vonjy »** dans les blocs de la page Accueil de chaque langue : photo (point focal) et texte alternatif, surtitre, titre, texte, « Point fort – carte 1 / carte 2 », lien vers le profil, bouton « À propos ». Il peut être déplacé ou masqué comme les autres blocs.
-- Badge « Local & experienced. » : champ **Badge (accueil)** du bloc Hero. Le **Hero de l'accueil** est un bloc comme les autres : il se déplace, se masque et se modifie dans la page Accueil.
+- Badge « Local & experienced. » : champ **Badge (accueil)** du bloc Hero. Écrire « TripAdvisor review » en fait un bouton vers les avis Tripadvisor. Le **Hero de l'accueil** est un bloc comme les autres : il se déplace, se masque et se modifie dans la page Accueil.
 - Blocs **« Circuit de l'année »** et **« Offres du moment »** : placés sous la présentation, ils se déplacent comme les autres blocs. Le circuit lui-même se choisit toujours dans Paramètres du site > Marketing ; les offres restent cachées tant que « Afficher les offres » est décoché.
 - **Nombre de colonnes** (1 à 4) dans « Réglages de la section » de chaque bloc : utilisé par les blocs en grille (points forts, engagements, cartes, galerie, avis en grille, offres). Sur téléphone : une colonne. Vide = disposition d'origine.
 - **Bannières (Hero)** (29/12/2026) : les champs du bouton sont masqués dans Studio, car les quatre boutons sont fixes. Leurs textes : Textes du site > Accueil et blocs > Grande image (Hero), et Général pour « Estimated price » et « WhatsApp me ».

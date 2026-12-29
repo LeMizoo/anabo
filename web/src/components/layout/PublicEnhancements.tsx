@@ -102,9 +102,9 @@ export function PublicEnhancements({ locale }: { locale: string }) {
             href={`/${locale}${BOOK_PATH}`}
             className="btn-accent h-12 min-w-0 flex-1 !gap-2 !px-3 [@media(max-width:369px)]:!px-2 shadow-[0_12px_28px_-12px_rgba(19,48,42,0.6)]"
           >
-            <FileText className="h-4 w-4 shrink-0 [@media(max-width:399px)]:hidden" aria-hidden="true" />
-            <span className="truncate [@media(max-width:369px)]:hidden">{quoteCopy.label}</span>
-            <span className="hidden [@media(max-width:369px)]:inline">{quoteCopy.short}</span>
+            <FileText className="h-4 w-4 shrink-0 [@media(max-width:479px)]:hidden" aria-hidden="true" />
+            <span className="truncate [@media(max-width:519px)]:hidden">{quoteCopy.label}</span>
+            <span className="hidden [@media(max-width:519px)]:inline">{quoteCopy.short}</span>
           </Link>
         </QuoteRow>
       </div>

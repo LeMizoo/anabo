@@ -25,7 +25,7 @@ export default async function AdminGuidePage() {
       </header>
       <AdminGuideIndex tasks={tasks} lang={lang} />
       <p id="langue" className="scroll-mt-24 rounded-xl border border-blue-100 bg-blue-50/60 p-4 text-sm text-blue-950">
-        {tr(lang, 'Chaque page garde aussi son propre guide en haut (« Afficher le guide »). La langue de l’Admin se change en haut du menu (« Langue ») ; les e-mails et documents des clients restent dans leur langue.', 'Each page also keeps its own guide at the top (“Show the guide”). The Admin language is changed at the top of the menu (“Language”); client emails and documents stay in their language.')}
+        {tr(lang, 'Chaque page garde aussi son propre guide en haut (« Afficher le guide »). La langue de l’Admin se change en bas du menu (« Langue, thème, liens ») ; les e-mails et documents des clients restent dans leur langue.', 'Each page also keeps its own guide at the top (“Show the guide”). The Admin language is changed at the bottom of the menu (“Language, theme, links”); client emails and documents stay in their language.')}
       </p>
     </div>
   )

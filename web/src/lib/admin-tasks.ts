@@ -39,8 +39,8 @@ export const ADMIN_TASKS: AdminTask[] = [
     ['Ne le partagez avec personne : chaque membre de l’équipe a son propre compte.', 'Do not share it with anyone: each team member has their own account.'],
   ] },
   { id: 'langue', group: 'debut', href: '/admin/guide#langue', title: ['2. Choisir la langue et l’affichage', '2. Choose the language and display'], steps: [
-    ['En haut du menu, « Langue » : Français ou English. Les e-mails et documents des clients restent dans leur langue.', 'At the top of the menu, “Language”: Français or English. Client emails and documents stay in their language.'],
-    ['En bas du menu, « Affichage » : Simple (l’essentiel) ou Avancé (tout), et « Thème » : Clair, Sombre ou Auto.', 'At the bottom of the menu, “Display”: Simple (the essentials) or Advanced (everything), and “Theme”: Light, Dark or Auto.'],
+    ['En bas du menu, « Langue, thème, liens » : Français ou English. Les e-mails et documents des clients restent dans leur langue.', 'At the bottom of the menu, “Language, theme, links”: Français or English. Client emails and documents stay in their language.'],
+    ['Au même endroit, « Thème » : Clair, Sombre ou Auto.', 'In the same place, “Theme”: Light, Dark or Auto.'],
     ['Ces choix sont gardés sur chaque appareil.', 'These choices are remembered on each device.'],
   ] },
   { id: 'notifications', group: 'debut', href: '/admin/dashboard', title: ['3. Activer les notifications', '3. Turn on notifications'], steps: [
@@ -49,12 +49,12 @@ export const ADMIN_TASKS: AdminTask[] = [
     ['Sur iPhone : installez d’abord l’Admin sur l’écran d’accueil (étape 4).', 'On iPhone: first install the Admin on the home screen (step 4).'],
   ] },
   { id: 'installer', group: 'debut', href: '/admin/dashboard', title: ['4. Installer l’Admin sur le téléphone', '4. Install the Admin on the phone'], steps: [
-    ['En bas du menu, « Installer sur l’appareil » : l’Admin s’ouvre ensuite en un geste, en plein écran.', 'At the bottom of the menu, “Install on the device”: the Admin then opens in one tap, full screen.'],
+    ['En bas du menu, « Langue, thème, liens », puis « Installer sur l’appareil » : l’Admin s’ouvre ensuite en un geste, en plein écran.', 'At the bottom of the menu, “Language, theme, links”, then “Install on the device”: the Admin then opens in one tap, full screen.'],
     ['Sur iPhone ou iPad (Safari) : bouton Partager, puis « Sur l’écran d’accueil ».', 'On iPhone or iPad (Safari): Share button, then “Add to Home Screen”.'],
     ['Sur Android, l’Admin occupe tout l’écran, sans l’heure ni le réseau : glissez depuis le haut pour les revoir. Installée avant le 18/12/2026 ? Désinstallez-la puis réinstallez-la (ou installez l’application 1.1.0 par-dessus).', 'On Android, the Admin fills the whole screen, without the clock or network: swipe down from the top to see them. Installed before 18/12/2026? Uninstall and reinstall it (or install app 1.1.0 over it).'],
   ] },
   { id: 'premiere-demande', group: 'debut', href: '/admin/a-valider', title: ['5. Traiter sa première demande', '5. Handle your first request'], steps: [
-    ['Ouvrez « À valider », puis la demande.', 'Open “To validate”, then the request.'],
+    ['Menu « Aujourd’hui », onglet « À valider », puis la demande.', '“Today” menu, “To validate” tab, then the request.'],
     ['Suivez la carte « Étape en cours » en haut de la fiche : elle dit quoi faire, avec un seul bouton.', 'Follow the “Current step” card at the top of the file: it says what to do, with a single button.'],
     ['Besoin d’aide sur une page : « Afficher le guide », en haut de chaque page.', 'Need help on a page: “Show the guide”, at the top of each page.'],
   ] },
@@ -119,10 +119,11 @@ export const ADMIN_TASKS: AdminTask[] = [
     ['Encaissements, indemnités des chauffeurs ; export CSV.', 'Receipts, driver allowances; CSV export.'],
   ] },
   { id: 'temoignages', group: 'site', href: '/admin/temoignages', title: ['Valider un témoignage', 'Approve a testimonial'], steps: [
-    ['« Publier sur le site », « Ne pas publier » ou « Corriger ».', '“Publish on the site”, “Do not publish” or “Correct”.'],
+    ['Menu « Clients et témoignages », onglet « Témoignages » : lisez le texte envoyé depuis My Way.', '“Clients and testimonials” menu, “Testimonials” tab: read the text sent from My Way.'],
+    ['« Publier sur le site », « Ne pas publier » ou « Corriger ». Publié, il apparaît aussitôt sur le site.', '“Publish on the site”, “Do not publish” or “Correct”. Once published, it appears on the site right away.'],
   ] },
   { id: 'traductions', group: 'site', href: '/admin/traductions', title: ['Aligner les autres langues d’une page (Sanity)', 'Align the other languages of a page (Sanity)'], steps: [
-    ['Menu « Pages à aligner » : les pages modifiées dans une seule langue.', '“Pages to align” menu: pages changed in one language only.'],
+    ['Menu « Réglages », onglet « Pages à aligner » : les pages modifiées dans une seule langue.', '“Settings” menu, “Pages to align” tab: pages changed in one language only.'],
     ['« Toutes les pages » : la date de publication de chaque langue, un clic ouvre la version dans Studio.', '“All pages”: the publication date of each language; a click opens the version in Studio.'],
     ['« Ouvrir … dans Studio », faites la même modification, puis Publish : la ligne disparaît.', '“Open … in Studio”, make the same change, then Publish: the line disappears.'],
     ['Modification valable pour une seule langue : « Rien à reporter ».', 'Change for one language only: “Nothing to carry over”.'],

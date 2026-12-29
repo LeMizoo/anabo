@@ -40,7 +40,7 @@ const BUTTON_FIT =
 const NARROW =
   'flex-wrap [@media(max-width:479px)]:[&>[data-testid=from-price]]:flex-1 [@media(max-width:479px)]:[&>[data-testid=from-price]>span]:!w-auto [@media(max-width:479px)]:[&>[data-testid=from-price]+*]:!basis-full'
 // Barre fixe du bas : toujours une ligne (le mini Vonjy est juste au-dessus) ; très petit téléphone : l'e-mail reste dans le menu flottant
-const BAR = 'flex-nowrap [@media(max-width:369px)]:[&>:first-child>:last-child]:hidden'
+const BAR = 'flex-nowrap [@media(max-width:399px)]:[&>:first-child>:last-child]:hidden'
 
 export function QuoteRow({ locale, tone = 'dark', size = 'lg', className = '', price, priceText, priceHref, bar = false, children }: Props) {
   return (

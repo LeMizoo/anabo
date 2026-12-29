@@ -6,6 +6,7 @@ import { OFFICIAL_CONTACT, telHref, whatsappHref } from '@/lib/contact'
 import { fill } from '@/lib/copy'
 import { useCopy } from '@/lib/use-copy'
 import type { TripView } from '@/lib/trip-companion-shared'
+import { TestimonialForm } from './TestimonialForm'
 import { TripChecklist } from './TripChecklist'
 
 type Props = {
@@ -81,13 +82,24 @@ export function TripCompanion({ trip, locale, onTrackPage = false }: Props) {
           {trip.phase === 'before' && <Link href={`/${locale}/trip-guidelines`} className={link}><ArrowRight className="h-4 w-4" aria-hidden="true" />{copy.advice}</Link>}
           {trip.phase === 'after' && (
             <>
-              <Link href={`/${locale}/compte`} className={link}><Heart className="h-4 w-4" aria-hidden="true" />{copy.testimonial}</Link>
+              {!trip.testimonial && <Link href={`/${locale}/compte`} className={link}><Heart className="h-4 w-4" aria-hidden="true" />{copy.testimonial}</Link>}
               <Link href={`/${locale}/tour-ideas`} className={link}><ArrowRight className="h-4 w-4" aria-hidden="true" />{copy.nextTrip}</Link>
             </>
           )}
         </div>
         {trip.programmeHref && trip.phase !== 'after' && <p className="text-xs leading-5 text-ink/70">{copy.offlineTip}</p>}
       </div>
+
+      {/* Voyage confirmé (avant, pendant ou après) : le voyageur écrit son témoignage ici ; il est relu dans l'Admin avant de paraître. */}
+      {trip.testimonial && (
+        <section aria-label={copy.testimonialTitle} data-testid="trip-testimonial">
+          <div className="border-t border-ink/10 px-5 pt-5 sm:px-6">
+            <h3 className="flex items-center gap-2 font-sans text-lg font-semibold text-ink"><Heart className="h-5 w-5 text-accent" aria-hidden="true" />{copy.testimonialTitle}</h3>
+            <p className="mb-4 mt-1 text-sm leading-6 text-ink/75">{trip.phase === 'after' ? copy.testimonialAfter : copy.testimonialBefore}</p>
+          </div>
+          <TestimonialForm locale={locale} reference={trip.reference} status={trip.testimonial.status} defaults={trip.testimonial.defaults} />
+        </section>
+      )}
     </article>
   )
 }

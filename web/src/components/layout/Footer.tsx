@@ -67,7 +67,7 @@ export async function Footer({ settings }: { settings?: SiteSettings | null }) {
 
   return (
     <footer className="bg-ink text-white dark:bg-gray-950">
-      <div className="container-custom py-14">
+      <div className="container-custom pb-32 pt-14 2xl:pb-14">
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
           
           {/* Slogan et description */}

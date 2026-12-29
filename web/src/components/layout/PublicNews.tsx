@@ -195,10 +195,10 @@ export function PublicNews({ locale, circuitSlugs = [] }: { locale: string; circ
         onClick={open}
         aria-label={`${ui.heading} ${ui.openGuide}`}
         title={ui.openGuide}
-        className="mini-vonjy pointer-events-auto relative h-14 w-14 shrink-0 rounded-full focus:outline-none focus-visible:ring-4 focus-visible:ring-accent lg:h-[4.5rem] lg:w-[4.5rem]"
+        className="mini-vonjy pointer-events-auto relative h-12 w-12 shrink-0 sm:h-14 sm:w-14 rounded-full focus:outline-none focus-visible:ring-4 focus-visible:ring-accent lg:h-[4.5rem] lg:w-[4.5rem]"
       >
         <Image src="/vonjy-mini.webp" alt="" width={88} height={88} className="h-full w-full rounded-full border-[3px] border-white object-cover shadow-[0_14px_30px_-10px_rgba(19,48,42,0.75)] ring-2 ring-accent" />
-        <span className="public-news-wave absolute -right-1.5 -top-1.5 text-xl lg:text-2xl" aria-hidden="true">👋</span>
+        <span className="public-news-wave absolute -right-1.5 -top-1.5 text-base sm:text-xl lg:text-2xl" aria-hidden="true">👋</span>
       </button>
       {/* Téléphone : bulle large et basse au-dessus du médaillon ; dès 640 px, à côté de lui */}
       {mode === 'bubble' && (

@@ -1,4 +1,5 @@
 import { prisma } from '@/lib/prisma'
+import type { TripTestimonial } from '@/lib/trip-companion-shared'
 
 /** Statuts d'un témoignage client : à valider, publié sur le site, non publié. */
 export type TestimonialStatus = 'PENDING' | 'APPROVED' | 'REJECTED'
@@ -16,6 +17,33 @@ export function defaultAuthorName(firstName: string, lastName: string) {
 /** Un client peut écrire un témoignage pour un voyage confirmé (à venir, en cours ou terminé). */
 export function canWriteTestimonial(status: string) {
   return status === 'CONFIRME'
+}
+
+/**
+ * Témoignage de chaque voyage (déjà écrit, sinon formulaire prêt à remplir avec le nom et le pays du client),
+ * pour My Way et « Mes voyages ». Avant la migration 0027 (table absente) : formulaires vides.
+ */
+export async function getTripTestimonials(trips: { id: string; firstName: string; lastName: string; country: string | null }[]): Promise<Map<string, TripTestimonial>> {
+  const written = trips.length
+    ? await prisma.customerTestimonial
+        .findMany({ where: { quoteId: { in: trips.map((q) => q.id) } }, select: { quoteId: true, status: true, authorName: true, authorCountry: true, rating: true, content: true } })
+        .catch(() => [])
+    : []
+  const byTrip = new Map(written.map((item) => [item.quoteId, item]))
+  return new Map(
+    trips.map((q) => {
+      const item = byTrip.get(q.id)
+      return [q.id, {
+        status: (item?.status as TestimonialStatus | undefined) ?? null,
+        defaults: {
+          authorName: item?.authorName ?? defaultAuthorName(q.firstName, q.lastName),
+          authorCountry: item?.authorCountry ?? q.country ?? '',
+          rating: item?.rating ?? 5,
+          content: item?.content ?? '',
+        },
+      }]
+    }),
+  )
 }
 
 export type PublicCustomerTestimonial = {

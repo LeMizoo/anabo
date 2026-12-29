@@ -23,7 +23,7 @@ export default {
       name: 'badge',
       type: 'string',
       title: 'Badge (accueil)',
-      description: 'Petite étiquette du hero de l’accueil, ex. « Local & experienced. ». Vide = texte d’origine.',
+      description: 'Petite étiquette du hero de l’accueil, ex. « Local & experienced. ». Écris « TripAdvisor review » pour en faire un bouton vers les avis Tripadvisor. Vide = texte d’origine.',
     },
     ...headingTypographyFields({ subtitle: true, textColors: ['gold', 'white'] }),
     {

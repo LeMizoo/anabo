@@ -22,7 +22,7 @@ function Switch({ enabled }: { enabled: boolean }) {
   )
 }
 
-/** Interrupteur du tableau de bord (SUPER_ADMIN) : blocage du clic droit sur le site public. */
+/** Interrupteur des Réglages, page « Mon compte » (SUPER_ADMIN) : blocage du clic droit sur le site public. */
 export function RightClickToggle({ initial }: { initial: boolean }) {
   const [state, action] = useFormState<ProtectionState, FormData>(toggleRightClickProtection, { error: null, enabled: initial })
   const enabled = state.enabled ?? initial

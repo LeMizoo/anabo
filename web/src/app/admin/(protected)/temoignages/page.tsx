@@ -50,7 +50,7 @@ export default async function TestimonialsPage({ searchParams }: Props) {
       <div>
         <h1 className="text-2xl font-bold text-gray-900">Témoignages des clients</h1>
         <p className="mt-1 text-sm text-gray-500">
-          Écrits par les clients depuis leur espace « Mes voyages » (voyage confirmé ou terminé). Rien n’apparaît sur le site sans votre clic « Publier ».
+          Écrits par les clients depuis My Way ou « Mes voyages » (voyage confirmé ou terminé). Rien n’apparaît sur le site sans votre clic « Publier sur le site ».
         </p>
       </div>
 

@@ -69,13 +69,16 @@ export default async function AValiderPage({ searchParams }: { searchParams: Pro
         <p className="mt-1 text-sm text-gray-500">
           La plateforme prépare, vous validez. Aucun e-mail ne part au client sans le bouton « Valider et envoyer ». {total === 0 && 'Rien à valider pour le moment.'}
         </p>
-        <p className="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900">
+        <details className="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-900">
+          <summary className="cursor-pointer font-semibold">Ce qui se fait tout seul (relances, demandes classées « Perdu », voyages terminés)</summary>
+          <p className="mt-2">
           <strong>Règle des dates dépassées :</strong> une demande Nouveau, Contacté ou Devis envoyé dont la date de départ est passée sans confirmation est classée « Perdu » automatiquement le lendemain du départ (aucun message au client, note dans l’historique). Pour la relancer : changez d’abord les dates, puis le statut.
           <br />
           <strong>Règle sans nouvelles :</strong> une demande sans date de départ ni montant est « à relancer » après {STALE_FOLLOW_UP_DAYS} jours sans échange : un e-mail de relance part alors automatiquement, une seule fois, avec ce qui manque, dans la langue du client. Sans réponse, elle est classée « Perdu » automatiquement après {STALE_LOST_DAYS} jours (note dans l’historique). Noter une relance repart pour {STALE_LOST_DAYS} jours.
           <br />
           <strong>Voyage terminé :</strong> le lendemain du retour, le statut passe à « Terminé » et une lettre de remerciement part automatiquement au client, une seule fois, dans sa langue (notée au journal).
-        </p>
+          </p>
+        </details>
       </div>
 
       {ok && <p role="status" className="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-900">{ok}</p>}

@@ -14,7 +14,7 @@ import { NoGoogleFallback } from '@/components/customer/NoGoogleFallback'
 import { QuoteLookupForm } from '@/components/customer/QuoteLookupForm'
 import { LinkIcon } from '@/components/ui/LinkIcon'
 import { TestimonialForm } from '@/components/customer/TestimonialForm'
-import { canWriteTestimonial, defaultAuthorName } from '@/lib/customer-testimonials'
+import { canWriteTestimonial, getTripTestimonials } from '@/lib/customer-testimonials'
 import { getCopy } from '@/lib/copy-server'
 
 type Props = {
@@ -103,14 +103,8 @@ export default async function CustomerAccountPage({ params }: Props) {
     getPaymentSettings(),
   ])
   const dateLocale = locale === 'en' ? 'en-GB' : locale === 'it' ? 'it-IT' : 'fr-FR'
-  // Témoignages déjà écrits pour les voyages confirmés (table absente avant la migration 0027 : aucun)
-  const confirmedIds = quotes.filter((q) => canWriteTestimonial(q.status)).map((q) => q.id)
-  const testimonials = confirmedIds.length
-    ? await prisma.customerTestimonial
-        .findMany({ where: { quoteId: { in: confirmedIds } }, select: { quoteId: true, status: true, authorName: true, authorCountry: true, rating: true, content: true } })
-        .catch(() => [])
-    : []
-  const testimonialByQuote = new Map(testimonials.map((item) => [item.quoteId, item]))
+  // Voyages confirmés : témoignage déjà écrit, ou formulaire prêt à remplir (le même que dans My Way)
+  const testimonials = await getTripTestimonials(quotes.filter((q) => canWriteTestimonial(q.status)))
 
   return (
     <main className="container-custom flex-1 py-12 md:py-16">
@@ -205,21 +199,9 @@ export default async function CustomerAccountPage({ params }: Props) {
                     </details>
                   )}
 
-                  {canWriteTestimonial(quote.status) && (() => {
-                    const written = testimonialByQuote.get(quote.id)
-                    return (
-                      <TestimonialForm
-                        locale={locale}
-                        reference={quote.reference}
-                        status={(written?.status as 'PENDING' | 'APPROVED' | 'REJECTED' | undefined) ?? null}
-                        defaults={{
-                          authorName: written?.authorName ?? defaultAuthorName(quote.firstName, quote.lastName),
-                          authorCountry: written?.authorCountry ?? quote.country ?? '',
-                          rating: written?.rating ?? 5,
-                          content: written?.content ?? '',
-                        }}
-                      />
-                    )
+                  {(() => {
+                    const written = testimonials.get(quote.id)
+                    return written && <TestimonialForm locale={locale} reference={quote.reference} status={written.status} defaults={written.defaults} />
                   })()}
                 </article>
               )

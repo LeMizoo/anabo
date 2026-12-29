@@ -8,7 +8,7 @@ import { auth } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
-import { Archive, ArchiveRestore, ChevronLeft, ChevronRight, FolderPlus } from 'lucide-react'
+import { Archive, ArchiveRestore, ChevronDown, ChevronLeft, ChevronRight, FolderPlus } from 'lucide-react'
 import { StatusSelect } from '@/components/admin/StatusSelect'
 import { QuoteFilters } from '@/components/admin/QuoteFilters'
 import { ClientAvatar } from '@/components/admin/ClientAvatar'
@@ -182,7 +182,8 @@ export default async function AdminDemandesPage({ searchParams }: Props) {
   ]
 
   const stepTabs = tabs.filter((tab) => !('group' in tab))
-  const actionTabs = tabs.filter((tab) => 'group' in tab && tab.group === 'action')
+  // Rien à relancer ni acompte attendu : la ligne « À faire » n'est pas affichée
+  const actionTabs = tabs.filter((tab) => 'group' in tab && tab.group === 'action' && (tab.active || !!tab.count))
   const storageTabs = tabs.filter((tab) => 'group' in tab && tab.group === 'rangement')
 
   const exportParams = new URLSearchParams({
@@ -282,19 +283,19 @@ export default async function AdminDemandesPage({ searchParams }: Props) {
           <FolderPlus className="h-4 w-4" aria-hidden="true" />
           Nouveau dossier
         </Link>
-        <Link
-          href="/admin/demandes/verifier-emails"
-          title="Contrôle les adresses des clients sans envoyer aucun message"
-          className="inline-flex items-center justify-center rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 shadow-sm hover:bg-gray-50"
-        >
-          Vérifier les e-mails
-        </Link>
-        <a
-          href={`/admin/demandes/export${exportParams ? `?${exportParams}` : ''}`}
-          className="inline-flex items-center justify-center rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 shadow-sm hover:bg-gray-50"
-        >
-          Exporter en CSV ({totalQuotes})
-        </a>
+        <details className="group relative">
+          <summary className="inline-flex cursor-pointer list-none items-center justify-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 shadow-sm hover:bg-gray-50">
+            Plus <ChevronDown className="h-4 w-4 transition group-open:rotate-180" aria-hidden="true" />
+          </summary>
+          <div className="absolute left-0 z-20 mt-1 w-60 rounded-xl border border-gray-200 bg-white p-1.5 text-sm shadow-lg sm:left-auto sm:right-0">
+            <Link href="/admin/demandes/verifier-emails" title="Contrôle les adresses des clients sans envoyer aucun message" className="block rounded-lg px-3 py-2 font-medium text-gray-700 hover:bg-gray-50">
+              Vérifier les e-mails
+            </Link>
+            <a href={`/admin/demandes/export${exportParams ? `?${exportParams}` : ''}`} className="block rounded-lg px-3 py-2 font-medium text-gray-700 hover:bg-gray-50">
+              Exporter en CSV ({totalQuotes})
+            </a>
+          </div>
+        </details>
         </div>
       </div>
 
@@ -320,7 +321,7 @@ export default async function AdminDemandesPage({ searchParams }: Props) {
           ))}
         </nav>
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <nav aria-label="Actions à faire" className="flex flex-wrap items-center gap-2">
+          {actionTabs.length > 0 && <nav aria-label="Actions à faire" className="flex flex-wrap items-center gap-2">
             <span className="w-16 shrink-0 text-xs font-semibold uppercase tracking-wide text-gray-500">À faire</span>
             {actionTabs.map((tab) => (
               <Link
@@ -339,7 +340,7 @@ export default async function AdminDemandesPage({ searchParams }: Props) {
                 {tab.count !== null && <span className={tab.active ? 'text-blue-100' : ''}>({tab.count})</span>}
               </Link>
             ))}
-          </nav>
+          </nav>}
           <nav aria-label="Rangement" className="flex flex-wrap items-center gap-3 text-sm">
             <span className="text-xs font-semibold uppercase tracking-wide text-gray-500">Rangement</span>
             {storageTabs.map((tab) => (
@@ -361,7 +362,10 @@ export default async function AdminDemandesPage({ searchParams }: Props) {
       <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
         <div className="flex-1">
           <QuoteFilters />
-          <form method="get" className="-mt-3 mb-2 grid grid-cols-2 items-end gap-2 rounded-xl border border-gray-200 bg-white p-3 text-sm shadow-sm sm:flex sm:flex-wrap sm:gap-3">
+          {/* Filtres rares : repliés, ouverts quand l'un d'eux est utilisé */}
+          <details open={!!(typeFilter || sourceFilter)} className="-mt-3 mb-2">
+          <summary className="cursor-pointer py-1 text-sm font-medium text-gray-600 hover:text-gray-900">Filtrer par prestation ou origine</summary>
+          <form method="get" className="mt-2 grid grid-cols-2 items-end gap-2 rounded-xl border border-gray-200 bg-white p-3 text-sm shadow-sm sm:flex sm:flex-wrap sm:gap-3">
             {archivesView && <input type="hidden" name="vue" value={testView ? 'test' : 'archives'} />}
             {search && <input type="hidden" name="q" value={search} />}
             {isQuoteStatus(status) && <input type="hidden" name="status" value={status} />}
@@ -380,6 +384,7 @@ export default async function AdminDemandesPage({ searchParams }: Props) {
             <button type="submit" className="col-span-2 rounded-lg bg-ink px-3 py-2 font-semibold text-white hover:bg-ink-soft sm:col-span-1 sm:py-1.5">Filtrer</button>
             {(typeFilter || sourceFilter) && <a href={buildUrl({ type: null, source: null, page: null })} className="text-gray-500 underline">Effacer</a>}
           </form>
+          </details>
         </div>
         {!archivesView && (
           <>
@@ -410,7 +415,7 @@ export default async function AdminDemandesPage({ searchParams }: Props) {
         )}
       </div>
 
-      {!archivesView && (
+      {!archivesView && ruleCounts.some((count) => count > 0) && (
         <details className="group mb-4 rounded-xl border border-gray-200 bg-white shadow-sm">
           <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm font-semibold text-gray-800">
             <span className="inline-flex items-center gap-2">

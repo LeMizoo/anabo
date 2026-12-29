@@ -9,6 +9,7 @@ import { depositAmount, formatAmount, getPaymentSettings } from '@/lib/payment-s
 import { loadQuoteProgramme } from '@/lib/quote-programme'
 import { signQuoteToken } from '@/lib/quote-token'
 import { tripLastDay } from '@/lib/trip-status'
+import { canWriteTestimonial, getTripTestimonials } from '@/lib/customer-testimonials'
 
 const DAY = 86_400_000
 
@@ -83,5 +84,7 @@ export async function customerTrips(email: string, locale: Locale, now = new Dat
       return a.m.phase === 'after' ? y - x : 0
     })
     .slice(0, 3)
-  return Promise.all(sorted.map(({ q }) => tripView(q, locale, now)))
+  // Voyages confirmés : témoignage déjà écrit, ou formulaire prêt à remplir
+  const testimonials = await getTripTestimonials(sorted.map(({ q }) => q).filter((q) => canWriteTestimonial(q.status)))
+  return Promise.all(sorted.map(async ({ q }) => ({ ...(await tripView(q, locale, now)), testimonial: testimonials.get(q.id) })))
 }

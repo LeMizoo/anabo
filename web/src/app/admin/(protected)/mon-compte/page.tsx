@@ -1,5 +1,8 @@
 import { auth } from '@/lib/auth'
+import { getCurrentAdmin } from '@/lib/admin-access'
+import { isRightClickDisabled } from '@/lib/site-protection'
 import { redirect } from 'next/navigation'
+import { RightClickToggle } from '../dashboard/RightClickToggle'
 import { ChangePasswordForm } from '@/components/admin/ChangePasswordForm'
 
 export const dynamic = 'force-dynamic'
@@ -7,6 +10,9 @@ export const dynamic = 'force-dynamic'
 export default async function MonComptePage() {
   const session = await auth()
   if (!session) redirect('/admin/login')
+
+  const isSuperAdmin = (await getCurrentAdmin())?.role === 'SUPER_ADMIN'
+  const rightClickDisabled = isSuperAdmin ? await isRightClickDisabled() : false
 
   return (
     <div className="max-w-2xl mx-auto space-y-6">
@@ -21,6 +27,9 @@ export default async function MonComptePage() {
         <h2 className="text-lg font-semibold text-gray-900 mb-4">Changer de mot de passe</h2>
         <ChangePasswordForm />
       </div>
+
+      {/* Réglage du site réservé au SUPER_ADMIN */}
+      {isSuperAdmin && <RightClickToggle initial={rightClickDisabled} />}
     </div>
   )
 }

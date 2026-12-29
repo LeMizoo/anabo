@@ -1,6 +1,12 @@
 /** Voyage affiché dans My Way et sur la page de suivi : avant, pendant, après. Aucune donnée interne de l'équipe. */
 export type TripPhase = 'plan' | 'before' | 'during' | 'after'
 
+/** Témoignage du voyageur pour ce voyage : déjà écrit (à relire, publié, non publié) ou pas encore (null). */
+export type TripTestimonial = {
+  status: 'PENDING' | 'APPROVED' | 'REJECTED' | null
+  defaults: { authorName: string; authorCountry: string; rating: number; content: string }
+}
+
 export type TripView = {
   reference: string
   title: string | null
@@ -20,4 +26,6 @@ export type TripView = {
   trackHref: string
   /** Acompte encore attendu, montant déjà écrit dans la langue du voyageur */
   depositDue: string | null
+  /** Voyage confirmé d'un compte connecté : formulaire de témoignage. Absent sur la page de suivi (simple lien, sans compte). */
+  testimonial?: TripTestimonial
 }

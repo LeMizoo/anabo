@@ -22,54 +22,45 @@ const GUIDES: Record<string, AdminGuide> = {
   dashboard: {
     title: 'Tableau de bord',
     intro: 'Vue d’ensemble de l’activité : ce qui demande votre attention aujourd’hui et les chiffres des derniers mois.',
-    news: { date: '2026-12-18', items: [
-      'Sur Android, l’Admin installée s’ouvre maintenant en plein écran, sans la barre de l’heure et du réseau (glissez depuis le haut pour la revoir). Application téléchargée : installez la version 1.1.0 par-dessus l’ancienne. Admin ajoutée depuis le navigateur : désinstallez-la puis réinstallez-la.',
-      'Guide de l’Admin : nouveau groupe « Premiers pas » en tête, pour un nouvel utilisateur (mot de passe, langue et affichage, notifications, installation sur le téléphone, première demande).',
-      'Menu en groupes : « Au quotidien » (tableau de bord, demandes de devis, à valider, planning, clients, témoignages), « Gestion de l’activité » (parc et chauffeurs, comptabilité, paiement et acompte, promotions), « Compte et accès » (mon compte, utilisateurs, applications). « Outils externes » est replié : un clic l’ouvre.',
-      'Menu réorganisé : « Guide de l’Admin » tout en haut, puis la langue ; « Affichage » (Simple / Avancé) et « Thème » sont maintenant en bas du menu.',
-      'Admin en deux langues : en haut du menu, « Langue » : Français ou English (mémorisé sur l’appareil). Toute l’Admin passe en anglais. Les e-mails et documents des clients restent dans la langue du client.',
-      'Nouveau « Guide de l’Admin », tout en haut du menu : toutes les tâches du quotidien, avec leurs étapes, une recherche et un bouton « Y aller ». Pour une tâche sur une demande, choisissez la demande : sa fiche s’ouvre directement au bon bloc.',
-      'Nouvelle barre en haut de toutes les pages de l’Admin, toujours visible : la saison en cours à Madagascar et les chiffres clés en miniature (demandes, ce mois-ci, à répondre, à relancer, départs à 60 jours, conversion). Chaque chiffre ouvre la liste correspondante ; « À répondre » et « À relancer » passent en orange quand une action attend.',
-      '« Ce mois-ci » se compare au mois dernier à la même date : ↑ en vert si vous avez plus de demandes, ↓ en rouge si moins.',
-      'Recherche rapide partout : Ctrl+K (⌘K sur Mac), le bouton « Rechercher » de la barre du haut ou la loupe sur téléphone. Tapez une référence, un nom, un e-mail ou un téléphone.',
-      'Après chaque action (archiver, classer en test, enregistrer un paiement, envoyer un devis…), un message de confirmation s’affiche quelques secondes en bas de l’écran.',
-      'Thème Clair, Sombre ou Auto, en bas du menu (sous Affichage) : Sombre est plus reposant le soir ; Auto suit le réglage du téléphone ou de l’ordinateur.',
-      'Les pages se mettent à jour toutes seules : toutes les 2 minutes et quand vous revenez sur l’Admin, mais jamais pendant que vous écrivez ou cochez quelque chose (rien n’est effacé). Le bouton ↻ de la barre du haut met à jour la page tout de suite.',
-      'Flèche ↑ en bas à droite de l’écran dès que vous descendez dans une page longue : un toucher pour revenir tout en haut.',
-      'Coupure d’internet : les pages déjà ouvertes restent consultables (7 jours au plus). Un bandeau en bas de l’écran indique que vous êtes hors ligne et la date de la version affichée ; enregistrer, envoyer et mettre à jour sont bloqués avec un message (rien n’est perdu). Au retour de la connexion, la page se met à jour d’elle-même.',
+    news: { date: '2026-12-29', items: [
+      'Menu plus court : une entrée par sujet. Les pages proches sont réunies, et vous passez de l’une à l’autre avec les onglets en haut de la page.',
+      '« Aujourd’hui » : Tableau de bord et À valider. « Clients et témoignages » : Clients et Témoignages. « Comptabilité et tarifs » : Comptabilité, Paiement et acompte, Promotions. « Réglages » : Mon compte, Utilisateurs, Pages à aligner, Applications Android.',
+      'En bas du menu, « Langue, thème, liens » : langue, thème, installation sur l’appareil, Sanity Studio, Webmail et cPanel. Le choix Simple / Avancé n’existe plus : le menu est simple pour tout le monde.',
+      'Tableau de bord : d’abord ce qui attend une réponse et les prochains départs. Les compteurs et les graphiques sont repliés dans « Chiffres et statistiques ».',
+      'La barre du haut garde trois chiffres : à répondre, à relancer, départs à 60 jours. La protection du clic droit est maintenant dans Réglages, page Mon compte.',
     ] },
     sections: [
       { heading: 'Ce que vous voyez', items: [
-        'Les compteurs : total des demandes, demandes du mois, nouvelles demandes à traiter, taux de conversion (demandes confirmées).',
-        'Les alertes : nouvelles demandes, devis à relancer (envoyés depuis plus de 7 jours sans réponse), départs des 60 prochains jours, chevauchements de voyages qui demandent un renfort.',
+        '« Chiffres et statistiques » (un clic l’ouvre) : total des demandes, demandes du mois, nouvelles demandes à traiter, taux de conversion (demandes confirmées), puis les graphiques.',
+        'D’abord les listes du jour : demandes à répondre, devis à relancer (envoyés depuis plus de 7 jours sans réponse), départs des 60 prochains jours, et l’alerte quand des voyages se chevauchent.',
         'Les graphiques : demandes par mois, par statut (Terminé compris), par prestation et par origine (12 derniers mois).',
-        'Les dernières demandes reçues.',
       ] },
       { heading: 'Ce que vous pouvez faire', items: [
         'Cliquer sur une demande pour ouvrir sa fiche.',
         'Ouvrir le Planning, ou ajouter un chauffeur de renfort quand deux voyages se chevauchent.',
-        'Pour le travail du jour, la page « À valider » regroupe tout ce qui attend un clic.',
+        'Pour le travail du jour, l’onglet « À valider » regroupe tout ce qui attend un clic.',
       ] },
       { heading: 'Partout dans l’Admin', items: [
         'La cloche : le nombre d’actions à faire et leur liste (nouvelles demandes, devis à envoyer ou à relancer, chevauchements, acomptes, documents reçus, e-mails refusés, voyages à archiver, pages à aligner dans Sanity). Sur téléphone, elle est en haut de l’écran.',
         'La recherche rapide : Ctrl+K (⌘K sur Mac), le bouton « Rechercher » de la barre du haut ou la loupe sur téléphone ; ↑ ↓ pour choisir, Entrée pour ouvrir la fiche.',
-        'Le thème (en bas du menu) : Clair, Sombre ou Auto. Le choix est mémorisé sur chaque appareil.',
+        'La langue et le thème (Clair, Sombre ou Auto) : en bas du menu, « Langue, thème, liens ». Le choix est mémorisé sur chaque appareil.',
         'Les messages de confirmation en bas de l’écran après une action : ils disparaissent seuls après quelques secondes.',
         'La flèche ↑ en bas à droite (après un peu de défilement) : revient en haut de la page.',
         'La mise à jour automatique : la page se met à jour toute seule toutes les 2 minutes et quand vous revenez sur l’Admin (application rouverte, onglet retrouvé), sauf pendant une saisie : champ en cours, texte tapé ou case cochée pas encore enregistrés, fenêtre ouverte. Le bouton ↻ (barre du haut, ou en haut de l’écran sur téléphone) met à jour tout de suite ; si une saisie n’est pas enregistrée, il demande d’abord confirmation.',
         'Hors ligne : les pages déjà ouvertes sur l’appareil restent consultables pendant 7 jours (jamais la Comptabilité, Mon compte, les documents des clients ni les PDF). Une page jamais ouverte affiche « Pas de connexion internet » avec la liste des pages disponibles. Tout est effacé de l’appareil à la déconnexion : pensez à vous déconnecter sur un appareil prêté ou partagé.',
-        'La barre du haut (toujours visible) : la saison en cours à Madagascar (sèche d’avril à octobre, des pluies de novembre à mars) et les chiffres clés du tableau de bord en miniature. Cliquez sur un chiffre pour ouvrir la liste. Sur téléphone, les chiffres défilent tout seuls ; posez le doigt dessus pour arrêter le défilement et toucher un chiffre.',
-        'Le compteur orange sur « À valider » : le nombre de dossiers qui attendent votre clic.',
+        'La barre du haut (toujours visible) : la saison en cours à Madagascar (sèche d’avril à octobre, des pluies de novembre à mars) et trois chiffres à suivre : à répondre, à relancer, départs à 60 jours. Cliquez sur un chiffre pour ouvrir la liste.',
+        'Les compteurs du menu et des onglets : le nombre de dossiers, de témoignages ou de pages qui attendent votre clic.',
         'Le point orange dans le menu (et sur le bouton ☰ du téléphone) : une page a changé. Sur cette page, le guide est encadré en orange avec « Nouveau » ; ouvrez-le pour lire les nouveautés, le point disparaît alors (mémorisé sur chaque appareil, pendant 30 jours au plus).',
-        'L’interrupteur Simple / Avancé, en bas du menu : Simple replie le groupe « Gestion de l’activité » (un clic l’ouvre) ; Avancé l’affiche toujours.',
-        'Le guide repliable en haut de chaque page (celui-ci) et le bouton « Installer sur l’appareil » dans le menu.',
+        'Les onglets en haut de la page : les autres pages du même sujet (par exemple Clients · Témoignages).',
+        'Le guide repliable en haut de chaque page (celui-ci), et « Installer sur l’appareil » dans « Langue, thème, liens », en bas du menu.',
       ] },
     ],
   },
   'a-valider': {
     title: 'À valider',
-    news: { date: '2026-12-28', items: [
-      'Les pages Sanity à aligner dans les autres langues ne sont plus ici : elles ont leur propre page, « Pages à aligner », dans le menu (compteur bleu).',
+    news: { date: '2026-12-29', items: [
+      '« À valider » est maintenant un onglet de l’entrée « Aujourd’hui », à côté du Tableau de bord. Les règles automatiques sont repliées sous le titre.',
+      'Les pages Sanity à aligner dans les autres langues ont leur propre page, « Pages à aligner », dans Réglages.',
     ] },
     intro: 'La liste de tout ce qui attend votre clic. La plateforme prépare, vous validez : aucun e-mail ne part au client sans votre bouton.',
     sections: [
@@ -380,15 +371,14 @@ const GUIDES: Record<string, AdminGuide> = {
   },
   temoignages: {
     title: 'Témoignages des clients',
-    intro: 'Les témoignages écrits par les clients depuis leur espace « Mes voyages ». Rien n’apparaît sur le site sans votre validation.',
-    news: { date: '2026-12-15', items: [
-      'Nouvelle page : un client dont le voyage est confirmé (ou terminé) peut écrire un témoignage depuis son espace « Mes voyages », avec une note de 1 à 5 étoiles. Il arrive ici « À valider ».',
-      'La cloche et le menu affichent le nombre de témoignages à valider.',
-      'La lettre de remerciement envoyée le lendemain du retour invite désormais le client à laisser son témoignage.',
+    intro: 'Les témoignages écrits par les clients depuis My Way ou leur espace « Mes voyages ». Rien n’apparaît sur le site sans votre validation.',
+    news: { date: '2026-12-29', items: [
+      'Le client écrit maintenant son témoignage directement dans My Way, sous son voyage, dès que le voyage est confirmé (avant, pendant ou après). Il arrive ici « À valider ».',
+      'Dans le menu, la page est un onglet de « Clients et témoignages » ; le compteur montre ce qui attend votre clic.',
     ] },
     sections: [
       { heading: 'D’où viennent les témoignages', items: [
-        'Le client se connecte avec Google à « Mes voyages » (même adresse que sa demande). Sous chaque voyage confirmé ou terminé : « Partager mon témoignage ».',
+        'Le client se connecte avec Google à My Way (même adresse que sa demande). Sous son voyage confirmé : « Partager mon témoignage ». Le même formulaire est aussi dans « Mes voyages ».',
         'Il choisit sa note, écrit son texte (30 caractères au moins), le nom affiché (prénom et initiale proposés) et son pays, puis coche l’accord de publication.',
         'Il peut modifier son texte tant qu’il n’est pas publié ; chaque nouvelle version revient « À valider ».',
       ] },
@@ -446,9 +436,9 @@ const GUIDES: Record<string, AdminGuide> = {
     intro: 'Vos informations de connexion et votre mot de passe.',
     sections: [
       { heading: 'Ce que vous pouvez faire', items: [
-        'Changer votre mot de passe.',
+        'Changer votre mot de passe. Pour le Super admin : aussi la protection du clic droit sur le site.',
         'Les notifications ne se règlent pas ici : ouvrez la cloche, puis « Activer les notifications sur cet appareil ».',
-        'Installer l’Admin sur cet appareil : bouton « Installer sur l’appareil » en bas du menu.',
+        'Installer l’Admin sur cet appareil : en bas du menu, « Langue, thème, liens », puis « Installer sur l’appareil ».',
       ] },
     ],
   },
@@ -459,7 +449,7 @@ const GUIDES: Record<string, AdminGuide> = {
       { heading: 'Comment faire', items: [
         'Ouvrez cette page sur le téléphone (connecté à l’Admin) et touchez « Télécharger l’APK », puis autorisez l’installation.',
         'Les applications affichent le site en ligne : elles se mettent à jour toutes seules à chaque déploiement.',
-        'Sur iPhone ou sans APK : bouton « Installer sur l’appareil » en bas du menu.',
+        'Sur iPhone ou sans APK : en bas du menu, « Langue, thème, liens », puis « Installer sur l’appareil ».',
       ] },
     ],
   },

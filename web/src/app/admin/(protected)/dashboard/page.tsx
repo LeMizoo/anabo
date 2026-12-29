@@ -1,18 +1,15 @@
 import { expireOutdatedQuotes } from '@/lib/quote-expiry'
 import { NOT_ARCHIVED } from '@/lib/quote-archive'
-import { formatMgDateTime, formatTripDate } from '@/lib/datetime'
+import { formatTripDate } from '@/lib/datetime'
 import { prisma } from '@/lib/prisma'
 import Link from 'next/link'
 import { auth } from '@/lib/auth'
 import { redirect } from 'next/navigation'
-import { ArrowRight, FileText, CheckCircle, Clock, TrendingUp, CalendarDays, BellRing } from 'lucide-react'
+import { BarChart3, ChevronDown, FileText, CheckCircle, Clock, TrendingUp, CalendarDays, BellRing } from 'lucide-react'
 import DashboardCharts from './DashboardCharts'
 import { isTripFinished } from '@/lib/trip-status'
 import { quoteStatusColor, quoteStatusLabel, STATUS_DISPLAY_ORDER } from '@/lib/quote-status'
 import { getCapacityReport } from '@/lib/fleet-capacity'
-import { getCurrentAdmin } from '@/lib/admin-access'
-import { isRightClickDisabled } from '@/lib/site-protection'
-import { RightClickToggle } from './RightClickToggle'
 import { CONTACT_SOURCES, CONTACT_SOURCE_LABELS, SERVICE_TYPES, SERVICE_TYPE_LABELS, effectiveContactSource, effectiveServiceType } from '@/lib/commercial'
 
 export const dynamic = 'force-dynamic'
@@ -32,7 +29,7 @@ export default async function AdminDashboardPage() {
   await expireOutdatedQuotes()
   const [
     totalQuotes, newQuotes, thisMonth, confirmedCount, lostCount,
-    toReply, toFollowUp, upcoming, recentQuotes, lastYear, statusCounts,
+    toReply, toFollowUp, upcoming, lastYear, statusCounts,
   ] = await Promise.all([
     prisma.quoteRequest.count(),
     prisma.quoteRequest.count({ where: { ...NOT_ARCHIVED, status: 'NOUVEAU' } }),
@@ -57,15 +54,11 @@ export default async function AdminDashboardPage() {
       take: 6,
       select: { id: true, reference: true, firstName: true, lastName: true, startDate: true, status: true, circuitTitle: true, adults: true, children: true },
     }),
-    prisma.quoteRequest.findMany({ where: NOT_ARCHIVED, take: 5, orderBy: { createdAt: 'desc' } }),
     prisma.quoteRequest.findMany({ where: { createdAt: { gte: twelveMonthsAgo } }, select: { createdAt: true, serviceType: true, contactSource: true, circuitSlug: true, vehicleCode: true } }),
     prisma.quoteRequest.groupBy({ by: ['status'], _count: { status: true } }),
   ])
 
   const capacity = await getCapacityReport()
-  const currentAdmin = await getCurrentAdmin()
-  const isSuperAdmin = currentAdmin?.role === 'SUPER_ADMIN'
-  const rightClickDisabled = isSuperAdmin ? await isRightClickDisabled() : false
 
   // 12 derniers mois, dans l'ordre chronologique (mois + année).
   const chartData = Array.from({ length: 12 }, (_, i) => {
@@ -127,18 +120,7 @@ export default async function AdminDashboardPage() {
             </span>
           </p>
         </div>
-        <div className="flex gap-2">
-          <Link href="/admin/planning" className="flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2.5 font-medium text-gray-700 shadow-sm hover:bg-gray-50">
-            <CalendarDays className="w-4 h-4" /> Planning
-          </Link>
-          <Link href="/admin/demandes" className="flex items-center gap-2 rounded-lg bg-ink px-5 py-2.5 font-medium text-white shadow-sm transition-colors hover:bg-ink-soft">
-            Voir toutes les demandes <ArrowRight className="w-4 h-4" />
-          </Link>
-        </div>
       </div>
-
-      {/* Réglage réservé au SUPER_ADMIN : protection du clic droit sur le site public */}
-      {isSuperAdmin && <RightClickToggle initial={rightClickDisabled} />}
 
       {capacity.shortages.length > 0 && (
         <div role="alert" className="flex flex-col gap-3 rounded-xl border border-red-200 bg-red-50 p-5 text-sm text-red-950 lg:flex-row lg:items-center lg:justify-between">
@@ -157,21 +139,6 @@ export default async function AdminDashboardPage() {
           </div>
         </div>
       )}
-
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 md:gap-6">
-        {cards.map((card) => (
-          <div key={card.label} className="flex items-center gap-4 rounded-xl border border-gray-100 bg-white p-6 shadow-sm">
-            <div className={`rounded-lg p-4 ${card.color}`}>
-              <card.icon className="w-6 h-6" />
-            </div>
-            <div>
-              <p className="mb-1 text-sm font-medium text-gray-500">{card.label}</p>
-              <p className="text-3xl font-bold text-gray-900">{card.value}</p>
-              {card.hint && <p className="text-xs text-gray-500">{card.hint}</p>}
-            </div>
-          </div>
-        ))}
-      </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <section className="rounded-xl border border-gray-100 bg-white p-6 shadow-sm">
@@ -246,100 +213,55 @@ export default async function AdminDashboardPage() {
         </section>
       </div>
 
-      <DashboardCharts data={chartData} statusData={statusData} />
-
-      {/* Phase 3 : répartition des demandes des 12 derniers mois par prestation et par origine */}
-      <section className="grid gap-6 md:grid-cols-2">
-        {[
-          { title: 'Demandes par prestation (12 mois)', rows: SERVICE_TYPES.map((value) => ({ label: SERVICE_TYPE_LABELS[value].fr, count: lastYear.filter((q) => effectiveServiceType(q) === value).length })) },
-          { title: 'Demandes par origine (12 mois)', rows: CONTACT_SOURCES.map((value) => ({ label: CONTACT_SOURCE_LABELS[value], count: lastYear.filter((q) => effectiveContactSource(q) === value).length })) },
-        ].map((card) => {
-          const max = Math.max(1, ...card.rows.map((row) => row.count))
-          return (
-            <div key={card.title} className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
-              <h2 className="mb-4 font-semibold text-gray-900">{card.title}</h2>
-              <ul className="space-y-2">
-                {card.rows.map((row) => (
-                  <li key={row.label} className="text-sm">
-                    <div className="flex justify-between text-gray-700"><span>{row.label}</span><span className="font-semibold">{row.count}</span></div>
-                    <div className="mt-1 h-1.5 rounded-full bg-gray-100"><div className="h-1.5 rounded-full bg-accent" style={{ width: `${(row.count / max) * 100}%` }} /></div>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )
-        })}
-      </section>
-
-      <div className="overflow-hidden rounded-xl border border-gray-100 bg-white shadow-sm">
-        <div className="flex items-center justify-between gap-3 border-b border-gray-100 p-4 md:p-6">
-          <h2 className="text-lg font-semibold text-gray-900">Dernières demandes reçues</h2>
-          <Link href="/admin/demandes" className="text-sm font-medium text-blue-600 hover:underline">Tout voir</Link>
-        </div>
-        {/* Mobile : une carte par demande (pas de défilement horizontal). */}
-        <ul className="divide-y divide-gray-100 lg:hidden">
-          {recentQuotes.map((quote) => (
-            <li key={quote.id}>
-              <Link href={`/admin/demandes/${quote.id}`} className="block px-4 py-3 hover:bg-gray-50">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-medium text-gray-900">{quote.reference}</span>
-                  <span className={`inline-flex shrink-0 items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${quoteStatusColor(quote.status)}`}>
-                    {quoteStatusLabel(quote.status)}
-                  </span>
+      {/* Chiffres : repliés, pour garder en premier ce qui attend une réponse */}
+      <details className="group rounded-xl border border-gray-200 bg-white shadow-sm">
+        <summary className="flex cursor-pointer list-none items-center gap-3 px-5 py-4 text-lg font-semibold text-gray-900">
+          <BarChart3 className="h-5 w-5 text-accent" aria-hidden="true" />
+          <span className="flex-1">Chiffres et statistiques</span>
+          <ChevronDown className="h-5 w-5 text-gray-500 transition group-open:rotate-180" aria-hidden="true" />
+        </summary>
+        <div className="space-y-6 border-t border-gray-100 p-4 sm:p-5">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            {cards.map((card) => (
+              <div key={card.label} className="flex items-center gap-4 rounded-xl border border-gray-100 bg-white p-5 shadow-sm">
+                <div className={`rounded-lg p-3 ${card.color}`}>
+                  <card.icon className="h-6 w-6" />
                 </div>
-                <div className="mt-1 text-sm text-gray-700">{quote.firstName} {quote.lastName}{quote.country ? ` · ${quote.country}` : ''}</div>
-                <div className="mt-0.5 text-xs text-gray-500">{formatMgDateTime(quote.createdAt)}</div>
-              </Link>
-            </li>
-          ))}
-          {recentQuotes.length === 0 && <li className="px-4 py-6 text-center text-sm text-gray-500">Aucune demande pour le moment.</li>}
-        </ul>
-        <div className="hidden w-full overflow-x-auto lg:block">
-          <table className="w-full text-left text-sm text-gray-600">
-            <thead className="bg-gray-50 text-xs uppercase text-gray-500">
-              <tr>
-                <th className="px-4 py-3 font-medium whitespace-nowrap">Référence</th>
-                <th className="px-4 py-3 font-medium">Client</th>
-                <th className="px-4 py-3 font-medium">Statut</th>
-                <th className="px-4 py-3 font-medium whitespace-nowrap">Date</th>
-                <th className="px-4 py-3 font-medium text-right">Action</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-100">
-              {recentQuotes.map((quote) => (
-                <tr key={quote.id} className="transition-colors hover:bg-gray-50">
-                  <td className="px-4 py-3 font-medium text-gray-900 whitespace-nowrap">{quote.reference}</td>
-                  <td className="px-4 py-3">
-                    <div className="font-medium text-gray-900">{quote.firstName} {quote.lastName}</div>
-                    <div className="text-xs text-gray-500">{quote.country || '—'}</div>
-                  </td>
-                  <td className="px-4 py-3">
-                    <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${quoteStatusColor(quote.status)}`}>
-                      {quoteStatusLabel(quote.status)}
-                    </span>
-                  </td>
-                  <td className="px-4 py-3 whitespace-nowrap text-gray-500">
-                    {formatMgDateTime(quote.createdAt)}
-                  </td>
-                  <td className="px-4 py-3 text-right">
-                    <Link
-                      href={`/admin/demandes/${quote.id}`}
-                      className="inline-flex items-center gap-1 rounded-lg bg-blue-50 px-3 py-1.5 text-sm font-medium text-blue-600 transition-colors hover:bg-blue-100 hover:text-blue-800"
-                    >
-                      Ouvrir
-                    </Link>
-                  </td>
-                </tr>
-              ))}
-              {recentQuotes.length === 0 && (
-                <tr>
-                  <td colSpan={5} className="px-6 py-8 text-center text-gray-500">Aucune demande pour le moment.</td>
-                </tr>
-              )}
-            </tbody>
-          </table>
+                <div>
+                  <p className="mb-1 text-sm font-medium text-gray-500">{card.label}</p>
+                  <p className="text-3xl font-bold text-gray-900">{card.value}</p>
+                  {card.hint && <p className="text-xs text-gray-500">{card.hint}</p>}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <DashboardCharts data={chartData} statusData={statusData} />
+
+          {/* Phase 3 : répartition des demandes des 12 derniers mois par prestation et par origine */}
+          <section className="grid gap-6 md:grid-cols-2">
+            {[
+              { title: 'Demandes par prestation (12 mois)', rows: SERVICE_TYPES.map((value) => ({ label: SERVICE_TYPE_LABELS[value].fr, count: lastYear.filter((q) => effectiveServiceType(q) === value).length })) },
+              { title: 'Demandes par origine (12 mois)', rows: CONTACT_SOURCES.map((value) => ({ label: CONTACT_SOURCE_LABELS[value], count: lastYear.filter((q) => effectiveContactSource(q) === value).length })) },
+            ].map((card) => {
+              const max = Math.max(1, ...card.rows.map((row) => row.count))
+              return (
+                <div key={card.title} className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+                  <h2 className="mb-4 font-semibold text-gray-900">{card.title}</h2>
+                  <ul className="space-y-2">
+                    {card.rows.map((row) => (
+                      <li key={row.label} className="text-sm">
+                        <div className="flex justify-between text-gray-700"><span>{row.label}</span><span className="font-semibold">{row.count}</span></div>
+                        <div className="mt-1 h-1.5 rounded-full bg-gray-100"><div className="h-1.5 rounded-full bg-accent" style={{ width: `${(row.count / max) * 100}%` }} /></div>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )
+            })}
+          </section>
         </div>
-      </div>
+      </details>
     </div>
   )
 }
