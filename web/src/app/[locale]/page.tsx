@@ -16,6 +16,7 @@ import { SITE_NAME, SITE_URL, SITE_DESCRIPTION } from '@/lib/site'
 import { getLegalIdentity } from '@/lib/legal-identity'
 import { pageAlternates } from '@/lib/seo'
 import { AccentTitle } from '@/components/ui/AccentTitle'
+import { ScrollToHash } from '@/components/ui/ScrollToHash'
 
 type Props = {
   params: Promise<{ locale: string }>
@@ -160,6 +161,7 @@ export default async function HomePage({ params }: Props) {
       {!otherModules.some((module) => module._type === 'homeFaqBlock') && <HomeFaqSection locale={locale} />}
 
       {!hasTripadvisorBlock && <JotformWidget />}
+      <ScrollToHash />
     </>
   )
 }

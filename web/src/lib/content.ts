@@ -24,6 +24,8 @@ export type CircuitInfo = {
   comingSoon: boolean
   season: { marks: CircuitBestSeason; label?: L; why?: L }
   parks: Park[]
+  /** Envies auxquelles le circuit répond (codes de trip-preferences) ; vide = valeurs de départ du code */
+  interests: string[]
 }
 
 export type ShortEscape = { id: string; title: L; when: L; length: L; summary: L; days: L[]; note?: L }
@@ -71,7 +73,7 @@ const normOpt = (value: RawL): L | undefined => (value && (value.fr || value.en 
 
 const catalogQuery = /* groq */ `{
   "circuits": *[_type == "circuitInfo" && defined(slug) && !(_id in path("drafts.**"))]{
-    slug, group, order, comingSoon,
+    slug, group, order, comingSoon, interests,
     season{ marks, label, why },
     "parks": parks[]->{ name, url, areaHa, lemurs, birds, unesco }
   },
@@ -86,7 +88,7 @@ const catalogQuery = /* groq */ `{
 }`
 
 type RawCatalog = {
-  circuits?: { slug: string; group?: string; order?: number; comingSoon?: boolean; season?: { marks?: CircuitBestSeason; label?: RawL; why?: RawL }; parks?: (Partial<Park> | null)[] }[]
+  circuits?: { slug: string; group?: string; order?: number; comingSoon?: boolean; interests?: string[] | null; season?: { marks?: CircuitBestSeason; label?: RawL; why?: RawL }; parks?: (Partial<Park> | null)[] }[]
   escapes?: { id: string; title?: RawL; when?: RawL; length?: RawL; summary?: RawL; days?: RawL[]; note?: RawL }[]
   places?: { id: string; name?: RawL; specialty?: RawL; categories?: PlaceCategory[]; townOrArea?: string; region?: string; address?: RawL; image?: Parameters<typeof getImageUrl>[0]; alt?: RawL; circuits?: string[] }[]
   texts?: { seasonTitle?: RawL; seasonNote?: RawL; allYearLabel?: RawL; comingSoonLabel?: RawL; groupTitles?: Partial<Record<TourGroup, string>>; escapesIntro?: RawL; escapesNote?: RawL } | null
@@ -100,6 +102,7 @@ function toCatalog(raw: RawCatalog | null): Catalog {
       group: c.group === 'classic' ? 'classic' : 'beyond',
       order: typeof c.order === 'number' ? c.order : null,
       comingSoon: c.comingSoon === true,
+      interests: c.interests ?? [],
       season: { marks: c.season?.marks ?? 'YEAR', label: normOpt(c.season?.label), why: normOpt(c.season?.why) },
       parks: (c.parks ?? [])
         .filter((p): p is Partial<Park> & { name: string; url: string } => !!p?.name && !!p.url)

@@ -1,4 +1,3 @@
-import type { FromPriceValue } from '@/components/ui/FromPrice'
 import type { PageModule, Circuit } from '@/lib/types'
 import type { Locale } from '@/lib/i18n'
 import { BlockWrapper } from './BlockWrapper'
@@ -8,6 +7,7 @@ import { HeroSection } from './HeroSection'
 import { TextMediaSection } from './TextMediaSection'
 import { CtaSection } from './CtaSection'
 import { ContactForm } from './ContactForm'
+import { EstimateButton } from '@/components/ui/FromPrice'
 import { CustomQuoteForm } from './CustomQuoteForm'
 import { Slider3D } from './Slider3D'
 import { PuzzleGallery } from './PuzzleGallery'
@@ -38,16 +38,12 @@ type Props = {
   globalHeadingWeight?: string
   locale: Locale
   sectionLinks?: boolean
-  /** Hero de la page Contact : boutons de contact à la place du bouton d'action */
-  heroContactButtons?: boolean
-  /** Hero des pages À propos et Conseils de voyage : Appelez-moi, Écrivez-moi et « Demander un devis » */
-  heroQuoteButtons?: boolean
-  /** Prix « dès » du circuit, collé au bouton « Réserver mon voyage » du Hero */
-  heroPrice?: FromPriceValue
   /** Bouton ajouté aux sections de texte qui n'en ont pas */
   sectionCta?: { label: string; link: string }
   /** Page Accueil : le bloc Hero prend la grande bannière de l'accueil, à sa place dans la page (déplaçable dans Studio). */
   homeHero?: { badge?: string }
+  /** Page d'un circuit : circuit déjà choisi quand on ouvre l'estimation */
+  circuitSlug?: string
 }
 
 function makeSectionId(title: string, index: number) {
@@ -71,7 +67,7 @@ function isNavigableModule(module: PageModule): module is PageModule & { title: 
   )
 }
 
-export async function PageRenderer({ modules, circuits = [], globalHeadingFont, globalHeadingWeight, locale, sectionLinks = false, heroContactButtons = false, heroQuoteButtons = false, heroPrice, sectionCta, homeHero }: Props) {
+export async function PageRenderer({ modules, circuits = [], globalHeadingFont, globalHeadingWeight, locale, sectionLinks = false, sectionCta, homeHero, circuitSlug }: Props) {
   const catalog = await getCatalog()
   const sourceModules = Array.isArray(modules) ? modules : []
   // Offres masquées ou aucune offre active : le bloc « Offres du moment » ne laisse pas de section vide.
@@ -113,7 +109,9 @@ export async function PageRenderer({ modules, circuits = [], globalHeadingFont, 
           switch (module._type) {
             case 'heroBlock':
               if (homeHero) return <HomeHero hero={module} settings={module.settings} locale={locale} badge={module.badge || homeHero.badge} />
-              return <HeroSection block={module} locale={locale} contactButtons={heroContactButtons} quoteButtons={heroQuoteButtons} price={heroPrice} />
+              return <HeroSection block={module} locale={locale} circuitSlug={circuitSlug} />
+            case 'estimateButtonBlock':
+              return <div className="container-custom"><EstimateButton align={module.align || 'center'} circuitSlug={module.circuitSlug?.trim() || circuitSlug} /></div>
             case 'vonjyIntroBlock': {
               const { photo, ...texts } = module
               return <VonjyIntroduction locale={locale} intro={{ photo, [locale]: texts }} />
@@ -183,6 +181,11 @@ export async function PageRenderer({ modules, circuits = [], globalHeadingFont, 
 
         if (!content) return null
 
+        // Réglage « Bouton Estimated price » de la section (la bannière le met dans sa rangée de boutons)
+        const estimate = settings?.estimateButton && settings.estimateButton !== 'none' && module._type !== 'heroBlock' && module._type !== 'estimateButtonBlock'
+          ? <EstimateButton align={settings.estimateButton} circuitSlug={circuitSlug} />
+          : null
+
         // Le Hero gère son propre plein écran et la présentation de Vonjy sa propre section : on ne les enveloppe pas
         if (module._type === 'heroBlock' || module._type === 'vonjyIntroBlock' || module._type === 'circuitOfYearBlock' || module._type === 'homeFaqBlock') {
           return (
@@ -192,6 +195,7 @@ export async function PageRenderer({ modules, circuits = [], globalHeadingFont, 
               data-block-width={settings?.contentWidth || 'standard'}
             >
               {content}
+              {estimate && <div className="container-custom pb-10">{estimate}</div>}
             </div>
           )
         }
@@ -204,6 +208,7 @@ export async function PageRenderer({ modules, circuits = [], globalHeadingFont, 
         return (
           <BlockWrapper key={index} settings={banded ? { ...settings, background: 'cream' } : settings}>
             {content}
+            {estimate && <div className="container-custom mt-8">{estimate}</div>}
           </BlockWrapper>
         )
       })}

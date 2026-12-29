@@ -11,7 +11,7 @@ type Props = {
   className?: string
   /** Prix estimatif collé au bouton : celui d'un circuit précis ; sans valeur, le prix « dès » du site ; null = aucun. */
   price?: FromPriceValue
-  /** Texte libre de la case prix (ex. tarif journalier d'un véhicule), à la place du prix « dès » */
+  /** Véhicule : case « Estimated price » à la place du prix « dès » */
   priceText?: PriceText | null
   /** Lien de la case prix (demande de devis avec l'estimation) ; par défaut /contact?devis=1 */
   priceHref?: string
@@ -20,7 +20,7 @@ type Props = {
 }
 
 /**
- * Règle d'or : « Appelez-moi » et « Écrivez-moi » (icônes rondes) précèdent toujours « Réserver mon voyage »,
+ * Règle d'or : « WhatsApp me » et « Écrivez-moi » (icônes rondes) précèdent toujours « Réserver mon voyage »,
  * avec le prix estimatif juste à côté du bouton (« Dès 1 752 € », 23/12/2026).
  * Tout reste sur une seule ligne, à la même hauteur, sur tous les appareils.
  */
@@ -37,7 +37,7 @@ const BUTTON_FIT =
 export function QuoteRow({ locale, tone = 'dark', size = 'lg', className = '', price, priceText, priceHref, children }: Props) {
   return (
     <div className={`flex w-full min-w-0 flex-nowrap items-center gap-2 sm:w-auto ${BUTTON_HEIGHT[size]} ${BUTTON_FIT} ${className}`}>
-      <ContactMeButtons locale={locale} tone={tone} compact size={size} channels={['call', 'mail']} className="shrink-0 flex-nowrap" />
+      <ContactMeButtons locale={locale} tone={tone} compact size={size} channels={['whatsapp', 'mail']} className="shrink-0 flex-nowrap" />
       <FromPriceTag price={price} tone={tone} size={size} custom={priceText} href={priceHref} />
       {children}
     </div>

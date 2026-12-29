@@ -239,6 +239,7 @@ export default {
         { type: 'testimonialBlock' },
         { type: 'tripadvisorBlock' },
         { type: 'ctaBlock' },
+        { type: 'estimateButtonBlock' },
         { type: 'faqBlock' },
         { type: 'contactFormBlock' },
         { type: 'customQuoteBlock' },

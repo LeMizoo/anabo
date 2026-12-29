@@ -91,6 +91,26 @@ export default defineType({
       },
     }),
     defineField({
+      name: 'interests',
+      type: 'array',
+      title: 'Envies',
+      description:
+        'Envies auxquelles ce circuit répond : elles servent au bouton « Trouve-moi un circuit » de la demande de devis. Tout décoché = réglage d’origine, tiré des textes du circuit.',
+      of: [{ type: 'string' }],
+      options: {
+        list: [
+          { title: 'Nature et parcs', value: 'nature' },
+          { title: 'Lémuriens et faune', value: 'faune' },
+          { title: 'Plages et îles', value: 'plages' },
+          { title: 'Culture et rencontres avec les habitants', value: 'culture' },
+          { title: 'Photographie', value: 'photo' },
+          { title: 'Randonnée et aventure', value: 'randonnee' },
+          { title: 'Détente', value: 'detente' },
+        ],
+        layout: 'grid',
+      },
+    }),
+    defineField({
       name: 'parks',
       type: 'array',
       title: 'Parcs MNP visités',

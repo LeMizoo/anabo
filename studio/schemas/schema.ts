@@ -21,6 +21,7 @@ import heroBlock from './objects/blocks/heroBlock'
 import vonjyIntroBlock from './objects/blocks/vonjyIntroBlock'
 import circuitOfYearBlock from './objects/blocks/circuitOfYearBlock'
 import homeFaqBlock from './objects/blocks/homeFaqBlock'
+import estimateButtonBlock from './objects/blocks/estimateButtonBlock'
 import textMediaBlock from './objects/blocks/textMediaBlock'
 import galleryBlock from './objects/blocks/galleryBlock'
 import testimonialBlock from './objects/blocks/testimonialBlock'
@@ -49,6 +50,7 @@ const pageBlockTypes = [
   vonjyIntroBlock,
   circuitOfYearBlock,
   homeFaqBlock,
+  estimateButtonBlock,
   textMediaBlock,
   galleryBlock,
   testimonialBlock,

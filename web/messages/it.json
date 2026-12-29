@@ -336,7 +336,7 @@
     "group": "Mettetevi in contatto con me",
     "contact": "Contattatemi",
     "mail": "Scrivetemi",
-    "call": "Chiamatemi",
+    "whatsapp": "WhatsApp me",
     "hello": "Buongiorno Vonjy,",
     "subject": "Richiesta di informazioni – ANABO Roadtrip"
   },
@@ -361,7 +361,8 @@
     "less": "Riduci"
   },
   "heroSection": {
-    "label": "Prenota il mio viaggio"
+    "carPricing": "Car pricing",
+    "createTrip": "Create my trip"
   },
   "imagePlaceholder": {
     "label": "Anabo Roadtrip Madagascar"
@@ -521,7 +522,8 @@
     "short": "Prenota",
     "priceFrom": "Da",
     "priceTitle": "Prezzo stimato a partire da {amount}: poi lo adatto al tuo viaggio.",
-    "priceEstimate": "Stima"
+    "priceEstimate": "Stima",
+    "estimatedPrice": "Estimated price"
   },
   "publicNewsUi": {
     "heading": "Salama, here is Vonjy!",
@@ -747,7 +749,20 @@
     "budget_1000_2000": "Da 1.000 a 2.000 €",
     "budget_2000_3500": "Da 2.000 a 3.500 €",
     "budget_plus_3500": "Più di 3.500 €",
-    "budget_inconnu": "Non lo so ancora"
+    "budget_inconnu": "Non lo so ancora",
+    "suggest_hint": "Hai dei dubbi? Ti mostro i tour più vicini ai tuoi desideri. È facoltativo.",
+    "suggest_button": "Trovami un tour",
+    "suggest_title": "Ecco cosa ti propongo",
+    "suggest_best": "Il più vicino ai tuoi desideri",
+    "suggest_why": "Per te: {list}",
+    "suggest_price": "Da {days} giorni e {amount} per l’auto, l’autista-guida e il carburante",
+    "suggest_overBudget": "L’auto supera già il tuo budget a persona: scrivimi, adattiamo il viaggio insieme.",
+    "suggest_choose": "Scegli questo tour",
+    "suggest_chosen": "Tour scelto",
+    "suggest_see": "Vedi il tour",
+    "suggest_free": "Nulla di obbligatorio: puoi scegliere un altro tour qui sotto o lasciare vuoto.",
+    "suggest_none": "Nessun tour corrisponde del tutto: descrivimi il tuo viaggio nel messaggio, lo costruisco con te.",
+    "suggest_error": "Al momento non riesco a cercare. Scegli un tour dalla lista qui sotto o riprova."
   },
   "quoteFormHello": {
     "name": "Vonjy, il vostro autista-guida",

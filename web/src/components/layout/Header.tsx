@@ -238,9 +238,9 @@ export function Header({ settings }: { settings?: SiteSettings | null }) {
               {/* Icône + libellé dès 640 px (21/12/2026 : la place libérée par « Demander un devis » le permet) */}
               <span className="hidden sm:inline">My Way</span>
             </Link>
-            {/* Grand écran : Appelez-moi et Écrivez-moi seuls (21/12/2026, « Demander un devis » retiré du bandeau pour laisser
+            {/* Grand écran : WhatsApp me et Écrivez-moi seuls (21/12/2026, « Demander un devis » retiré du bandeau pour laisser
                 de la place au menu ; il reste dans le menu mobile, la barre du bas et les pages). */}
-            <ContactMeButtons locale={currentLocale} tone={onDark ? 'light' : 'dark'} compact size="sm" channels={['call', 'mail']} className="!hidden shrink-0 flex-nowrap xl:!flex" />
+            <ContactMeButtons locale={currentLocale} tone={onDark ? 'light' : 'dark'} compact size="sm" channels={['whatsapp', 'mail']} className="!hidden shrink-0 flex-nowrap xl:!flex" />
             {/* Choix du thème : dans le pied de page sur grand écran (place pour le menu), dans le menu mobile sinon. */}
             {(showNavigation || showThemeToggle) && (
               <button

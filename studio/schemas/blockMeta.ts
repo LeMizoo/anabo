@@ -70,6 +70,7 @@ export const BLOCK_META: Record<string, Meta> = {
   ctaBlock: { title: 'Appel à l’action (bouton)', icon: BlockContentIcon, group: 'contact', textField: 'description' },
   contactFormBlock: { title: 'Formulaire de contact', icon: EnvelopeIcon, group: 'contact', textField: 'description' },
   customQuoteBlock: { title: 'Formulaire de devis sur mesure', icon: ComposeIcon, group: 'contact', textField: 'description' },
+  estimateButtonBlock: { title: 'Bouton « Estimated price »', icon: BlockContentIcon, group: 'contact', textField: 'circuitSlug' },
   promotionsBlock: { title: 'Offres du moment', icon: TagIcon, group: 'contact', textField: 'description' },
 }
 

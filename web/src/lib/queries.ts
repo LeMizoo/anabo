@@ -81,6 +81,7 @@ export const discoverVideosQuery = `
 const pageModulesProjection = `
   _type,
   settings,
+  _type == "estimateButtonBlock" => { align, circuitSlug },
   _type == "heroBlock" => {
     eyebrow,
     title,

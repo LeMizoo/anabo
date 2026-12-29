@@ -14,7 +14,7 @@
   - distance totale (km), utilisée par le calcul du carburant,
   - durées par étape.
 - Tous les blocs de contenu : ajout, suppression, ordre, masquage, ancre.
-  - Hero : titre, sous-titre (la 1re ligne s'affiche en italique), image, bouton.
+  - Hero : titre, sous-titre (la 1re ligne s'affiche en italique), image. Boutons : quatre, fixes sur toutes les bannières (Car pricing, Estimated price, Create my trip, WhatsApp me) ; leur texte se change dans Textes du site.
   - Texte + image : programmes « Jour N », étapes et km écrits dans le texte, bouton.
   - Cartes : dont les tarifs des véhicules (« 4x4 SUV — 60 € / jour »).
   - Points forts, engagements, alternance.
@@ -42,7 +42,7 @@
 ### Textes du site (nouveau, 21/12/2026)
 - Document unique **« Textes du site (boutons, formulaires, menus…) »** dans le menu de Studio : **tous les libellés du site public**, rangés en onglets (Général, Accueil et blocs, Circuits, Offres, Formulaires, Devis et prix, Compte et My Way, Cookies). Une rubrique repliable par élément, les trois langues côte à côte.
 - Chaque champ montre en gris le texte actuel. **Champ vide = texte d'origine.** Les repères entre accolades (`{days}`, `{name}`, `{year}`…) doivent rester exactement : Studio refuse la publication sinon, et le site ignore un texte mal formé.
-- Exemples : « Demander un devis », boutons Appelez-moi / Écrivez-moi, formulaires de devis et de contact, détail du prix, My Way et Mon compte, bandeau cookies, page 404, vœux de fin d'année, « Invités au départ, amis à la fin ! ».
+- Exemples : « Demander un devis », boutons WhatsApp me / Écrivez-moi, formulaires de devis et de contact, détail du prix, My Way et Mon compte, bandeau cookies, page 404, vœux de fin d'année, « Invités au départ, amis à la fin ! ».
 - Une nouvelle phrase ajoutée au site apparaît ici au prochain déploiement du Studio (les champs viennent de `web/messages/*.json`). Code : `web/src/lib/site-texts.ts` (fusion à chaque requête, cache `sanity`), `copy.ts`, `copy-server.ts`, `use-copy.ts`.
 - Restent dans le code : e-mails, PDF, Admin, et pour la carte « Salama » seulement la page où chaque conseil s’affiche et son lien (`lib/public-news.ts`).
 - **Carte « Salama » (23/12/2026)** : Général > Carte « Salama » : en-tête, phrase d’accueil, et les **6 conseils de Vonjy** (titre, texte, lien de chacun : `tip_circuit_…`, `tip_combine_…`, `tip_escapes_…`, `tip_free_…`, `tip_custom_…`, `tip_price_…`). Les textes du code restent la valeur par défaut : un champ vide dans Sanity reprend le texte du code.
@@ -52,6 +52,10 @@
 - Badge « Local & experienced. » : champ **Badge (accueil)** du bloc Hero. Le **Hero de l'accueil** est un bloc comme les autres : il se déplace, se masque et se modifie dans la page Accueil.
 - Blocs **« Circuit de l'année »** et **« Offres du moment »** : placés sous la présentation, ils se déplacent comme les autres blocs. Le circuit lui-même se choisit toujours dans Paramètres du site > Marketing ; les offres restent cachées tant que « Afficher les offres » est décoché.
 - **Nombre de colonnes** (1 à 4) dans « Réglages de la section » de chaque bloc : utilisé par les blocs en grille (points forts, engagements, cartes, galerie, avis en grille, offres). Sur téléphone : une colonne. Vide = disposition d'origine.
+- **Bouton « Estimated price »** (nouveau, 29/12/2026), deux façons de le placer sur n'importe quelle page faite de blocs :
+  - **entre deux sections** : « Ajouter un bloc » > Contact et devis > Bouton « Estimated price » ; choisir la position (gauche, centre, droite) et, si besoin, un circuit ;
+  - **sous une section existante** (les bannières l'ont déjà) : ouvrir le bloc > « Réglages de la section » > « Bouton Estimated price sous cette section ». Pour le retirer : « Aucun ».
+  - Il ouvre la demande de devis ; sur la page d'un circuit, ce circuit est déjà choisi. Texte : Textes du site > `quoteBar` > `estimatedPrice`. À faire dans chaque langue (FR, EN, IT).
 - Un champ vide garde le texte d'origine du site.
 
 - **Onglet « Marketing » : « Afficher les offres et promotions »**, décoché depuis le 21/12/2026. Décoché, le site ne montre aucune offre (cartes, pastilles « Tarif spécial », page Promotions, lien du pied de page, sitemap) : il met en avant la qualité du service de Vonjy plutôt que la vente de circuits. Les promotions restent enregistrées.
@@ -64,6 +68,7 @@ Avant, ces contenus étaient écrits dans le code. Ils ont été importés tels 
   - « Quand partir » : repère de couleur, période idéale et note climat, en 3 langues,
   - parcs MNP visités (liste de « Parc MNP »).
   - **Véhicules adaptés** (nouveau, 23/12/2026) : cases Toyota Prado (4x4), Hyundai Grand Starex, Hyundai County. Les véhicules cochés sont signalés « conseillé pour vos circuits » dans la demande de devis ; un véhicule non coché affiche un conseil, jamais un refus (le client reste libre). Tout décoché = aucun conseil. À remplir par vous, circuit par circuit.
+  - **Envies** (nouveau, 29/12/2026) : cases Nature, Faune, Plages, Culture, Photographie, Randonnée, Détente. Elles servent au bouton « Trouve-moi un circuit » de la demande de devis. Tout décoché = réglage d'origine, tiré des textes du circuit.
 - **Parc MNP** : nom, page officielle sur parcs-madagascar.com, superficie, espèces de lémuriens et d'oiseaux, UNESCO. Chiffres repris de la page officielle uniquement.
 - **Escapade (Short escapes)** : titre, période, durée, résumé, jour par jour, ordre, affichée ou masquée.
 - **Lieu à découvrir** (carrousel « Parcs, réserves et bonnes adresses » sous chaque circuit) : nom, spécialité, catégories, ville, région, adresse, photo et sa description, circuits où il apparaît, ordre, affiché ou masqué.

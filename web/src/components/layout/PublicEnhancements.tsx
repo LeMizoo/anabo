@@ -8,7 +8,7 @@ import { QuoteRow } from '@/components/ui/QuoteRow'
 import { useCopy } from '@/lib/use-copy'
 import { BOOK_PATH } from '@/lib/book-label'
 
-// Petits écrans (moins de 370 px) : libellé court, pour garder Appelez-moi et Écrivez-moi sur la même ligne
+// Petits écrans (moins de 370 px) : libellé court, pour garder WhatsApp me et Écrivez-moi sur la même ligne
 // Pages où la barre « Demander un devis » ferait doublon (formulaire déjà là, espace client, suivi d'un devis)
 const NO_QUOTE_BAR = /^\/(fr|en|it)\/(contact|devis|compte|my-way)(\/|$)/
 
@@ -29,7 +29,7 @@ export function PublicEnhancements({ locale }: { locale: string }) {
   const [cookieChoiceMade, setCookieChoiceMade] = useState(false)
   // Message « Installer l'application » ouvert : il occupe le bas de l'écran, la barre attend
   const [installOpen, setInstallOpen] = useState(false)
-  // Fiche circuit : sa propre barre de devis (avec Appelez-moi et Écrivez-moi) suffit
+  // Fiche circuit : sa propre barre de devis (avec WhatsApp me et Écrivez-moi) suffit
   const [hasCircuitBar, setHasCircuitBar] = useState(false)
 
   // Défilement : barre de devis (après 500 px) et barre de lecture (pages d'au moins 3 écrans)
@@ -90,7 +90,7 @@ export function PublicEnhancements({ locale }: { locale: string }) {
           <div className="h-full origin-left bg-accent transition-transform duration-150 ease-out" style={{ transform: `scaleX(${progress})` }} />
         </div>
       )}
-      {/* Règle d'or : Appelez-moi, Écrivez-moi, le prix estimatif puis « Réserver mon voyage », à la même hauteur (48 px) */}
+      {/* Règle d'or : WhatsApp me, Écrivez-moi, le prix estimatif puis « Réserver mon voyage », à la même hauteur (48 px) */}
       <div
         aria-hidden={!showQuoteBar}
         className={`fixed bottom-5 left-4 right-[5.25rem] z-[105] transition-all duration-300 md:hidden print:hidden ${

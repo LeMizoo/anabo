@@ -124,6 +124,8 @@ export interface BlockSettings {
   contentWidth?: 'standard' | 'wide' | 'full'
   /** Nombre de colonnes des blocs en grille (vide = disposition d'origine). */
   columns?: '1' | '2' | '3' | '4'
+  /** Bouton « Estimated price » ajouté sous la section (dans la rangée de boutons d'une bannière) ; vide ou none = aucun */
+  estimateButton?: 'none' | 'left' | 'center' | 'right'
   hidden?: boolean
 }
 
@@ -500,7 +502,11 @@ export type CircuitOfYearBlock = { _type: 'circuitOfYearBlock'; _key?: string; s
 /** Bloc « Mini-FAQ de l'accueil » : sa place dans la page. */
 export type HomeFaqBlock = { _type: 'homeFaqBlock'; _key?: string; settings?: BlockSettings }
 
+/** Bloc « Bouton Estimated price » : à placer entre deux sections. */
+export type EstimateButtonBlock = { _type: 'estimateButtonBlock'; _key?: string; align?: 'left' | 'center' | 'right'; circuitSlug?: string; settings?: BlockSettings }
+
 export type PageModule =
+  | EstimateButtonBlock
   | HeroBlock
   | HomeFaqBlock
   | VonjyIntroBlock

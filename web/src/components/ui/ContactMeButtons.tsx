@@ -1,5 +1,7 @@
-import { Mail, MessageCircle, Phone } from 'lucide-react'
-import { OFFICIAL_CONTACT, telHref, whatsappHref } from '@/lib/contact'
+import type { ComponentType } from 'react'
+import { Mail, MessageCircle } from 'lucide-react'
+import { WHATSAPP_COLORS, WhatsAppIcon } from './WhatsAppIcon'
+import { OFFICIAL_CONTACT, whatsappHref } from '@/lib/contact'
 import { useCopy } from '@/lib/use-copy'
 
 type Tone = 'dark' | 'light' | 'hero' | 'solid'
@@ -31,10 +33,8 @@ type Props = {
   size?: IconSize
   /** N'afficher qu'un des deux boutons. */
   only?: 'whatsapp' | 'mail'
-  /** Ajoute « Appelez-moi » (téléphone de Vonjy) ; le bouton WhatsApp s'intitule alors « WhatsApp ». */
-  withCall?: boolean
-  /** Boutons à afficher, dans l'ordre WhatsApp, appel, e-mail (ex. ['call', 'mail'] : Appelez-moi et Écrivez-moi). */
-  channels?: ('whatsapp' | 'call' | 'mail')[]
+  /** Boutons à afficher ; ['whatsapp', 'mail'] : « WhatsApp me » (à la place d'« Appelez-moi », 29/12/2026) et « Écrivez-moi ». */
+  channels?: ('whatsapp' | 'mail')[]
   className?: string
 }
 
@@ -42,7 +42,7 @@ type Props = {
  * « Contactez-moi » (WhatsApp de la plateforme) et « Écrivez-moi » (e-mail de Vonjy), à placer à côté des boutons d'action.
  * C'est Vonjy qui parle : libellés à la première personne, dans les trois langues.
  */
-export function ContactMeButtons({ tone = 'dark', existingHrefs = [], compact = false, size = 'sm', only, withCall = false, channels, className = '' }: Props) {
+export function ContactMeButtons({ tone = 'dark', existingHrefs = [], compact = false, size = 'sm', only, channels, className = '' }: Props) {
   const l = useCopy('contactMe')
   const existing = existingHrefs.filter(Boolean).map((href) => String(href).toLowerCase())
   const hasWhatsApp = existing.some((href) => href.includes('wa.me') || href.includes('whatsapp'))
@@ -50,13 +50,11 @@ export function ContactMeButtons({ tone = 'dark', existingHrefs = [], compact = 
 
   const whatsapp = `${whatsappHref(OFFICIAL_CONTACT.whatsapp)}?text=${encodeURIComponent(l.hello)}`
   const mail = `mailto:${OFFICIAL_CONTACT.driverGuideEmail}?subject=${encodeURIComponent(l.subject)}`
-  const showCall = channels ? channels.includes('call') : withCall
   const items = (
     [
-      !hasWhatsApp && only !== 'mail' && { key: 'whatsapp', href: whatsapp, label: showCall ? 'WhatsApp' : l.contact, Icon: MessageCircle, external: true },
-      showCall && !only && { key: 'call', href: telHref(OFFICIAL_CONTACT.driverGuidePhone), label: l.call, Icon: Phone, external: false },
+      !hasWhatsApp && only !== 'mail' && { key: 'whatsapp', href: whatsapp, label: channels ? l.whatsapp : l.contact, Icon: channels ? WhatsAppIcon : MessageCircle, external: true },
       !hasMail && only !== 'whatsapp' && { key: 'mail', href: mail, label: l.mail, Icon: Mail, external: false },
-    ].filter(Boolean) as { key: 'whatsapp' | 'call' | 'mail'; href: string; label: string; Icon: typeof Mail; external: boolean }[]
+    ].filter(Boolean) as { key: 'whatsapp' | 'mail'; href: string; label: string; Icon: ComponentType<{ className?: string; 'aria-hidden'?: 'true' }>; external: boolean }[]
   ).filter((item) => !channels || channels.includes(item.key))
 
   if (items.length === 0) return null
@@ -79,9 +77,9 @@ export function ContactMeButtons({ tone = 'dark', existingHrefs = [], compact = 
           title={compact ? label : undefined}
           className={`inline-flex items-center justify-center gap-2 rounded-full border font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
             compact ? `${ICON_SIZES[size]} shrink-0` : pair ? 'min-w-0 px-3 py-3 text-sm sm:px-5' : 'px-5 py-3 text-sm'
-          } ${TONES[tone]}`}
+          } ${key === 'whatsapp' && channels ? `border-transparent ${WHATSAPP_COLORS}` : TONES[tone]}`}
         >
-          <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <Icon className={`shrink-0 ${key === 'whatsapp' && channels ? 'h-5 w-5' : 'h-4 w-4'}`} aria-hidden="true" />
           {!compact && <span>{label}</span>}
         </a>
       ))}

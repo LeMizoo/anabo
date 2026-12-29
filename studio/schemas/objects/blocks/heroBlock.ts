@@ -154,6 +154,8 @@ export default {
       name: 'ctaPrimary',
       type: 'object',
       title: 'Bouton principal',
+      // Bannières : quatre boutons fixes depuis le 29/12/2026 (HeroActions) ; ancien réglage gardé mais plus affiché
+      hidden: true,
       fields: [
         { name: 'label', type: 'string', title: 'Texte' },
         { name: 'link', type: 'string', title: 'Lien' },
@@ -163,6 +165,8 @@ export default {
       name: 'ctaSecondary',
       type: 'object',
       title: 'Bouton secondaire',
+      // Bannières : quatre boutons fixes depuis le 29/12/2026 (HeroActions) ; ancien réglage gardé mais plus affiché
+      hidden: true,
       fields: [
         { name: 'label', type: 'string', title: 'Texte' },
         { name: 'link', type: 'string', title: 'Lien' },

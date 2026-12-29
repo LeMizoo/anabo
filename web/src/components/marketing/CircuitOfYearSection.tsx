@@ -117,7 +117,7 @@ export async function CircuitOfYearSection({ locale }: { locale: Locale }) {
               </ul>
             </div>
           )}
-          {/* Règle d'or : Appelez-moi et Écrivez-moi juste avant « Demander un devis », sur une seule ligne */}
+          {/* Règle d'or : WhatsApp me et Écrivez-moi juste avant « Demander un devis », sur une seule ligne */}
           <div className="mt-8 flex flex-col items-stretch gap-3 sm:flex-row sm:flex-wrap sm:items-center">
             <QuoteRow locale={locale} tone="light" price={fromPrice ? { total: fromPrice.total, currency: fromPrice.currency } : undefined} priceHref={quoteHref}>
               <Link href={`/${locale}${BOOK_PATH}`} className="btn-accent min-w-0 flex-1 sm:flex-initial">{texts.ctaLabel || t.cta}</Link>

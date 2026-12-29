@@ -336,7 +336,7 @@
     "group": "Get in touch with me",
     "contact": "Contact me",
     "mail": "Mail me",
-    "call": "Call me",
+    "whatsapp": "WhatsApp me",
     "hello": "Hello Vonjy,",
     "subject": "Information request – ANABO Roadtrip"
   },
@@ -361,7 +361,8 @@
     "less": "Show less"
   },
   "heroSection": {
-    "label": "Book my trip"
+    "carPricing": "Car pricing",
+    "createTrip": "Create my trip"
   },
   "imagePlaceholder": {
     "label": "Anabo Roadtrip Madagascar"
@@ -521,7 +522,8 @@
     "short": "Book",
     "priceFrom": "From",
     "priceTitle": "Estimated price from {amount}: I then adjust it to your trip.",
-    "priceEstimate": "Estimate"
+    "priceEstimate": "Estimate",
+    "estimatedPrice": "Estimated price"
   },
   "publicNewsUi": {
     "heading": "Salama, here is Vonjy!",
@@ -747,7 +749,20 @@
     "budget_1000_2000": "€1,000 to €2,000",
     "budget_2000_3500": "€2,000 to €3,500",
     "budget_plus_3500": "Over €3,500",
-    "budget_inconnu": "Not sure yet"
+    "budget_inconnu": "Not sure yet",
+    "suggest_hint": "Not sure yet? I can show you the tours closest to your wishes. It’s optional.",
+    "suggest_button": "Find me a tour",
+    "suggest_title": "Here is what I suggest",
+    "suggest_best": "Closest to your wishes",
+    "suggest_why": "For you: {list}",
+    "suggest_price": "From {days} days and {amount} for the car, driver-guide and fuel",
+    "suggest_overBudget": "The car alone is already above your budget per person: write to me and we’ll adapt the trip together.",
+    "suggest_choose": "Choose this tour",
+    "suggest_chosen": "Tour chosen",
+    "suggest_see": "See the tour",
+    "suggest_free": "Nothing is required: you can pick another tour just below, or leave it empty.",
+    "suggest_none": "No tour matches exactly: describe your trip in the message and I’ll build it with you.",
+    "suggest_error": "I can’t search right now. Pick a tour from the list below or try again."
   },
   "quoteFormHello": {
     "name": "Vonjy, your driver-guide",

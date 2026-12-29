@@ -47,7 +47,7 @@ export function CtaSection({ block, locale }: Props) {
           </p>
         )}
 
-        {/* Règle d'or : Appelez-moi et Écrivez-moi juste avant le bouton principal, sur une seule ligne */}
+        {/* Règle d'or : WhatsApp me et Écrivez-moi juste avant le bouton principal, sur une seule ligne */}
         <div className="mx-auto mt-8 flex max-w-md justify-center sm:max-w-none">
           {block.buttonLabel && block.buttonLink ? (
             <QuoteRow

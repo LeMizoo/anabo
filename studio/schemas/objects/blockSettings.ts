@@ -72,6 +72,22 @@ export default {
         direction: 'horizontal',
       },
     },
+    {
+      name: 'estimateButton',
+      type: 'string',
+      title: 'Bouton « Estimated price » sous cette section',
+      description: 'Ouvre la demande de devis. Sans effet dans une bannière (Hero) : elle a déjà ce bouton.',
+      options: {
+        list: [
+          { title: 'Aucun', value: 'none' },
+          { title: 'À gauche', value: 'left' },
+          { title: 'Au centre', value: 'center' },
+          { title: 'À droite', value: 'right' },
+        ],
+        layout: 'radio',
+        direction: 'horizontal',
+      },
+    },
     { name: 'hidden', type: 'boolean', title: 'Masquer ce bloc (sans le supprimer)', initialValue: false },
   ],
 }

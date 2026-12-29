@@ -336,7 +336,7 @@
     "group": "Entrer en contact avec moi",
     "contact": "Contactez-moi",
     "mail": "Écrivez-moi",
-    "call": "Appelez-moi",
+    "whatsapp": "WhatsApp me",
     "hello": "Bonjour Vonjy,",
     "subject": "Demande d’information – ANABO Roadtrip"
   },
@@ -361,7 +361,8 @@
     "less": "Réduire"
   },
   "heroSection": {
-    "label": "Réserver mon voyage"
+    "carPricing": "Car pricing",
+    "createTrip": "Create my trip"
   },
   "imagePlaceholder": {
     "label": "Anabo Roadtrip Madagascar"
@@ -521,7 +522,8 @@
     "short": "Réserver",
     "priceFrom": "Dès",
     "priceTitle": "Prix estimatif à partir de {amount} : je l’ajuste ensuite à ton voyage.",
-    "priceEstimate": "Estimation"
+    "priceEstimate": "Estimation",
+    "estimatedPrice": "Estimated price"
   },
   "publicNewsUi": {
     "heading": "Salama, here is Vonjy!",
@@ -747,7 +749,20 @@
     "budget_1000_2000": "1 000 à 2 000 €",
     "budget_2000_3500": "2 000 à 3 500 €",
     "budget_plus_3500": "Plus de 3 500 €",
-    "budget_inconnu": "Je ne sais pas encore"
+    "budget_inconnu": "Je ne sais pas encore",
+    "suggest_hint": "Tu hésites ? Je te montre les circuits les plus proches de tes envies. C’est facultatif.",
+    "suggest_button": "Trouve-moi un circuit",
+    "suggest_title": "Voici ce que je te propose",
+    "suggest_best": "Le plus proche de tes envies",
+    "suggest_why": "Pour toi : {list}",
+    "suggest_price": "Dès {days} jours et {amount} pour la voiture, le chauffeur-guide et le carburant",
+    "suggest_overBudget": "La voiture dépasse déjà ton budget par personne : écris-moi, on adapte le voyage ensemble.",
+    "suggest_choose": "Choisir ce circuit",
+    "suggest_chosen": "Circuit choisi",
+    "suggest_see": "Voir le circuit",
+    "suggest_free": "Rien d’obligatoire : tu peux choisir un autre circuit juste en dessous, ou laisser le choix vide.",
+    "suggest_none": "Aucun circuit ne correspond tout à fait : décris-moi ton voyage dans le message, je le construis avec toi.",
+    "suggest_error": "Je n’arrive pas à chercher pour le moment. Choisis un circuit dans la liste ci-dessous ou réessaie."
   },
   "quoteFormHello": {
     "name": "Vonjy, votre chauffeur-guide",

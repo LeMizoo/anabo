@@ -22,6 +22,7 @@ import { LinkIcon } from '@/components/ui/LinkIcon'
 import { isDryMonth } from '@/lib/season'
 import { SeasonMark } from '@/components/ui/SeasonMark'
 import { TripPreferencesFields } from './TripPreferencesFields'
+import { CircuitSuggestion } from './CircuitSuggestion'
 import { BOOK_PATH } from '@/lib/book-label'
 import { OPEN_QUOTE_EVENT } from '@/components/ui/FromPrice'
 import { QuoteRow } from '@/components/ui/QuoteRow'
@@ -457,6 +458,12 @@ export function ContactForm({
     const common = lists.reduce((acc, list) => acc.filter((code) => list.includes(code)))
     return common.length > 0 ? common : null
   })()
+  const chooseCircuit = (next: string) => {
+    setSelectedCircuit(next)
+    // Plus de circuit principal : les extensions disparaissent avec lui.
+    setExtraCircuits(prev => (next ? prev.filter(s => s !== next) : []))
+  }
+
   const stopsOf = (slug: string) => {
     const circuit = circuits.find((c) => c.slug === slug)
     return getTourRouteStops({ slug, pageType: 'circuit', routeStops: circuit?.routeStops })
@@ -676,7 +683,21 @@ export function ContactForm({
               {/* Les envies d'abord, comme dans une conversation : elles guident le choix du circuit (facultatif) */}
               {serviceType !== 'TRANSFERT' && (
                 <FormStep n={++step} title={tx.section_wishes}>
-                  <TripPreferencesFields locale={locale} />
+                  <TripPreferencesFields locale={locale}>
+                    {({ interests, budget }) => isCircuitService && circuits.length > 0 && interests.length > 0 && (
+                      <CircuitSuggestion
+                        key={`${interests.join()}|${budget}`}
+                        locale={locale === 'en' || locale === 'it' ? locale : 'fr'}
+                        interests={interests}
+                        budget={budget}
+                        travellers={adults + childrenCount}
+                        circuits={circuitOptions}
+                        stopsOf={stopsOf}
+                        selected={selectedCircuit}
+                        onSelectAction={chooseCircuit}
+                      />
+                    )}
+                  </TripPreferencesFields>
                 </FormStep>
               )}
 
@@ -701,12 +722,7 @@ export function ContactForm({
                       id="circuitSlug"
                       name="circuitSlug"
                       value={selectedCircuit}
-                      onChange={(e) => {
-                        const next = e.target.value
-                        setSelectedCircuit(next)
-                        // Plus de circuit principal : les extensions disparaissent avec lui.
-                        setExtraCircuits(prev => (next ? prev.filter(s => s !== next) : []))
-                      }}
+                      onChange={(e) => chooseCircuit(e.target.value)}
                       className={inputClass}
                     >
                       <option value="">{t('circuitPlaceholder')}</option>
@@ -1280,7 +1296,7 @@ export function ContactForm({
               <Mail className="h-5 w-5" aria-hidden="true" />
               {t('openContact')}
             </button>
-            {/* Règle d'or : Appelez-moi, Écrivez-moi, l'estimation (ouvre la demande de devis) puis « Réserver mon voyage » (Sur mesure) */}
+            {/* Règle d'or : WhatsApp me, Écrivez-moi, l'estimation (ouvre la demande de devis) puis « Réserver mon voyage » (Sur mesure) */}
             <QuoteRow locale={locale}>
               <Link
                 href={`/${locale}${BOOK_PATH}`}

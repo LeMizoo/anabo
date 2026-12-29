@@ -35,7 +35,7 @@ const BLOCK_NAMES: Record<string, string> = {
   featuresBlock: 'Points forts', commitmentsBlock: 'Engagements', galleryBlock: 'Galerie photos', puzzleGalleryBlock: 'Galerie en collage',
   imageMarqueeBlock: 'Bandeau de photos', slider3dBlock: 'Carrousel 3D', videoBlock: 'Vidéo', testimonialBlock: 'Avis clients',
   tripadvisorBlock: 'Avis Tripadvisor', homeFaqBlock: 'Mini-FAQ', faqBlock: 'FAQ', ctaBlock: 'Appel à l’action', contactFormBlock: 'Formulaire de contact',
-  customQuoteBlock: 'Formulaire de devis', promotionsBlock: 'Offres du moment',
+  customQuoteBlock: 'Formulaire de devis', promotionsBlock: 'Offres du moment', estimateButtonBlock: 'Bouton « Estimated price »',
 }
 const FIELD_NAMES: Record<string, string> = {
   title: 'titre', subtitle: 'sous-titre', eyebrow: 'surtitre', content: 'texte', text: 'texte', description: 'description', alt: 'texte alternatif',

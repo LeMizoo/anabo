@@ -239,7 +239,7 @@ export default async function PageBySlug({ params }: Props) {
           ]}
           circuits={circuits}
           locale={locale}
-          heroPrice={barPrice ? { total: barPrice.total, currency: barPrice.currency } : undefined}
+          circuitSlug={slug}
         />
         <CircuitFacts duration={duration} dayCount={days.length} stops={stops} slug={slug} locale={locale} />
         <CircuitMarketingStrip slug={slug} locale={locale} />
@@ -304,7 +304,7 @@ export default async function PageBySlug({ params }: Props) {
           )}
           <CircuitSectionNav items={navItems} label={tc('onThisPage')} />
         </div>
-        <PageRenderer modules={before} circuits={circuits} locale={locale} />
+        <PageRenderer modules={before} circuits={circuits} locale={locale} circuitSlug={slug} />
         <RouteTimeline stops={stops} id={routeId} />
         {slug === 'sud-et-rn7' && (
           <FeaturedVideoSection id="video-rn7" locale={locale} variant="rn7" />
@@ -319,7 +319,7 @@ export default async function PageBySlug({ params }: Props) {
           />
         )}
         <CircuitPlacesCarousel circuitSlug={slug} places={circuitPlaces} locale={locale} videos={discoverVideos} />
-        <PageRenderer modules={after} circuits={circuits} locale={locale} />
+        <PageRenderer modules={after} circuits={circuits} locale={locale} circuitSlug={slug} />
         <CircuitReviews slug={slug} locale={locale} />
         <CircuitQuoteBar
           href={`/${locale}/contact?circuit=${encodeURIComponent(slug)}`}
@@ -358,7 +358,7 @@ export default async function PageBySlug({ params }: Props) {
   return (
     <>
       {heroModule && (
-        <PageRenderer modules={[heroModule]} circuits={circuits} locale={locale} heroContactButtons={slug === 'contact'} heroQuoteButtons={slug === 'about-us' || slug === 'trip-guidelines'} />
+        <PageRenderer modules={[heroModule]} circuits={circuits} locale={locale} />
       )}
       {itineraryStops && !heroModule && (
         <div className="container-custom pt-10 md:pt-14">
