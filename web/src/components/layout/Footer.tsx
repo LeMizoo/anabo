@@ -5,6 +5,7 @@ import { getLocale, getTranslations } from 'next-intl/server'
 import { getCopy } from '@/lib/copy-server'
 import type { SiteSettings } from '@/lib/types'
 import { titleCase } from '@/lib/typography'
+import { madagascarYear } from '@/lib/experience'
 import { BRAND_SLOGAN, SITE_NAME } from '@/lib/site'
 import { ThemeToggle } from '@/components/ui/ThemeToggle'
 import { LinkIcon } from '@/components/ui/LinkIcon'
@@ -196,7 +197,7 @@ export async function Footer({ settings }: { settings?: SiteSettings | null }) {
 
           <div className="mt-5 flex flex-col items-center gap-2 text-center text-xs uppercase tracking-[0.16em] text-white/75 sm:flex-row sm:justify-between sm:text-left dark:text-gray-500">
             <p>
-              © {new Date().getFullYear()} {SITE_NAME}
+              © {madagascarYear()} {SITE_NAME}
             </p>
 
             <div className="flex items-center gap-4">

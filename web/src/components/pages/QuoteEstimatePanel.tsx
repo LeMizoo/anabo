@@ -413,16 +413,16 @@ export function QuoteEstimatePanel({
   const noticePart = (
     <>
       <div className="space-y-2 rounded-xl bg-white/80 p-3 text-xs leading-5 text-slate-600">
+        <p className="flex items-start gap-2" data-testid="fuel-notice">
+          <Fuel className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
+          <span>{t('fuelNotice')}</span>
+        </p>
         {depositInfo.percent > 0 && (
           <p className="flex items-start gap-2">
             <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#13302A]" aria-hidden="true" />
             <span>{t('depositNotice', { percent: depositInfo.percent })}</span>
           </p>
         )}
-        <p className="flex items-start gap-2" data-testid="fuel-notice">
-          <Fuel className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
-          <span>{t('fuelNotice')}</span>
-        </p>
         {status !== 'ready' && (
           <p className="pl-6 text-xs text-amber-900" data-testid="fuel-manual">
             {t('fuelManual')}

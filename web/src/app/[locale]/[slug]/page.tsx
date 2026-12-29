@@ -1,3 +1,4 @@
+import { freshExperience } from '@/lib/experience'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
@@ -38,11 +39,12 @@ type Props = {
 }
 
 async function getPage(slug: string, locale: Locale) {
-  return sanityClient.fetch<Page | null>(
+  // Ancienneté de Vonjy (« 19 ans de carrière ») recalculée chaque année
+  return freshExperience(await sanityClient.fetch<Page | null>(
     pageBySlugQuery,
     { slug, locale },
     { cache: 'no-store' } // 👈 Ajout crucial pour ne pas perdre les mises à jour
-  )
+  ))
 }
 
 export async function generateMetadata({

@@ -21,7 +21,7 @@ const ICONS: Record<string, LucideIcon> = { jour: CheckCircle2, demandes: FileTe
 
 const TOOLS = [
   { label: 'Sanity Studio', href: 'https://anabo-roadtrip.sanity.studio', icon: Database },
-  { label: 'Webmail (anabo.mg)', href: 'https://amaretto.hostns.io:2096/', icon: Mail },
+  { label: 'Webmail (anabo.mg)', href: 'https://web3.simafri.cloud/roundcube/', icon: Mail },
   { label: 'cPanel (Simafri)', href: 'https://manager.simafri.com/clientarea.php', icon: Server },
 ]
 
