@@ -4,6 +4,7 @@ import { useState, useTransition } from 'react'
 import { createAdminUser } from '@/app/admin/actions'
 import { Loader2, UserPlus, CheckCircle2 } from 'lucide-react'
 import { PasswordField } from './PasswordField'
+import { adminErrorText } from '@/lib/admin-error'
 
 export function AdminUserForm({ drivers = [] }: { drivers?: { id: string; name: string }[] }) {
   const [isPending, startTransition] = useTransition()
@@ -14,6 +15,7 @@ export function AdminUserForm({ drivers = [] }: { drivers?: { id: string; name: 
   const [success, setSuccess] = useState<{
     email: string
     password: string
+    emailSent: boolean
   } | null>(null)
   const [error, setError] = useState('')
 
@@ -27,7 +29,7 @@ export function AdminUserForm({ drivers = [] }: { drivers?: { id: string; name: 
         const result = await createAdminUser({ name, email, role, driverId: role === 'CHAUFFEUR' ? driverId : null })
 
         if (result.success && result.tempPassword) {
-          setSuccess({ email, password: result.tempPassword })
+          setSuccess({ email, password: result.tempPassword, emailSent: result.emailSent })
           setName('')
           setEmail('')
         } else {
@@ -35,9 +37,7 @@ export function AdminUserForm({ drivers = [] }: { drivers?: { id: string; name: 
         }
       } catch (err) {
         setError(
-          err instanceof Error
-            ? err.message
-            : 'Une erreur est survenue.'
+          adminErrorText(err, 'Compte non créé : réessayez dans un instant.')
         )
       }
     })
@@ -52,7 +52,7 @@ export function AdminUserForm({ drivers = [] }: { drivers?: { id: string; name: 
         </div>
 
         <p className="text-sm text-green-700 mb-2">
-          L&apos;utilisateur a reçu un email avec ses identifiants. Voici également une sauvegarde :
+          {success.emailSent ? 'L’utilisateur a reçu un email avec ses identifiants. Voici également une sauvegarde :' : 'L’e-mail n’a pas pu partir : transmettez vous-même ces identifiants à l’utilisateur.'}
         </p>
 
         <div className="bg-white p-3 rounded border text-sm space-y-3 text-gray-800">

@@ -1,5 +1,6 @@
 'use server'
 
+import { AdminError } from '@/lib/admin-error'
 import { flash } from '@/lib/flash'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
@@ -16,9 +17,9 @@ export async function validateCalculatedAmountAction(formData: FormData) {
   const quoteId = String(formData.get('quoteId') || '')
   const returnTo = String(formData.get('returnTo') || '')
   const quote = await prisma.quoteRequest.findUnique({ where: { id: quoteId } })
-  if (!quote) throw new Error('Demande introuvable.')
+  if (!quote) throw new AdminError('Demande introuvable.')
   const calc = await calculateQuoteAmount(quote)
-  if (!calc) throw new Error('Montant impossible à calculer : choisissez le véhicule et la durée.')
+  if (!calc) throw new AdminError('Montant impossible à calculer : choisissez le véhicule et la durée.')
   await prisma.quoteRequest.update({
     where: { id: quoteId },
     data: { quoteTotalAmount: calc.total, quoteCurrency: calc.currency, vehicleAmount: calc.vehicle, driverAmount: calc.driver, fuelAmount: calc.fuel, otherAmount: 0 },

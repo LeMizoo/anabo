@@ -2,7 +2,7 @@ import { createClient } from 'next-sanity'
 import { sanityConfig } from '@/lib/sanity'
 
 /**
- * Distance d'un circuit, saisie dans l'Admin (Gestion du parc > Durées et distances) et enregistrée dans Sanity :
+ * Distance d'un circuit, saisie dans l'Admin (Parc et chauffeurs > Durées et distances) et enregistrée dans Sanity :
  * - champ `totalDistanceKm` de la version française (utilisé pour le carburant des devis) ;
  * - chiffres écrits dans les textes FR/EN/IT, mis à jour s'ils suivent un format reconnu :
  *   une puce « 1700 km » seule, ou la ligne « Distance estimative : environ … km (…) » des nouveaux circuits.

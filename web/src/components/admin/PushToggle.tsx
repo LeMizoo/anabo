@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { removePushSubscription, savePushSubscription, sendTestPush } from '@/app/admin/push-actions'
+import { adminErrorText } from '@/lib/admin-error'
 
 const PUBLIC_KEY = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY || ''
 
@@ -52,7 +53,7 @@ export function PushToggle() {
       setState('on')
       setMessage('Notifications activées sur cet appareil.')
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'Activation impossible.')
+      setMessage(adminErrorText(error, 'Activation impossible.'))
     } finally {
       setBusy(false)
     }

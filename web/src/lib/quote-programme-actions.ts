@@ -1,5 +1,6 @@
 'use server'
 
+import { AdminError } from '@/lib/admin-error'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { flash } from '@/lib/flash'
@@ -21,7 +22,7 @@ export async function saveProgrammeAction(formData: FormData) {
   const user = await requireStaff()
   const quoteId = String(formData.get('quoteId') || '')
   const quote = await prisma.quoteRequest.findUnique({ where: { id: quoteId }, select: { id: true } })
-  if (!quote) throw new Error('Demande introuvable.')
+  if (!quote) throw new AdminError('Demande introuvable.')
   const days = parseProgrammeDays(String(formData.get('days') || '[]'))
   // Garde la demande du client (jours demandés, cases cochées) enregistrée dans la même colonne
   const previous = await prisma.quoteProgramme.findUnique({ where: { quoteId }, select: { days: true } }).catch(() => null)
@@ -37,7 +38,7 @@ export async function saveProgrammeAction(formData: FormData) {
     await prisma.quoteProgramme.upsert({ where: { quoteId }, create: { quoteId, ...data }, update: data })
   } catch (error) {
     console.error('[programme] Enregistrement impossible :', error)
-    throw new Error('Programme non enregistré : la table QuoteProgramme manque (script 0028_quote_programme_phpmyadmin.sql à lancer dans phpMyAdmin).')
+    throw new AdminError('Programme non enregistré : la table QuoteProgramme manque (script 0028_quote_programme_phpmyadmin.sql à lancer dans phpMyAdmin).')
   }
   revalidatePath(`/admin/demandes/${quoteId}`)
   await flash(data.sharedWithClient ? 'Programme enregistré et visible par le client' : 'Programme enregistré')
@@ -49,7 +50,7 @@ export async function saveRequestChecksAction(formData: FormData) {
   const user = await requireStaff()
   const quoteId = String(formData.get('quoteId') || '')
   const quote = await prisma.quoteRequest.findUnique({ where: { id: quoteId }, select: { id: true } })
-  if (!quote) throw new Error('Demande introuvable.')
+  if (!quote) throw new AdminError('Demande introuvable.')
   const n = Number(String(formData.get('requestedDays') || '').trim())
   const requestedDays = Number.isInteger(n) && n >= 1 && n <= 90 ? n : null
   const checks: Record<string, boolean> = {}
@@ -61,7 +62,7 @@ export async function saveRequestChecksAction(formData: FormData) {
     await prisma.quoteProgramme.upsert({ where: { quoteId }, create: { quoteId, days, updatedBy: user.name || user.email }, update: { days, updatedBy: user.name || user.email } })
   } catch (error) {
     console.error('[programme] Demande du client non enregistrée :', error)
-    throw new Error('Non enregistré : la table QuoteProgramme manque (script 0028_quote_programme_phpmyadmin.sql).')
+    throw new AdminError('Non enregistré : la table QuoteProgramme manque (script 0028_quote_programme_phpmyadmin.sql).')
   }
   revalidatePath(`/admin/demandes/${quoteId}`)
   await flash('Demande du client enregistrée')

@@ -1,3 +1,4 @@
+import { altRule } from '../fieldRules'
 import type { ElementType, ReactNode } from 'react'
 import { imagePresentationField } from '../imagePresentationField'
 
@@ -13,7 +14,7 @@ export default {
       options: { hotspot: true },
       validation: (Rule: any) => Rule.required(),
       fields: [
-        { name: 'alt', type: 'string', title: 'Texte alternatif' },
+        { name: 'alt', type: 'string', title: 'Texte alternatif', validation: altRule },
         imagePresentationField(),
       ],
     },

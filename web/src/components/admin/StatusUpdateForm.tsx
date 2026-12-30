@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { updateQuoteStatus } from '@/app/admin/actions'
 import { QuoteStatus } from '@/generated/prisma/enums'
 import { Loader2, CheckCircle2, AlertCircle } from 'lucide-react'
+import { adminErrorText } from '@/lib/admin-error'
 
 export function StatusUpdateForm({ 
   quoteId, 
@@ -50,7 +51,7 @@ export function StatusUpdateForm({
           }, 1500)
         }
       } catch (error) {
-        setErrorMsg(error instanceof Error ? error.message : 'Impossible de mettre à jour le statut.')
+        setErrorMsg(adminErrorText(error, 'Impossible de mettre à jour le statut.'))
       }
     })
   }

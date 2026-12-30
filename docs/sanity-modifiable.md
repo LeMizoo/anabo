@@ -1,6 +1,6 @@
 # Ce qui se modifie dans Sanity Studio, et ce qui ne s'y modifie pas
 
-État au 29 décembre 2026. Une modification publiée dans Studio apparaît sur le site en quelques secondes, sans déploiement : Sanity prévient le site (webhook « Revalidation Next.js » vers `/api/revalidate`), qui vide son cache. Sans ce signal, le cache se renouvelle de lui-même toutes les 5 minutes.
+État au 30 décembre 2026. Une modification publiée dans Studio apparaît sur le site en quelques secondes, sans déploiement : Sanity prévient le site (webhook « Revalidation Next.js » vers `/api/revalidate`), qui vide son cache. Sans ce signal, le cache se renouvelle de lui-même toutes les 5 minutes.
 
 ## 1. Modifiable dans Sanity Studio
 
@@ -22,6 +22,7 @@
   - Carrousel 3D, appel à l'action, FAQ, avis, vidéo, titre.
   - Formulaire de contact, formulaire « sur mesure », widget Tripadvisor.
 - Couleurs et tailles des titres de bloc.
+- **Avertissements jaunes** (30/12/2026) : Studio prévient quand un bouton ou une carte mène vers une page qui n’existe pas (écrire `/tour-ideas`, sans la langue) et quand une photo n’a pas de texte alternatif. Ils ne bloquent pas « Publish ».
 
 ### Paramètres du site
 - Nom, slogan et description, dans les 3 langues. La description est celle du pied de page.
@@ -65,7 +66,7 @@
 
 ### Circuits : fiches, escapades, lieux et textes (nouveau, 21/12/2026)
 Avant, ces contenus étaient écrits dans le code. Ils ont été importés tels quels dans Sanity par un script.
-- **Fiche circuit (saison, groupe, parcs)**, une par circuit, reliée aux pages FR/EN/IT par l'adresse (slug) :
+- **Fiche circuit (saison, groupe, parcs)**, une par circuit, reliée aux pages FR/EN/IT par l'adresse (slug), avec « Envies à cocher » dans la liste tant qu’aucune envie n’est choisie (le site utilise alors un réglage d’origine) :
   - groupe « Classic tours » ou « Beyond the classic » et ordre (ordre du slider de l'accueil pour les classiques),
   - case « Bientôt » (pastille et rang de priorité),
   - « Quand partir » : repère de couleur, période idéale et note climat, en 3 langues,

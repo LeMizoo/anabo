@@ -155,13 +155,13 @@ function CategoryFleet({ vehicle, units, drivers, driverNameOf, openId }: {
   )
 }
 
-/** Gestion du parc : titre, messages et onglets, communs à tous les onglets. */
+/** Parc et chauffeurs : titre, messages et onglets, communs à tous les onglets. */
 function ParcHeader({ tab, tabs, ok, erreur }: { tab: Tab; tabs: { key: Tab; label: string; short: string; count: string }[]; ok?: string; erreur?: string }) {
   return (
     <>
       <header>
         <p className="text-sm font-semibold uppercase tracking-wide text-blue-800">Administration</p>
-        <h1 className="mt-1 text-3xl font-bold text-gray-900">Gestion du parc</h1>
+        <h1 className="mt-1 text-3xl font-bold text-gray-900">Parc et chauffeurs</h1>
         <p className="mt-2 max-w-3xl text-gray-600">
           {tabs.length > 1
             ? 'Véhicules (catégories, prix, immatriculations), chauffeurs, durées des circuits et retours à vide, réunis sur une seule page.'

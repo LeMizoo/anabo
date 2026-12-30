@@ -68,7 +68,7 @@ export async function GET(request: Request) {
   const result = await sendPushToAdmins({
     title: `ANABO : ${alerts.total} action(s) à faire`,
     body: parts.join(' · '),
-    url: alerts.capacityIssues ? '/admin/planning' : alerts.quotesToSend ? '/admin/demandes?status=CONTACTE' : alerts.newRequests ? '/admin/demandes?status=NOUVEAU' : '/admin/demandes?suivi=relance',
+    url: alerts.capacityIssues ? '/admin/planning' : alerts.quotesToSend ? '/admin/demandes?status=CONTACTE' : alerts.newRequests ? '/admin/demandes?status=NOUVEAU' : alerts.quotesToFollowUp ? '/admin/demandes?suivi=relance' : alerts.depositsPending || alerts.documentsToReview || alerts.tripsToArchive || alerts.emailsBounced ? '/admin/a-valider' : alerts.testimonialsToReview ? '/admin/temoignages' : '/admin/traductions',
     tag: 'daily-reminder',
   })
 

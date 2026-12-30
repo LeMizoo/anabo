@@ -69,7 +69,7 @@ function DriverFields({ values = {} }: { values?: DriverFormValues }) {
 
 const fmt = (d: Date) => d.toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' })
 
-/** Onglet « Chauffeurs » de Gestion du parc (Admin et Super admin). */
+/** Onglet « Chauffeurs » de Parc et chauffeurs (Admin et Super admin). */
 export async function DriversSection({ params, isSuperAdmin }: Props) {
   const { new: openNew, temporaire, modifier } = params
 

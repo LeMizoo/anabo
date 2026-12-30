@@ -210,7 +210,7 @@ export const splitList = (value: string | null | undefined) =>
     .filter(Boolean)
 
 /**
- * Règles actives, lues dans Admin > Gestion du parc > Retours à vide.
+ * Règles actives, lues dans Admin > Parc et chauffeurs > Retours à vide.
  * Repli sur les valeurs de secours si la table n'existe pas encore (migration 0009 non exécutée).
  */
 let fallbackWarned = false
@@ -557,7 +557,7 @@ export async function getTripDurationEstimate(input: {
  */
 /**
  * Circuits « Bientôt » dont le retour à vide n'est pas encore validé (décision du 24/12/2026).
- * Validé = une règle active d'Admin > Gestion du parc > Retours à vide cite le circuit (champ circuits,
+ * Validé = une règle active d'Admin > Parc et chauffeurs > Retours à vide cite le circuit (champ circuits,
  * pas un simple mot-clé) et donne sa distance de retour (ou 0 jour de retour).
  * Tant qu'un circuit choisi reste dans cette liste, pas d'estimation automatique : sans règle,
  * le calcul compterait 0 jour et 0 km de retour, donc un prix trop bas.

@@ -1,3 +1,4 @@
+import { AdminError } from '@/lib/admin-error'
 import { cache } from 'react'
 import { auth } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
@@ -48,20 +49,20 @@ export const isStaff = (role?: AdminRoleName | null) => role === 'ADMIN' || role
 /** Tout compte actif (y compris Chauffeur) : mon compte, notifications. */
 export async function requireAdminUser() {
   const user = await getCurrentAdmin()
-  if (!user) throw new Error('Non autorisé')
+  if (!user) throw new AdminError('Non autorisé')
   return user
 }
 
 /** Équipe d'administration (ADMIN ou SUPER_ADMIN) : demandes, planning complet, chauffeurs. */
 export async function requireStaff() {
   const user = await requireAdminUser()
-  if (!isStaff(user.role)) throw new Error('Action réservée à l’équipe d’administration.')
+  if (!isStaff(user.role)) throw new AdminError('Action réservée à l’équipe d’administration.')
   return user
 }
 
 /** SUPER_ADMIN uniquement : prix, paiement, utilisateurs, comptabilité. */
 export async function requireSuperAdmin() {
   const user = await requireAdminUser()
-  if (user.role !== 'SUPER_ADMIN') throw new Error('Seul un SUPER_ADMIN peut effectuer cette action.')
+  if (user.role !== 'SUPER_ADMIN') throw new AdminError('Seul un SUPER_ADMIN peut effectuer cette action.')
   return user
 }

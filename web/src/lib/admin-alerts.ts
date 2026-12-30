@@ -2,7 +2,7 @@ import { expireOutdatedQuotes } from '@/lib/quote-expiry'
 import { NOT_ARCHIVED } from '@/lib/quote-archive'
 import { prisma } from '@/lib/prisma'
 import { getCapacityReport } from '@/lib/fleet-capacity'
-import { isReadyToArchive } from '@/lib/trip-status'
+import { isReadyToArchive, isTripFinished } from '@/lib/trip-status'
 import { openEmailIssues } from '@/lib/email-check'
 import { countPendingTestimonials } from '@/lib/customer-testimonials'
 import { getTranslationTodos } from '@/lib/translation-status'
@@ -44,8 +44,10 @@ export async function getAdminAlerts(): Promise<AdminAlerts> {
       where: { ...NOT_ARCHIVED, status: 'DEVIS_ENVOYE', quoteSentAt: { lt: new Date(Date.now() - FOLLOW_UP_DAYS * DAY) } },
     }),
     getCapacityReport().catch(() => ({ shortages: [], driverConflicts: [] })),
-    // Voyages confirmés dont l'acompte n'est pas encore reçu
-    prisma.quoteRequest.count({ where: { ...NOT_ARCHIVED, status: 'CONFIRME', depositPaidAt: null } }),
+    // Voyages confirmés dont l'acompte n'est pas encore reçu (voyages terminés exclus, comme dans « À valider »)
+    prisma.quoteRequest
+      .findMany({ where: { ...NOT_ARCHIVED, status: 'CONFIRME', depositPaidAt: null }, select: { status: true, startDate: true, endDate: true, acceptedStartDate: true, acceptedEndDate: true, selectedDurationDays: true } })
+      .then((rows) => rows.filter((q) => !isTripFinished(q)).length),
     // Table absente tant que la migration 0022 n'est pas passée : 0
     prisma.quoteDocument
       .findMany({ where: { source: 'CLIENT', seenAt: null, deletedAt: null }, select: { quoteId: true }, distinct: ['quoteId'] })

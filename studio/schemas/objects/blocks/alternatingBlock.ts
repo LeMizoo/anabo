@@ -1,4 +1,5 @@
 
+import { altRule } from '../fieldRules'
 import { headingTypographyFields } from '../headingTypographyFields'
 import { imagePresentationField } from '../imagePresentationField'
 
@@ -32,7 +33,7 @@ export default {
       title: 'Image principale',
       options: { hotspot: true },
       fields: [
-        { name: 'alt', type: 'string', title: 'Alt' },
+        { name: 'alt', type: 'string', title: 'Texte alternatif', validation: altRule },
         imagePresentationField(),
       ],
     },
@@ -47,7 +48,7 @@ export default {
           type: 'image',
           options: { hotspot: true },
           fields: [
-            { name: 'alt', type: 'string', title: 'Texte alternatif' },
+            { name: 'alt', type: 'string', title: 'Texte alternatif', validation: altRule },
             imagePresentationField(),
           ],
         },
@@ -74,7 +75,7 @@ export default {
               options: { hotspot: true },
               validation: (Rule: any) => Rule.required(),
               fields: [
-                { name: 'alt', type: 'string', title: 'Texte alternatif' },
+                { name: 'alt', type: 'string', title: 'Texte alternatif', validation: altRule },
                 imagePresentationField({ fit: 'contain' }),
               ],
             },

@@ -101,7 +101,7 @@ export default async function AdminDemandesPage({ searchParams }: Props) {
   const baseWhere: Prisma.QuoteRequestWhereInput = { ...searchWhere, ...scopeWhere, ...commercialWhere }
 
   const followUpWhere: Prisma.QuoteRequestWhereInput = { status: 'DEVIS_ENVOYE', quoteSentAt: { lt: followUpLimit } }
-  const depositWhere: Prisma.QuoteRequestWhereInput = { status: 'CONFIRME', depositPaidAt: null }
+  const depositWhere: Prisma.QuoteRequestWhereInput = { status: 'CONFIRME', depositPaidAt: null, id: { notIn: finishedIds } }
 
   const whereClause: Prisma.QuoteRequestWhereInput = {
     ...baseWhere,
@@ -208,7 +208,7 @@ export default async function AdminDemandesPage({ searchParams }: Props) {
     if (origin !== 'SITE') out.push({ label: CONTACT_SOURCE_LABELS[origin], cls: 'bg-violet-100 text-violet-800' })
     if (quote.status === 'DEVIS_ENVOYE' && quote.quoteSentAt && quote.quoteSentAt < followUpLimit)
       out.push({ label: 'À relancer', cls: 'bg-orange-100 text-orange-800' })
-    if (quote.status === 'CONFIRME' && !quote.depositPaidAt) out.push({ label: 'Acompte en attente', cls: 'bg-blue-100 text-blue-800' })
+    if (quote.status === 'CONFIRME' && !quote.depositPaidAt && !isTripFinished(quote)) out.push({ label: 'Acompte en attente', cls: 'bg-blue-100 text-blue-800' })
     if (quote.status === 'CONFIRME' && quote.depositPaidAt && !isTripFinished(quote)) out.push({ label: 'Acompte reçu', cls: 'bg-green-100 text-green-800' })
     if (isTripFinished(quote)) out.push({ label: 'Terminé', cls: 'bg-slate-700 text-white' })
     if (isReadyToArchive(quote)) out.push({ label: 'À archiver', cls: 'bg-amber-100 text-amber-900' })

@@ -1,6 +1,7 @@
 
 'use server'
 
+import { AdminError } from '@/lib/admin-error'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { saveCircuitDistanceToSanity } from '@/lib/circuit-distance'
@@ -23,7 +24,7 @@ function readText(formData: FormData, key: string) {
 function readPositiveInteger(value: string, label: string, max = 10000) {
   const number = Number(value)
   if (!Number.isSafeInteger(number) || number < 1 || number > max) {
-    throw new Error(`${label} invalide.`)
+    throw new AdminError(`${label} invalide.`)
   }
   return number
 }
@@ -32,7 +33,7 @@ function readOptionalDistance(value: string, label: string) {
   if (!value) return null
   const number = Number(value)
   if (!Number.isSafeInteger(number) || number < 1 || number > 20000) {
-    throw new Error(`${label} invalide (1 à 20 000 km).`)
+    throw new AdminError(`${label} invalide (1 à 20 000 km).`)
   }
   return number
 }
@@ -53,7 +54,7 @@ export async function saveFuelPricingSettings(formData: FormData) {
     averageConsumptionLPer100Km <= 0 ||
     averageConsumptionLPer100Km > 100
   ) {
-    throw new Error('Consommation invalide (0,01 à 100 L/100 km, deux décimales maximum).')
+    throw new AdminError('Consommation invalide (0,01 à 100 L/100 km, deux décimales maximum).')
   }
 
   // Taux fixe 1 € = … Ar : vide = carburant non ajouté aux devis en euros.
@@ -83,7 +84,7 @@ export async function saveVehicleType(formData: FormData) {
   const fleetRaw = readText(formData, 'fleetCount')
   const fleetCount = fleetRaw === '' ? 0 : Number(fleetRaw)
   if (!Number.isSafeInteger(fleetCount) || fleetCount < 0 || fleetCount > 500) {
-    throw new Error('Nombre de véhicules invalide (0 à 500).')
+    throw new AdminError('Nombre de véhicules invalide (0 à 500).')
   }
   const pricePerDayRaw = readText(formData, 'pricePerDay')
   const pricePerDay = Number(pricePerDayRaw)
@@ -99,7 +100,7 @@ export async function saveVehicleType(formData: FormData) {
     pricePerDay < 0 ||
     !/^[A-Z]{3}$/.test(currency)
   ) {
-    throw new Error('Informations du véhicule invalides.')
+    throw new AdminError('Informations du véhicule invalides.')
   }
 
   // Un modèle par ligne : le nombre de véhicules se saisit dans « Véhicules dans la flotte »,
@@ -110,7 +111,7 @@ export async function saveVehicleType(formData: FormData) {
       select: { name: true },
     })
     if (sameName.some((v) => v.name.trim().toLowerCase() === name.trim().toLowerCase())) {
-      throw new Error(`Le modèle « ${name} » existe déjà. Indiquez le nombre de véhicules dans « Véhicules dans la flotte » plutôt que de créer une deuxième ligne.`)
+      throw new AdminError(`Le modèle « ${name} » existe déjà. Indiquez le nombre de véhicules dans « Véhicules dans la flotte » plutôt que de créer une deuxième ligne.`)
     }
   }
 
@@ -151,7 +152,7 @@ export async function deactivateVehicleType(formData: FormData) {
   await requireSuperAdmin()
 
   const id = readText(formData, 'id')
-  if (!id) throw new Error('Véhicule introuvable.')
+  if (!id) throw new AdminError('Véhicule introuvable.')
 
   await prisma.vehicleType.update({
     where: { id },
@@ -176,7 +177,7 @@ export async function saveCircuitDurations(formData: FormData) {
   const circuitSlug = readText(formData, 'circuitSlug').toLowerCase()
 
   if (!/^[a-z0-9-]{1,191}$/.test(circuitSlug)) {
-    throw new Error('Circuit invalide.')
+    throw new AdminError('Circuit invalide.')
   }
 
   for (const season of seasons) {
@@ -195,7 +196,7 @@ export async function saveCircuitDurations(formData: FormData) {
       }
 
       if (!minRaw || !maxRaw) {
-        throw new Error(
+        throw new AdminError(
           `Complétez les deux durées pour ${SEASON_FR[season]}, ${ROAD_FR[roadCondition]}.`,
         )
       }
@@ -204,7 +205,7 @@ export async function saveCircuitDurations(formData: FormData) {
       const maxDays = readPositiveInteger(maxRaw, 'Durée maximale', 365)
 
       if (maxDays < minDays) {
-        throw new Error(
+        throw new AdminError(
           `La durée maximale doit être supérieure ou égale à la durée minimale (${SEASON_FR[season]}, ${ROAD_FR[roadCondition]}).`,
         )
       }
@@ -242,7 +243,7 @@ export async function saveCircuitDurations(formData: FormData) {
 export async function saveCircuitDistance(formData: FormData) {
   await requireSuperAdmin()
   const circuitSlug = readText(formData, 'circuitSlug').toLowerCase()
-  if (!/^[a-z0-9-]{1,191}$/.test(circuitSlug)) throw new Error('Circuit invalide.')
+  if (!/^[a-z0-9-]{1,191}$/.test(circuitSlug)) throw new AdminError('Circuit invalide.')
   const back = (key: 'ok' | 'erreur', message: string) =>
     `/admin/parc?onglet=durees&circuit=${encodeURIComponent(circuitSlug)}&${key}=${encodeURIComponent(message)}#distance`
   let target: string
@@ -287,10 +288,10 @@ function readList(formData: FormData, checkboxKey: string, extraKey: string, mod
 function readDays(raw: string, label: string, optional = false) {
   if (!raw) {
     if (optional) return null
-    throw new Error(`${label} : valeur obligatoire.`)
+    throw new AdminError(`${label} : valeur obligatoire.`)
   }
   const n = Number(raw)
-  if (!Number.isSafeInteger(n) || n < 0 || n > 60) throw new Error(`${label} invalide (0 à 60 jours).`)
+  if (!Number.isSafeInteger(n) || n < 0 || n > 60) throw new AdminError(`${label} invalide (0 à 60 jours).`)
   return n
 }
 
@@ -298,7 +299,7 @@ export async function saveEmptyReturnRule(formData: FormData) {
   await requireSuperAdmin()
   const id = readText(formData, 'id')
   const label = readText(formData, 'label').slice(0, 120)
-  if (!label) throw new Error('Nom de la règle obligatoire.')
+  if (!label) throw new AdminError('Nom de la règle obligatoire.')
   const days = readDays(readText(formData, 'days'), 'Jours de retour à vide') as number
   const ferryDays = readDays(readText(formData, 'ferryDays'), 'Jours si véhicule embarqué', true)
   const returnDistanceKm = readOptionalDistance(readText(formData, 'returnDistanceKm'), 'Distance de retour routier')
@@ -310,7 +311,7 @@ export async function saveEmptyReturnRule(formData: FormData) {
   const sortOrder = sortOrderRaw ? Math.max(0, Math.min(999, Math.trunc(Number(sortOrderRaw)) || 0)) : 0
   const active = formData.get('active') === 'on'
   if (!circuitSlugs.length && !regionValues.length && !keywords.length) {
-    throw new Error('Choisissez au moins un circuit, une région ou un mot-clé.')
+    throw new AdminError('Choisissez au moins un circuit, une région ou un mot-clé.')
   }
   const data = {
     label,
@@ -332,7 +333,7 @@ export async function saveEmptyReturnRule(formData: FormData) {
 export async function deleteEmptyReturnRule(formData: FormData) {
   await requireSuperAdmin()
   const id = readText(formData, 'id')
-  if (!id) throw new Error('Règle introuvable.')
+  if (!id) throw new AdminError('Règle introuvable.')
   await prisma.emptyReturnRule.delete({ where: { id } })
   revalidatePath('/admin/parc')
 }
@@ -357,7 +358,7 @@ export async function savePricing(formData: FormData) {
     (tourPrice !== null && (!Number.isSafeInteger(tourPrice) || tourPrice < 0)) ||
     (tourPriceEnabled && (!tourPrice || tourPrice <= 0))
   ) {
-    throw new Error('Paramètres de tarification invalides.')
+    throw new AdminError('Paramètres de tarification invalides.')
   }
 
   const data = { circuitSlug, currency, dailyCarEnabled, tourPriceEnabled, tourPrice }
@@ -371,7 +372,7 @@ export async function savePricing(formData: FormData) {
 export async function deletePricing(formData: FormData) {
   await requireSuperAdmin()
   const id = readText(formData, 'id')
-  if (!id) throw new Error('Circuit introuvable.')
+  if (!id) throw new AdminError('Circuit introuvable.')
   await prisma.pricingConfig.delete({ where: { id } })
   revalidatePath('/admin/parc')
 }
@@ -405,7 +406,7 @@ export async function saveVehicle(formData: FormData) {
     !Number.isSafeInteger(pricePerDay) ||
     pricePerDay < 0
   ) {
-    throw new Error('Informations du véhicule invalides.')
+    throw new AdminError('Informations du véhicule invalides.')
   }
 
   const data = {
@@ -426,7 +427,7 @@ export async function saveVehicle(formData: FormData) {
 export async function deleteVehicle(formData: FormData) {
   await requireSuperAdmin()
   const id = readText(formData, 'id')
-  if (!id) throw new Error('Véhicule introuvable.')
+  if (!id) throw new AdminError('Véhicule introuvable.')
   await prisma.pricingVehicle.delete({ where: { id } })
   revalidatePath('/admin/parc')
 }
@@ -451,11 +452,11 @@ export async function savePricingPackage(formData: FormData) {
   const scopeValue = readText(formData, 'scope') || 'BOTH'
 
   if (!configId || !name || name.length > 120) {
-    throw new Error('Nom de package invalide.')
+    throw new AdminError('Nom de package invalide.')
   }
 
   if (!['DAILY_CAR', 'TOUR_INCLUDED', 'BOTH'].includes(scopeValue)) {
-    throw new Error('Mode du package invalide.')
+    throw new AdminError('Mode du package invalide.')
   }
 
   const data = { name, scope: scopeValue as PackagePricingScope }
@@ -488,7 +489,7 @@ export async function savePricingPackageItems(formData: FormData) {
     codes.length !== units.length ||
     codes.length !== Object.keys(packageServices).length
   ) {
-    throw new Error('Prestations du package invalides.')
+    throw new AdminError('Prestations du package invalides.')
   }
 
   const packageExists = await prisma.pricingPackage.findUnique({
@@ -496,7 +497,7 @@ export async function savePricingPackageItems(formData: FormData) {
     select: { id: true },
   })
 
-  if (!packageExists) throw new Error('Package introuvable.')
+  if (!packageExists) throw new AdminError('Package introuvable.')
 
   for (let index = 0; index < codes.length; index += 1) {
     const code = codes[index]
@@ -509,7 +510,7 @@ export async function savePricingPackageItems(formData: FormData) {
       name.length > 120 ||
       !pricingUnits.includes(units[index] as typeof pricingUnits[number])
     ) {
-      throw new Error('Prestation invalide.')
+      throw new AdminError('Prestation invalide.')
     }
 
     if (!rawPrice) {
@@ -519,7 +520,7 @@ export async function savePricingPackageItems(formData: FormData) {
 
     const price = Number(rawPrice)
     if (!Number.isSafeInteger(price) || price < 0) {
-      throw new Error('Prix de prestation invalide.')
+      throw new AdminError('Prix de prestation invalide.')
     }
 
     await prisma.pricingPackageItem.upsert({
@@ -545,7 +546,7 @@ export async function savePricingPackageItems(formData: FormData) {
 export async function deletePricingPackage(formData: FormData) {
   await requireSuperAdmin()
   const id = readText(formData, 'id')
-  if (!id) throw new Error('Package introuvable.')
+  if (!id) throw new AdminError('Package introuvable.')
   await prisma.pricingPackage.delete({ where: { id } })
   revalidatePath('/admin/parc')
 }
@@ -566,7 +567,7 @@ export async function savePricingRule(formData: FormData) {
     percentage < 1 ||
     percentage > 100
   ) {
-    throw new Error('Règle de réduction invalide.')
+    throw new AdminError('Règle de réduction invalide.')
   }
 
   const data = {
@@ -585,7 +586,7 @@ export async function savePricingRule(formData: FormData) {
 export async function deletePricingRule(formData: FormData) {
   await requireSuperAdmin()
   const id = readText(formData, 'id')
-  if (!id) throw new Error('Réduction introuvable.')
+  if (!id) throw new AdminError('Réduction introuvable.')
   await prisma.pricingRule.delete({ where: { id } })
   revalidatePath('/admin/parc')
 }

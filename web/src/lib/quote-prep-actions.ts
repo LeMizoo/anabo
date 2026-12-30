@@ -1,5 +1,6 @@
 'use server'
 
+import { AdminError } from '@/lib/admin-error'
 import { flash } from '@/lib/flash'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
@@ -18,7 +19,7 @@ export async function validateDraftAction(formData: FormData) {
   await requireStaff()
   const quoteId = String(formData.get('quoteId') || '')
   const quote = await prisma.quoteRequest.findUnique({ where: { id: quoteId } })
-  if (!quote) throw new Error('Demande introuvable.')
+  if (!quote) throw new AdminError('Demande introuvable.')
   if (!quote.quoteDetails?.trim()) {
     await prisma.quoteRequest.update({ where: { id: quoteId }, data: { quoteDetails: await quoteDraftFor(quote) } })
   }
@@ -36,7 +37,7 @@ export async function restoreAutoTextAction(formData: FormData) {
   await requireStaff()
   const quoteId = String(formData.get('quoteId') || '')
   const quote = await prisma.quoteRequest.findUnique({ where: { id: quoteId } })
-  if (!quote) throw new Error('Demande introuvable.')
+  if (!quote) throw new AdminError('Demande introuvable.')
   const beforeSending = quote.status === 'NOUVEAU' || quote.status === 'CONTACTE'
   await prisma.quoteRequest.update({ where: { id: quoteId }, data: { quoteDetails: beforeSending ? null : await quoteDraftFor(quote) } })
   revalidatePath(`/admin/demandes/${quoteId}`)
@@ -63,8 +64,8 @@ export async function sendQuoteAction(formData: FormData) {
   await requireStaff()
   const quoteId = String(formData.get('quoteId') || '')
   const quote = await prisma.quoteRequest.findUnique({ where: { id: quoteId } })
-  if (!quote) throw new Error('Demande introuvable.')
-  if (quote.quoteTotalAmount === null) throw new Error('Validez d’abord le montant du devis (rubrique 03).')
+  if (!quote) throw new AdminError('Demande introuvable.')
+  if (quote.quoteTotalAmount === null) throw new AdminError('Validez d’abord le montant du devis (rubrique 03).')
   if (!quote.quoteDetails?.trim()) {
     await prisma.quoteRequest.update({ where: { id: quoteId }, data: { quoteDetails: await quoteDraftFor(quote) } })
   }

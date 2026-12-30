@@ -1,5 +1,6 @@
 'use server'
 
+import { AdminError } from '@/lib/admin-error'
 import { flash } from '@/lib/flash'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
@@ -96,14 +97,14 @@ export async function deleteDriver(formData: FormData) {
 export async function assignDriver(formData: FormData) {
   await requireSession()
   const quoteId = text(formData, 'quoteId', 30)
-  if (!quoteId) throw new Error('Demande introuvable.')
+  if (!quoteId) throw new AdminError('Demande introuvable.')
   const quote = await prisma.quoteRequest.findUnique({ where: { id: quoteId }, select: { assignedDriverId: true, assignedVehicleId: true } })
-  if (!quote) throw new Error('Demande introuvable.')
+  if (!quote) throw new AdminError('Demande introuvable.')
 
   const data: { assignedDriverId?: string | null; assignedVehicleId?: string | null; vehicleCode?: string; vehicleLabel?: string } = {}
   const setUnit = async (unitId: string) => {
     const unit = await prisma.fleetVehicle.findUnique({ where: { id: unitId } })
-    if (!unit) throw new Error('Véhicule introuvable.')
+    if (!unit) throw new AdminError('Véhicule introuvable.')
     const type = await prisma.vehicleType.findUnique({ where: { code: unit.vehicleTypeCode }, select: { code: true, name: true } })
     data.assignedVehicleId = unit.id
     if (type) {
@@ -128,7 +129,7 @@ export async function assignDriver(formData: FormData) {
   } else {
     if (rawDriver) {
       const driver = await prisma.driver.findUnique({ where: { id: rawDriver }, select: { id: true } })
-      if (!driver) throw new Error('Chauffeur introuvable.')
+      if (!driver) throw new AdminError('Chauffeur introuvable.')
     }
     data.assignedDriverId = rawDriver
     if (!hasUnitField && rawDriver && !quote.assignedVehicleId) {
@@ -141,7 +142,7 @@ export async function assignDriver(formData: FormData) {
   const vehicleCode = text(formData, 'vehicleCode', 120)
   if (vehicleCode && !data.assignedVehicleId) {
     const vehicle = await prisma.vehicleType.findUnique({ where: { code: vehicleCode }, select: { code: true, name: true } })
-    if (!vehicle) throw new Error('Véhicule introuvable.')
+    if (!vehicle) throw new AdminError('Véhicule introuvable.')
     data.vehicleCode = vehicle.code
     data.vehicleLabel = vehicle.name
   }
@@ -165,7 +166,7 @@ async function syncFleetCount(code: string) {
   revalidatePath('/admin/parc')
 }
 
-/** Page de retour après une action sur un véhicule (Gestion du parc par défaut). */
+/** Page de retour après une action sur un véhicule (Parc et chauffeurs par défaut). */
 function fleetBack(formData: FormData, message: string, isError = false): never {
   const raw = String(formData.get('returnTo') || '')
   const target = raw.startsWith('/admin/') && !raw.startsWith('//') ? raw : '/admin/parc'
@@ -173,7 +174,7 @@ function fleetBack(formData: FormData, message: string, isError = false): never 
   redirect(`${path}${path.includes('?') ? '&' : '?'}${isError ? 'erreur' : 'ok'}=${encodeURIComponent(message)}${hash ? `#${hash}` : ''}`)
 }
 
-/** La flotte se gère dans l'onglet Véhicules de Gestion du parc (super admin). */
+/** La flotte se gère dans l'onglet Véhicules de Parc et chauffeurs (super admin). */
 async function requireFleetManager(formData: FormData) {
   const session = await requireSession()
   if ((session.user as { role?: string }).role !== 'SUPER_ADMIN') fleetBack(formData, 'Seul un SUPER_ADMIN peut modifier les véhicules de la flotte.', true)
@@ -187,7 +188,7 @@ export async function saveFleetVehicle(formData: FormData) {
   if (!vehicleTypeCode) fleetBack(formData, 'Choisissez le modèle du véhicule.', true)
   if (!registration) fleetBack(formData, 'L’immatriculation est obligatoire.', true)
   const type = await prisma.vehicleType.findUnique({ where: { code: vehicleTypeCode as string }, select: { code: true } })
-  if (!type) fleetBack(formData, 'Modèle introuvable : créez-le d’abord dans Gestion du parc.', true)
+  if (!type) fleetBack(formData, 'Modèle introuvable : créez-le d’abord dans Parc et chauffeurs.', true)
   const defaultDriverId = text(formData, 'defaultDriverId', 30)
   if (defaultDriverId) {
     const driver = await prisma.driver.findUnique({ where: { id: defaultDriverId }, select: { id: true } })

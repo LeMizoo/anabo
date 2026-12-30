@@ -1,5 +1,6 @@
 'use server'
 
+import { AdminError } from '@/lib/admin-error'
 import { requireStaff } from '@/lib/admin-access'
 import { prisma } from '@/lib/prisma'
 import { endpointHash, isPushConfigured, sendPushToAdmins } from '@/lib/push'
@@ -20,7 +21,7 @@ export async function savePushSubscription(subscription: BrowserSubscription, us
   const authKey = String(subscription?.keys?.auth || '')
 
   if (!/^https:\/\//.test(endpoint) || endpoint.length > 2000 || !p256dh || !authKey || p256dh.length > 255 || authKey.length > 255) {
-    throw new Error('Abonnement invalide.')
+    throw new AdminError('Abonnement invalide.')
   }
 
   const hash = endpointHash(endpoint)

@@ -1,3 +1,4 @@
+import { altRule, pageLinkRule } from '../fieldRules'
 import type { ElementType, ReactNode } from 'react'
 import { headingTypographyFields } from '../headingTypographyFields'
 import { imagePresentationField } from '../imagePresentationField'
@@ -31,7 +32,7 @@ export default {
               title: 'Image',
               options: { hotspot: true },
               fields: [
-                { name: 'alt', type: 'string', title: 'Texte alternatif' },
+                { name: 'alt', type: 'string', title: 'Texte alternatif', validation: altRule },
                 imagePresentationField(),
               ],
             },
@@ -49,7 +50,7 @@ export default {
               title: 'Bouton (optionnel)',
               fields: [
                 { name: 'label', type: 'string', title: 'Texte du bouton' },
-                { name: 'link', type: 'string', title: 'Lien' },
+                { name: 'link', type: 'string', title: 'Lien', validation: pageLinkRule },
               ],
             },
           ],

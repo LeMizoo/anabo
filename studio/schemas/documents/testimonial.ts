@@ -106,7 +106,7 @@ export default {
     prepare({ title, subtitle, media }: any) {
       return {
         title: title || 'Témoignage',
-        subtitle: subtitle?.substring(0, 50) + '...',
+        subtitle: subtitle && subtitle.length > 50 ? `${subtitle.slice(0, 50)}…` : subtitle,
         media,
       }
     },

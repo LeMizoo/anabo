@@ -3,6 +3,7 @@
 import { useState, useTransition } from 'react'
 import { toggleAdminUserStatus, resendAdminUserInvitation } from '@/app/admin/actions'
 import { Loader2, Mail } from 'lucide-react'
+import { adminErrorText } from '@/lib/admin-error'
 
 export function UserStatusToggle({ userId, initialActive }: { userId: string, initialActive: boolean }) {
   const [isActive, setIsActive] = useState(initialActive)
@@ -18,7 +19,7 @@ export function UserStatusToggle({ userId, initialActive }: { userId: string, in
         await toggleAdminUserStatus(userId, newStatus)
       } catch (error) {
         setIsActive(!newStatus)
-        alert(error instanceof Error ? error.message : 'Erreur lors de la modification')
+        alert(adminErrorText(error, 'Erreur lors de la modification'))
       }
     })
   }
@@ -29,9 +30,15 @@ export function UserStatusToggle({ userId, initialActive }: { userId: string, in
     startResending(async () => {
       try {
         const result = await resendAdminUserInvitation(userId)
-        alert(`Email renvoyé avec succès ! Le nouveau mot de passe temporaire est : ${result.tempPassword}`)
+        // Le nouveau mot de passe réactive aussi le compte
+        setIsActive(true)
+        alert(
+          result.emailSent
+            ? `Email renvoyé avec succès ! Le nouveau mot de passe temporaire est : ${result.tempPassword}`
+            : `L’e-mail n’a pas pu partir. Transmettez vous-même le nouveau mot de passe temporaire : ${result.tempPassword}`,
+        )
       } catch (error) {
-        alert(error instanceof Error ? error.message : 'Erreur lors de l\'envoi')
+        alert(adminErrorText(error, 'Erreur lors de l’envoi'))
       }
     })
   }

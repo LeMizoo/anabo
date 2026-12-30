@@ -3,6 +3,7 @@
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { deleteQuote } from '@/app/admin/actions'
+import { adminErrorText } from '@/lib/admin-error'
 
 export function DeleteQuoteForm({ quoteId, reference }: { quoteId: string; reference: string }) {
   const router = useRouter()
@@ -34,7 +35,7 @@ export function DeleteQuoteForm({ quoteId, reference }: { quoteId: string; refer
             await deleteQuote(quoteId, value)
             router.push('/admin/demandes')
           } catch (err) {
-            setError(err instanceof Error ? err.message : 'Suppression impossible.')
+            setError(adminErrorText(err, 'Suppression impossible.'))
           }
         })
       }}

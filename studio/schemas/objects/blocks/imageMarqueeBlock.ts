@@ -1,3 +1,4 @@
+import { altRule } from '../fieldRules'
 import { headingTypographyFields } from '../headingTypographyFields'
 import { imagePresentationField } from '../imagePresentationField'
 
@@ -18,7 +19,7 @@ export default {
           type: 'image',
           options: { hotspot: true },
           fields: [
-            { name: 'alt', type: 'string', title: 'Texte alternatif' },
+            { name: 'alt', type: 'string', title: 'Texte alternatif', validation: altRule },
             imagePresentationField(),
           ],
         },

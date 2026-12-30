@@ -1,4 +1,5 @@
 
+import { pageLinkRule } from '../fieldRules'
 import { headingTypographyFields } from '../headingTypographyFields'
 
 export default {
@@ -27,6 +28,8 @@ export default {
       name: 'buttonLink',
       type: 'string',
       title: 'Lien du bouton',
+      description: 'Page du site : /tour-ideas, /contact… (sans la langue).',
+      validation: pageLinkRule,
     },
     {
       name: 'variant',

@@ -1,4 +1,5 @@
 'use server'
+import { AdminError } from '@/lib/admin-error'
 import { flash, plural } from '@/lib/flash'
 
 import { isDeparturePast } from '@/lib/quote-expiry'
@@ -13,7 +14,7 @@ import {
 } from '@/generated/prisma/enums'
 import { prisma } from '@/lib/prisma'
 import { auth } from '@/lib/auth'
-import { requireStaff, requireSuperAdmin as requireSuperAdminAccess } from '@/lib/admin-access'
+import { requireAdminUser, requireStaff, requireSuperAdmin as requireSuperAdminAccess } from '@/lib/admin-access'
 import { sendQuoteStatusEmail, sendNewUserEmail, sendDepositReceivedEmail } from '@/lib/email'
 import { signQuoteToken } from '@/lib/quote-token'
 import { quoteDraftFor } from '@/lib/quote-prep'
@@ -138,7 +139,7 @@ export async function updateQuoteStatus(
   await requireSession()
 
   if (!Object.values(QuoteStatus).includes(newStatus)) {
-    throw new Error('Statut invalide')
+    throw new AdminError('Statut invalide')
   }
 
   const existingQuote = await prisma.quoteRequest.findUnique({
@@ -147,7 +148,7 @@ export async function updateQuoteStatus(
   })
 
   if (!existingQuote) {
-    throw new Error('Demande introuvable')
+    throw new AdminError('Demande introuvable')
   }
 
   // Règle « date de départ dépassée » : sinon la demande serait aussitôt reclassée « Perdu ».
@@ -285,11 +286,11 @@ export async function saveTripPlanning(
   await requireSession()
 
   if (!quoteId.trim()) {
-    throw new Error('Identifiant de demande invalide.')
+    throw new AdminError('Identifiant de demande invalide.')
   }
 
   if (!Object.values(RoadCondition).includes(roadCondition)) {
-    throw new Error('État des routes invalide.')
+    throw new AdminError('État des routes invalide.')
   }
 
   if (
@@ -297,7 +298,7 @@ export async function saveTripPlanning(
     selectedDurationDays < 1 ||
     selectedDurationDays > 365
   ) {
-    throw new Error('La durée choisie doit être comprise entre 1 et 365 jours.')
+    throw new AdminError('La durée choisie doit être comprise entre 1 et 365 jours.')
   }
 
   const quote = await prisma.quoteRequest.findUnique({
@@ -310,11 +311,11 @@ export async function saveTripPlanning(
   })
 
   if (!quote) {
-    throw new Error('Demande introuvable.')
+    throw new AdminError('Demande introuvable.')
   }
 
   if (!quote.startDate) {
-    throw new Error('La date de départ est nécessaire pour déterminer la saison.')
+    throw new AdminError('La date de départ est nécessaire pour déterminer la saison.')
   }
 
   // Utilisation du mois UTC pour éviter les différences de fuseau
@@ -389,15 +390,15 @@ export async function createAdminUser(data: {
   const role = data.role as Role
 
   if (!name) {
-    throw new Error('Nom requis.')
+    throw new AdminError('Nom requis.')
   }
 
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    throw new Error('E-mail invalide.')
+    throw new AdminError('E-mail invalide.')
   }
 
   if (!ROLES.includes(role)) {
-    throw new Error('Rôle invalide.')
+    throw new AdminError('Rôle invalide.')
   }
 
   let tempPassword: string | undefined
@@ -407,7 +408,7 @@ export async function createAdminUser(data: {
     tempPassword = randomBytes(12).toString('base64url')
     password = tempPassword
   } else if (password.length < 10) {
-    throw new Error('Mot de passe trop court (10 caractères minimum).')
+    throw new AdminError('Mot de passe trop court (10 caractères minimum).')
   }
 
   const existing = await prisma.adminUser.findUnique({
@@ -415,7 +416,7 @@ export async function createAdminUser(data: {
   })
 
   if (existing) {
-    throw new Error('Un utilisateur avec cet e-mail existe déjà.')
+    throw new AdminError('Un utilisateur avec cet e-mail existe déjà.')
   }
 
   const driverId = role === 'CHAUFFEUR' ? await validDriverId(data.driverId) : null
@@ -431,6 +432,7 @@ export async function createAdminUser(data: {
     },
   })
 
+  let emailSent = true
   try {
     await sendNewUserEmail(email, name, password, role)
   } catch (error) {
@@ -438,11 +440,12 @@ export async function createAdminUser(data: {
       "Erreur lors de l'envoi de l'email de création de compte:",
       error,
     )
+    emailSent = false
   }
 
   revalidatePath('/admin/utilisateurs')
 
-  return { success: true, tempPassword }
+  return { success: true, tempPassword, emailSent }
 }
 
 export async function toggleAdminUserStatus(
@@ -454,13 +457,13 @@ export async function toggleAdminUserStatus(
   const session = await auth()
 
   if (session?.user?.id === userId && !active) {
-    throw new Error('Vous ne pouvez pas désactiver votre propre compte.')
+    throw new AdminError('Vous ne pouvez pas désactiver votre propre compte.')
   }
 
   if (!active) {
     const target = await prisma.adminUser.findUnique({ where: { id: userId }, select: { role: true, active: true } })
     if (target?.role === 'SUPER_ADMIN' && target.active && (await activeSuperAdmins()) <= 1) {
-      throw new Error('Il doit rester au moins un super-administrateur actif.')
+      throw new AdminError('Il doit rester au moins un super-administrateur actif.')
     }
   }
 
@@ -482,7 +485,7 @@ export async function resendAdminUserInvitation(userId: string) {
   })
 
   if (!user) {
-    throw new Error('Utilisateur introuvable.')
+    throw new AdminError('Utilisateur introuvable.')
   }
 
   const tempPassword = randomBytes(12).toString('base64url')
@@ -495,6 +498,7 @@ export async function resendAdminUserInvitation(userId: string) {
     },
   })
 
+  let emailSent = true
   try {
     await sendNewUserEmail(
       user.email,
@@ -504,15 +508,13 @@ export async function resendAdminUserInvitation(userId: string) {
     )
   } catch (error) {
     console.error("Erreur lors du renvoi de l'email:", error)
-
-    throw new Error(
-      "Le mot de passe a été réinitialisé, mais l'email n'a pas pu être envoyé.",
-    )
+    // Le mot de passe est déjà changé : il est affiché à l'écran, sinon personne ne le connaîtrait
+    emailSent = false
   }
 
   revalidatePath('/admin/utilisateurs')
 
-  return { success: true, tempPassword }
+  return { success: true, tempPassword, emailSent }
 }
 
 /** Fiche chauffeur existante (ou null) : un compte Chauffeur ne peut être relié qu'à une vraie fiche. */
@@ -520,7 +522,7 @@ async function validDriverId(value: unknown) {
   const id = typeof value === 'string' ? value.trim() : ''
   if (!id) return null
   const driver = await prisma.driver.findUnique({ where: { id }, select: { id: true } })
-  if (!driver) throw new Error('Fiche chauffeur introuvable.')
+  if (!driver) throw new AdminError('Fiche chauffeur introuvable.')
   return driver.id
 }
 
@@ -590,22 +592,19 @@ export async function changePassword(
   currentPassword: string,
   newPassword: string,
 ) {
-  const session = await auth()
-
-  if (!session?.user?.id) {
-    throw new Error('Non autorisé')
-  }
+  // Compte relu en base : un compte désactivé ne change plus son mot de passe
+  const me = await requireAdminUser()
 
   if (newPassword.length < 10) {
-    throw new Error('Le nouveau mot de passe doit faire au moins 10 caractères.')
+    throw new AdminError('Le nouveau mot de passe doit faire au moins 10 caractères.')
   }
 
   const user = await prisma.adminUser.findUnique({
-    where: { id: session.user.id },
+    where: { id: me.id },
   })
 
   if (!user) {
-    throw new Error('Utilisateur introuvable.')
+    throw new AdminError('Utilisateur introuvable.')
   }
 
   const isValid = await bcrypt.compare(
@@ -614,7 +613,7 @@ export async function changePassword(
   )
 
   if (!isValid) {
-    throw new Error('Le mot de passe actuel est incorrect.')
+    throw new AdminError('Le mot de passe actuel est incorrect.')
   }
 
   await prisma.adminUser.update({
@@ -640,11 +639,11 @@ export async function deleteQuote(quoteId: string, confirmation: string) {
   })
 
   if (!quote) {
-    throw new Error('Demande introuvable.')
+    throw new AdminError('Demande introuvable.')
   }
 
   if (confirmation.trim().toUpperCase() !== quote.reference.toUpperCase()) {
-    throw new Error('La référence saisie ne correspond pas.')
+    throw new AdminError('La référence saisie ne correspond pas.')
   }
 
   await prisma.quoteRequest.delete({ where: { id: quoteId } })
@@ -665,13 +664,13 @@ export async function saveQuotePayment(formData: FormData) {
   const quoteId = String(formData.get('quoteId') || '')
   const raw = String(formData.get('quoteTotalAmount') || '').replace(/\s/g, '')
   const currency = String(formData.get('quoteCurrency') || 'EUR').toUpperCase()
-  if (!quoteId) throw new Error('Demande introuvable.')
+  if (!quoteId) throw new AdminError('Demande introuvable.')
 
   const amount = (key: string, label: string) => {
     const v = String(formData.get(key) || '').replace(/\s/g, '')
     if (!v) return null
     const n = Number(v)
-    if (!Number.isSafeInteger(n) || n < 0 || n > 1_000_000_000) throw new Error(`${label} invalide.`)
+    if (!Number.isSafeInteger(n) || n < 0 || n > 1_000_000_000) throw new AdminError(`${label} invalide.`)
     return n
   }
   // Ventilation (comptabilité) : si au moins une part est saisie, le total en est la somme.
@@ -682,9 +681,9 @@ export async function saveQuotePayment(formData: FormData) {
   const hasSplit = vehicleAmount !== null || driverAmount !== null || fuelAmount !== null || otherAmount !== null
   const total = hasSplit ? (vehicleAmount ?? 0) + (driverAmount ?? 0) + (fuelAmount ?? 0) + (otherAmount ?? 0) : raw ? Number(raw) : null
   if (total !== null && (!Number.isSafeInteger(total) || total < 0 || total > 1_000_000_000)) {
-    throw new Error('Montant du devis invalide.')
+    throw new AdminError('Montant du devis invalide.')
   }
-  if (!CURRENCIES.includes(currency as (typeof CURRENCIES)[number])) throw new Error('Devise invalide.')
+  if (!CURRENCIES.includes(currency as (typeof CURRENCIES)[number])) throw new AdminError('Devise invalide.')
 
   await prisma.quoteRequest.update({
     where: { id: quoteId },
@@ -699,7 +698,7 @@ export async function saveQuotePayment(formData: FormData) {
   })
   revalidatePath('/admin/comptabilite')
   revalidatePath(`/admin/demandes/${quoteId}`)
-  await flash('Paiement enregistré')
+  await flash('Montant du devis enregistré')
   redirect(`/admin/demandes/${quoteId}`)
 }
 
@@ -708,7 +707,7 @@ export async function toggleDriverPaid(formData: FormData) {
   await requireSuperAdmin()
   const quoteId = String(formData.get('quoteId') || '')
   const quote = await prisma.quoteRequest.findUnique({ where: { id: quoteId }, select: { driverPaidAt: true } })
-  if (!quote) throw new Error('Demande introuvable.')
+  if (!quote) throw new AdminError('Demande introuvable.')
   await prisma.quoteRequest.update({
     where: { id: quoteId },
     data: { driverPaidAt: quote.driverPaidAt ? null : new Date() },
@@ -725,7 +724,7 @@ export async function toggleBalancePaid(formData: FormData) {
   await requireSession()
   const quoteId = String(formData.get('quoteId') || '')
   const quote = await prisma.quoteRequest.findUnique({ where: { id: quoteId }, select: { balancePaidAt: true } })
-  if (!quote) throw new Error('Demande introuvable.')
+  if (!quote) throw new AdminError('Demande introuvable.')
   await prisma.quoteRequest.update({
     where: { id: quoteId },
     data: { balancePaidAt: quote.balancePaidAt ? null : new Date() },
@@ -744,7 +743,7 @@ export async function toggleDepositPaid(formData: FormData) {
     where: { id: quoteId },
     select: { depositPaidAt: true, email: true, firstName: true, reference: true, locale: true },
   })
-  if (!quote) throw new Error('Demande introuvable.')
+  if (!quote) throw new AdminError('Demande introuvable.')
   await prisma.quoteRequest.update({
     where: { id: quoteId },
     data: { depositPaidAt: quote.depositPaidAt ? null : new Date() },

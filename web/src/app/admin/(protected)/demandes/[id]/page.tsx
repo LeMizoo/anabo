@@ -1299,7 +1299,7 @@ export default async function AdminDemandeDetailPage({ params, searchParams }: P
                         {vehicleEstimate.fuelEstimate ? (
                           <p className="font-semibold">
                             ⛽ Carburant : {formatMoney(vehicleEstimate.fuelEstimate.totalCostMGA, 'MGA')} (environ {vehicleEstimate.fuelEstimate.estimatedLitres} L pour {vehicleEstimate.fuelEstimate.totalDistanceKm} km, {vehicleEstimate.fuelEstimate.vehicleCount} véhicule(s))
-                            {vehicleEstimate.fuelIncluded ? ` · compris dans le total : ${formatMoney(vehicleEstimate.fuelCost ?? 0, vehicleEstimate.currency)}` : ' · pas encore ajouté au total (taux « 1 € = … Ar » manquant dans Gestion du parc)'}
+                            {vehicleEstimate.fuelIncluded ? ` · compris dans le total : ${formatMoney(vehicleEstimate.fuelCost ?? 0, vehicleEstimate.currency)}` : ' · pas encore ajouté au total (taux « 1 € = … Ar » manquant dans Parc et chauffeurs)'}
                           </p>
                         ) : (
                           <p className="font-semibold">⛽ Carburant à calculer à la main : distance du circuit inconnue.</p>
@@ -1442,7 +1442,7 @@ export default async function AdminDemandeDetailPage({ params, searchParams }: P
                   <p className="mt-1">
                     Vérifiez que le circuit « sur-mesure » possède un tarif et
                     que la clé du véhicule sélectionné correspond à une clé ou
-                    à un alias configuré dans Gestion du parc.
+                    à un alias configuré dans Parc et chauffeurs.
                   </p>
                 </section>
               )}
@@ -1566,7 +1566,7 @@ export default async function AdminDemandeDetailPage({ params, searchParams }: P
                 </p>
               {soonWithoutReturn && (
                 <p className="mt-4 rounded-lg border border-violet-200 bg-violet-50 p-3 text-sm text-violet-950">
-                  Circuit « Bientôt » : retour à vide pas encore validé, donc aucun montant calculé n’est proposé (une estimation faite avant le 24/12/2026 l’ignorait). Calculez le montant à la main, retour à vide compris, ou ajoutez ce circuit à une règle dans Gestion du parc &gt; Retours à vide, avec sa distance.
+                  Circuit « Bientôt » : retour à vide pas encore validé, donc aucun montant calculé n’est proposé (une estimation faite avant le 24/12/2026 l’ignorait). Calculez le montant à la main, retour à vide compris, ou ajoutez ce circuit à une règle dans Parc et chauffeurs &gt; Retours à vide, avec sa distance.
                 </p>
               )}
               {calculated && calcDiffers && (
@@ -1587,7 +1587,7 @@ export default async function AdminDemandeDetailPage({ params, searchParams }: P
                     </p>
                   )}
                   {calculated.fuelMissing === 'rate' && (
-                    <p className="mt-1 text-xs font-semibold text-amber-800">Carburant non compris : réglez le taux « 1 € = … Ar » dans Gestion du parc (super admin).</p>
+                    <p className="mt-1 text-xs font-semibold text-amber-800">Carburant non compris : réglez le taux « 1 € = … Ar » dans Parc et chauffeurs (super admin).</p>
                   )}
                   {calculated.fuelMissing === 'distance' && (
                     <p className="mt-1 text-xs font-semibold text-amber-800">Carburant non compris : distance du circuit inconnue (sur mesure). Saisissez-le à la main dans la ventilation.</p>
@@ -2093,7 +2093,7 @@ export default async function AdminDemandeDetailPage({ params, searchParams }: P
                             <option key={v.code} value={v.code}>{v.name}{v.capacity ? ` — ${v.capacity} pl.` : ''}</option>
                           ))}
                         </select>
-                        <span className="mt-1 block font-normal text-gray-500">Enregistrez les véhicules (immatriculation, chauffeur titulaire) dans <Link href="/admin/parc" className="text-blue-700 underline">Gestion du parc</Link> pour les affecter en un clic.</span>
+                        <span className="mt-1 block font-normal text-gray-500">Enregistrez les véhicules (immatriculation, chauffeur titulaire) dans <Link href="/admin/parc" className="text-blue-700 underline">Parc et chauffeurs</Link> pour les affecter en un clic.</span>
                       </label>
                     )}
                     <label className="block text-xs font-medium text-gray-600">

@@ -79,7 +79,7 @@ export default defineType({
       type: 'array',
       title: 'Véhicules adaptés',
       description:
-        'Véhicules qui conviennent aux routes de ce circuit : conseillés dans la demande de devis, sans jamais être imposés (le client reste libre de choisir). Tout décoché = tous conviennent, aucun conseil. Valeurs = codes des véhicules dans l’Admin (Prix et véhicules).',
+        'Véhicules qui conviennent aux routes de ce circuit : conseillés dans la demande de devis, sans jamais être imposés (le client reste libre de choisir). Tout décoché = tous conviennent, aucun conseil. Valeurs = codes des véhicules dans l’Admin (Parc et chauffeurs).',
       of: [{ type: 'string' }],
       options: {
         list: [
@@ -120,10 +120,10 @@ export default defineType({
   ],
   orderings: [{ title: 'Groupe puis ordre', name: 'groupOrder', by: [{ field: 'group', direction: 'asc' }, { field: 'order', direction: 'asc' }] }],
   preview: {
-    select: { title: 'name', slug: 'slug', group: 'group', soon: 'comingSoon' },
-    prepare: ({ title, slug, group, soon }) => ({
+    select: { title: 'name', slug: 'slug', group: 'group', soon: 'comingSoon', interests: 'interests' },
+    prepare: ({ title, slug, group, soon, interests }) => ({
       title,
-      subtitle: [group === 'classic' ? 'Classic tours' : 'Beyond the classic', soon ? 'Bientôt' : null, slug].filter(Boolean).join(' · '),
+      subtitle: [group === 'classic' ? 'Classic tours' : 'Beyond the classic', soon ? 'Bientôt' : null, interests && Object.keys(interests).length ? null : 'Envies à cocher', slug].filter(Boolean).join(' · '),
     }),
   },
 })

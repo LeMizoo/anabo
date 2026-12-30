@@ -48,7 +48,7 @@ export async function updateTestimonial(formData: FormData) {
     content.length >= TESTIMONIAL_LIMITS.contentMin && content.length <= TESTIMONIAL_LIMITS.contentMax &&
     Number.isInteger(rating) && rating >= 1 && rating <= 5
   if (!valid) {
-    await flash('Correction non enregistrée : vérifiez le nom, le texte (30 caractères au moins) et la note')
+    await flash('Correction non enregistrée : vérifiez le nom, le texte (30 caractères au moins) et la note', 'warning')
     back(view)
   }
   await prisma.customerTestimonial.update({ where: { id }, data: { authorName, authorCountry: authorCountry || null, content, rating } })

@@ -1,10 +1,11 @@
 'use client'
 
-import { useState, useTransition } from 'react'
+import { useEffect, useState, useTransition } from 'react'
 import { updateQuoteStatus } from '@/app/admin/actions'
 import { QuoteStatus } from '@/generated/prisma/enums'
 import { AlertCircle, Loader2 } from 'lucide-react'
 import { QUOTE_STATUSES } from '@/lib/quote-status'
+import { adminErrorText } from '@/lib/admin-error'
 
 const statuses = QUOTE_STATUSES
 
@@ -13,6 +14,8 @@ export function StatusSelect({ quoteId, currentStatus, finished = false }: { quo
   const [isPending, startTransition] = useTransition()
   const [status, setStatus] = useState<QuoteStatus>(currentStatus)
   const [error, setError] = useState('')
+  // La liste se met à jour toute seule : le statut changé ailleurs (autre personne, règle automatique) doit suivre
+  useEffect(() => setStatus(currentStatus), [currentStatus])
 
   const handleChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const newStatus = e.target.value as QuoteStatus
@@ -28,7 +31,7 @@ export function StatusSelect({ quoteId, currentStatus, finished = false }: { quo
         if (result.emailError) setError(result.emailError)
       } catch (err) {
         setStatus(previousStatus)
-        setError(err instanceof Error ? err.message : 'Impossible de modifier le statut.')
+        setError(adminErrorText(err, 'Impossible de modifier le statut.'))
       }
     })
   }

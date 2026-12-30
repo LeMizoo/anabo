@@ -4,6 +4,7 @@ import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { saveQuoteDetails } from '@/app/admin/actions'
 import { Loader2, CheckCircle2, Save, AlertCircle } from 'lucide-react'
+import { adminErrorText } from '@/lib/admin-error'
 
 export function QuoteForm({ quoteId, initialDetails }: { quoteId: string, initialDetails: string }) {
   const router = useRouter()
@@ -24,7 +25,7 @@ export function QuoteForm({ quoteId, initialDetails }: { quoteId: string, initia
         router.refresh()
         setTimeout(() => setSaved(false), 3000)
       } catch (err) {
-        setError(err instanceof Error ? err.message : 'Impossible d’enregistrer le devis.')
+        setError(adminErrorText(err, 'Impossible d’enregistrer le devis.'))
       }
     })
   }

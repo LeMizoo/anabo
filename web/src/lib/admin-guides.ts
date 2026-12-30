@@ -59,7 +59,8 @@ const GUIDES: Record<string, AdminGuide> = {
   },
   'a-valider': {
     title: 'À valider',
-    news: { date: '2026-12-29', items: [
+    news: { date: '2026-12-30', items: [
+      'Le compteur correspond à la liste : les voyages déjà terminés ne sont plus comptés dans « Acomptes en attente ».',
       '« À valider » est maintenant un onglet de l’entrée « Aujourd’hui », à côté du Tableau de bord. Les règles automatiques sont repliées sous le titre.',
       'Les pages Sanity à aligner dans les autres langues ont leur propre page, « Pages à aligner », dans Réglages.',
     ] },
@@ -199,7 +200,7 @@ const GUIDES: Record<string, AdminGuide> = {
         '5. Quand il est prêt : cochez « Visible par le client » et enregistrez. Il part avec l’e-mail du devis et reste dans « Mes documents » du client.',
       ] },
       { heading: 'Montant du devis', items: [
-        'Total = A + B. A = jours du devis × (location du véhicule + indemnité du chauffeur 30 €). B = carburant : (distance du circuit + retour à vide + 200 km) × 16 L/100 km × prix du litre, converti au taux « 1 € = … Ar » de Gestion du parc.',
+        'Total = A + B. A = jours du devis × (location du véhicule + indemnité du chauffeur 30 €). B = carburant : (distance du circuit + retour à vide + 200 km) × 16 L/100 km × prix du litre, converti au taux « 1 € = … Ar » de Parc et chauffeurs.',
         'Une promotion active réduit seulement la part A (de 1 à 12 %), jamais le carburant.',
         'Les droits d’accès aux visites et entrées de parcs sont à la charge du client.',
       ] },
@@ -327,9 +328,10 @@ const GUIDES: Record<string, AdminGuide> = {
     ],
   },
   parc: {
-    title: 'Gestion du parc',
+    title: 'Parc et chauffeurs',
     intro: 'Tout le parc sur une seule page, en quatre onglets : Véhicules, Chauffeurs, Durées et distances, Retours à vide. Les prix servent au calcul automatique des devis.',
-    news: { date: '2026-12-17', items: [
+    news: { date: '2026-12-30', items: [
+      'La page porte le même nom que dans le menu : « Parc et chauffeurs » (avant : gestion du parc). Une valeur refusée (prix, durée, distance…) affiche maintenant la raison, en français.',
       'Onglet « Durées et distances » : pour chaque circuit, la distance se saisit ici (km parcourus avec les voyageurs, sans retour à vide ni les 200 km de visites). Elle est enregistrée dans Sanity et sert au carburant des devis et du prix « À partir de ».',
       'À côté, les chiffres écrits dans les textes du circuit (FR, EN, IT) : cochez « Mettre aussi à jour les chiffres écrits » pour qu’ils prennent la même valeur.',
       'Les circuits « Bientôt » (en préparation) ont un fond violet et une étiquette « Bientôt » dans la liste des circuits, pour les repérer d’un coup d’œil.',
@@ -418,7 +420,8 @@ const GUIDES: Record<string, AdminGuide> = {
   utilisateurs: {
     title: 'Utilisateurs',
     intro: 'Les comptes qui ont accès à l’Admin.',
-    news: { date: '2026-12-28', items: [
+    news: { date: '2026-12-30', items: [
+      'Si l’e-mail d’invitation ne part pas, l’écran le dit et affiche le mot de passe temporaire à transmettre vous-même.',
       'Rôle Admin précisé : il voit aussi les Témoignages et peut les publier, les retirer ou les corriger.',
     ] },
     sections: [
@@ -435,6 +438,9 @@ const GUIDES: Record<string, AdminGuide> = {
   'mon-compte': {
     title: 'Mon compte',
     intro: 'Vos informations de connexion et votre mot de passe.',
+    news: { date: '2026-12-30', items: [
+      'Un mot de passe actuel incorrect est maintenant signalé clairement.',
+    ] },
     sections: [
       { heading: 'Ce que vous pouvez faire', items: [
         'Changer votre mot de passe. Pour le Super admin : aussi la protection du clic droit sur le site.',

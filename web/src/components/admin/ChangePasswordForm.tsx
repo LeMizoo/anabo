@@ -4,6 +4,7 @@ import { useState, useTransition } from 'react'
 import { changePassword } from '@/app/admin/actions'
 import { Loader2, KeyRound, CheckCircle2 } from 'lucide-react'
 import { PasswordField } from './PasswordField'
+import { adminErrorText } from '@/lib/admin-error'
 
 export function ChangePasswordForm() {
   const [isPending, startTransition] = useTransition()
@@ -37,7 +38,7 @@ export function ChangePasswordForm() {
         setNewPassword('')
         setConfirmPassword('')
       } catch (err) {
-        setError(err instanceof Error ? err.message : 'Une erreur est survenue.')
+        setError(adminErrorText(err, 'Mot de passe non modifié : réessayez dans un instant.'))
       }
     })
   }

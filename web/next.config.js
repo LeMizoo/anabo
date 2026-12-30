@@ -57,6 +57,8 @@ const nextConfig = {
       { source: '/admin', destination: '/admin/dashboard', permanent: false },
       { source: '/:locale(fr|en|it)/gallery', destination: '/:locale/madagascar#photos', permanent: true },
       { source: '/gallery', destination: '/fr/madagascar#photos', permanent: true },
+      // Faute de frappe d'un bouton de l'accueil (Sanity) : « /tourideas » au lieu de « /tour-ideas » (30/12/2026)
+      { source: '/:locale(fr|en|it)/tourideas', destination: '/:locale/tour-ideas', permanent: true },
       // Ancienne galerie WordPress (« gallery-2 », signalée par Search Console le 18/12/2026)
       { source: '/:locale(fr|en|it)/gallery-2', destination: '/:locale/madagascar#photos', permanent: true },
       { source: '/gallery-2', destination: '/fr/madagascar#photos', permanent: true },
