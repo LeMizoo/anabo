@@ -179,7 +179,7 @@ export async function DriversSection({ params, isSuperAdmin }: Props) {
       </section>
       )}
 
-      <details open={openNew === '1' || drivers.length === 0} className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+      <details id="ajouter-chauffeur" open={openNew === '1' || drivers.length === 0} className="scroll-mt-24 rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
         <summary className="cursor-pointer text-lg font-semibold text-gray-900">+ Ajouter un chauffeur</summary>
         <form action={saveDriver} className="mt-4 space-y-4">
           <DriverFields values={{ isTemporary: temporaire === '1' }} />

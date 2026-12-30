@@ -19,26 +19,37 @@ function readFlash(): string | null {
 /**
  * Message de confirmation en bas de l'écran après une action de l'Admin (posé par flash() côté serveur).
  * Vérifie le cookie régulièrement : la page peut ne pas changer d'adresse après l'action.
+ * Garde aussi la saisie d'un formulaire refusé : React le vide à la fin de l'envoi, même quand une valeur est refusée.
  */
 export function AdminToast() {
   const [message, setMessage] = useState<string | null>(null)
-  const [, redraw] = useState(0)
 
   useEffect(() => {
-    let redrawUntil = 0
+    let refused = false
     const check = () => {
       const next = readFlash()
       if (next) {
+        refused = next.startsWith('!')
         setMessage(next)
-        redrawUntil = Date.now() + 20_000
       }
-      // La page mise à jour par l'action restait souvent en attente jusqu'à la fermeture du message (4,5 s) :
-      // l'ancien état restait affiché. Un nouvel affichage la débloque dès que la réponse est arrivée.
-      if (Date.now() < redrawUntil) redraw((n) => n + 1)
+    }
+    const onSubmit = () => {
+      refused = false
+    }
+    // Refus annoncé en bas de l'écran ou dans le formulaire lui-même : on corrige la valeur, sans tout retaper
+    const onReset = (event: Event) => {
+      check()
+      if (refused || (event.target as HTMLElement).querySelector('[role="alert"]')) event.preventDefault()
     }
     check()
     const timer = window.setInterval(check, 300)
-    return () => window.clearInterval(timer)
+    document.addEventListener('submit', onSubmit, true)
+    document.addEventListener('reset', onReset, true)
+    return () => {
+      window.clearInterval(timer)
+      document.removeEventListener('submit', onSubmit, true)
+      document.removeEventListener('reset', onReset, true)
+    }
   }, [])
 
   useEffect(() => {

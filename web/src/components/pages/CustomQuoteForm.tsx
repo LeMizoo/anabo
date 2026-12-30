@@ -11,6 +11,7 @@ import type { Circuit, CustomQuoteBlock, CustomQuoteOption, SanityImage } from '
 import { getPublicCircuitDurations } from '@/lib/circuit-duration-actions'
 import { circuitDurationRange, seasonOf, type DurationRow } from '@/lib/duration-range'
 import type { Locale } from '@/lib/i18n'
+import { FormGuide, type GuideStep } from './FormGuide'
 import { QuoteEstimatePanel, type QuoteEstimate } from './QuoteEstimatePanel'
 import { QuoteReviewDialog } from './QuoteReviewDialog'
 import { QuoteReceivedAt } from './QuoteReceivedAt'
@@ -24,6 +25,10 @@ import { CountInput } from '@/components/ui/CountInput'
 
 type Props = { block: CustomQuoteBlock; locale: Locale; circuits?: Circuit[] }
 
+type StepKey = 'region' | 'experience' | 'circuits' | 'vehicle' | 'message'
+/** Ancre d'une étape du formulaire (le guide y amène). */
+const stepId = (key: StepKey) => `sur-mesure-${key}`
+
 function getOptionImageUrl(image?: SanityImage): string {
   if (!image) return ''
   try {
@@ -36,6 +41,8 @@ function getOptionImageUrl(image?: SanityImage): string {
 
 export function CustomQuoteForm({ block, locale, circuits = [] }: Props) {
   const tx = useCopy('customQuoteForm')
+  const guide = useCopy('customQuoteGuide')
+  const guideWords = useCopy('quoteFormGuide')
   const t = useTranslations('contactForm')
   const te = useTranslations('quoteEstimate')
   // Circuits à combiner : la durée et le montant du voyage sur mesure en sont le cumul.
@@ -307,29 +314,33 @@ export function CustomQuoteForm({ block, locale, circuits = [] }: Props) {
     </div>
   )
 
-  // Numérotation des étapes selon celles réellement affichées.
-  const stepNo = (() => {
-    let n = 0
-    const next = (shown: boolean) => (shown ? ++n : n)
-    return {
-      region: next(regionOptions.length > 0),
-      experience: next(experienceOptions.length > 0),
-      circuits: next(circuitChoices.length > 0),
-      vehicle: next(vehicleOptions.length > 0),
-      message: next(true),
-    }
-  })()
+  // Étapes réellement affichées, dans l'ordre : leur titre et leur numéro servent au formulaire et à son guide
+  const stepTitles: [StepKey, string, boolean][] = [
+    ['region', block.regionHeading || labels.region, regionOptions.length > 0],
+    ['experience', block.experienceHeading || labels.experience, experienceOptions.length > 0],
+    ['circuits', te('combineTitle'), circuitChoices.length > 0],
+    ['vehicle', block.vehicleHeading || labels.vehicleLabel, vehicleOptions.length > 0],
+    ['message', labels.message, true],
+  ]
+  const steps = stepTitles.filter(([, , shown]) => shown).map(([key, title], index) => ({ key, title, n: index + 1 }))
+  const guideSteps: GuideStep[] = steps.map(({ key, title, n }) => ({ id: stepId(key), n, title, text: guide[key], need: key === 'message' ? 'required' : 'optional' }))
 
-  const stepSection = (num: number, title: string | undefined, children: ReactNode, hint?: string) => {
-    if (!title) return null
+  const legend = (key: StepKey) => {
+    const step = steps.find((s) => s.key === key)
     return (
-      <fieldset className="space-y-4">
-        <legend className="flex items-center gap-3 text-lg font-semibold text-[#13302A]">
-          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-bold text-white">
-            {num}
-          </span>
-          <span>{title}</span>
-        </legend>
+      <legend className="flex items-center gap-3 text-lg font-semibold text-[#13302A]">
+        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-bold text-white">
+          {step?.n}
+        </span>
+        <span>{step?.title}</span>
+      </legend>
+    )
+  }
+
+  const stepSection = (key: StepKey, children: ReactNode, hint?: string) => {
+    return (
+      <fieldset id={stepId(key)} tabIndex={-1} className="scroll-mt-28 space-y-4 focus:outline-none">
+        {legend(key)}
         {hint && (
           <p className="-mt-1 flex items-center gap-1.5 text-sm font-medium text-accent">
             <MousePointerClick className="h-4 w-4" aria-hidden="true" />
@@ -350,7 +361,7 @@ export function CustomQuoteForm({ block, locale, circuits = [] }: Props) {
         {block.title && (
           <h2
             className={`mb-3 text-center ${titleSizeClass(block.titleSize || 'h2')} ${headingFont(block.titleFont, block.title)} ${block.titleWeight || 'font-normal'}`}
-            style={{ color: brandTextColor(block.titleColor) }}
+            style={{ color: brandTextColor(block.titleColor || 'navy') }}
           >
             <AccentTitle text={titleCase(block.title, locale)} />
           </h2>
@@ -383,19 +394,20 @@ export function CustomQuoteForm({ block, locale, circuits = [] }: Props) {
             </button>
           </div>
         ) : (
+          <>
+          <FormGuide title={guide.title} intro={guide.intro} steps={guideSteps} after={guideWords.after} />
           <form onSubmit={onSubmit} className="space-y-10">
             <input type="text" name="website" className="hidden" tabIndex={-1} autoComplete="off" />
 
             {regionOptions.length > 0 &&
-              stepSection(stepNo.region, block.regionHeading || labels.region, cardGrid(regionOptions, regions, (v: string) => toggle(regions, setRegions, v), 'checkbox', 'regions'), te('selectHint'))}
+              stepSection('region', cardGrid(regionOptions, regions, (v: string) => toggle(regions, setRegions, v), 'checkbox', 'regions'), te('selectHint'))}
 
             {experienceOptions.length > 0 &&
-              stepSection(stepNo.experience, block.experienceHeading || labels.experience, cardGrid(experienceOptions, experiences, (v: string) => toggle(experiences, setExperiences, v), 'checkbox', 'experiences'), te('selectHint'))}
+              stepSection('experience', cardGrid(experienceOptions, experiences, (v: string) => toggle(experiences, setExperiences, v), 'checkbox', 'experiences'), te('selectHint'))}
 
             {circuitChoices.length > 0 &&
               stepSection(
-                stepNo.circuits,
-                te('combineTitle'),
+                'circuits',
                 <div className="space-y-3">
                   <p className="text-sm text-gray-600">{te('combineHelp')}</p>
                   <div className="flex gap-3 rounded-xl border border-[#13302A]/15 bg-white/70 p-4 text-sm text-gray-700">
@@ -464,19 +476,13 @@ export function CustomQuoteForm({ block, locale, circuits = [] }: Props) {
 
             {vehicleOptions.length > 0 &&
               stepSection(
-                stepNo.vehicle,
-                block.vehicleHeading || labels.vehicleLabel,
+                'vehicle',
                 cardGrid(vehicleOptions, vehicle ? [vehicle] : [], (v: string) => setVehicle(vehicle === v ? '' : v), 'radio', 'vehicle'),
                 te('selectHintOne'),
               )}
 
-            <fieldset className="space-y-4">
-              <legend className="flex items-center gap-3 text-lg font-semibold text-[#13302A]">
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-bold text-white">
-                  {stepNo.message}
-                </span>
-                <span>{labels.message}</span>
-              </legend>
+            <fieldset id={stepId('message')} tabIndex={-1} className="scroll-mt-28 space-y-4 focus:outline-none">
+              {legend('message')}
 
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <div>
@@ -590,6 +596,7 @@ export function CustomQuoteForm({ block, locale, circuits = [] }: Props) {
               {sending ? t('sending') : block.submitLabel || t('submitQuote')}
             </button>
           </form>
+          </>
         )}
       </div>
       <QuoteReviewDialog

@@ -7,6 +7,14 @@ import { Loader2 } from 'lucide-react'
 /** Case « tout sélectionner » pour les cases `input[data-bulk]` de la page. */
 export function SelectAllCheckbox({ label = 'Tout sélectionner sur cette page' }: { label?: string }) {
   const [checked, setChecked] = useState(false)
+  // Après une action (demandes archivées, classées…), la page reste en place et la sélection est vidée
+  useEffect(() => {
+    const clear = (event: Event) => {
+      if (!event.defaultPrevented) setChecked(false)
+    }
+    document.addEventListener('reset', clear)
+    return () => document.removeEventListener('reset', clear)
+  }, [])
   return (
     <input
       type="checkbox"
@@ -44,12 +52,18 @@ export function BulkSubmitButton({
 }) {
   const [count, setCount] = useState(0)
   const { pending } = useFormStatus()
+  // Compté à chaque case cochée, et quand la sélection est vidée après une action
   useEffect(() => {
     const update = () =>
       setCount(new Set([...document.querySelectorAll<HTMLInputElement>('input[data-bulk]:checked')].map((box) => box.value)).size)
+    const afterReset = () => window.setTimeout(update)
     update()
     document.addEventListener('change', update)
-    return () => document.removeEventListener('change', update)
+    document.addEventListener('reset', afterReset)
+    return () => {
+      document.removeEventListener('change', update)
+      document.removeEventListener('reset', afterReset)
+    }
   }, [])
   return (
     <button

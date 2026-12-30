@@ -1,9 +1,8 @@
 'use server'
 
 import { AdminError } from '@/lib/admin-error'
-import { flash } from '@/lib/flash'
+import { backTo, flash, formAction } from '@/lib/flash'
 import { revalidatePath } from 'next/cache'
-import { redirect } from 'next/navigation'
 import { requireStaff } from '@/lib/admin-access'
 import { prisma } from '@/lib/prisma'
 import { calculateQuoteAmount } from '@/lib/quote-amount'
@@ -12,7 +11,7 @@ import { calculateQuoteAmount } from '@/lib/quote-amount'
  * Valide le montant calculé par la plateforme : recalculé côté serveur au moment du clic
  * (jamais repris du navigateur), puis enregistré comme montant total ventilé.
  */
-export async function validateCalculatedAmountAction(formData: FormData) {
+export const validateCalculatedAmountAction = formAction(async (formData: FormData) => {
   await requireStaff()
   const quoteId = String(formData.get('quoteId') || '')
   const returnTo = String(formData.get('returnTo') || '')
@@ -29,5 +28,5 @@ export async function validateCalculatedAmountAction(formData: FormData) {
   revalidatePath('/admin/dashboard')
   revalidatePath('/admin/comptabilite')
   await flash('Montant validé')
-  redirect(returnTo.startsWith('/admin/') ? returnTo : `/admin/demandes/${quoteId}#montant`)
-}
+  return backTo(returnTo.startsWith('/admin/') ? returnTo : `/admin/demandes/${quoteId}#montant`)
+})

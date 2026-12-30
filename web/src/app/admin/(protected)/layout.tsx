@@ -5,6 +5,7 @@ import { AdminSectionTabs } from '@/components/admin/AdminSectionTabs'
 import { AdminPageGuide } from '@/components/admin/AdminPageGuide'
 import { AdminTopBar } from '@/components/admin/AdminTopBar'
 import { AdminToast } from '@/components/admin/AdminToast'
+import { AdminWakeUp } from '@/components/admin/AdminWakeUp'
 import { AdminAutoRefresh } from '@/components/admin/AdminAutoRefresh'
 import { AdminBackToTop } from '@/components/admin/AdminBackToTop'
 import { AdminSearch } from '@/components/admin/AdminSearch'
@@ -47,6 +48,8 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       </main>
       {/* Messages de confirmation après une action ; recherche rapide (Ctrl+K) pour l'équipe */}
       <AdminToast />
+      {/* Débloque l'écran quand une page reçue tarde à s'afficher */}
+      <AdminWakeUp />
       <AdminAutoRefresh />
       <AdminBackToTop />
       {isStaff(user.role) && <AdminSearch />}

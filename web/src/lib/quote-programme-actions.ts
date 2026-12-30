@@ -2,8 +2,7 @@
 
 import { AdminError } from '@/lib/admin-error'
 import { revalidatePath } from 'next/cache'
-import { redirect } from 'next/navigation'
-import { flash } from '@/lib/flash'
+import { backTo, flash, formAction } from '@/lib/flash'
 import { requireStaff } from '@/lib/admin-access'
 import { prisma } from '@/lib/prisma'
 import { circuitProgrammeDays, parseProgrammeDays, parseProgrammeStore, serializeProgrammeStore, PROGRAMME_LIMITS, type ProgrammeDay } from '@/lib/quote-programme'
@@ -18,7 +17,7 @@ export async function loadCircuitDaysAction(slug: string, lang: string): Promise
 }
 
 /** Enregistre le programme personnalisé d'une demande (titre, mot d'introduction, jours, partage avec le client). */
-export async function saveProgrammeAction(formData: FormData) {
+export const saveProgrammeAction = formAction(async (formData: FormData) => {
   const user = await requireStaff()
   const quoteId = String(formData.get('quoteId') || '')
   const quote = await prisma.quoteRequest.findUnique({ where: { id: quoteId }, select: { id: true } })
@@ -42,11 +41,11 @@ export async function saveProgrammeAction(formData: FormData) {
   }
   revalidatePath(`/admin/demandes/${quoteId}`)
   await flash(data.sharedWithClient ? 'Programme enregistré et visible par le client' : 'Programme enregistré')
-  redirect(`/admin/demandes/${quoteId}#programme`)
-}
+  return backTo(`/admin/demandes/${quoteId}#programme`)
+})
 
 /** « Honorer la demande » : jours demandés par le client et points cochés par l'équipe (le programme est conservé). */
-export async function saveRequestChecksAction(formData: FormData) {
+export const saveRequestChecksAction = formAction(async (formData: FormData) => {
   const user = await requireStaff()
   const quoteId = String(formData.get('quoteId') || '')
   const quote = await prisma.quoteRequest.findUnique({ where: { id: quoteId }, select: { id: true } })
@@ -66,5 +65,5 @@ export async function saveRequestChecksAction(formData: FormData) {
   }
   revalidatePath(`/admin/demandes/${quoteId}`)
   await flash('Demande du client enregistrée')
-  redirect(`/admin/demandes/${quoteId}#honorer`)
-}
+  return backTo(`/admin/demandes/${quoteId}#honorer`)
+})

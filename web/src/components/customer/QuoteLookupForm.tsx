@@ -4,6 +4,7 @@ import { useFormState, useFormStatus } from 'react-dom'
 import { ArrowRight, LoaderCircle, Search } from 'lucide-react'
 import { lookupQuoteAction, type QuoteLookupState } from '@/lib/quote-lookup-actions'
 import { useCopy } from '@/lib/use-copy'
+import { keepOnRefusal } from '@/lib/keep-on-refusal'
 
 
 function SubmitButton({ label }: { label: string }) {
@@ -23,7 +24,7 @@ export function QuoteLookupForm({ locale, className = '' }: { locale: 'fr' | 'en
   const input = 'mt-1 w-full rounded-xl border border-ink/15 bg-white px-4 py-2.5 text-ink outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/20'
 
   return (
-    <form action={formAction} className={`rounded-2xl border border-ink/10 bg-white p-6 shadow-sm ${className}`} data-testid="quote-lookup">
+    <form ref={keepOnRefusal} action={formAction} className={`rounded-2xl border border-ink/10 bg-white p-6 shadow-sm ${className}`} data-testid="quote-lookup">
       <h2 className="flex items-center gap-2 text-xl font-normal text-ink">
         <Search aria-hidden="true" className="h-5 w-5 text-accent" />
         {text.title}

@@ -1,13 +1,12 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
-import { redirect } from 'next/navigation'
 import { prisma } from '@/lib/prisma'
 import { requireStaff } from '@/lib/admin-access'
-import { flash } from '@/lib/flash'
+import { backTo, flash } from '@/lib/flash'
 import { TESTIMONIAL_LIMITS } from '@/lib/testimonial-limits'
 
-const back = (view: string) => redirect(`/admin/temoignages${view ? `?vue=${encodeURIComponent(view)}` : ''}`)
+const back = (view: string) => backTo(`/admin/temoignages${view ? `?vue=${encodeURIComponent(view)}` : ''}`)
 const VIEWS = ['a-valider', 'publies', 'non-publies']
 
 function refreshPublicPages() {
@@ -21,7 +20,7 @@ export async function setTestimonialStatus(formData: FormData) {
   const id = String(formData.get('id') || '')
   const status = String(formData.get('status') || '')
   const view = VIEWS.includes(String(formData.get('vue'))) ? String(formData.get('vue')) : ''
-  if (!/^[a-z0-9]{10,40}$/i.test(id) || !['APPROVED', 'REJECTED', 'PENDING'].includes(status)) back(view)
+  if (!/^[a-z0-9]{10,40}$/i.test(id) || !['APPROVED', 'REJECTED', 'PENDING'].includes(status)) return back(view)
   await prisma.customerTestimonial.update({
     where: { id },
     data: { status, reviewedAt: status === 'PENDING' ? null : new Date(), reviewedBy: status === 'PENDING' ? null : admin.email },
@@ -29,7 +28,7 @@ export async function setTestimonialStatus(formData: FormData) {
   refreshPublicPages()
   revalidatePath('/admin/temoignages')
   await flash(status === 'APPROVED' ? 'Témoignage publié sur le site' : status === 'REJECTED' ? 'Témoignage non publié' : 'Témoignage remis « à valider »')
-  back(view)
+  return back(view)
 }
 
 /** Corrections mineures (orthographe, nom affiché, pays, note) avant ou après publication. */
@@ -49,11 +48,11 @@ export async function updateTestimonial(formData: FormData) {
     Number.isInteger(rating) && rating >= 1 && rating <= 5
   if (!valid) {
     await flash('Correction non enregistrée : vérifiez le nom, le texte (30 caractères au moins) et la note', 'warning')
-    back(view)
+    return back(view)
   }
   await prisma.customerTestimonial.update({ where: { id }, data: { authorName, authorCountry: authorCountry || null, content, rating } })
   refreshPublicPages()
   revalidatePath('/admin/temoignages')
   await flash('Correction enregistrée')
-  back(view)
+  return back(view)
 }

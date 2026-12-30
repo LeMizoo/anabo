@@ -29,6 +29,7 @@ import { DeleteQuoteForm } from '@/components/admin/DeleteQuoteForm'
 import { getCancellationStatus } from '@/lib/cancellation'
 import { assignDriver } from '@/app/admin/(protected)/chauffeurs/actions'
 import { driverAvailability, fleetLabel, quotePeriod, shortageForTrip, vehicleAvailability, type VehicleAvailability } from '@/lib/fleet-capacity'
+import { flash, formAction } from '@/lib/flash'
 import { archiveQuotes, markQuotesTest, saveQuotePayment, toggleBalancePaid, toggleDepositPaid, toggleDriverPaid, unarchiveQuotes, unmarkQuotesTest } from '@/app/admin/actions'
 import { estimateSplit } from '@/lib/accounting'
 import { getPaymentSettings, depositAmount, formatAmount } from '@/lib/payment-settings'
@@ -140,7 +141,7 @@ async function save(formData: FormData) {
 
   // Texte du devis seulement : les notes privées ont leur propre formulaire (rubrique 05)
   await saveQuoteDetails(id, quoteDetails)
-  redirect(`/admin/demandes/${id}#devis`)
+  await flash('Texte du devis enregistré')
 }
 
 async function saveNotes(formData: FormData) {
@@ -149,7 +150,7 @@ async function saveNotes(formData: FormData) {
   const id = String(formData.get('id') || '')
   if (!id) return
   await saveAdminNotes(id, String(formData.get('adminNotes') || ''))
-  redirect(`/admin/demandes/${id}#notes`)
+  await flash('Notes privées enregistrées')
 }
 
 async function saveTripPlanningForm(formData: FormData) {
@@ -163,13 +164,15 @@ async function saveTripPlanningForm(formData: FormData) {
 
   if (!id) return
 
-  await saveTripPlanning(
-    id,
-    roadCondition as RoadCondition,
-    selectedDurationDays,
-  )
-
-  redirect(`/admin/demandes/${id}`)
+  // Refus (sans date de départ, par exemple) : le motif s'affiche en bas de l'écran, la saisie reste
+  await formAction(async () => {
+    await saveTripPlanning(
+      id,
+      roadCondition as RoadCondition,
+      selectedDurationDays,
+    )
+    await flash('Préparation enregistrée')
+  })(formData)
 }
 
 export default async function AdminDemandeDetailPage({ params, searchParams }: Props) {
@@ -177,14 +180,14 @@ export default async function AdminDemandeDetailPage({ params, searchParams }: P
   if (!session) redirect('/admin/login')
 
   const { id } = await params
-  const flash = (await searchParams) || {}
+  const search = (await searchParams) || {}
   const quote = await prisma.quoteRequest.findUnique({ where: { id } })
 
   if (!quote) notFound()
   // Adresse refusée par la messagerie du client (webhook Resend), pas encore corrigée
   const emailIssue = (await emailIssues([quote.id])).get(quote.id) || null
   // « Vérifier l'e-mail » : contrôle du format, des fautes de frappe et du domaine (DNS), sans rien envoyer
-  const emailCheck = flash.verifier_email ? await checkEmailAddress(quote.email, emailIssue) : null
+  const emailCheck = search.verifier_email ? await checkEmailAddress(quote.email, emailIssue) : null
 
   const isSuperAdmin = (session.user as { role?: string })?.role === 'SUPER_ADMIN'
   // Sans e-mail (dossier WhatsApp/téléphone), pas de regroupement ici : voir la fiche client.
@@ -1059,6 +1062,7 @@ export default async function AdminDemandeDetailPage({ params, searchParams }: P
                         État des routes
                       </label>
                       <select
+                        key={quote.roadCondition}
                         id="roadCondition"
                         name="roadCondition"
                         required
@@ -1088,7 +1092,7 @@ export default async function AdminDemandeDetailPage({ params, searchParams }: P
                       ) : (
                         <p className="mt-1 text-sm text-gray-600">
                           Aucune fourchette enregistrée pour cette combinaison.
-                          Vérifiez la configuration du circuit dans Prix.
+                          Le Super admin la règle dans Parc et chauffeurs, onglet Durées et distances.
                         </p>
                       )}
 
@@ -1445,7 +1449,7 @@ export default async function AdminDemandeDetailPage({ params, searchParams }: P
                 </section>
               )}
 
-              <section className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm text-sm" aria-labelledby="negotiation-title">
+              <section id="negociation" className="scroll-mt-24 rounded-xl border border-gray-200 bg-white p-6 shadow-sm text-sm" aria-labelledby="negotiation-title">
                 <h2 id="negotiation-title" className="mb-1 text-lg font-semibold">Négociation</h2>
                 <p className="mb-4 text-xs text-gray-500">Prix proposé au client et remise éventuelle, avec son motif. Le montant final se règle dans la rubrique 03 (montant du devis).</p>
                 {quote.proposedAmount !== null ? (
@@ -1614,7 +1618,7 @@ export default async function AdminDemandeDetailPage({ params, searchParams }: P
                   <form action={saveQuotePayment} className="space-y-2 print:hidden">
                       <input type="hidden" name="quoteId" value={quote.id} />
                       {!hasSplit && proposedSplit && (
-                        <p className="rounded-lg bg-white/70 p-2 text-xs text-gray-600">
+                        <p className="rounded-lg bg-white/80 p-2 text-xs text-gray-600">
                           Ventilation proposée d’après l’estimation (retours à vide compris) : vérifiez puis enregistrez.
                         </p>
                       )}
@@ -1641,7 +1645,7 @@ export default async function AdminDemandeDetailPage({ params, searchParams }: P
                         </label>
                         <label className="text-xs font-medium text-gray-700">
                           Devise
-                          <select name="quoteCurrency" defaultValue={quote.quoteCurrency || proposedCurrency || 'EUR'}
+                          <select key={quote.quoteCurrency} name="quoteCurrency" defaultValue={quote.quoteCurrency || proposedCurrency || 'EUR'}
                             className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-2 py-1.5 text-sm">
                             <option value="EUR">EUR</option>
                             <option value="MGA">MGA</option>
@@ -1656,7 +1660,7 @@ export default async function AdminDemandeDetailPage({ params, searchParams }: P
                           <input name="quoteTotalAmount" type="number" min={0} step={1} defaultValue={quote.quoteTotalAmount ?? ''}
                             className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-2 py-1.5 text-sm" />
                         </label>
-                        <span className="mt-1 block text-gray-500">Utilisé uniquement si les trois parts ci-dessus sont vides.</span>
+                        <span className="mt-1 block text-gray-500">Utilisé uniquement si les quatre parts ci-dessus sont vides.</span>
                       </details>
                       <div className="flex items-center justify-between gap-2">
                         <p className="text-xs text-gray-700">
@@ -1879,7 +1883,7 @@ export default async function AdminDemandeDetailPage({ params, searchParams }: P
                 )}
               </section>
 
-              <section className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm text-sm print:hidden" aria-labelledby="journal-title">
+              <section id="journal" className="scroll-mt-24 rounded-xl border border-gray-200 bg-white p-6 shadow-sm text-sm print:hidden" aria-labelledby="journal-title">
                 <div className="mb-1 flex flex-wrap items-baseline justify-between gap-2">
                   <h2 id="journal-title" className="text-lg font-semibold">Journal des échanges</h2>
                   {customerKey && (
@@ -2065,6 +2069,7 @@ export default async function AdminDemandeDetailPage({ params, searchParams }: P
                       <label className="block text-xs font-medium text-gray-600">
                         Véhicule de la flotte
                         <select
+                          key={quote.assignedVehicleId}
                           name="fleetVehicleId"
                           defaultValue={quote.assignedVehicleId || ''}
                           className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900"
@@ -2082,6 +2087,7 @@ export default async function AdminDemandeDetailPage({ params, searchParams }: P
                       <label className="block text-xs font-medium text-gray-600">
                         Modèle de véhicule
                         <select
+                          key={quote.vehicleCode}
                           name="vehicleCode"
                           defaultValue={quote.vehicleCode || ''}
                           className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900"
@@ -2097,6 +2103,7 @@ export default async function AdminDemandeDetailPage({ params, searchParams }: P
                     <label className="block text-xs font-medium text-gray-600">
                       Chauffeur
                       <select
+                        key={quote.assignedDriverId}
                         name="driverId"
                         defaultValue={fleet ? '__auto__' : quote.assignedDriverId || ''}
                         className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900"
@@ -2150,7 +2157,7 @@ export default async function AdminDemandeDetailPage({ params, searchParams }: P
           ),
           administratif: (
             <>
-              <section className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm text-sm" aria-labelledby="commercial-title">
+              <section id="prestation" className="scroll-mt-24 rounded-xl border border-gray-200 bg-white p-6 shadow-sm text-sm" aria-labelledby="commercial-title">
                 <h2 id="commercial-title" className="mb-1 text-lg font-semibold">Prestation et origine</h2>
                 <p className="mb-4 text-xs text-gray-500">Type de prestation demandé et canal par lequel le client est arrivé.</p>
                 <dl className="grid gap-3 sm:grid-cols-2">
@@ -2199,7 +2206,7 @@ export default async function AdminDemandeDetailPage({ params, searchParams }: P
                 <div className="rounded-xl border-2 border-dashed border-red-200 p-1 print:hidden">
                   <p className="px-4 pt-3 text-xs font-semibold uppercase tracking-wide text-red-800">Opérations sensibles</p>
                   {isSuperAdmin && (
-                    <section className="rounded-xl border border-red-200 bg-red-50/50 p-5 print:hidden">
+                    <section id="zone-sensible" className="scroll-mt-24 rounded-xl border border-red-200 bg-red-50/50 p-5 print:hidden">
                       <h2 className="mb-1 text-sm font-semibold text-red-900">Zone sensible</h2>
                       <p className="mb-3 text-xs text-red-700">
                         Supprime définitivement cette demande et son historique.

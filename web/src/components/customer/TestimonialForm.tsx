@@ -7,6 +7,7 @@ import { submitCustomerTestimonial, type TestimonialFormState } from '@/lib/cust
 import { TESTIMONIAL_LIMITS } from '@/lib/testimonial-limits'
 import { useCopy } from '@/lib/use-copy'
 import { fill } from '@/lib/copy'
+import { keepOnRefusal } from '@/lib/keep-on-refusal'
 
 type Lang = 'fr' | 'en' | 'it'
 
@@ -73,7 +74,7 @@ export function TestimonialForm({ locale, reference, status, defaults }: Props) 
       )}
 
       {open && shownStatus !== 'APPROVED' && (
-        <form action={action} className="space-y-4">
+        <form ref={keepOnRefusal} action={action} className="space-y-4">
           <h3 className="flex items-center gap-2 text-base font-semibold text-[#13302A]">
             <MessageSquareQuote className="h-5 w-5" aria-hidden="true" />
             {t.open}

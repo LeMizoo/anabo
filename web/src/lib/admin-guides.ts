@@ -22,7 +22,9 @@ const GUIDES: Record<string, AdminGuide> = {
   dashboard: {
     title: 'Tableau de bord',
     intro: 'Vue d’ensemble de l’activité : ce qui demande votre attention aujourd’hui et les chiffres des derniers mois.',
-    news: { date: '2026-12-29', items: [
+    news: { date: '2026-12-30', items: [
+      'Remplir un formulaire devient plus simple : « Afficher le guide », en haut de chaque page, explique chaque champ, et « Aller au formulaire » vous y emmène. Le « Guide de l’Admin » range ces explications par tâche, avec une recherche.',
+      'Vos saisies ne se perdent plus : une valeur refusée affiche la raison et garde ce que vous avez tapé. Après « Enregistrer », une confirmation s’affiche et vous restez au même endroit.',
       'Menu plus court : une entrée par sujet. Les pages proches sont réunies, et vous passez de l’une à l’autre avec les onglets en haut de la page.',
       '« Aujourd’hui » : Tableau de bord et À valider. « Clients et témoignages » : Clients et Témoignages. « Comptabilité et tarifs » : Comptabilité, Paiement et acompte, Promotions. « Réglages » : Mon compte, Utilisateurs, Pages à aligner, Applications Android.',
       'En bas du menu, « Langue, thème, liens » : langue, thème, installation sur l’appareil, Sanity Studio, Webmail et cPanel. Le choix Simple / Avancé n’existe plus : le menu est simple pour tout le monde.',
@@ -53,7 +55,7 @@ const GUIDES: Record<string, AdminGuide> = {
         'Les compteurs du menu et des onglets : le nombre de dossiers, de témoignages ou de pages qui attendent votre clic.',
         'Le point orange dans le menu (et sur le bouton ☰ du téléphone) : une page a changé. Sur cette page, le guide est encadré en orange avec « Nouveau » ; ouvrez-le pour lire les nouveautés, le point disparaît alors (mémorisé sur chaque appareil, pendant 30 jours au plus).',
         'Les onglets, figés en haut de la page : les autres pages du même sujet (par exemple Clients · Témoignages). Sur téléphone, faites-les glisser de côté.',
-        'Le guide repliable en haut de chaque page (celui-ci), et « Installer sur l’appareil » dans « Langue, thème, liens », en bas du menu.',
+        'Le guide repliable en haut de chaque page (celui-ci) : il explique aussi chaque formulaire, champ par champ. « Installer sur l’appareil » se trouve dans « Langue, thème, liens », en bas du menu.',
       ] },
     ],
   },
@@ -63,6 +65,7 @@ const GUIDES: Record<string, AdminGuide> = {
       'Le compteur correspond à la liste : les voyages déjà terminés ne sont plus comptés dans « Acomptes en attente ».',
       '« À valider » est maintenant un onglet de l’entrée « Aujourd’hui », à côté du Tableau de bord. Les règles automatiques sont repliées sous le titre.',
       'Les pages Sanity à aligner dans les autres langues ont leur propre page, « Pages à aligner », dans Réglages.',
+      'Noter une relance (« J’ai relancé ») est expliqué ci-dessous.',
     ] },
     intro: 'La liste de tout ce qui attend votre clic. La plateforme prépare, vous validez : aucun e-mail ne part au client sans votre bouton.',
     sections: [
@@ -116,10 +119,13 @@ const GUIDES: Record<string, AdminGuide> = {
   'demandes-nouvelle': {
     title: 'Nouveau dossier',
     intro: 'Créer une demande à la main, pour un client qui vous a contacté par WhatsApp, téléphone, e-mail ou de vive voix.',
+    news: { date: '2026-12-30', items: [
+      'Chaque champ du formulaire est expliqué ci-dessous, avec ce qui est obligatoire.',
+      'Après « Créer le dossier », la fiche s’ouvre tout de suite : le bouton restait parfois sur « Création… ».',
+      'Vos saisies ne se perdent plus : une valeur refusée affiche la raison et garde ce que vous avez tapé. Après « Enregistrer », une confirmation s’affiche et vous restez au même endroit.',
+    ] },
     sections: [
-      { heading: 'Comment faire', items: [
-        'Renseignez le client (nom, téléphone, e-mail si vous l’avez), la prestation, le circuit ou le besoin, les dates et le nombre de voyageurs.',
-        'Indiquez l’origine du contact : elle sert aux statistiques du tableau de bord.',
+      { heading: 'À savoir', items: [
         'Après l’enregistrement, la fiche s’ouvre : calculez le montant, préparez le devis et suivez le dossier comme une demande arrivée par le site.',
         'L’adresse e-mail est contrôlée : une adresse dont le domaine n’existe pas est refusée, avec la correction proposée (par exemple gmail.com au lieu de gmail.con).',
         'Sans e-mail, rien n’est envoyé automatiquement : partagez le lien client par WhatsApp.',
@@ -144,39 +150,33 @@ const GUIDES: Record<string, AdminGuide> = {
   },
   'demandes-fiche': {
     title: 'Fiche d’une demande',
-    news: { date: '2026-12-29', items: [
+    news: { date: '2026-12-30', items: [
+      'Chaque formulaire de la fiche est expliqué ci-dessous, champ par champ. « Aller au formulaire » l’ouvre dans la bonne rubrique.',
+      'Vos saisies ne se perdent plus : une valeur refusée affiche la raison et garde ce que vous avez tapé. Après « Enregistrer », une confirmation s’affiche et vous restez au même endroit.',
       'Nouveau bouton « Renvoyer le devis au client » (sous le texte du devis, statut « Devis envoyé ») : après une correction, le client reçoit le même lien et le devis PDF à jour.',
       'Voyage modifié après l’accord du client : le planning, le statut « Terminé », la lettre de remerciement, le programme PDF et le montant calculé suivent les nouvelles dates. La première acceptation reste la référence pour l’annulation.',
       'My Way et la page de suivi montrent au client son voyage avant (compte à rebours, acompte, valise), pendant (étape du jour et du lendemain) et après. L’étape du jour vient du programme personnalisé : cochez « Visible par le client » avant le départ.',
       'Un client qui a payé, même une partie de l’acompte, n’est plus jamais classé « Perdu » automatiquement.',
       'Montant recalculé : les kilomètres des extensions sont gardés, et un changement de circuit est pris en compte.',
       '« Dates : pas encore fixées, à choisir avec le client » dans le message : le voyageur a coché cette case dans le formulaire du site.',
-      'En haut de la fiche, la carte « Étape en cours » : les 6 étapes du dossier (préciser la demande, chiffrer, envoyer le devis, accord du client, acompte, voyage et solde) et un seul bouton pour l’étape à faire maintenant. Elle remplace « Prochaines actions » ; les autres actions en attente sont dessous.',
-      'Sans circuit ni dates : la carte vous propose d’appeler le client (son numéro, la langue à parler, les questions à poser, seulement ce qui manque). Pas de réponse : un message WhatsApp déjà rédigé dans sa langue. Puis « Noter l’appel au journal » et « Saisir circuit et dates ».',
-      'Rubrique 05 : « E-mails envoyés au client », le contenu exact de chaque e-mail parti de la plateforme pour cette demande (cliquez pour le lire). Copie conservée à partir du 18/12/2026.',
-      'Rubrique 02 : nouveau bloc « Programme personnalisé ». Partez des jours d’un circuit, retirez, ajoutez, dupliquez ou déplacez des jours, retouchez les textes : la plateforme fabrique un PDF dans la langue du client (dates, parcours, parcs, montant détaillé).',
-      'Cochez « Visible par le client » : le programme apparaît dans « Mes documents » de sa page de suivi et part avec l’e-mail du devis.',
-      'Programme : la durée demandée par le client s’affiche en tête (dates, durée retenue, ou repérée dans son message), et le programme d’un circuit s’affiche dès qu’on le choisit, avant de reprendre ses jours. Un compteur indique l’écart avec la demande.',
-      'Texte du devis automatique : il se réécrit à chaque changement de la fiche (circuit, dates, durée, montant, programme). « Modifier le texte du devis » reste possible ; si la fiche change ensuite, « Reprendre le texte automatique » le remet à jour. Il est figé à l’envoi.',
-      'Préparation du voyage : le formulaire reste fermé, bouton « Modifier la préparation ».',
-      'Guide de chaque page : « Afficher le guide » en haut, « Masquer le guide » à la fin.',
-      'Rubrique 02 : nouveau bloc « Honorer la demande » (durée, dates, voyageurs et véhicule, centres d’intérêt, budget, offre, message) avec le champ « Jours demandés par le client ». Rubrique réordonnée : la demande, Honorer la demande, Préparation, Programme, Estimation, Négociation, puis le devis et son envoi.',
     ] },
     intro: 'Tout le dossier d’un client sur une seule page : le voyage, le devis, les paiements, les documents, les échanges, le chauffeur et le véhicule.',
     sections: [
       { heading: 'En haut, toujours visible', items: [
         'Client, statut, référence, résumé du voyage, montant, reste à payer, chauffeur.',
+        'La carte « Étape en cours » : les 6 étapes du dossier (préciser la demande, chiffrer, envoyer le devis, accord du client, acompte, voyage et solde) et un seul bouton, pour l’étape à faire maintenant. Les autres actions en attente sont dessous.',
+        'Sans circuit ni dates, cette carte propose d’appeler le client : son numéro, la langue à parler, les questions à poser. Pas de réponse : un message WhatsApp est déjà rédigé dans sa langue.',
         'Boutons WhatsApp, Appeler, E-mail. Sur téléphone, Imprimer, Devis PDF et Archiver sont dans « Autres actions ».',
         'Bouton « Vérifier l’e-mail » : contrôle l’adresse sans rien envoyer (format, faute de frappe, domaine) et propose la correction.',
         'Bouton « Classer en test » (sur téléphone : dans « Autres actions ») : pour une demande d’essai. Elle est conservée, mais sort des listes, du tableau de bord, de la comptabilité, des fiches clients et des relances. « Retirer des tests » en refait une vraie demande. Classez chaque essai dès qu’il est terminé : avant, il se comporte comme une vraie demande (notification, e-mail à l’équipe, relances automatiques).',
         'Badge rouge « E-mail invalide » : nos e-mails n’arrivent pas chez le client. Un encadré rouge explique pourquoi, propose WhatsApp et permet de corriger l’adresse (la plateforme vérifie que le domaine existe). Une fois corrigée, les e-mails automatiques reprennent et vous pouvez renvoyer le devis.',
       ] },
       { heading: 'Les 7 rubriques', items: [
-        '01 Vue d’ensemble : prochaines actions, résumé, changement de statut (« Devis envoyé » et « Confirmé » préviennent le client par e-mail). Un voyage terminé affiche « Terminé » ; « Corriger le statut » reste possible en cas d’erreur.',
+        '01 Vue d’ensemble : résumé, changement de statut (« Devis envoyé » et « Confirmé » préviennent le client par e-mail). Un voyage terminé affiche « Terminé » ; « Corriger le statut » reste possible en cas d’erreur.',
         '02 Voyage et devis, dans l’ordre du traitement : la demande du client, « Honorer la demande », préparation du voyage, programme personnalisé (PDF), estimation détaillée, négociation, puis le texte du devis (rédigé automatiquement, modifiable) et son envoi.',
         '03 Paiements et comptabilité : le montant total et sa ventilation (location, indemnité, carburant, autres frais), le montant calculé par la plateforme, les paiements et reçus, l’indemnité du chauffeur.',
         '04 Documents : pièces du client et documents envoyés.',
-        '05 Échanges et client : journal des échanges, notes privées, fiche client.',
+        '05 Échanges et client : journal des échanges, e-mails envoyés au client (copie exacte, depuis le 18/12/2026), notes privées, fiche client.',
         '06 Organisation : véhicule et chauffeur. Choisir un véhicule affecte son chauffeur titulaire ; vous pouvez mettre un autre chauffeur (renfort) à tout moment. Les véhicules et chauffeurs libres aux dates du voyage s’affichent en premier.',
         '07 Informations administratives : prestation, origine, historique, opérations sensibles.',
       ] },
@@ -190,16 +190,6 @@ const GUIDES: Record<string, AdminGuide> = {
       { heading: 'Honorer la demande', items: [
         'Chaque souhait du client face à notre proposition. Vert : honoré ; orange : à faire. Compteur « 5 / 7 points honorés ».',
         'Vérifiés tout seuls : la durée (jours demandés face au programme, sinon à la durée retenue), les dates, les voyageurs et le véhicule, le budget par personne (montant du devis divisé par le nombre de voyageurs).',
-        'À cocher par vous : centres d’intérêt pris en compte, offre demandée appliquée ou expliquée, message relu.',
-        'Jours demandés par le client : saisissez le nombre qu’il a proposé. La plateforme le pré-remplit d’après ses dates ou son message (ex. « 14 days ») : « Enregistrer » le confirme.',
-        'Avant « Valider et envoyer », un rappel liste les points encore ouverts (l’envoi reste possible).',
-      ] },
-      { heading: 'Programme personnalisé (pas à pas)', items: [
-        '1. Rubrique 02 > « Préparer le programme ». En tête : la durée demandée par le client. Choisissez un circuit : son programme s’affiche aussitôt (nombre de jours, liste). « Reprendre ces jours » les ajoute, dans la langue du client.',
-        '2. Le compteur compare le programme à la demande du client. Retirez les jours qui ne conviennent pas (corbeille), déplacez-les (flèches), dupliquez un jour pour deux nuits au même endroit, ajoutez les jours d’un autre circuit ou un jour vide.',
-        '3. Retouchez les lieux et les textes : par exemple, enlevez une phrase qui parle d’un lieu retiré. Donnez un titre (ex. « Oiseaux et photo – 14 jours ») et, si vous voulez, un mot d’introduction.',
-        '4. « Enregistrer le programme », puis « Voir le programme PDF » pour le relire. Les dates suivent la date de départ de la demande ; le montant est celui de la rubrique 03 (sinon l’estimation de la plateforme), toujours détaillé.',
-        '5. Quand il est prêt : cochez « Visible par le client » et enregistrez. Il part avec l’e-mail du devis et reste dans « Mes documents » du client.',
       ] },
       { heading: 'Montant du devis', items: [
         'Total = A + B. A = jours du devis × (location du véhicule + indemnité du chauffeur 30 €). B = carburant : (distance du circuit + retour à vide + 200 km) × 16 L/100 km × prix du litre, converti au taux « 1 € = … Ar » de Parc et chauffeurs.',
@@ -211,17 +201,15 @@ const GUIDES: Record<string, AdminGuide> = {
   demandes: {
     title: 'Demandes de devis',
     intro: 'Toutes les demandes, du premier contact au voyage terminé.',
-    news: { date: '2026-12-14', items: [
-      'Les onglets sont rangés en trois groupes : « Étapes », « À faire » (en orange quand une action attend) et « Rangement » (Archivées et Test, à droite).',
-      'Nouvel onglet « Test » : les demandes d’essai, conservées mais retirées des listes, du tableau de bord, de la comptabilité et des relances.',
-      'Nouveau bouton « Classer en test la sélection » : cochez vos demandes d’essai, puis classez-les d’un coup.',
-      'Une pastille avec les initiales du client devant chaque nom ; sa couleur suit le statut (bleu Nouveau, jaune Contacté, violet Devis envoyé, vert Confirmé, rouge Perdu).',
+    news: { date: '2026-12-30', items: [
+      'Une demande s’ouvre dès le premier clic : l’écran restait parfois figé et il fallait cliquer de nouveau.',
     ] },
     sections: [
       { heading: 'Trouver une demande', items: [
         'Les onglets sont rangés en trois groupes. « Étapes » : où en est chaque demande (Toutes, Nouveau, Contacté, Devis envoyé, Confirmé, Terminé, Perdu). « À faire » : les actions en attente (À relancer, Acompte en attente), en orange quand il y en a, en gris à zéro. « Rangement », à droite : Archivées et Test, pour retrouver un ancien dossier ou un essai. Sur téléphone, tout est dans la liste « Afficher ».',
         'Les statuts : Nouveau → Contacté → Devis envoyé → Confirmé → Terminé (ou Perdu). « Terminé » s’applique tout seul le lendemain du retour d’un voyage confirmé ; une lettre de remerciement part alors automatiquement au client.',
         'Recherche par référence, nom ou e-mail ; filtres Prestation et Origine ; tri par date de réception ou par départ le plus proche.',
+        'Devant chaque nom, une pastille avec les initiales du client ; sa couleur suit le statut (bleu Nouveau, jaune Contacté, violet Devis envoyé, vert Confirmé, rouge Perdu).',
         'Badge rouge « E-mail invalide » : l’adresse du client a été refusée ; ouvrez la fiche pour la corriger.',
         '« Vérifier les e-mails » : contrôle toutes les adresses des clients d’un coup, sans envoyer aucun message.',
         'Les badges : « +24 h » (nouvelle demande pas encore traitée), « À relancer » (devis envoyé depuis plus de 7 jours), « Acompte en attente » ou « Acompte reçu », « Terminé », « À archiver », « E-mail invalide ».',
@@ -297,9 +285,12 @@ const GUIDES: Record<string, AdminGuide> = {
   'parc-admin': {
     title: 'Chauffeurs',
     intro: 'L’équipe des chauffeurs-guides (permanents et renforts), et la liste des véhicules de la flotte à consulter.',
+    news: { date: '2026-12-30', items: [
+      'Ajouter ou modifier un chauffeur : chaque champ est expliqué ci-dessous.',
+      'Vos saisies ne se perdent plus : une valeur refusée affiche la raison et garde ce que vous avez tapé. Après « Enregistrer », une confirmation s’affiche et vous restez au même endroit.',
+    ] },
     sections: [
       { heading: 'Chauffeurs', items: [
-        '« Ajouter un chauffeur » : permanent ou renfort temporaire. Chaque chauffeur actif compte pour un véhicule disponible dans le planning.',
         'Un renfort peut conduire n’importe quel véhicule : dans la fiche d’une demande, changez simplement le chauffeur.',
         'Véhicule et chauffeur se changent à tout moment (Admin et Super admin) ; changer le titulaire d’un véhicule ne modifie pas les voyages déjà affectés.',
       ] },
@@ -333,26 +324,17 @@ const GUIDES: Record<string, AdminGuide> = {
     title: 'Parc et chauffeurs',
     intro: 'Tout le parc sur une seule page, en quatre onglets : Véhicules, Chauffeurs, Durées et distances, Retours à vide. Les prix servent au calcul automatique des devis.',
     news: { date: '2026-12-30', items: [
-      'La page porte le même nom que dans le menu : « Parc et chauffeurs » (avant : gestion du parc). Une valeur refusée (prix, durée, distance…) affiche maintenant la raison, en français.',
-      'Onglet « Durées et distances » : pour chaque circuit, la distance se saisit ici (km parcourus avec les voyageurs, sans retour à vide ni les 200 km de visites). Elle est enregistrée dans Sanity et sert au carburant des devis et du prix « À partir de ».',
-      'À côté, les chiffres écrits dans les textes du circuit (FR, EN, IT) : cochez « Mettre aussi à jour les chiffres écrits » pour qu’ils prennent la même valeur.',
-      'Les circuits « Bientôt » (en préparation) ont un fond violet et une étiquette « Bientôt » dans la liste des circuits, pour les repérer d’un coup d’œil.',
-      'Retours à vide plus simples : 4 questions (où se termine le voyage, combien de jours, combien de km, quels circuits). Les réglages rares (bateau, mots-clés, codes) sont rangés dans « Options avancées ». Une liste montre les circuits sans retour à vide.',
-      'Fiche PDF de chaque circuit : créée automatiquement à partir du site et de l’Admin, toujours à jour (FR, EN, IT). Réservée aux voyageurs qui ont écrit : le client saisit la référence de sa demande (AR-…, dans son e-mail de confirmation) ou se connecte à My Way avec Google ; liens FR/EN/IT sous le titre du circuit, onglet Durées et distances.',
-      'Durées : le raccourci « Appliquer partout » remplit d’un coup les 6 cases quand la durée est la même toute l’année et sur toutes les routes.',
+      'Chaque formulaire est expliqué ci-dessous, champ par champ : catégorie et prix, véhicule, chauffeur, carburant, distance, durées, retour à vide.',
+      'Vos saisies ne se perdent plus : une valeur refusée affiche la raison et garde ce que vous avez tapé. Après « Enregistrer », une confirmation s’affiche et vous restez au même endroit.',
+      'La page porte le même nom que dans le menu : « Parc et chauffeurs » (avant : gestion du parc).',
     ] },
     sections: [
       { heading: 'Onglet Véhicules', items: [
         'Une catégorie par ligne (par exemple « van », Hyundai County, 14 places) : places, prix par jour, devise et « Véhicules dans la flotte ».',
         'Sous chaque catégorie, dépliez « Véhicules de cette catégorie » : un bloc à plier ou déplier par véhicule. Si la flotte compte 2 véhicules, il y a 2 blocs.',
-        'Pour chaque véhicule : immatriculation, chauffeur titulaire, surnom et notes, puis « Enregistrer ». Un bloc orange « à renseigner » indique un véhicule pas encore saisi.',
-        'Pour ajouter un véhicule, augmentez « Véhicules dans la flotte » et enregistrez la catégorie : un nouveau bloc apparaît. Ce nombre ne descend pas sous le nombre de véhicules actifs.',
-        'Désactivez un véhicule vendu ou en panne longue : il n’est plus proposé. « Supprimer » n’est possible que s’il n’a jamais servi.',
         'Ces véhicules apparaissent ensuite dans l’onglet Chauffeurs (« Titulaire de… »), le Planning et la fiche de chaque demande.',
-        'Carburant : prix du litre, consommation moyenne et taux fixe « 1 € = … Ar ». Tant que le taux est vide, le carburant n’est pas ajouté aux devis en euros.',
       ] },
       { heading: 'Onglet Chauffeurs', items: [
-        '« Ajouter un chauffeur » : permanent ou renfort temporaire. Chaque chauffeur actif compte pour un véhicule disponible dans le planning.',
         'Un renfort peut conduire n’importe quel véhicule : dans la fiche d’une demande, changez simplement le chauffeur.',
         'Véhicule et chauffeur se changent à tout moment (Admin et Super admin). L’Admin voit seulement cet onglet, sans les prix.',
       ] },
@@ -364,20 +346,17 @@ const GUIDES: Record<string, AdminGuide> = {
       { heading: 'Autres onglets', items: [
         'Durées et distances : durée de chaque circuit selon la saison et l’état des routes, et distance du circuit (enregistrée dans Sanity, avec mise à jour possible des chiffres écrits dans les textes).',
         'Retours à vide : jours et distances du retour vers Antananarivo selon la fin du circuit.',
-      ] },
-      { heading: 'Ajouter un retour à vide (pas à pas)', items: [
-        'Onglet Retours à vide, « + Ajouter une fin de voyage ».',
-        '1. Où se termine le voyage ? (ex. Tuléar). 2. Combien de jours pour rentrer à Antananarivo ? 3. Combien de km par la route ? 4. Cochez les circuits qui se terminent là.',
-        'Voyage sur mesure : cochez aussi la région concernée (une case couvre le français, l’anglais et l’italien).',
-        '« Ajouter ». Le devis compte alors ces jours (véhicule + chauffeur) et le carburant du retour.',
-        'Un circuit qui se termine à Antananarivo n’a besoin d’aucune règle.',
+        'Fiche PDF de chaque circuit (FR, EN, IT) : liens sous le titre du circuit, onglet Durées et distances. Elle se crée toute seule et reste à jour. Le voyageur l’ouvre avec la référence de sa demande (AR-…) ou avec My Way.',
+        'Les circuits « Bientôt » (en préparation) ont un fond violet dans la liste des circuits.',
       ] },
     ],
   },
   temoignages: {
     title: 'Témoignages des clients',
     intro: 'Les témoignages écrits par les clients depuis My Way ou leur espace « Mes voyages ». Rien n’apparaît sur le site sans votre validation.',
-    news: { date: '2026-12-29', items: [
+    news: { date: '2026-12-30', items: [
+      'Corriger un témoignage : chaque champ est expliqué ci-dessous.',
+      'Vos saisies ne se perdent plus : une valeur refusée affiche la raison et garde ce que vous avez tapé. Après « Enregistrer », une confirmation s’affiche et vous restez au même endroit.',
       'Le client écrit maintenant son témoignage directement dans My Way, sous son voyage, dès que le voyage est confirmé (avant, pendant ou après). Il arrive ici « À valider ».',
       'Dans le menu, la page est un onglet de « Clients et témoignages » ; le compteur montre ce qui attend votre clic.',
     ] },
@@ -399,10 +378,13 @@ const GUIDES: Record<string, AdminGuide> = {
   promotions: {
     title: 'Promotions',
     intro: 'Le réglage des offres du moment. Le contenu des offres (titre, texte, visuel, circuits, dates) se rédige dans Sanity Studio.',
+    news: { date: '2026-12-30', items: [
+      'Chaque champ du formulaire est expliqué ci-dessous, avec ce qui est obligatoire.',
+      'Vos saisies ne se perdent plus : une valeur refusée affiche la raison et garde ce que vous avez tapé. Après « Enregistrer », une confirmation s’affiche et vous restez au même endroit.',
+    ] },
     sections: [
-      { heading: 'Ce que vous pouvez faire', items: [
-        'Régler la réduction en pourcentage, de 1 à 12 % seulement, et activer l’offre sur le site. Une ancienne valeur plus élevée est ramenée à 12 %.',
-        'Facultatif : un tarif spécial par jour pour chaque véhicule, et l’affichage « Tarif spécial dès X € ».',
+      { heading: 'À savoir', items: [
+        'Réduction de 1 à 12 % seulement : une ancienne valeur plus élevée est ramenée à 12 %.',
         'Le pourcentage s’applique à la part A (location et indemnité du chauffeur), jamais au carburant. Un tarif spécial par jour ne remplace que le prix de la location.',
         'Une offre n’apparaît que si elle est publiée dans Sanity, active ici et dans ses dates.',
       ] },
@@ -411,10 +393,12 @@ const GUIDES: Record<string, AdminGuide> = {
   paiement: {
     title: 'Paiement et acompte',
     intro: 'Les informations de paiement montrées aux clients (devis, page de suivi, e-mails).',
+    news: { date: '2026-12-30', items: [
+      'Chaque champ du formulaire est expliqué ci-dessous, avec ce qui est obligatoire.',
+      'Vos saisies ne se perdent plus : une valeur refusée affiche la raison et garde ce que vous avez tapé. Après « Enregistrer », une confirmation s’affiche et vous restez au même endroit.',
+    ] },
     sections: [
-      { heading: 'Ce que vous pouvez faire', items: [
-        'Régler le pourcentage d’acompte, le moyen de paiement (Mobile Money), le numéro, le titulaire et les instructions.',
-        'Vérifier le rendu dans « Aperçu côté client ».',
+      { heading: 'À savoir', items: [
         'Un changement s’applique aux prochains devis ; les devis déjà envoyés gardent leurs montants.',
       ] },
     ],
@@ -423,6 +407,8 @@ const GUIDES: Record<string, AdminGuide> = {
     title: 'Utilisateurs',
     intro: 'Les comptes qui ont accès à l’Admin.',
     news: { date: '2026-12-30', items: [
+      'Inviter ou modifier un utilisateur : chaque champ est expliqué ci-dessous.',
+      'Vos saisies ne se perdent plus : une valeur refusée affiche la raison et garde ce que vous avez tapé. Après « Enregistrer », une confirmation s’affiche et vous restez au même endroit.',
       'Si l’e-mail d’invitation ne part pas, l’écran le dit et affiche le mot de passe temporaire à transmettre vous-même.',
       'Rôle Admin précisé : il voit aussi les Témoignages et peut les publier, les retirer ou les corriger.',
     ] },
@@ -441,6 +427,7 @@ const GUIDES: Record<string, AdminGuide> = {
     title: 'Mon compte',
     intro: 'Vos informations de connexion et votre mot de passe.',
     news: { date: '2026-12-30', items: [
+      'Changer votre mot de passe : les trois champs sont expliqués ci-dessous.',
       'Un mot de passe actuel incorrect est maintenant signalé clairement.',
     ] },
     sections: [

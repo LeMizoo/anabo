@@ -37,7 +37,7 @@ export function QuotePaymentForm({ quoteId, currency, suggestedKind, suggestedAm
       <div className="grid gap-3 sm:grid-cols-3">
         <label className="block text-sm font-medium text-gray-700">
           Nature
-          <select name="kind" defaultValue={suggestedKind} className={input}>
+          <select key={suggestedKind} name="kind" defaultValue={suggestedKind} className={input}>
             {PAYMENT_KINDS.map((k) => <option key={k} value={k}>{PAYMENT_KIND_LABELS[k]}</option>)}
           </select>
         </label>

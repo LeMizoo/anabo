@@ -4,6 +4,9 @@ import { useEffect, useRef, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { ChevronUp, HelpCircle, Sparkles } from 'lucide-react'
 import { freshNews, GUIDE_SEEN_EVENT, guideByKey, guideKeyForPath, guideSeenStorageKey, newsVersion } from '@/lib/admin-guides'
+import { formsForPage } from '@/lib/admin-forms'
+import { AdminFormHelp } from '@/components/admin/AdminFormHelp'
+import { noBreak } from '@/lib/typography'
 
 const formatNewsDate = (date: string, lang: 'fr' | 'en') => new Date(`${date}T12:00:00+03:00`).toLocaleDateString(lang === 'en' ? 'en-GB' : 'fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
 
@@ -12,13 +15,15 @@ const formatNewsDate = (date: string, lang: 'fr' | 'en') => new Date(`${date}T12
  * Quand la page a changé (guide.news), une pastille « Nouveau » s'affiche jusqu'à l'ouverture du guide
  * (mémorisée sur l'appareil), et les nouveautés apparaissent en tête du guide.
  * « Afficher le guide » en haut, « Masquer le guide » en haut et à la fin : on sait toujours où le guide s'arrête.
+ * Les formulaires de la page y sont expliqués champ par champ (admin-forms.ts), un seul ouvert à la fois.
  */
 export function AdminPageGuide({ role, lang = 'fr' }: { role: string; lang?: 'fr' | 'en' }) {
-  const t = (fr: string, en: string) => (lang === 'en' ? en : fr)
+  const t = (fr: string, en: string) => (lang === 'en' ? en : noBreak(fr))
   const pathname = usePathname()
   const key = guideKeyForPath(pathname || '', role)
   const guide = key ? guideByKey(key) : null
   const news = freshNews(guide)
+  const forms = key ? formsForPage(key, role) : []
   const [unseen, setUnseen] = useState(false)
   const detailsRef = useRef<HTMLDetailsElement>(null)
 
@@ -81,19 +86,32 @@ export function AdminPageGuide({ role, lang = 'fr' }: { role: string; lang?: 'fr
             </h2>
             <ul className="mt-1.5 list-disc space-y-1 pl-5 text-[13px] leading-relaxed text-gray-800">
               {news.items.map((item) => (
-                <li key={item}>{item}</li>
+                <li key={item}>{noBreak(item)}</li>
               ))}
             </ul>
           </div>
         )}
-        <p className="text-blue-900">{guide.intro}</p>
+        <p className="text-blue-900">{noBreak(guide.intro)}</p>
+        {forms.length > 0 && (
+          <section aria-labelledby="guide-formulaires" className="mt-3 rounded-lg border border-blue-200 bg-white/80 p-3">
+            <h2 id="guide-formulaires" className="text-xs font-semibold uppercase tracking-wide text-blue-800">
+              {forms.length > 1 ? t('Remplir les formulaires de cette page', 'Filling in the forms on this page') : t('Remplir le formulaire de cette page', 'Filling in the form on this page')}
+            </h2>
+            <p className="mt-1 text-[13px] leading-relaxed text-blue-950/90">
+              {t('Un champ marqué « obligatoire » est à remplir, les autres peuvent rester vides. Si une valeur est refusée, la raison s’affiche et ce que vous avez tapé reste à l’écran.', 'A field marked “required” must be filled in, the others can stay empty. If a value is refused, the reason is shown and what you typed stays on screen.')}
+            </p>
+            <div className="mt-2 grid items-start gap-2 md:grid-cols-2">
+              {forms.map((form) => <AdminFormHelp key={form.id} form={form} lang={lang} here open={forms.length === 1} group={forms.length > 1 ? 'formulaires-de-la-page' : undefined} />)}
+            </div>
+          </section>
+        )}
         <div className="mt-3 grid gap-4 md:grid-cols-2">
           {guide.sections.map((section) => (
             <div key={section.heading}>
               <h2 className="text-xs font-semibold uppercase tracking-wide text-blue-800">{section.heading}</h2>
               <ul className="mt-1.5 list-disc space-y-1 pl-5 text-[13px] leading-relaxed text-blue-950/90">
                 {section.items.map((item) => (
-                  <li key={item}>{item}</li>
+                  <li key={item}>{noBreak(item)}</li>
                 ))}
               </ul>
             </div>

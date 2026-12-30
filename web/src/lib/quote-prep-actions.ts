@@ -1,9 +1,8 @@
 'use server'
 
 import { AdminError } from '@/lib/admin-error'
-import { flash } from '@/lib/flash'
+import { backTo, flash, formAction } from '@/lib/flash'
 import { revalidatePath } from 'next/cache'
-import { redirect } from 'next/navigation'
 import { requireStaff } from '@/lib/admin-access'
 import { prisma } from '@/lib/prisma'
 import { quoteDraftFor } from '@/lib/quote-prep'
@@ -26,7 +25,7 @@ export async function validateDraftAction(formData: FormData) {
   revalidatePath(`/admin/demandes/${quoteId}`)
   revalidatePath('/admin/a-valider')
   await flash('Brouillon de devis validé')
-  redirect(back(formData, `/admin/demandes/${quoteId}#devis`))
+  return backTo(back(formData, `/admin/demandes/${quoteId}#devis`))
 }
 
 /**
@@ -42,7 +41,7 @@ export async function restoreAutoTextAction(formData: FormData) {
   await prisma.quoteRequest.update({ where: { id: quoteId }, data: { quoteDetails: beforeSending ? null : await quoteDraftFor(quote) } })
   revalidatePath(`/admin/demandes/${quoteId}`)
   await flash(beforeSending ? 'Texte automatique rétabli' : 'Texte du devis mis à jour')
-  redirect(back(formData, `/admin/demandes/${quoteId}#devis`))
+  return backTo(back(formData, `/admin/demandes/${quoteId}#devis`))
 }
 
 /** « Renvoyer le devis au client » : après une correction (montant, dates, texte, adresse e-mail). Jamais sans ce clic. */
@@ -52,7 +51,7 @@ export async function resendQuoteAction(formData: FormData) {
   const { sent, error } = await resendQuoteEmail(quoteId)
   if (sent) await flash('Devis renvoyé au client')
   else await flash(error || 'Devis non renvoyé.', 'warning')
-  redirect(back(formData, `/admin/demandes/${quoteId}#devis`))
+  return backTo(back(formData, `/admin/demandes/${quoteId}#devis`))
 }
 
 /**
@@ -60,7 +59,7 @@ export async function resendQuoteAction(formData: FormData) {
  * Exige un montant enregistré. Sans texte modifié par l'équipe, le texte automatique du moment est enregistré
  * (figé) : c'est celui que le client reçoit. Jamais déclenché sans ce clic.
  */
-export async function sendQuoteAction(formData: FormData) {
+export const sendQuoteAction = formAction(async (formData: FormData) => {
   await requireStaff()
   const quoteId = String(formData.get('quoteId') || '')
   const quote = await prisma.quoteRequest.findUnique({ where: { id: quoteId } })
@@ -75,5 +74,5 @@ export async function sendQuoteAction(formData: FormData) {
   revalidatePath('/admin/a-valider')
   if (result?.emailSent) await flash('Devis envoyé au client')
   else await flash(result?.emailError || 'Devis non renvoyé : le statut de la demande a déjà changé.', 'warning')
-  redirect(back(formData, `/admin/demandes/${quoteId}`))
-}
+  return backTo(back(formData, `/admin/demandes/${quoteId}`))
+})

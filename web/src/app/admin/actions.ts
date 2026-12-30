@@ -1,6 +1,6 @@
 'use server'
 import { AdminError } from '@/lib/admin-error'
-import { answerOnPage, flash, plural } from '@/lib/flash'
+import { answerOnPage, backTo, flash, formAction, plural } from '@/lib/flash'
 
 import { isDeparturePast } from '@/lib/quote-expiry'
 import { randomBytes } from 'node:crypto'
@@ -21,7 +21,6 @@ import { quoteDraftFor } from '@/lib/quote-prep'
 import { notifyIfShortage } from '@/lib/capacity-alerts'
 import { getPaymentSettings } from '@/lib/payment-settings'
 import { parseVehicleEstimateSnapshot, type FuelEstimateSnapshot } from '@/lib/trip-pricing'
-import { redirect } from 'next/navigation'
 import { archiveRuleWhere, isArchiveRule } from '@/lib/quote-archive'
 import { isDryMonth } from '@/lib/season'
 
@@ -160,7 +159,7 @@ export async function updateQuoteStatus(
     return {
       success: false,
       emailSent: false,
-      emailError: 'La date de départ est dépassée : changez d’abord les dates du voyage (rubrique 02), puis le statut.',
+      emailError: 'La date de départ est dépassée : changez d’abord les dates du voyage (rubrique 06), puis le statut.',
       statusChanged: false,
     }
   }
@@ -657,7 +656,7 @@ export async function deleteQuote(quoteId: string, confirmation: string) {
 const CURRENCIES = ['EUR', 'MGA', 'USD'] as const
 
 /** Montant total du devis (sert au calcul de l'acompte affiché au client). */
-export async function saveQuotePayment(formData: FormData) {
+export const saveQuotePayment = formAction(async (formData: FormData) => {
   await requireSession()
   const quoteId = String(formData.get('quoteId') || '')
   const raw = String(formData.get('quoteTotalAmount') || '').replace(/\s/g, '')
@@ -697,8 +696,8 @@ export async function saveQuotePayment(formData: FormData) {
   revalidatePath('/admin/comptabilite')
   revalidatePath(`/admin/demandes/${quoteId}`)
   await flash('Montant du devis enregistré')
-  redirect(`/admin/demandes/${quoteId}`)
-}
+  return backTo(`/admin/demandes/${quoteId}`)
+})
 
 /** Marque l'indemnité comme reversée au chauffeur (ou annule ce marquage). SUPER_ADMIN. */
 export async function toggleDriverPaid(formData: FormData) {
@@ -714,7 +713,7 @@ export async function toggleDriverPaid(formData: FormData) {
   revalidatePath('/admin/comptabilite')
   revalidatePath('/admin/planning')
   await flash('Indemnité du chauffeur mise à jour')
-  redirect(safeReturnTo(formData.get('returnTo'), `/admin/demandes/${quoteId}`))
+  return backTo(safeReturnTo(formData.get('returnTo'), `/admin/demandes/${quoteId}`))
 }
 
 /** Marque le solde comme reçu (ou annule ce marquage). Retour vers la page d'origine. */
@@ -730,7 +729,7 @@ export async function toggleBalancePaid(formData: FormData) {
   revalidatePath(`/admin/demandes/${quoteId}`)
   revalidatePath('/admin/comptabilite')
   await flash('Solde mis à jour')
-  redirect(safeReturnTo(formData.get('returnTo'), `/admin/demandes/${quoteId}`))
+  return backTo(safeReturnTo(formData.get('returnTo'), `/admin/demandes/${quoteId}`))
 }
 
 /** Marque l'acompte comme reçu (ou annule ce marquage). */
@@ -756,7 +755,7 @@ export async function toggleDepositPaid(formData: FormData) {
   revalidatePath('/admin/demandes')
   revalidatePath('/admin/planning')
   await flash('Acompte mis à jour')
-  redirect(`/admin/demandes/${quoteId}`)
+  return backTo(`/admin/demandes/${quoteId}`)
 }
 
 
@@ -800,7 +799,7 @@ export async function archiveQuotes(formData: FormData) {
   }
   revalidateQuoteLists(ids)
   await flash(ids.length ? plural(ids.length, 'demande archivée', 'demandes archivées') : 'Archivage effectué')
-  redirect(safeReturnTo(formData.get('returnTo')))
+  return backTo(safeReturnTo(formData.get('returnTo')))
 }
 
 /** Désarchive une ou plusieurs demandes. */
@@ -816,7 +815,7 @@ export async function unarchiveQuotes(formData: FormData) {
   }
   revalidateQuoteLists(ids)
   await flash(plural(ids.length, 'demande désarchivée', 'demandes désarchivées'))
-  redirect(safeReturnTo(formData.get('returnTo')))
+  return backTo(safeReturnTo(formData.get('returnTo')))
 }
 
 /** Classe une ou plusieurs demandes en « Test » (essais conservés, exclus des listes, statistiques et relances). */
@@ -832,7 +831,7 @@ export async function markQuotesTest(formData: FormData) {
   }
   revalidateQuoteLists(ids)
   await flash(plural(ids.length, 'demande classée en test', 'demandes classées en test'))
-  redirect(safeReturnTo(formData.get('returnTo')))
+  return backTo(safeReturnTo(formData.get('returnTo')))
 }
 
 /** Sort une ou plusieurs demandes du classement « Test » : elles redeviennent de vraies demandes. */
@@ -848,5 +847,5 @@ export async function unmarkQuotesTest(formData: FormData) {
   }
   revalidateQuoteLists(ids)
   await flash(plural(ids.length, 'demande retirée des tests', 'demandes retirées des tests'))
-  redirect(safeReturnTo(formData.get('returnTo')))
+  return backTo(safeReturnTo(formData.get('returnTo')))
 }

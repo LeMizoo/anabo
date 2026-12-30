@@ -66,7 +66,7 @@ function UnitFields({ code, unit, drivers }: { code: string; unit?: FleetUnit; d
       </label>
       <label className="text-sm font-medium text-gray-700">
         Chauffeur titulaire
-        <select name="defaultDriverId" defaultValue={unit?.defaultDriverId || ''} className={fleetInput}>
+        <select key={unit?.defaultDriverId} name="defaultDriverId" defaultValue={unit?.defaultDriverId || ''} className={fleetInput}>
           <option value="">— Aucun —</option>
           {drivers.filter((d) => d.active || d.id === unit?.defaultDriverId).map((d) => <option key={d.id} value={d.id}>{d.name}{d.isTemporary ? ' (renfort)' : ''}</option>)}
         </select>
@@ -419,7 +419,7 @@ export default async function ParcPage({ searchParams }: Props) {
           </p>
         </div>
 
-        <form action={saveFuelPricingSettings} className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4">
+        <form id="carburant" action={saveFuelPricingSettings} className="mb-6 scroll-mt-24 rounded-xl border border-amber-200 bg-amber-50 p-4">
           <div className="mb-3">
             <h3 className="font-semibold text-amber-950">Carburant (compris dans le prix)</h3>
             <p className="mt-1 text-sm text-amber-900">
@@ -486,7 +486,7 @@ export default async function ParcPage({ searchParams }: Props) {
           </div>
         </form>
 
-        <div className="space-y-4">
+        <div id="categories" className="scroll-mt-24 space-y-4">
           {vehicles.map((vehicle) => (
             <article
               key={vehicle.id}
@@ -566,6 +566,7 @@ export default async function ParcPage({ searchParams }: Props) {
                 <label className="text-sm font-medium text-gray-700">
                   Devise
                   <select
+                    key={vehicle.currency}
                     className={input}
                     name="currency"
                     defaultValue={vehicle.currency}
@@ -652,7 +653,7 @@ export default async function ParcPage({ searchParams }: Props) {
           )}
         </div>
 
-        <div className="mt-8 rounded-xl bg-blue-50/70 p-5">
+        <div id="ajouter-categorie" className="mt-8 scroll-mt-24 rounded-xl bg-blue-50/70 p-5">
           <h3 className="font-semibold text-gray-900">
             Ajouter une catégorie de véhicule
           </h3>
@@ -884,7 +885,7 @@ export default async function ParcPage({ searchParams }: Props) {
                   )}
                 </div>
 
-                <form action={saveCircuitDurations} className="flex flex-wrap items-end gap-3 border-b border-gray-200 bg-blue-50/40 p-5">
+                <form id="durees" action={saveCircuitDurations} className="flex scroll-mt-24 flex-wrap items-end gap-3 border-b border-gray-200 bg-blue-50/40 p-5">
                   <input type="hidden" name="circuitSlug" value={circuit.slug} />
                   <p className="w-full text-sm font-medium text-gray-800">
                     Raccourci : même durée toute l’année et sur toutes les routes ?
@@ -995,7 +996,7 @@ export default async function ParcPage({ searchParams }: Props) {
 
       {/* ONGLET : RETOURS À VIDE */}
       {tab === 'retours' && (
-      <section className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm" id="retours-a-vide">
+      <section className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm scroll-mt-24" id="retours-a-vide">
         <div className="mb-6">
           <h2 className="text-xl font-bold text-gray-900">Retours à vide</h2>
           <p className="mt-1 text-sm text-gray-600">

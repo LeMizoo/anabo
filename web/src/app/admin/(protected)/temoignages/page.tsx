@@ -169,7 +169,7 @@ export default async function TestimonialsPage({ searchParams }: Props) {
                       </label>
                       <label className="text-sm">
                         <span className="font-medium text-gray-700">Note</span>
-                        <select name="rating" defaultValue={row.rating} className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2">
+                        <select key={row.rating} name="rating" defaultValue={row.rating} className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2">
                           {[5, 4, 3, 2, 1].map((n) => <option key={n} value={n}>{n} / 5</option>)}
                         </select>
                       </label>

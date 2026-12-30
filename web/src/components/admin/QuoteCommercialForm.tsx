@@ -22,13 +22,13 @@ export function QuoteCommercialForm({ quoteId, serviceType, contactSource, sourc
       <input type="hidden" name="quoteId" value={quoteId} />
       <label className="block text-sm font-medium text-gray-700">
         Type de prestation
-        <select name="serviceType" defaultValue={serviceType} className={input}>
+        <select key={serviceType} name="serviceType" defaultValue={serviceType} className={input}>
           {SERVICE_TYPES.map((value) => <option key={value} value={value}>{SERVICE_TYPE_LABELS[value].fr}</option>)}
         </select>
       </label>
       <label className="block text-sm font-medium text-gray-700">
         Origine du contact
-        <select name="contactSource" defaultValue={contactSource} className={input}>
+        <select key={contactSource} name="contactSource" defaultValue={contactSource} className={input}>
           {CONTACT_SOURCES.map((value) => <option key={value} value={value}>{CONTACT_SOURCE_LABELS[value]}</option>)}
         </select>
       </label>

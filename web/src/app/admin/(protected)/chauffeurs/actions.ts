@@ -1,9 +1,8 @@
 'use server'
 
 import { AdminError } from '@/lib/admin-error'
-import { answerOnPage, flash } from '@/lib/flash'
+import { answerOnPage, backTo, flash, formAction } from '@/lib/flash'
 import { revalidatePath } from 'next/cache'
-import { redirect } from 'next/navigation'
 import { requireStaff } from '@/lib/admin-access'
 import { prisma, WITH_TESTS } from '@/lib/prisma'
 
@@ -92,7 +91,7 @@ export async function deleteDriver(formData: FormData) {
  * - Chauffeur seul (bouton rapide) : si la demande n'a pas encore de véhicule, son véhicule titulaire est pris.
  * - vehicleCode : modèle seul, quand la flotte n'est pas encore enregistrée.
  */
-export async function assignDriver(formData: FormData) {
+export const assignDriver = formAction(async (formData: FormData) => {
   await requireSession()
   const quoteId = text(formData, 'quoteId', 30)
   if (!quoteId) throw new AdminError('Demande introuvable.')
@@ -149,8 +148,8 @@ export async function assignDriver(formData: FormData) {
   revalidatePath(`/admin/demandes/${quoteId}`)
   refresh()
   await flash('Affectation enregistrée')
-  redirect(`/admin/demandes/${quoteId}`)
-}
+  return backTo(`/admin/demandes/${quoteId}`)
+})
 
 // ---------- Véhicules de la flotte ----------
 

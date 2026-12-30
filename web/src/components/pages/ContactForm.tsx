@@ -10,9 +10,10 @@ import { AlertCircle, CheckCircle2, FileText, Info, Loader2, Mail, MapPinned, Se
 import { getTourRouteStops } from '@/lib/tour-routes'
 import type { ContactFormBlock } from '@/lib/types'
 import { getPublicCircuitDurations } from '@/lib/circuit-duration-actions'
-import { brandTextColor, titleCase, titleSizeClass, headingFont } from '@/lib/typography'
+import { brandTextColor, titleCase, titleSizeClass, headingFont, noBreak } from '@/lib/typography'
 import { QuoteEstimatePanel, type QuoteEstimate } from './QuoteEstimatePanel'
-import { QuoteFormGuide } from './QuoteFormGuide'
+import { FormGuide } from './FormGuide'
+import { QuoteFormGuide, quoteStepId, type QuoteStepKey } from './QuoteFormGuide'
 import { suggestEmail } from '@/lib/email-suggest'
 import { QuoteReviewDialog } from './QuoteReviewDialog'
 import { QuoteReceivedAt } from './QuoteReceivedAt'
@@ -88,13 +89,13 @@ function CircuitStops({ stops, label }: { stops?: string[]; label: string }) {
   )
 }
 
-/** Rubrique numérotée de la demande de devis, mise en avant. */
-function FormStep({ n, title, children }: { n: number; title: string; children: ReactNode }) {
+/** Rubrique numérotée de la demande de devis, mise en avant. Le guide y amène (ancre). */
+function FormStep({ step, children }: { step: { key: QuoteStepKey; n: number; title: string }; children: ReactNode }) {
   return (
-    <section className="min-w-0 space-y-4 rounded-2xl border border-[#13302A]/10 bg-white/70 p-3.5 text-left sm:p-5">
+    <section id={quoteStepId(step.key)} tabIndex={-1} className="min-w-0 scroll-mt-4 space-y-4 rounded-2xl border border-[#13302A]/10 bg-white/70 p-3.5 text-left focus:outline-none sm:p-5">
       <h3 className="flex items-center gap-2.5 font-sans text-base font-semibold text-[#13302A]">
-        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-bold text-white" aria-hidden="true">{n}</span>
-        {title}
+        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-bold text-white" aria-hidden="true">{step.n}</span>
+        {step.title}
       </h3>
       {children}
     </section>
@@ -128,6 +129,7 @@ export function ContactForm({
   const t = useTranslations('contactForm')
   const te = useTranslations('quoteEstimate')
   const tx = useCopy('contactFormExtra')
+  const guide = useCopy('contactFormGuide')
   const pathname = usePathname()
 
   const locale = useMemo(() => {
@@ -446,8 +448,20 @@ export function ContactForm({
   const durationEstimateTitle =
     tx.indicativeDurationEstimate
 
-  // Numéro des rubriques de la demande de devis (celles qui ne s'affichent pas ne comptent pas)
-  let step = 0
+  // Rubriques de la demande de devis, dans l'ordre de l'écran (celles qui ne s'affichent pas ne comptent pas) :
+  // leur titre et leur numéro servent au formulaire et à son guide
+  const stepTitles: [QuoteStepKey, string, boolean][] = [
+    ['service', tx.service_legend, true],
+    ['wishes', tx.section_wishes, serviceType !== 'TRANSFERT'],
+    ['circuit', t('circuit'), isCircuitService && circuitOptions.length > 0],
+    ['dates', tx.section_dates, true],
+    ['participants', tx.section_participants, true],
+    ['vehicle', tx.section_vehicle, serviceType !== 'TRANSFERT'],
+    ['amount', tx.section_amount, serviceType !== 'TRANSFERT'],
+    ['booking', tx.section_booking, true],
+  ]
+  const steps = stepTitles.filter(([, , shown]) => shown).map(([key, title], index) => ({ key, title, n: index + 1 }))
+  const step = (key: QuoteStepKey) => steps.find((s) => s.key === key) ?? { key, title: '', n: 0 }
   // Véhicules conseillés : ceux qui conviennent à tous les circuits choisis qui en précisent (null = pas de conseil).
   // Ce n'est qu'un conseil : le client garde le choix de son véhicule.
   const recommendedVehicles = (() => {
@@ -591,7 +605,7 @@ export function ContactForm({
       {formHeading && (
         <h2
           className={`mb-3 pr-10 text-center ${titleSizeClass(isChoice ? 'h3' : block.titleSize)} ${headingFont(block.titleFont, formHeading)} ${block.titleWeight || 'font-normal'}`}
-          style={{ color: brandTextColor(block.titleColor) }}
+          style={{ color: brandTextColor(block.titleColor || 'navy') }}
         >
           <AccentTitle text={titleCase(formHeading, locale)} />
         </h2>
@@ -603,7 +617,24 @@ export function ContactForm({
         </p>
       )}
 
-      {isQuote && !reference && <QuoteFormGuide locale={locale} />}
+      {isQuote && !reference && <QuoteFormGuide locale={locale} service={serviceType} steps={steps} vehicleRequired={vehiclesAvailable !== 0} />}
+      {!isQuote && !reference && (
+        <FormGuide
+          title={guide.title}
+          after={guide.after}
+          steps={[
+            { id: 'firstName', title: guide.details_title, text: guide.details, need: 'required' },
+            { id: 'message', title: guide.message_title, text: guide.message, need: 'optional' },
+          ]}
+        >
+          {isChoice && (
+            <p>
+              {noBreak(guide.quote)}{' '}
+              <button type="button" onClick={() => setActiveForm('quote')} className="font-semibold text-[#13302A] underline underline-offset-4">{guide.quote_link}</button>
+            </p>
+          )}
+        </FormGuide>
+      )}
 
       {reference ? (
         <div className="rounded-2xl border border-green-200 bg-green-50 p-6 text-center text-green-900">
@@ -645,7 +676,7 @@ export function ContactForm({
           {isQuote ? (
             <>
               {/* Fenêtre « Demande de devis » : le voyage d'abord (circuit, estimation, durée), les coordonnées ensuite (Booking). */}
-              <FormStep n={++step} title={tx.service_legend}>
+              <FormStep step={step('service')}>
               {isQuote && (
                 <fieldset>
                   <legend className="sr-only">{tx.service_legend}</legend>
@@ -682,7 +713,7 @@ export function ContactForm({
 
               {/* Les envies d'abord, comme dans une conversation : elles guident le choix du circuit (facultatif) */}
               {serviceType !== 'TRANSFERT' && (
-                <FormStep n={++step} title={tx.section_wishes}>
+                <FormStep step={step('wishes')}>
                   <TripPreferencesFields locale={locale}>
                     {({ interests, budget }) => isCircuitService && circuits.length > 0 && interests.length > 0 && (
                       <CircuitSuggestion
@@ -713,7 +744,7 @@ export function ContactForm({
               )}
 
               {isCircuitService && circuitOptions.length > 0 && (
-                <FormStep n={++step} title={t('circuit')}>
+                <FormStep step={step('circuit')}>
                   <div>
                     <label htmlFor="circuitSlug" className="sr-only">
                       {t('circuit')}
@@ -800,7 +831,7 @@ export function ContactForm({
               )}
 
               {/* Ordre de la demande : type, circuit, dates (nombre de jours calculé), participants, véhicule et montant estimé, puis Booking */}
-              <FormStep n={++step} title={tx.section_dates}>
+              <FormStep step={step('dates')}>
               {/* Dates : uniquement pour une demande de devis. */}
               {isQuote && (
                 <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-[#13302A]/10 bg-white px-4 py-3 text-sm">
@@ -942,7 +973,7 @@ export function ContactForm({
 
               </FormStep>
 
-              <FormStep n={++step} title={tx.section_participants}>
+              <FormStep step={step('participants')}>
               {isQuote && (
                 <div className="grid gap-5 sm:grid-cols-2">
                   <div>
@@ -963,50 +994,45 @@ export function ContactForm({
 
               </FormStep>
 
-              {serviceType !== 'TRANSFERT' && isQuote && (() => {
-                // Deux rubriques : le véhicule, puis le montant estimé (numéros réservés avant le rendu du panneau)
-                const vehicleStep = ++step
-                const amountStep = ++step
-                return (
-                    <QuoteEstimatePanel
-                      locale={locale}
-                      days={tripDays}
-                      minDays={tripDays || !isCircuitService ? null : combinedRange?.minDays ?? null}
-                      maxDays={tripDays || !isCircuitService ? null : combinedRange?.maxDays ?? null}
-                      programMinDays={isCircuitService ? combinedRange?.minDays ?? null : null}
-                      vehicleCode={vehicleCode}
-                      vehicleLabel={vehicleLabel}
-                      vehicleCount={vehicleCount}
-                      circuitSlug={isCircuitService ? selectedCircuit || null : null}
-                      circuitSlugs={isCircuitService ? selectedCircuitSlugs : []}
-                      circuitTitle={activeCircuitTitle || null}
-                      hideTitle
-                      renderSplitAction={(vehiclePart, amountPart) => (
-                        <>
-                          <FormStep n={vehicleStep} title={tx.section_vehicle}>{vehiclePart}</FormStep>
-                          <FormStep n={amountStep} title={tx.section_amount}>{amountPart}</FormStep>
-                        </>
-                      )}
-                      onVehiclesLoadedAction={setVehiclesAvailable}
-                      travellers={adults + childrenCount}
-                      recommendedVehicles={isCircuitService ? recommendedVehicles : null}
-                      regions={extraCircuits.length > 0 ? extraCircuits : null}
-                      nosyBeOption={nosyBeOption}
-                      startDate={startDate || null}
-                      onNosyBeOptionChangeAction={setNosyBeOption}
-                      onShippingApplicableChangeAction={setShippingApplicable}
-                      onVehicleChangeAction={(code, label) => {
-                        setVehicleCode(code)
-                        setVehicleLabel(label)
-                      }}
-                      onVehicleCountChangeAction={setVehicleCount}
-                      onEstimateChangeAction={setEstimate}
-                    />
-                )
-              })()}
-              {serviceType !== 'TRANSFERT' && !isQuote && <FormStep n={++step} title={tx.section_vehicle}>{null}</FormStep>}
+              {/* Deux rubriques : le véhicule, puis le montant estimé */}
+              {serviceType !== 'TRANSFERT' && (
+                <QuoteEstimatePanel
+                  locale={locale}
+                  days={tripDays}
+                  minDays={tripDays || !isCircuitService ? null : combinedRange?.minDays ?? null}
+                  maxDays={tripDays || !isCircuitService ? null : combinedRange?.maxDays ?? null}
+                  programMinDays={isCircuitService ? combinedRange?.minDays ?? null : null}
+                  vehicleCode={vehicleCode}
+                  vehicleLabel={vehicleLabel}
+                  vehicleCount={vehicleCount}
+                  circuitSlug={isCircuitService ? selectedCircuit || null : null}
+                  circuitSlugs={isCircuitService ? selectedCircuitSlugs : []}
+                  circuitTitle={activeCircuitTitle || null}
+                  hideTitle
+                  renderSplitAction={(vehiclePart, amountPart) => (
+                    <>
+                      <FormStep step={step('vehicle')}>{vehiclePart}</FormStep>
+                      <FormStep step={step('amount')}>{amountPart}</FormStep>
+                    </>
+                  )}
+                  onVehiclesLoadedAction={setVehiclesAvailable}
+                  travellers={adults + childrenCount}
+                  recommendedVehicles={isCircuitService ? recommendedVehicles : null}
+                  regions={extraCircuits.length > 0 ? extraCircuits : null}
+                  nosyBeOption={nosyBeOption}
+                  startDate={startDate || null}
+                  onNosyBeOptionChangeAction={setNosyBeOption}
+                  onShippingApplicableChangeAction={setShippingApplicable}
+                  onVehicleChangeAction={(code, label) => {
+                    setVehicleCode(code)
+                    setVehicleLabel(label)
+                  }}
+                  onVehicleCountChangeAction={setVehicleCount}
+                  onEstimateChangeAction={setEstimate}
+                />
+              )}
 
-              <FormStep n={++step} title={tx.section_booking}>
+              <FormStep step={step('booking')}>
                 {!bookingReady && (
                   <div className="rounded-xl border border-dashed border-[#13302A]/25 bg-white/60 p-4 text-sm text-gray-600">
                     <p className="font-medium text-[#13302A]">{tx.bookingLocked}</p>

@@ -3,10 +3,11 @@
 
 import { AdminError } from '@/lib/admin-error'
 import { revalidatePath } from 'next/cache'
-import { answerOnPage } from '@/lib/flash'
+import { answerOnPage, flash, formAction } from '@/lib/flash'
 import { saveCircuitDistanceToSanity } from '@/lib/circuit-distance'
 import { requireSuperAdmin as requireSuperAdminAccess } from '@/lib/admin-access'
 import { prisma } from '@/lib/prisma'
+import type { Prisma } from '@/generated/prisma/client'
 import type {
   PackagePricingScope,
   TravelSeason,
@@ -38,7 +39,7 @@ function readOptionalDistance(value: string, label: string) {
   return number
 }
 
-export async function saveFuelPricingSettings(formData: FormData) {
+export const saveFuelPricingSettings = formAction(async (formData: FormData) => {
   await requireSuperAdmin()
 
   const pricePerLitreMGA = readPositiveInteger(
@@ -68,13 +69,14 @@ export async function saveFuelPricingSettings(formData: FormData) {
   })
 
   revalidatePath('/admin/parc')
-}
+  await flash('Carburant enregistré : les prochains calculs l’utilisent')
+})
 
 // ======================================================
 // NOUVELLE ADMINISTRATION : VÉHICULES GLOBAUX
 // ======================================================
 
-export async function saveVehicleType(formData: FormData) {
+export const saveVehicleType = formAction(async (formData: FormData) => {
   await requireSuperAdmin()
 
   const id = readText(formData, 'id')
@@ -146,7 +148,8 @@ export async function saveVehicleType(formData: FormData) {
   }
 
   revalidatePath('/admin/parc')
-}
+  await flash(id ? `Catégorie « ${name} » enregistrée` : `Catégorie « ${name} » ajoutée`)
+})
 
 export async function deactivateVehicleType(formData: FormData) {
   await requireSuperAdmin()
@@ -160,6 +163,7 @@ export async function deactivateVehicleType(formData: FormData) {
   })
 
   revalidatePath('/admin/parc')
+  await flash('Catégorie désactivée')
 }
 
 // ======================================================
@@ -171,7 +175,7 @@ const roadConditions: RoadCondition[] = ['GOOD', 'MEDIUM', 'DIFFICULT']
 const SEASON_FR: Record<string, string> = { DRY: 'saison sèche', RAINY: 'saison des pluies' }
 const ROAD_FR: Record<string, string> = { GOOD: 'routes bonnes', MEDIUM: 'routes moyennes', DIFFICULT: 'routes difficiles' }
 
-export async function saveCircuitDurations(formData: FormData) {
+export const saveCircuitDurations = formAction(async (formData: FormData) => {
   await requireSuperAdmin()
 
   const circuitSlug = readText(formData, 'circuitSlug').toLowerCase()
@@ -180,6 +184,8 @@ export async function saveCircuitDurations(formData: FormData) {
     throw new AdminError('Circuit invalide.')
   }
 
+  // Tout est vérifié avant d'écrire : un refus n'enregistre rien (avant, les premières lignes étaient déjà enregistrées)
+  const writes: Prisma.PrismaPromise<unknown>[] = []
   for (const season of seasons) {
     for (const roadCondition of roadConditions) {
       const prefix = `${season}_${roadCondition}`
@@ -189,9 +195,9 @@ export async function saveCircuitDurations(formData: FormData) {
 
       // Deux champs vides : cette combinaison reste non configurée.
       if (!minRaw && !maxRaw) {
-        await prisma.circuitDuration.deleteMany({
+        writes.push(prisma.circuitDuration.deleteMany({
           where: { circuitSlug, season, roadCondition },
-        })
+        }))
         continue
       }
 
@@ -210,7 +216,7 @@ export async function saveCircuitDurations(formData: FormData) {
         )
       }
 
-      await prisma.circuitDuration.upsert({
+      writes.push(prisma.circuitDuration.upsert({
         where: {
           circuitSlug_season_roadCondition: {
             circuitSlug,
@@ -229,12 +235,14 @@ export async function saveCircuitDurations(formData: FormData) {
           minDays,
           maxDays,
         },
-      })
+      }))
     }
   }
+  await prisma.$transaction(writes)
 
   revalidatePath('/admin/parc')
-}
+  await flash('Durées enregistrées')
+})
 
 /**
  * Distance d'un circuit (km parcourus avec les voyageurs, sans retour à vide ni les 200 km de visites).
@@ -290,7 +298,7 @@ function readDays(raw: string, label: string, optional = false) {
   return n
 }
 
-export async function saveEmptyReturnRule(formData: FormData) {
+export const saveEmptyReturnRule = formAction(async (formData: FormData) => {
   await requireSuperAdmin()
   const id = readText(formData, 'id')
   const label = readText(formData, 'label').slice(0, 120)
@@ -323,7 +331,8 @@ export async function saveEmptyReturnRule(formData: FormData) {
   if (id) await prisma.emptyReturnRule.update({ where: { id }, data })
   else await prisma.emptyReturnRule.create({ data })
   revalidatePath('/admin/parc')
-}
+  await flash(`Retour à vide « ${label} » enregistré`)
+})
 
 export async function deleteEmptyReturnRule(formData: FormData) {
   await requireSuperAdmin()
@@ -331,6 +340,7 @@ export async function deleteEmptyReturnRule(formData: FormData) {
   if (!id) throw new AdminError('Règle introuvable.')
   await prisma.emptyReturnRule.delete({ where: { id } })
   revalidatePath('/admin/parc')
+  await flash('Retour à vide supprimé')
 }
 
 // ======================================================

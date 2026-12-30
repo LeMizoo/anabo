@@ -57,7 +57,7 @@ export default async function AdminUsersPage({ searchParams }: Props) {
           </label>
           <label className="text-xs font-medium text-gray-600">
             Rôle
-            <select name={isMe ? undefined : 'role'} defaultValue={user.role} disabled={isMe} className={`mt-1 ${inputClass}`}>
+            <select key={user.role} name={isMe ? undefined : 'role'} defaultValue={user.role} disabled={isMe} className={`mt-1 ${inputClass}`}>
               <option value="SUPER_ADMIN">{ROLE_LABELS.SUPER_ADMIN}</option>
               <option value="ADMIN">{ROLE_LABELS.ADMIN}</option>
               <option value="CHAUFFEUR">{ROLE_LABELS.CHAUFFEUR}</option>
@@ -67,7 +67,7 @@ export default async function AdminUsersPage({ searchParams }: Props) {
           </label>
           <label className="text-xs font-medium text-gray-600">
             Fiche chauffeur liée <span className="font-normal text-gray-500">(rôle Chauffeur)</span>
-            <select name="driverId" defaultValue={user.driverId || ''} className={`mt-1 ${inputClass}`}>
+            <select key={user.driverId} name="driverId" defaultValue={user.driverId || ''} className={`mt-1 ${inputClass}`}>
               <option value="">— Aucune —</option>
               {drivers.map((d) => (
                 <option key={d.id} value={d.id}>{d.name}{d.active ? '' : ' (inactif)'}</option>

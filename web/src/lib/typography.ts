@@ -111,6 +111,9 @@ export function titleCase(value: string, locale: string) {
   return sentenceCase(value, locale)
 }
 
+/** Espaces insécables du français : « … » et les signes : ; ! ? ne passent jamais seuls à la ligne. Sans effet en anglais et en italien. */
+export const noBreak = (text = '') => text.replace(/« /g, '«\u00a0').replace(/ (?=[»:;!?])/g, '\u00a0')
+
 /**
  * Police d'un titre : conserve toujours la police sélectionnée dans Sanity,
  * quelle que soit la longueur du texte.
