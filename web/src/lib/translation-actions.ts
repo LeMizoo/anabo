@@ -1,20 +1,12 @@
 'use server'
 
 import { randomUUID } from 'node:crypto'
-import { revalidatePath } from 'next/cache'
 import { requireStaff } from '@/lib/admin-access'
-import { flash } from '@/lib/flash'
+import { answerOnPage } from '@/lib/flash'
 import { TRANSLATION_CHECK_ID, TRANSLATION_CHECK_TYPE, sanityTranslationClient } from '@/lib/translation-status'
 import { prepareAlignment } from '@/lib/auto-align'
 
-/**
- * Réponse à un clic : page mise à jour sur place et message en bas de l'écran, sans redirection.
- * (Un redirect() vers la même page avec un message dans l'adresse laisse parfois la page vide, constaté le 30/12/2026.)
- */
-async function answer(message: string, tone: 'ok' | 'warning' = 'ok') {
-  await flash(message, tone)
-  revalidatePath('/admin/traductions')
-}
+const answer = (message: string, tone: 'ok' | 'warning' = 'ok') => answerOnPage('/admin/traductions', message, tone === 'warning')
 
 /**
  * « Rien à reporter » : la modification ne concernait qu'une langue (faute de frappe, photo…).

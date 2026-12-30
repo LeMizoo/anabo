@@ -60,7 +60,6 @@ function UnitFields({ code, unit, drivers }: { code: string; unit?: FleetUnit; d
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
       {unit && <input type="hidden" name="id" value={unit.id} />}
       <input type="hidden" name="vehicleTypeCode" value={code} />
-      <input type="hidden" name="returnTo" value={`/admin/parc#categorie-${code}`} />
       <label className="text-sm font-medium text-gray-700">
         Immatriculation *
         <input name="registration" required maxLength={30} placeholder="1234 TBA" defaultValue={unit?.registration || ''} className={`${fleetInput} font-mono uppercase`} />
@@ -123,12 +122,10 @@ function CategoryFleet({ vehicle, units, drivers, driverNameOf, openId }: {
               <div className="mt-3 flex flex-wrap gap-3 border-t border-gray-100 pt-3 text-sm">
                 <form action={toggleFleetVehicle}>
                   <input type="hidden" name="id" value={u.id} />
-                  <input type="hidden" name="returnTo" value={`/admin/parc#categorie-${vehicle.code}`} />
                   <button className="font-medium text-gray-700 hover:underline">{u.active ? 'Désactiver (vendu, en panne…)' : 'Réactiver'}</button>
                 </form>
                 <form action={deleteFleetVehicle}>
                   <input type="hidden" name="id" value={u.id} />
-                  <input type="hidden" name="returnTo" value={`/admin/parc#categorie-${vehicle.code}`} />
                   <button className="font-medium text-red-700 hover:underline">Supprimer</button>
                 </form>
               </div>

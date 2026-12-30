@@ -1,6 +1,6 @@
 'use server'
 import { AdminError } from '@/lib/admin-error'
-import { flash, plural } from '@/lib/flash'
+import { answerOnPage, flash, plural } from '@/lib/flash'
 
 import { isDeparturePast } from '@/lib/quote-expiry'
 import { randomBytes } from 'node:crypto'
@@ -531,9 +531,7 @@ async function activeSuperAdmins() {
   return prisma.adminUser.count({ where: { role: 'SUPER_ADMIN', active: true } })
 }
 
-function backToUsers(message: string, isError = false): never {
-  redirect(`/admin/utilisateurs?${isError ? 'erreur' : 'ok'}=${encodeURIComponent(message)}`)
-}
+const backToUsers = (message: string, isError = false) => answerOnPage('/admin/utilisateurs', message, isError)
 
 /** Modifie un compte : nom, e-mail, rôle, fiche chauffeur liée. */
 export async function updateAdminUser(formData: FormData) {
@@ -544,40 +542,40 @@ export async function updateAdminUser(formData: FormData) {
   const role = String(formData.get('role') || '') as Role
 
   const user = await prisma.adminUser.findUnique({ where: { id } })
-  if (!user) backToUsers('Utilisateur introuvable.', true)
-  if (!name) backToUsers('Nom requis.', true)
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) backToUsers('E-mail invalide.', true)
-  if (!ROLES.includes(role)) backToUsers('Rôle invalide.', true)
-  if (id === me.id && role !== 'SUPER_ADMIN') backToUsers('Vous ne pouvez pas retirer vos propres droits de super-administrateur.', true)
+  if (!user) return backToUsers('Utilisateur introuvable.', true)
+  if (!name) return backToUsers('Nom requis.', true)
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return backToUsers('E-mail invalide.', true)
+  if (!ROLES.includes(role)) return backToUsers('Rôle invalide.', true)
+  if (id === me.id && role !== 'SUPER_ADMIN') return backToUsers('Vous ne pouvez pas retirer vos propres droits de super-administrateur.', true)
   if (user.role === 'SUPER_ADMIN' && role !== 'SUPER_ADMIN' && user.active && (await activeSuperAdmins()) <= 1) {
-    backToUsers('Il doit rester au moins un super-administrateur actif.', true)
+    return backToUsers('Il doit rester au moins un super-administrateur actif.', true)
   }
   if (email !== user.email && (await prisma.adminUser.findUnique({ where: { email } }))) {
-    backToUsers('Un utilisateur avec cet e-mail existe déjà.', true)
+    return backToUsers('Un utilisateur avec cet e-mail existe déjà.', true)
   }
 
   let driverId: string | null = null
   try {
     driverId = role === 'CHAUFFEUR' ? await validDriverId(formData.get('driverId')) : null
   } catch (error) {
-    backToUsers(error instanceof Error ? error.message : 'Fiche chauffeur invalide.', true)
+    return backToUsers(error instanceof Error ? error.message : 'Fiche chauffeur invalide.', true)
   }
 
   await prisma.adminUser.update({ where: { id }, data: { name, email, role, driverId } })
   revalidatePath('/admin/utilisateurs')
-  backToUsers(`Compte de ${name} mis à jour.`)
+  return backToUsers(`Compte de ${name} mis à jour.`)
 }
 
 /** Supprime définitivement un compte (jamais le sien, jamais le dernier super-administrateur). */
 export async function deleteAdminUser(formData: FormData) {
   const me = (await requireSuperAdmin()).user
   const id = String(formData.get('id') || '')
-  if (id === me.id) backToUsers('Vous ne pouvez pas supprimer votre propre compte.', true)
+  if (id === me.id) return backToUsers('Vous ne pouvez pas supprimer votre propre compte.', true)
 
   const user = await prisma.adminUser.findUnique({ where: { id } })
-  if (!user) backToUsers('Utilisateur introuvable.', true)
+  if (!user) return backToUsers('Utilisateur introuvable.', true)
   if (user.role === 'SUPER_ADMIN' && user.active && (await activeSuperAdmins()) <= 1) {
-    backToUsers('Impossible de supprimer le dernier super-administrateur actif.', true)
+    return backToUsers('Impossible de supprimer le dernier super-administrateur actif.', true)
   }
 
   await prisma.$transaction([
@@ -585,7 +583,7 @@ export async function deleteAdminUser(formData: FormData) {
     prisma.adminUser.delete({ where: { id } }),
   ])
   revalidatePath('/admin/utilisateurs')
-  backToUsers(`Compte de ${user.name} supprimé.`)
+  return backToUsers(`Compte de ${user.name} supprimé.`)
 }
 
 export async function changePassword(

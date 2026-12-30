@@ -3,7 +3,7 @@
 
 import { AdminError } from '@/lib/admin-error'
 import { revalidatePath } from 'next/cache'
-import { redirect } from 'next/navigation'
+import { answerOnPage } from '@/lib/flash'
 import { saveCircuitDistanceToSanity } from '@/lib/circuit-distance'
 import { requireSuperAdmin as requireSuperAdminAccess } from '@/lib/admin-access'
 import { prisma } from '@/lib/prisma'
@@ -244,20 +244,15 @@ export async function saveCircuitDistance(formData: FormData) {
   await requireSuperAdmin()
   const circuitSlug = readText(formData, 'circuitSlug').toLowerCase()
   if (!/^[a-z0-9-]{1,191}$/.test(circuitSlug)) throw new AdminError('Circuit invalide.')
-  const back = (key: 'ok' | 'erreur', message: string) =>
-    `/admin/parc?onglet=durees&circuit=${encodeURIComponent(circuitSlug)}&${key}=${encodeURIComponent(message)}#distance`
-  let target: string
   try {
     const km = readPositiveInteger(readText(formData, 'distanceKm'), 'Distance', 20000)
     const { textsUpdated } = await saveCircuitDistanceToSanity(circuitSlug, km, formData.get('updateTexts') === 'on')
     revalidatePath('/[locale]/[slug]', 'page')
     revalidatePath('/[locale]/tour-ideas', 'page')
-    target = back('ok', `Distance enregistrée : ${km} km${textsUpdated ? ` (${textsUpdated} texte${textsUpdated > 1 ? 's' : ''} mis à jour)` : ''}. Le site et les devis l’utilisent d’ici une minute.`)
+    await answerOnPage('/admin/parc', `Distance enregistrée : ${km} km${textsUpdated ? ` (${textsUpdated} texte${textsUpdated > 1 ? 's' : ''} mis à jour)` : ''}. Le site et les devis l’utilisent d’ici une minute.`)
   } catch (error) {
-    target = back('erreur', error instanceof Error ? error.message : 'Enregistrement impossible.')
+    await answerOnPage('/admin/parc', error instanceof Error ? error.message : 'Enregistrement impossible.', true)
   }
-  revalidatePath('/admin/parc')
-  redirect(target)
 }
 
 // ======================================================
