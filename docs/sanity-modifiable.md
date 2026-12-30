@@ -94,7 +94,8 @@ Un seul document, un onglet par langue : description Google, surtitre, nom, sous
 Nom, texte, photo, note. Les avis s'affichent tels que le client les a écrits : ils ne sont plus traduits (21/12/2026).
 
 ### Se repérer et chercher dans Studio (21/12/2026)
-- Menu de gauche rangé : Paramètres du site, Accueil, Pages des circuits, Autres pages (chacune par langue), Toutes les pages, Circuits (fiches, parcs, escapades, lieux, textes), Profil du chauffeur-guide, Pages juridiques (par langue), Avis clients, Promotions.
+- **Modifications non publiées** (30/12/2026), tout en haut du menu : tous les contenus modifiés mais pas encore en ligne, avec la date, ce qui change et un bouton « Ouvrir ». La ligne disparaît après « Publish » ou « Discard changes ».
+- Menu de gauche rangé : Modifications non publiées, Paramètres du site, Accueil, Pages des circuits, Autres pages (chacune par langue), Toutes les pages, Circuits (fiches, parcs, escapades, lieux, textes), Profil du chauffeur-guide, Pages juridiques (par langue), Avis clients, Promotions.
 - Dans une page, au-dessus des blocs : **champ de recherche** (ex. « baobab », « Jour 3 ») ; un clic sur un résultat ouvre le bloc.
 - Barre de recherche du haut : cherche maintenant dans tout le contenu, pas seulement les titres.
 - Chaque bloc montre son nom, sa photo et la mention « masqué » s'il est caché ; « Add item » range les blocs par famille, avec une recherche.

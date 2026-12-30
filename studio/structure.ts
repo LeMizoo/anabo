@@ -1,9 +1,11 @@
 import type { StructureResolver } from 'sanity/structure'
+import { ModificationsNonPubliees } from './components/ModificationsNonPubliees'
 import { PagesAAligner } from './components/PagesAAligner'
 import {
   CogIcon,
   CommentIcon,
   DocumentsIcon,
+  EditIcon,
   EarthGlobeIcon,
   HomeIcon,
   ImagesIcon,
@@ -62,6 +64,13 @@ export const structure: StructureResolver = (S) => {
   return S.list()
     .title('Contenu')
     .items([
+      // Tous les brouillons, tous types confondus, avec ce qui change par rapport au site
+      S.listItem()
+        .id('modifications-non-publiees')
+        .title('Modifications non publiées')
+        .icon(EditIcon)
+        .child(S.component(ModificationsNonPubliees).id('modifications-non-publiees-vue').title('Modifications non publiées')),
+      S.divider(),
       S.listItem()
         .id('site-settings')
         .title('Paramètres du site')
