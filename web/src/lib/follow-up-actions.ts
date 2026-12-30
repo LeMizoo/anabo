@@ -1,7 +1,7 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
-import { redirect } from 'next/navigation'
+import { answerOnPage } from '@/lib/flash'
 import { requireStaff } from '@/lib/admin-access'
 import { prisma } from '@/lib/prisma'
 
@@ -18,7 +18,7 @@ export async function noteFollowUpAction(formData: FormData) {
   const raw = String(formData.get('channel') || '')
   const channel = (CHANNELS as readonly string[]).includes(raw) ? (raw as (typeof CHANNELS)[number]) : 'WHATSAPP'
   const quote = quoteId ? await prisma.quoteRequest.findUnique({ where: { id: quoteId }, select: { id: true, status: true } }) : null
-  if (!quote) redirect('/admin/a-valider?erreur=' + encodeURIComponent('Demande introuvable.'))
+  if (!quote) return answerOnPage('/admin/a-valider', 'Demande introuvable.', true)
   const now = new Date()
   await prisma.quoteInteraction.create({
     data: {
@@ -34,7 +34,6 @@ export async function noteFollowUpAction(formData: FormData) {
     where: { id: quoteId },
     data: quote.status === 'NOUVEAU' ? { status: 'CONTACTE', contactedAt: now } : { contactedAt: now },
   })
-  revalidatePath('/admin/a-valider')
   revalidatePath(`/admin/demandes/${quoteId}`)
-  redirect('/admin/a-valider?ok=' + encodeURIComponent('Relance notée dans le journal.') + '#av-relances')
+  await answerOnPage('/admin/a-valider', 'Relance notée dans le journal.')
 }

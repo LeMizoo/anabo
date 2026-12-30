@@ -69,7 +69,7 @@ export const dynamic = 'force-dynamic'
 
 type Props = {
   params: Promise<{ id: string }>
-  searchParams?: Promise<{ courriel_ok?: string; courriel_erreur?: string; verifier_email?: string }>
+  searchParams?: Promise<{ verifier_email?: string }>
 }
 
 function parseEstimate(value: string | null): QuoteEstimateSnapshot | null {
@@ -621,7 +621,7 @@ export default async function AdminDemandeDetailPage({ params, searchParams }: P
         </div>
       </header>
 
-      {(emailIssue || emailCheck || flash.courriel_ok || flash.courriel_erreur) && (
+      {(emailIssue || emailCheck) && (
         <section id="courriel" className={`scroll-mt-20 rounded-2xl border p-4 shadow-sm print:hidden ${emailIssue || (emailCheck && emailCheck.verdict !== 'ok') ? 'border-red-200 bg-red-50' : 'border-green-200 bg-green-50'}`}>
           {emailCheck && (
             <div className={emailIssue ? 'mb-3 border-b border-red-200 pb-3' : ''}>
@@ -650,8 +650,6 @@ export default async function AdminDemandeDetailPage({ params, searchParams }: P
               </div>
             </>
           )}
-          {flash.courriel_ok && <p role="status" className="text-sm font-medium text-green-900">{flash.courriel_ok}</p>}
-          {flash.courriel_erreur && <p role="alert" className="mt-2 rounded-lg bg-white p-2 text-sm font-medium text-red-800">{flash.courriel_erreur}</p>}
           {(emailIssue || (emailCheck && emailCheck.verdict !== 'ok')) && (
             <form action={correctQuoteEmailAction} className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-end">
               <input type="hidden" name="quoteId" value={quote.id} />

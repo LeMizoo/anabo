@@ -22,14 +22,22 @@ function readFlash(): string | null {
  */
 export function AdminToast() {
   const [message, setMessage] = useState<string | null>(null)
+  const [, redraw] = useState(0)
 
   useEffect(() => {
+    let redrawUntil = 0
     const check = () => {
       const next = readFlash()
-      if (next) setMessage(next)
+      if (next) {
+        setMessage(next)
+        redrawUntil = Date.now() + 20_000
+      }
+      // La page mise à jour par l'action restait souvent en attente jusqu'à la fermeture du message (4,5 s) :
+      // l'ancien état restait affiché. Un nouvel affichage la débloque dès que la réponse est arrivée.
+      if (Date.now() < redrawUntil) redraw((n) => n + 1)
     }
     check()
-    const timer = window.setInterval(check, 600)
+    const timer = window.setInterval(check, 300)
     return () => window.clearInterval(timer)
   }, [])
 
