@@ -21,8 +21,11 @@ export const LANGUAGE_LABEL: Record<string, string> = { fr: 'Français', en: 'En
 
 type SanityDoc = { _id: string; _type: string; _updatedAt: string; language?: string; title?: string; group?: string }
 type Ack = { _key?: string; group?: string; at?: string }
+type StoredNote = { _key?: string; group?: string; points?: string[]; at?: string; doneAt?: string }
 
 export type TranslationVersion = { id: string; type: string; language: string; title: string; updatedAt: string; studioUrl: string }
+/** Point « À vérifier » (30/12/2026) : écart repéré par l'équipe, que les dates de publication ne montrent pas. */
+export type TranslationNote = { key: string; group: string; title: string; points: string[]; at?: string; versions: TranslationVersion[] }
 export type TranslationTodo = {
   group: string
   title: string
@@ -51,7 +54,8 @@ const QUERY = `{
     _id, _type, _updatedAt, language, title,
     "group": select(_type == "page" => "page:" + coalesce(translationGroup, slug.current), "legal:" + key)
   },
-  "acks": *[_id == $ackId][0].acks
+  "acks": *[_id == $ackId][0].acks,
+  "notes": *[_id == $ackId][0].notes
 }`
 
 const ORDER = ['fr', 'en', 'it']
@@ -179,6 +183,24 @@ export function computeTranslationRows(docs: SanityDoc[], acks: Ack[] = [], now 
   return rows.sort((a, b) => b.latestAt.localeCompare(a.latestAt))
 }
 
+/** Calcul pur : points « À vérifier » pas encore corrigés, avec les versions de la page à ouvrir dans Studio. */
+export function computeTranslationNotes(docs: SanityDoc[], notes: StoredNote[] = []): TranslationNote[] {
+  return notes.flatMap((n) => {
+    const points = (n.points || []).filter(Boolean)
+    if (!n._key || !n.group || n.doneAt || points.length === 0) return []
+    const list = docs.filter((d) => d.group === n.group && d.language).sort((a, b) => ORDER.indexOf(a.language || '') - ORDER.indexOf(b.language || ''))
+    if (list.length === 0) return []
+    return [{
+      key: n._key,
+      group: n.group,
+      title: (list.find((d) => d.language === 'fr') || list[0]).title || n.group,
+      points,
+      at: n.at,
+      versions: list.map((d) => ({ id: d._id, type: d._type, language: d.language as string, title: d.title || (n.group as string), updatedAt: d._updatedAt, studioUrl: studioEditUrl(d._id, d._type) })),
+    }]
+  })
+}
+
 /** Une version telle qu'elle était à une date donnée (historique Sanity). */
 export async function historyDocumentAt(id: string, time: string): Promise<{ _updatedAt?: string; [k: string]: unknown } | null> {
   const url = `https://${sanityConfig.projectId}.api.sanity.io/v2021-06-07/data/history/${sanityConfig.dataset}/documents/${encodeURIComponent(id)}?time=${encodeURIComponent(time)}`
@@ -214,8 +236,8 @@ async function loadPrevPublished(docs: SanityDoc[]): Promise<PrevPublished> {
 }
 
 async function loadTranslationData() {
-  const { docs, acks } = await sanityTranslationClient().fetch<{ docs: SanityDoc[]; acks: Ack[] | null }>(QUERY, { ackId: TRANSLATION_CHECK_ID })
-  return { docs: docs || [], acks: acks || [], prev: await loadPrevPublished(docs || []) }
+  const { docs, acks, notes } = await sanityTranslationClient().fetch<{ docs: SanityDoc[]; acks: Ack[] | null; notes: StoredNote[] | null }>(QUERY, { ackId: TRANSLATION_CHECK_ID })
+  return { docs: docs || [], acks: acks || [], notes: notes || [], prev: await loadPrevPublished(docs || []) }
 }
 
 /** Version de référence d'une page (dernière vraie modification), pour l'alignement automatique. */
@@ -226,13 +248,19 @@ export async function referenceIdOf(group: string): Promise<string | null> {
 }
 
 /** Toutes les pages et leur état (rubrique « Pages à aligner »). En cas d'erreur : null (Sanity injoignable). */
-export async function getTranslationOverview(now = Date.now()): Promise<{ todos: TranslationTodo[]; rows: TranslationRow[] } | null> {
+export async function getTranslationOverview(now = Date.now()): Promise<{ todos: TranslationTodo[]; rows: TranslationRow[]; notes: TranslationNote[] } | null> {
   try {
-    const { docs, acks, prev } = await loadTranslationData()
-    return { todos: computeTranslationTodos(docs, acks, now, prev), rows: computeTranslationRows(docs, acks, now, prev) }
+    const { docs, acks, notes, prev } = await loadTranslationData()
+    return { todos: computeTranslationTodos(docs, acks, now, prev), rows: computeTranslationRows(docs, acks, now, prev), notes: computeTranslationNotes(docs, notes) }
   } catch {
     return null
   }
+}
+
+/** Nombre affiché dans la cloche et le menu : pages à aligner + pages avec un point à vérifier. */
+export async function countTranslationsToDo(): Promise<number> {
+  const overview = await getTranslationOverview()
+  return overview ? overview.todos.length + overview.notes.length : 0
 }
 
 /** Pages à aligner, lues dans Sanity. En cas d'erreur (Sanity injoignable) : liste vide, rien n'est bloqué. */

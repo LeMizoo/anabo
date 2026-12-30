@@ -24,11 +24,14 @@ const QUERY = `{
     _id, _type, _updatedAt, language, title,
     "group": select(_type == "page" => "page:" + coalesce(translationGroup, slug.current), "legal:" + key)
   },
-  "acks": *[_id == $ackId][0].acks
+  "acks": *[_id == $ackId][0].acks,
+  "notes": *[_id == $ackId][0].notes
 }`
 
 type Doc = { _id: string; _type: string; _updatedAt: string; language: string; title?: string; group?: string }
 type Ack = { _key?: string; group?: string; at?: string }
+/** Point « À vérifier » : écart repéré par l'équipe, que les dates de publication ne montrent pas (même liste que l'Admin). */
+type Note = { _key: string; group?: string; points?: string[]; at?: string; doneAt?: string }
 type Status = 'todo' | 'pending' | 'dismissed' | 'aligned' | 'old'
 type Row = { group: string; title: string; legal: boolean; latestAt: string; versions: Partial<Record<string, Doc>>; changed: string[]; behind: string[]; status: Status }
 
@@ -98,7 +101,7 @@ function OpenButton({ doc, label, mode }: { doc: Doc; label: string; mode?: 'gho
 
 export function PagesAAligner() {
   const client = useClient(API)
-  const [data, setData] = useState<{ docs: Doc[]; acks: Ack[]; prev: Prev } | null>(null)
+  const [data, setData] = useState<{ docs: Doc[]; acks: Ack[]; notes: Note[]; prev: Prev } | null>(null)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState('')
   const [now, setNow] = useState(Date.now())
@@ -135,10 +138,10 @@ export function PagesAAligner() {
 
   const load = useCallback(() => {
     client
-      .fetch<{ docs: Doc[]; acks: Ack[] | null }>(QUERY, { ackId: CHECK_ID })
+      .fetch<{ docs: Doc[]; acks: Ack[] | null; notes: Note[] | null }>(QUERY, { ackId: CHECK_ID })
       .then(async (r) => {
         const docs = r.docs || []
-        setData({ docs, acks: r.acks || [], prev: await loadPrev(docs) })
+        setData({ docs, acks: r.acks || [], notes: r.notes || [], prev: await loadPrev(docs) })
         setNow(Date.now())
         setError('')
       })
@@ -164,6 +167,20 @@ export function PagesAAligner() {
   const rows = useMemo(() => (data ? computeRows(data.docs, data.acks, now, data.prev) : []), [data, now])
   const todos = rows.filter((r) => r.status === 'todo')
   const pending = rows.filter((r) => r.status === 'pending')
+
+  const notes = (data?.notes || []).filter((n) => !n.doneAt && n.points?.length && rows.some((r) => r.group === n.group))
+
+  const closeNote = async (key: string) => {
+    setBusy(key)
+    try {
+      await client.patch(CHECK_ID).set({ [`notes[_key=="${key}"].doneAt`]: new Date().toISOString() }).commit()
+      load()
+    } catch {
+      setError('Enregistrement impossible. Réessayez dans un instant.')
+    } finally {
+      setBusy('')
+    }
+  }
 
   const saveAcks = async (group: string, at: string | null) => {
     setBusy(group)
@@ -243,6 +260,37 @@ export function PagesAAligner() {
             </>
           )}
         </Stack>
+
+        {notes.length > 0 && (
+          <Stack space={3}>
+            <Heading size={1}>À vérifier ({notes.length})</Heading>
+            <Text size={1} muted>
+              Différences repérées entre les langues (photos, descriptions, blocs masqués). Ouvrez la version concernée, corrigez si besoin, puis Publish. Ensuite, cliquez sur « C’est
+              corrigé ». Si la page passe dans « À aligner » après votre correction, cliquez sur « Rien à reporter ».
+            </Text>
+            {notes.map((n) => {
+              const r = rows.find((x) => x.group === n.group)!
+              return (
+                <Card key={n._key} padding={3} radius={2} border>
+                  <Stack space={3}>
+                    <Text size={1} weight="semibold">
+                      {r.title}
+                    </Text>
+                    {(n.points || []).map((p, i) => (
+                      <Text key={i} size={1} style={{ whiteSpace: 'pre-line' }}>
+                        • {p}
+                      </Text>
+                    ))}
+                    <Flex gap={2} wrap="wrap" align="center">
+                      {ORDER.map((l) => r.versions[l] && <OpenButton key={l} doc={r.versions[l]!} label={`Ouvrir ${LANG[l]}`} />)}
+                      <Button text="C’est corrigé" mode="ghost" fontSize={1} padding={2} disabled={busy === n._key} onClick={() => closeNote(n._key)} />
+                    </Flex>
+                  </Stack>
+                </Card>
+              )
+            })}
+          </Stack>
+        )}
 
         {pending.length > 0 && (
           <Stack space={3}>

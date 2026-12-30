@@ -4,12 +4,11 @@ import { getCurrentAdmin, isStaff } from '@/lib/admin-access'
 import { formatMgDate, formatMgDateTime } from '@/lib/datetime'
 import { FormSubmitButton } from '@/components/admin/FormSubmitButton'
 import { LANGUAGE_LABEL, TRANSLATION_WATCH_FROM, getTranslationOverview, type TranslationRowStatus } from '@/lib/translation-status'
-import { dismissTranslationAction, prepareAlignmentAction, restoreTranslationAction } from '@/lib/translation-actions'
+import { closeTranslationNoteAction, dismissTranslationAction, prepareAlignmentAction, restoreTranslationAction } from '@/lib/translation-actions'
 import { getLastRuns } from '@/lib/auto-align'
 
 export const dynamic = 'force-dynamic'
 
-const RETURN = '/admin/traductions'
 const LANGS = ['fr', 'en', 'it'] as const
 const btn = 'rounded-lg bg-ink px-3 py-1.5 text-xs font-semibold text-white hover:bg-ink-soft disabled:opacity-60'
 const btnLight = 'rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-60'
@@ -39,6 +38,7 @@ export default async function TraductionsPage({ searchParams }: { searchParams: 
   const overview = await getTranslationOverview()
   const todos = overview?.todos ?? []
   const rows = overview?.rows ?? []
+  const notes = overview?.notes ?? []
   const pending = rows.filter((r) => r.status === 'pending')
   const runs = await getLastRuns(todos.map((t) => t.group))
 
@@ -81,7 +81,6 @@ export default async function TraductionsPage({ searchParams }: { searchParams: 
                     <form action={dismissTranslationAction}>
                       <input type="hidden" name="group" value={t.group} />
                       <input type="hidden" name="at" value={t.latestAt} />
-                      <input type="hidden" name="returnTo" value={RETURN} />
                       <FormSubmitButton label="Rien à reporter" pendingLabel="…" className={btnLight} />
                     </form>
                     <form action={prepareAlignmentAction}>
@@ -120,6 +119,32 @@ export default async function TraductionsPage({ searchParams }: { searchParams: 
           </>
         )}
       </section>
+
+      {notes.length > 0 && (
+        <section id="tr-a-verifier" className={`${card} scroll-mt-20 border-violet-200`} aria-labelledby="tr-a-verifier-titre">
+          <h2 id="tr-a-verifier-titre" className="border-b border-violet-100 bg-violet-50/60 px-5 py-3 text-lg font-semibold">À vérifier ({notes.length})</h2>
+          <p className="px-5 pt-3 text-xs text-gray-600">Différences repérées entre les langues (photos, descriptions, blocs masqués). Ouvrez la version concernée dans Studio, corrigez si besoin, puis Publish. Ensuite, cliquez sur « C’est corrigé ». Si la page passe dans « À aligner » après votre correction, cliquez sur « Rien à reporter ».</p>
+          <ul className="divide-y divide-gray-100">
+            {notes.map((n) => (
+              <li key={n.key} className="space-y-3 px-5 py-4 text-sm">
+                <p className="font-semibold text-gray-900">{n.title}</p>
+                <ul className="list-disc space-y-1.5 pl-5 text-gray-700">
+                  {n.points.map((p, i) => <li key={i} className="whitespace-pre-line break-words">{p}</li>)}
+                </ul>
+                <div className="flex flex-wrap items-center gap-2">
+                  {n.versions.map((v) => (
+                    <a key={v.id} href={v.studioUrl} target="_blank" rel="noopener noreferrer" className={btn}>{`Ouvrir ${lang(v.language)} dans Studio`}</a>
+                  ))}
+                  <form action={closeTranslationNoteAction}>
+                    <input type="hidden" name="key" value={n.key} />
+                    <FormSubmitButton label="C’est corrigé" pendingLabel="…" className={btnLight} />
+                  </form>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {pending.length > 0 && (
         <section className={`${card} border-amber-200`} aria-labelledby="tr-en-cours">

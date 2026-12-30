@@ -5,7 +5,7 @@ import { getCapacityReport } from '@/lib/fleet-capacity'
 import { isReadyToArchive, isTripFinished } from '@/lib/trip-status'
 import { openEmailIssues } from '@/lib/email-check'
 import { countPendingTestimonials } from '@/lib/customer-testimonials'
-import { getTranslationTodos } from '@/lib/translation-status'
+import { countTranslationsToDo } from '@/lib/translation-status'
 
 const DAY = 86_400_000
 export const FOLLOW_UP_DAYS = 7
@@ -64,7 +64,7 @@ export async function getAdminAlerts(): Promise<AdminAlerts> {
       .catch(() => 0),
     openEmailIssues().then((rows) => rows.length).catch(() => 0),
     countPendingTestimonials(),
-    getTranslationTodos().then((list) => list.length).catch(() => 0),
+    countTranslationsToDo().catch(() => 0),
   ])
   // Chevauchements sans assez de véhicules/chauffeurs + doubles affectations d'un chauffeur.
   const capacityIssues = capacity.shortages.length + capacity.driverConflicts.length

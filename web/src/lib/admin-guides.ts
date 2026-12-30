@@ -84,7 +84,8 @@ const GUIDES: Record<string, AdminGuide> = {
   },
   traductions: {
     title: 'Pages à aligner',
-    news: { date: '2026-12-28', items: [
+    news: { date: '2026-12-30', items: [
+      'Nouvelle rubrique « À vérifier » : les différences repérées entre les langues (photos, descriptions, blocs masqués), page par page, avec les liens vers Studio. Une fois la page corrigée, cliquez sur « C’est corrigé ».',
       'Nouvelle page : toutes les pages du site (Sanity) et la date de publication de chaque langue. En tête, les pages à aligner : une modification (texte, image, bloc ajouté, déplacé ou masqué) faite dans une langue et pas dans les autres ; un clic ouvre la bonne version dans Studio.',
       '« Rien à reporter » cliqué par erreur : dans « Toutes les pages », « Remettre à aligner » sous l’état de la page.',
       'Nouveau bouton « Préparer l’alignement automatique » : la dernière modification (photos, blocs ajoutés, retirés, déplacés ou masqués, réglages) est reportée dans un brouillon de chaque autre langue ; les textes à traduire et ce qui reste à faire à la main sont listés dessous. Rien n’est publié : relisez dans Studio, traduisez, puis Publish.',
@@ -95,6 +96,7 @@ const GUIDES: Record<string, AdminGuide> = {
       { heading: 'Les rubriques', items: [
         'À aligner (en bleu) : pages modifiées dans une langue depuis plus d’une heure, pas encore dans les autres. « Voir … (modifiée) » montre ce qui a changé ; « Ouvrir … dans Studio » mène à la version à mettre à jour : faites la même modification puis Publish, la ligne disparaît d’elle-même.',
         '« Rien à reporter » : la modification ne concernait qu’une langue (une faute de frappe, une photo propre à cette langue). La ligne passe dans « Toutes les pages » ; elle revient à la prochaine modification de la page, ou tout de suite avec « Remettre à aligner » (en cas d’erreur).',
+        'À vérifier (en violet, s’il y en a) : des différences repérées entre les langues, par exemple une photo ou une description à revoir. Ouvrez la page dans Studio, corrigez, Publish, puis cliquez sur « C’est corrigé ».',
         'En cours (en orange, s’il y en a) : pages modifiées il y a moins d’une heure. Sans nouvelle publication des autres langues, elles passent dans « À aligner ».',
         'Toutes les pages : pour chaque langue, la date de la dernière publication (un clic ouvre la version dans Studio). En couleur : la langue à mettre à jour.',
       ] },
